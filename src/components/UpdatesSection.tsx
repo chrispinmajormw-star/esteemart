@@ -11,13 +11,24 @@ const formatDate = (iso: string) => {
 };
 
 /** Latest posts written in the dashboard (the same posts can be sent to Facebook). Hidden when empty. */
-export const UpdatesSection: React.FC = () => {
+interface UpdatesSectionProps {
+  /** Home page preview: show only the newest N posts with a "See all" link */
+  limit?: number;
+  /** Updates page: show the full text of every post */
+  full?: boolean;
+}
+
+export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) => {
   const { content } = useSiteContent();
   const { posts, settings } = content;
   const [showAll, setShowAll] = useState(false);
-  if (posts.length === 0) return null;
+  if (posts.length === 0) {
+    return full ? (
+      <section className="py-20 text-center text-sm text-slate-500">No updates yet. Check back soon.</section>
+    ) : null;
+  }
 
-  const visible = showAll ? posts : posts.slice(0, 3);
+  const visible = limit ? posts.slice(0, limit) : full || showAll ? posts : posts.slice(0, 3);
 
   return (
     <section id="updates" className="py-16 sm:py-24 bg-white">
@@ -48,6 +59,7 @@ export const UpdatesSection: React.FC = () => {
           {visible.map((post) => (
             <article
               key={post.id}
+              id={`post-${post.id}`}
               className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card flex flex-col"
             >
               {post.image && (
@@ -60,7 +72,9 @@ export const UpdatesSection: React.FC = () => {
                 {post.title && (
                   <h3 className="mt-1 font-display font-bold text-lg text-[#0B1220]">{post.title}</h3>
                 )}
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed whitespace-pre-line line-clamp-6">
+                <p
+                  className={`mt-2 text-sm text-slate-600 leading-relaxed whitespace-pre-line ${full ? '' : 'line-clamp-6'}`}
+                >
                   {post.body}
                 </p>
                 <div className="mt-auto pt-4 flex items-center gap-3 text-xs font-semibold">
@@ -90,7 +104,18 @@ export const UpdatesSection: React.FC = () => {
           ))}
         </div>
 
-        {posts.length > 3 && (
+        {limit && posts.length > limit && (
+          <div className="mt-8 text-center">
+            <a
+              href="updates.html"
+              className="inline-block px-6 py-2.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5]"
+            >
+              See all {posts.length} updates
+            </a>
+          </div>
+        )}
+
+        {!limit && !full && posts.length > 3 && (
           <div className="mt-8 text-center">
             <button
               type="button"

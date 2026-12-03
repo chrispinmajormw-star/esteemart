@@ -1,7 +1,26 @@
 # Esteemart Graphics: Dashboard & Facebook Setup
 
-You do this once. After that, you manage everything from:
-**https://chrispinmajormw-star.github.io/esteemart/admin.html**
+## How to open your dashboard
+
+| Where | Address |
+|---|---|
+| Live website | https://chrispinmajormw-star.github.io/esteemart/admin.html |
+| On your PC (while `npm run dev` is running) | http://localhost:5173/admin.html |
+
+You can also scroll to the bottom of any page on the website and click the small **Admin** link in the footer.
+
+Sign in with the **email and password you created in Supabase** (Authentication → Users). Tip: bookmark the page on your phone, so you can post updates from anywhere.
+
+### Uploading pictures
+- **Portfolio:** Add new → *Main picture* → **Upload**. Use *More pictures* for extra images. Click **Save**.
+- **Site pictures** (top banner, about photo, your photo): Site Settings → **Upload** next to each picture → **Save settings**.
+- **Updates:** Add new → write the message → *Picture* → **Upload** → **Save**. This also posts to Facebook if that box is ticked.
+
+Pictures are shrunk automatically before upload. Changes show on the website when the page is refreshed.
+
+---
+
+## One-time setup (already done)
 
 ---
 

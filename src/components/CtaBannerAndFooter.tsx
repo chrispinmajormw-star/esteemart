@@ -3,12 +3,14 @@ import { ArrowRight, Mail, MapPin, Sparkles, Phone, MessageCircle, Facebook, Ins
 import { assetUrl } from '../utils/assets';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { whatsappLink } from '../lib/content';
+import { NAV_PAGES } from '../site/pages';
 
 interface CtaBannerAndFooterProps {
   onOpenInquiry: (presetPackage?: string) => void;
+  hideCta?: boolean;
 }
 
-export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry }) => {
+export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry, hideCta }) => {
   const { content } = useSiteContent();
   const { settings, projects } = content;
   const previewImage = projects.find((p) => p.image)?.image || assetUrl('images/work-branding.jpg');
@@ -17,6 +19,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
   return (
     <>
       {/* Vibrant Sky-Blue Bottom Banner matching reference */}
+      {!hideCta && (
       <section className="relative overflow-hidden bg-[#1E88E5]">
         <img
           src={settings.heroImage}
@@ -66,7 +69,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   </a>
                 ) : (
                   <a
-                    href="#work"
+                    href="portfolio.html"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-white/25 transition-all"
                   >
                     Browse Portfolio
@@ -105,6 +108,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           </div>
         </div>
       </section>
+      )}
 
       {/* Clean Minimal Footer */}
       <footer className="bg-[#0B1220] text-slate-400 py-12 border-t border-slate-800/70">
@@ -123,22 +127,12 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-xs font-medium text-slate-300">
-            <a href="#work" className="hover:text-white transition-colors">
-              Portfolio
-            </a>
-            <a href="#process" className="hover:text-white transition-colors">
-              Process
-            </a>
-            <a href="#services" className="hover:text-white transition-colors">
-              Services
-            </a>
-            <a href="#pricing" className="hover:text-white transition-colors">
-              Packages
-            </a>
-            <a href="#faq" className="hover:text-white transition-colors">
-              FAQ
-            </a>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-xs font-medium text-slate-300">
+            {NAV_PAGES.filter((p) => p.key !== 'updates' || content.posts.length > 0).map((p) => (
+              <a key={p.key} href={p.href} className="hover:text-white transition-colors">
+                {p.label}
+              </a>
+            ))}
           </div>
 
           <div className="flex flex-col gap-1.5 text-xs">
@@ -208,7 +202,12 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
 
         <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>&copy; {new Date().getFullYear()} {settings.brandName}. All rights reserved.</span>
-          <span>{settings.location}</span>
+          <span className="flex items-center gap-4">
+            <span>{settings.location}</span>
+            <a href="admin.html" className="text-slate-600 hover:text-slate-300 transition-colors">
+              Admin
+            </a>
+          </span>
         </div>
       </footer>
     </>

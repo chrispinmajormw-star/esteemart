@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Sparkles, ArrowRight, Layers, Palette, CheckCircle2, Star, ImageIcon } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { Project } from '../lib/content';
+import { projectUrl } from '../site/pages';
 
 interface HeroSectionProps {
   onOpenInquiry: (presetPackage?: string) => void;
-  onSelectProject: (project: Project) => void;
 }
 
 const AVATAR_COLORS = ['#1E88E5', '#0E2A5C', '#38BDF8', '#4F46E5', '#0F172A'];
@@ -18,7 +18,7 @@ const initialsOf = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('');
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry, onSelectProject }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
   const { content } = useSiteContent();
   const { settings, projects } = content;
   const [activeTab, setActiveTab] = useState(0);
@@ -79,7 +79,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry, onSelec
               <ArrowRight className="w-4 h-4" />
             </button>
             <a
-              href="#work"
+              href="portfolio.html"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F3B]/30 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-[#0B1F3B]/45 transition-all"
             >
               View Portfolio
@@ -184,9 +184,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry, onSelec
                   )}
 
                   {/* Featured Preview Image */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectProject(current)}
+                  <a
+                    href={projectUrl(current.id)}
                     className="mt-3 relative block w-full rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100 cursor-pointer"
                   >
                     {current.image ? (
@@ -205,7 +204,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry, onSelec
                         {current.metricValue} {current.metricLabel}
                       </span>
                     )}
-                  </button>
+                  </a>
 
                   {/* Project Meta Footer */}
                   <div className="mt-3 flex items-center justify-between gap-2">

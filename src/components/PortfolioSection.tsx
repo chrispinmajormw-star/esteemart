@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, ImageIcon, Sparkles } from 'lucide-react';
-import { Project } from '../lib/content';
 import { useSiteContent } from '../lib/SiteContentContext';
+import { projectUrl } from '../site/pages';
 
 interface PortfolioSectionProps {
-  onSelectProject: (project: Project) => void;
+  /** Show only the first N projects (home page preview). Leave empty to show all. */
+  limit?: number;
+  /** Hide the category filter buttons */
+  hideFilters?: boolean;
+  /** Section heading (defaults to "Recent Work & Brand Transformations") */
+  heading?: string;
 }
 
-export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProject }) => {
+export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideFilters, heading }) => {
   const { content } = useSiteContent();
   const projects = content.projects;
   const [activeCategory, setActiveCategory] = useState<string>('All Work');
@@ -15,10 +20,11 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
   // Only show filter buttons for categories that actually have projects
   const categories = ['All Work', ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))];
 
-  const filtered =
+  const allFiltered =
     activeCategory === 'All Work'
       ? projects
       : projects.filter((project) => project.category === activeCategory);
+  const filtered = limit ? allFiltered.slice(0, limit) : allFiltered;
 
   return (
     <section id="work" className="py-16 sm:py-24 bg-[#F8FBFF] border-y border-sky-100/70">
@@ -30,7 +36,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
               Selected Portfolio
             </span>
             <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">
-              Recent Work &amp; Brand Transformations
+              {heading ?? 'Recent Work & Brand Transformations'}
             </h2>
             <p className="mt-2 text-sm sm:text-[15px] text-slate-500 max-w-xl">
               Explore logo creation, website designing, packaging, and print work crafted by{' '}
@@ -38,7 +44,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
             </p>
           </div>
 
-          {categories.length > 2 && (
+          {!hideFilters && categories.length > 2 && (
           <div className="flex flex-wrap gap-2">
             {categories.map((category) => {
               const active = activeCategory === category;
@@ -72,9 +78,9 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
         {/* Portfolio Grid */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-7">
           {filtered.map((project) => (
-            <article
+            <a
               key={project.id}
-              onClick={() => onSelectProject(project)}
+              href={projectUrl(project.id)}
               className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-float hover:border-sky-200 transition-all duration-300 cursor-pointer flex flex-col"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
@@ -142,9 +148,21 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
                   </span>
                 </div>
               </div>
-            </article>
+            </a>
           ))}
         </div>
+
+        {limit && projects.length > limit && (
+          <div className="mt-10 text-center">
+            <a
+              href="portfolio.html"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#1E88E5] transition-colors"
+            >
+              View all {projects.length} projects
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
