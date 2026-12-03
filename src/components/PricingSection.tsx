@@ -81,8 +81,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
                   </div>
                   <p className="mt-1 text-xs text-slate-500">{tier.subtitle}</p>
 
-                  <div className="mt-5 flex items-baseline gap-1.5">
-                    <span className="font-display font-extrabold text-4xl text-[#0B1220] tracking-tight">
+                  <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
+                    <span className="font-display font-extrabold text-3xl sm:text-[32px] text-[#0B1220] tracking-tight">
                       {price}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">

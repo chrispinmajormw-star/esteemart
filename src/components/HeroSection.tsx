@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, ArrowRight, Layers, Palette, CheckCircle2, Star } from 'lucide-react';
+import { assetUrl } from '../utils/assets';
 
 interface HeroSectionProps {
   onOpenInquiry: (presetPackage?: string) => void;
@@ -7,13 +8,22 @@ interface HeroSectionProps {
 
 const SHOWCASE_TABS = [
   {
-    id: 'identity',
-    label: 'Identity',
+    id: 'logos',
+    label: 'Logo Design',
     client: 'Solaris Atelier',
     metric: '+64% Recall',
-    subtitle: 'Complete Brand System & Stationery',
-    image: '/images/work-branding.jpg',
+    subtitle: 'Custom Logo System & Stationery',
+    image: assetUrl('images/work-branding.jpg'),
     palette: ['#0E2A5C', '#247BE5', '#93C5FD'],
+  },
+  {
+    id: 'websites',
+    label: 'Web Design',
+    client: 'Lumina Digital',
+    metric: '+48% Signups',
+    subtitle: 'Responsive Website & UI System',
+    image: assetUrl('images/studio-collab.jpg'),
+    palette: ['#1E88E5', '#60A5FA', '#0B1220'],
   },
   {
     id: 'packaging',
@@ -21,17 +31,8 @@ const SHOWCASE_TABS = [
     client: 'Aether Pure',
     metric: '2.8x Retail Lift',
     subtitle: 'Frosted Vessels & Structural Die-Lines',
-    image: '/images/work-packaging.jpg',
+    image: assetUrl('images/work-packaging.jpg'),
     palette: ['#0B1F3B', '#3898EC', '#CBE6FF'],
-  },
-  {
-    id: 'editorial',
-    label: 'Editorial',
-    client: 'Nordic Form',
-    metric: '42k+ Visitors',
-    subtitle: 'Swiss-Grid Exhibition Posters & Print',
-    image: '/images/work-editorial.jpg',
-    palette: ['#111827', '#1D4ED8', '#60A5FA'],
   },
 ];
 
@@ -44,7 +45,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
       {/* Sky-blue atmospheric backdrop fading smoothly into crisp white (matches reference) */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <img
-          src="/images/hero-sky.jpg"
+          src={assetUrl('images/hero-sky.jpg')}
           alt=""
           className="w-full h-full object-cover object-top scale-105"
         />
@@ -62,7 +63,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
         <div className="text-center max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/25 backdrop-blur-md border border-white/40 text-white text-xs font-medium tracking-wide shadow-sm mb-5">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Crafting Iconic Visual Identities</span>
+            <span>Logo Creation, Website Design &amp; Visual Branding</span>
           </div>
 
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl md:text-[54px] leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(12,62,130,0.28)]">
@@ -72,8 +73,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
           </h1>
 
           <p className="mt-4 text-sm sm:text-base text-white/95 max-w-lg mx-auto leading-relaxed font-normal drop-shadow-[0_1px_10px_rgba(12,62,130,0.22)]">
-            Brand identity, packaging systems, and digital visuals designed with clarity and
-            character for ambitious companies worldwide.
+            Custom logo creation, modern website designing, and visual brand identities crafted with
+            clarity and character for ambitious businesses.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

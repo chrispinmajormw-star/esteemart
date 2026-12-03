@@ -156,7 +156,7 @@ interface InquiryModalProps {
 export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage, onClose }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [selectedPkg, setSelectedPkg] = useState(presetPackage || 'Identity Pro');
+  const [selectedPkg, setSelectedPkg] = useState(presetPackage || 'Website & Brand Pro');
   const [brief, setBrief] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -265,10 +265,21 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
                   onChange={(e) => setSelectedPkg(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                 >
-                  <option value="Brand Starter">Brand Starter ($490)</option>
-                  <option value="Identity Pro">Identity Pro ($1,290)</option>
-                  <option value="Studio Partner">Studio Partner ($2,490+)</option>
-                  <option value="Custom Brand & Web">Custom Brand &amp; Web</option>
+                  <option value="Logo & Starter Kit">Logo &amp; Starter Kit (MWK 150,000)</option>
+                  <option value="Website & Brand Pro">Website &amp; Brand Pro (MWK 450,000)</option>
+                  <option value="Full Studio Partner">Full Studio Partner (MWK 850,000+)</option>
+                  <option value="Custom Logo Creation">Custom Logo Creation</option>
+                  <option value="Custom Website Design">Custom Website Design</option>
+                  {presetPackage &&
+                    ![
+                      'Logo & Starter Kit',
+                      'Website & Brand Pro',
+                      'Full Studio Partner',
+                      'Custom Logo Creation',
+                      'Custom Website Design',
+                    ].includes(presetPackage) && (
+                      <option value={presetPackage}>{presetPackage}</option>
+                    )}
                 </select>
               </div>
 

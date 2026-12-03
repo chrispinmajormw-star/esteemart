@@ -16,8 +16,8 @@ export const ProcessSection: React.FC = () => {
             Our Creative Craft
           </h2>
           <p className="mt-3 text-sm sm:text-[15px] text-slate-500 leading-relaxed">
-            Streamline your visual identity, packaging, and digital launch with a focused three-step
-            design workflow built for speed and clarity.
+            Streamline your logo creation, website designing, and brand launch with a focused
+            three-step creative workflow built for speed and clarity.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export const ProcessSection: React.FC = () => {
                 <p className="text-xs font-semibold text-[#1E88E5]">Print &amp; Digital Ready</p>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {['SVG', 'AI', 'PDF', 'Figma'].map((fmt) => (
+                {['SVG', 'AI', 'Web', 'Figma'].map((fmt) => (
                   <span
                     key={fmt}
                     className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold"

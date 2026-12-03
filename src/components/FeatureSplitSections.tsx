@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { assetUrl } from '../utils/assets';
 
 interface FeatureSplitSectionsProps {
   onOpenInquiry: (presetPackage?: string) => void;
@@ -79,7 +80,7 @@ export const FeatureSplitSections: React.FC<FeatureSplitSectionsProps> = ({ onOp
           <div className="lg:col-span-7 relative">
             <div className="relative rounded-3xl overflow-hidden aspect-[4/3] shadow-card border border-slate-100">
               <img
-                src="/images/studio-collab.jpg"
+                src={assetUrl('images/studio-collab.jpg')}
                 alt="Esteemart Graphics creative team reviewing color swatches and print layouts"
                 className="w-full h-full object-cover"
               />
@@ -147,7 +148,7 @@ export const FeatureSplitSections: React.FC<FeatureSplitSectionsProps> = ({ onOp
           <div className="lg:col-span-6 relative order-2 lg:order-1">
             <div className="relative rounded-3xl overflow-hidden aspect-[4/4] sm:aspect-[4/3.6] shadow-card border border-slate-100 bg-sky-50">
               <img
-                src="/images/studio-director.jpg"
+                src={assetUrl('images/studio-director.jpg')}
                 alt="Creative Director at Esteemart Graphics reviewing brand assets on tablet"
                 className="w-full h-full object-cover object-top"
               />
@@ -202,15 +203,15 @@ export const FeatureSplitSections: React.FC<FeatureSplitSectionsProps> = ({ onOp
                 <div className="space-y-1.5 text-[11px]">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#5B4DF7]" />
-                    <span className="text-slate-600 font-medium">Brand Identity (62%)</span>
+                    <span className="text-slate-600 font-medium">Logo &amp; Brand (50%)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#38BDF8]" />
-                    <span className="text-slate-600 font-medium">Packaging &amp; Print (24%)</span>
+                    <span className="text-slate-600 font-medium">Website Design (35%)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#CBE6FF]" />
-                    <span className="text-slate-600 font-medium">Digital UI Kit (14%)</span>
+                    <span className="text-slate-600 font-medium">Packaging &amp; Print (15%)</span>
                   </div>
                 </div>
               </div>
@@ -225,15 +226,15 @@ export const FeatureSplitSections: React.FC<FeatureSplitSectionsProps> = ({ onOp
               Smart Design Systems Built for Growth
             </h2>
             <p className="mt-3 text-sm sm:text-[15px] text-slate-500 leading-relaxed">
-              Every asset we craft at Esteemart Graphics is engineered to stay sharp across billboards,
-              product packaging, pitch decks, and responsive web interfaces.
+              Every logo, website, and visual system we craft at Esteemart Graphics is engineered to
+              look crisp across mobile screens, corporate websites, packaging, and print media.
             </p>
 
             <ul className="mt-6 space-y-3.5">
               {[
-                'Complete vector master files & print-ready CMYK exports',
-                'Cohesive typography, color tokens & grid guidelines',
-                'High-resolution 3D mockups & social launch templates',
+                'Custom logo creation with full vector master files (AI, SVG, PDF)',
+                'Responsive website designing built for speed, clarity & conversions',
+                'Print-ready packaging, social kits & cohesive brand guidelines',
               ].map((benefit) => (
                 <li key={benefit} className="flex items-start gap-3 text-sm text-slate-700">
                   <CheckCircle2 className="w-5 h-5 text-[#1E88E5] shrink-0 mt-0.5" />
@@ -244,7 +245,7 @@ export const FeatureSplitSections: React.FC<FeatureSplitSectionsProps> = ({ onOp
 
             <button
               type="button"
-              onClick={() => onOpenInquiry('Identity Pro')}
+              onClick={() => onOpenInquiry('Website & Brand Pro')}
               className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#1E88E5] transition-colors cursor-pointer"
             >
               Book a Creative Call

@@ -32,8 +32,8 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
               Recent Work &amp; Brand Transformations
             </h2>
             <p className="mt-2 text-sm sm:text-[15px] text-slate-500 max-w-xl">
-              Explore identities, packaging systems, and editorial design crafted by Esteemart
-              Graphics. Click any project to inspect deliverables and palettes.
+              Explore logo creation, website designing, packaging, and editorial work crafted by
+              Esteemart Graphics. Click any project to inspect deliverables and palettes.
             </p>
           </div>
 

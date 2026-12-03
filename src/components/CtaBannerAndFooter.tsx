@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Mail, MapPin, Sparkles } from 'lucide-react';
+import { assetUrl } from '../utils/assets';
 
 interface CtaBannerAndFooterProps {
   onOpenInquiry: (presetPackage?: string) => void;
@@ -11,7 +12,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
       {/* Vibrant Sky-Blue Bottom Banner matching reference */}
       <section className="relative overflow-hidden bg-[#1E88E5]">
         <img
-          src="/images/hero-sky.jpg"
+          src={assetUrl('images/hero-sky.jpg')}
           alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-screen pointer-events-none"
         />
@@ -36,7 +37,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                 with Esteemart Graphics?
               </h2>
               <p className="mt-3 text-sm sm:text-[15px] text-white/90 max-w-md leading-relaxed">
-                From flagship brand identities to tactile packaging and digital experiences—let&apos;s
+                From bespoke logo creation and modern website designing to tactile packaging—let&apos;s
                 craft something unmistakable together.
               </p>
 
@@ -73,7 +74,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   </div>
                   <div className="mt-3 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
                     <img
-                      src="/images/work-branding.jpg"
+                      src={assetUrl('images/work-branding.jpg')}
                       alt="Esteemart Brand Kit Preview"
                       className="w-full h-full object-cover"
                     />
@@ -102,8 +103,8 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
               </span>
             </div>
             <p className="mt-2 text-xs text-slate-400 max-w-xs leading-relaxed">
-              Independent visual identity, packaging, and digital design studio crafting luminous
-              brands.
+              Independent logo creation, website designing, and visual brand studio crafting
+              luminous identities.
             </p>
           </div>
 
@@ -135,7 +136,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
             </a>
             <span className="inline-flex items-center gap-1.5 text-slate-500">
               <MapPin className="w-3.5 h-3.5" />
-              Remote Studio &bull; Serving Global Brands
+              Malawi &bull; Serving Global Brands
             </span>
           </div>
         </div>
