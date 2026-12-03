@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
-import { PRICING_TIERS } from '../data/portfolioData';
+import { useSiteContent } from '../lib/SiteContentContext';
 
 interface PricingSectionProps {
   onOpenInquiry: (presetPackage?: string) => void;
 }
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry }) => {
+  const { content } = useSiteContent();
+  const tiers = content.tiers;
+  const hasRetainer = tiers.some((t) => t.retainerPrice);
   const [retainer, setRetainer] = useState(false);
+  if (tiers.length === 0) return null;
 
   return (
     <section id="pricing" className="py-16 sm:py-24 bg-[#F8FBFF] border-t border-sky-100/70">
@@ -23,6 +27,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
             </h2>
           </div>
 
+          {hasRetainer && (
           <div className="flex items-center gap-3 self-start sm:self-auto shrink-0 whitespace-nowrap">
             <span
               className={`text-xs font-semibold whitespace-nowrap ${
@@ -55,12 +60,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
               20% OFF
             </span>
           </div>
+          )}
         </div>
 
         {/* 3 Pricing Cards matching reference */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PRICING_TIERS.map((tier) => {
-            const price = retainer ? tier.retainerPrice : tier.projectPrice;
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {tiers.map((tier) => {
+            const price = (retainer && tier.retainerPrice) || tier.projectPrice;
             return (
               <div
                 key={tier.id}
@@ -86,7 +92,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
                       {price}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
-                      {retainer ? '/ month' : '/ project'}
+                      {retainer && tier.retainerPrice ? '/ month' : '/ project'}
                     </span>
                   </div>
 

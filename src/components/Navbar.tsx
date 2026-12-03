@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { useSiteContent } from '../lib/SiteContentContext';
 
 interface NavbarProps {
   onOpenInquiry: (presetPackage?: string) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
+  const { content } = useSiteContent();
+  const brandWord = content.settings.brandName.split(' ')[0] || 'Esteemart';
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -19,6 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
     { label: 'Work', href: '#work' },
     { label: 'Process', href: '#process' },
     { label: 'Services', href: '#services' },
+    ...(content.posts.length ? [{ label: 'Updates', href: '#updates' }] : []),
     { label: 'Pricing', href: '#pricing' },
     { label: 'FAQ', href: '#faq' },
   ];
@@ -54,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
               scrolled ? 'text-[#0B1220]' : 'text-white'
             }`}
           >
-            Esteemart<span className={scrolled ? 'text-[#1E88E5]' : 'text-sky-100'}>.</span>
+            {brandWord}<span className={scrolled ? 'text-[#1E88E5]' : 'text-sky-100'}>.</span>
           </span>
         </a>
 

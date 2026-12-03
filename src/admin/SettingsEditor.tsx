@@ -1,0 +1,193 @@
+import React, { useEffect, useState } from 'react';
+import { Loader2, Plus, Save, X } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { DEFAULT_SETTINGS, mergeSettings, SiteSettings } from '../lib/content';
+import { btnGhost, btnPrimary, Field, ImageInput, inputCls, LinesInput, Notice } from './ui';
+
+type TextKey = {
+  [K in keyof SiteSettings]: SiteSettings[K] extends string ? K : never;
+}[keyof SiteSettings];
+
+const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+    <h3 className="font-display font-bold text-base mb-4">{title}</h3>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
+  </div>
+);
+
+export const SettingsEditor: React.FC = () => {
+  const [s, setS] = useState<SiteSettings>(DEFAULT_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      if (!supabase) return;
+      const { data, error } = await supabase.from('site_settings').select('data').eq('id', 1).maybeSingle();
+      if (error) setMsg({ kind: 'error', text: error.message });
+      setS(mergeSettings(data?.data));
+      setLoading(false);
+    })();
+  }, []);
+
+  const set = <K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) =>
+    setS((prev) => ({ ...prev, [key]: value }));
+
+  const text = (key: TextKey, label: string, hint?: string, wide = false) => (
+    <div className={wide ? 'md:col-span-2' : ''}>
+      <Field label={label} hint={hint}>
+        <input className={inputCls} value={s[key]} onChange={(e) => set(key, e.target.value)} />
+      </Field>
+    </div>
+  );
+
+  const area = (key: TextKey, label: string, hint?: string) => (
+    <div className="md:col-span-2">
+      <Field label={label} hint={hint}>
+        <textarea className={inputCls} rows={3} value={s[key]} onChange={(e) => set(key, e.target.value)} />
+      </Field>
+    </div>
+  );
+
+  const image = (key: TextKey, label: string) => (
+    <div className="md:col-span-2">
+      <Field label={label}>
+        <ImageInput value={s[key]} onChange={(url) => set(key, url)} folder="site" />
+      </Field>
+    </div>
+  );
+
+  const save = async () => {
+    if (!supabase) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from('site_settings')
+      .upsert({ id: 1, data: s, updated_at: new Date().toISOString() });
+    setSaving(false);
+    if (error) setMsg({ kind: 'error', text: error.message });
+    else {
+      setMsg({ kind: 'ok', text: 'Settings saved. Refresh the website to see the changes.' });
+      setTimeout(() => setMsg(null), 4000);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="text-sm text-slate-400 flex items-center gap-2">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading settings…
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 sticky top-0 z-10 bg-slate-50 py-2">
+        <div>
+          <h2 className="font-display font-extrabold text-2xl">Site Settings</h2>
+          <p className="text-sm text-slate-500 mt-1">Text, pictures and contact details shown across the website.</p>
+        </div>
+        <button type="button" className={btnPrimary} onClick={save} disabled={saving}>
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          Save settings
+        </button>
+      </div>
+
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+
+      <Section title="Contact & social media">
+        {text('brandName', 'Business name')}
+        {text('location', 'Location', 'e.g. Blantyre, Malawi')}
+        {text('email', 'Email address')}
+        {text('phone', 'Phone number', 'e.g. +265 99 123 4567')}
+        {text('whatsapp', 'WhatsApp number', 'With country code, e.g. +265991234567. Adds “Chat on WhatsApp” buttons.')}
+        {text('facebookUrl', 'Facebook Page link', 'Copy the address from your browser when your Page is open.')}
+        {text('instagramUrl', 'Instagram link (optional)')}
+      </Section>
+
+      <Section title="Top banner (hero)">
+        {text('heroEyebrow', 'Small label above the title', undefined, true)}
+        {text('heroTitleLine1', 'Title — line 1')}
+        {text('heroTitleLine2', 'Title — line 2')}
+        {area('heroSubtitle', 'Subtitle')}
+        {image('heroImage', 'Background picture')}
+        {text('reviewsCount', 'Happy clients number', 'e.g. 120+. Leave empty to hide the star badge.')}
+        {text('reviewsLabel', 'Label next to that number', 'e.g. Happy Clients')}
+      </Section>
+
+      <Section title="Numbers / achievements">
+        <div className="md:col-span-2 space-y-2">
+          <p className="text-[11px] text-slate-400">Up to 3, e.g. “5+ / Years Experience”. Leave empty to hide.</p>
+          {s.stats.map((st, i) => (
+            <div key={i} className="flex gap-2">
+              <input
+                className={inputCls + ' max-w-[120px]'}
+                placeholder="200+"
+                value={st.value}
+                onChange={(e) => set('stats', s.stats.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
+              />
+              <input
+                className={inputCls}
+                placeholder="Projects Completed"
+                value={st.label}
+                onChange={(e) => set('stats', s.stats.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+              />
+              <button type="button" className={btnGhost} onClick={() => set('stats', s.stats.filter((_, j) => j !== i))}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+          {s.stats.length < 3 && (
+            <button type="button" className={btnGhost} onClick={() => set('stats', [...s.stats, { value: '', label: '' }])}>
+              <Plus className="w-4 h-4" /> Add number
+            </button>
+          )}
+        </div>
+      </Section>
+
+      <Section title="Clients (“Trusted by” strip)">
+        <div className="md:col-span-2">
+          <Field label="Client / business names" hint="One per line. Leave empty to hide this strip.">
+            <LinesInput value={s.clients} onChange={(v) => set('clients', v)} rows={4} />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="About section">
+        {text('aboutBadge', 'Small label')}
+        {text('aboutTitle', 'Heading')}
+        {area('aboutText', 'About text')}
+        {image('aboutImage', 'About picture')}
+      </Section>
+
+      <Section title="Owner / Creative director">
+        {text('ownerName', 'Name', 'Leave empty to hide the name card.')}
+        {text('ownerRole', 'Role / title')}
+        {image('ownerImage', 'Photo')}
+      </Section>
+
+      <Section title="Services">
+        {text('servicesTitle', 'Heading', undefined, true)}
+        {area('servicesText', 'Intro text')}
+        <div className="md:col-span-2">
+          <Field label="Services list" hint="One per line.">
+            <LinesInput value={s.services} onChange={(v) => set('services', v)} rows={5} />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Bottom banner & footer">
+        {text('ctaTitle', 'Banner heading', undefined, true)}
+        {area('ctaText', 'Banner text')}
+        {area('footerTagline', 'Footer description')}
+      </Section>
+
+      <div className="flex justify-end">
+        <button type="button" className={btnPrimary} onClick={save} disabled={saving}>
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          Save settings
+        </button>
+      </div>
+    </div>
+  );
+};

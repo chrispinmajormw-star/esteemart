@@ -1,23 +1,24 @@
 import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import {
-  PORTFOLIO_CATEGORIES,
-  PORTFOLIO_PROJECTS,
-  PortfolioProject,
-  ProjectCategory,
-} from '../data/portfolioData';
+import { ArrowUpRight, ImageIcon, Sparkles } from 'lucide-react';
+import { Project } from '../lib/content';
+import { useSiteContent } from '../lib/SiteContentContext';
 
 interface PortfolioSectionProps {
-  onSelectProject: (project: PortfolioProject) => void;
+  onSelectProject: (project: Project) => void;
 }
 
 export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProject }) => {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All Work');
+  const { content } = useSiteContent();
+  const projects = content.projects;
+  const [activeCategory, setActiveCategory] = useState<string>('All Work');
+
+  // Only show filter buttons for categories that actually have projects
+  const categories = ['All Work', ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))];
 
   const filtered =
     activeCategory === 'All Work'
-      ? PORTFOLIO_PROJECTS
-      : PORTFOLIO_PROJECTS.filter((project) => project.category === activeCategory);
+      ? projects
+      : projects.filter((project) => project.category === activeCategory);
 
   return (
     <section id="work" className="py-16 sm:py-24 bg-[#F8FBFF] border-y border-sky-100/70">
@@ -32,13 +33,14 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
               Recent Work &amp; Brand Transformations
             </h2>
             <p className="mt-2 text-sm sm:text-[15px] text-slate-500 max-w-xl">
-              Explore logo creation, website designing, packaging, and editorial work crafted by
-              Esteemart Graphics. Click any project to inspect deliverables and palettes.
+              Explore logo creation, website designing, packaging, and print work crafted by{' '}
+              {content.settings.brandName}. Click any project to see more.
             </p>
           </div>
 
+          {categories.length > 2 && (
           <div className="flex flex-wrap gap-2">
-            {PORTFOLIO_CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const active = activeCategory === category;
               return (
                 <button
@@ -56,7 +58,16 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
               );
             })}
           </div>
+          )}
         </div>
+
+        {projects.length === 0 && (
+          <div className="mt-10 rounded-3xl border-2 border-dashed border-sky-200 bg-white p-12 text-center">
+            <Sparkles className="w-8 h-8 text-[#1E88E5] mx-auto" />
+            <p className="mt-3 font-display font-bold text-lg text-[#0B1220]">New portfolio pieces coming soon</p>
+            <p className="mt-1 text-sm text-slate-500">We&apos;re uploading our latest work. Check back shortly.</p>
+          </div>
+        )}
 
         {/* Portfolio Grid */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-7">
@@ -67,26 +78,35 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
               className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-float hover:border-sky-200 transition-all duration-300 cursor-pointer flex flex-col"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                />
+                {project.image ? (
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                ) : (
+                  <span className="w-full h-full flex items-center justify-center text-slate-300">
+                    <ImageIcon className="w-12 h-12" />
+                  </span>
+                )}
                 <div className="absolute top-4 left-4 flex items-center gap-2">
                   <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[11px] font-semibold text-[#0B1220] shadow-xs">
                     {project.category}
                   </span>
                 </div>
-                <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#0B1220]/85 backdrop-blur text-[11px] font-bold text-white">
-                  {project.metricValue} {project.metricLabel}
-                </div>
+                {project.metricValue && (
+                  <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#0B1220]/85 backdrop-blur text-[11px] font-bold text-white">
+                    {project.metricValue} {project.metricLabel}
+                  </div>
+                )}
               </div>
 
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#1E88E5]">
-                      {project.client} &bull; {project.year}
+                      {[project.client, project.year].filter(Boolean).join(' • ')}
                     </span>
                     <div className="flex items-center -space-x-1">
                       {project.palette.map((hex) => (
@@ -117,7 +137,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectProj
                     ))}
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0B1220] group-hover:text-[#1E88E5] transition-colors">
-                    Case Study
+                    View Project
                     <ArrowUpRight className="w-4 h-4" />
                   </span>
                 </div>

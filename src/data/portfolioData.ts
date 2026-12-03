@@ -1,97 +1,5 @@
-import { assetUrl } from '../utils/assets';
-
-export type ProjectCategory =
-  | 'All Work'
-  | 'Logo Creation'
-  | 'Website Design'
-  | 'Packaging'
-  | 'Brand & Print';
-
-export interface PortfolioProject {
-  id: string;
-  title: string;
-  client: string;
-  category: Exclude<ProjectCategory, 'All Work'>;
-  year: string;
-  tagline: string;
-  description: string;
-  deliverables: string[];
-  palette: string[];
-  metricLabel: string;
-  metricValue: string;
-  image: string;
-}
-
-export const PORTFOLIO_CATEGORIES: ProjectCategory[] = [
-  'All Work',
-  'Logo Creation',
-  'Website Design',
-  'Packaging',
-  'Brand & Print',
-];
-
-export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
-  {
-    id: 'solaris-atelier',
-    title: 'Solaris Atelier Logo & Identity',
-    client: 'Solaris Studio',
-    category: 'Logo Creation',
-    year: '2026',
-    tagline: 'Bespoke geometric monogram, embossed stationery & brand book.',
-    description:
-      'A signature logo creation and identity transformation for Solaris Atelier, uniting crisp architectural geometry with cobalt-blue stationery, foil-stamped packaging, and a 48-page brand book.',
-    deliverables: ['Primary & Icon Logos', 'Stationery Suite', '48-Page Brand Guidelines', 'Social Launch Kit'],
-    palette: ['#0E2A5C', '#247BE5', '#93C5FD', '#F8FAFC'],
-    metricLabel: 'Brand Recall Lift',
-    metricValue: '+64%',
-    image: assetUrl('images/work-branding.jpg'),
-  },
-  {
-    id: 'lumina-web-design',
-    title: 'Lumina Fintech Website Design',
-    client: 'Lumina Technologies',
-    category: 'Website Design',
-    year: '2026',
-    tagline: 'Responsive marketing website, interactive UI system & custom icons.',
-    description:
-      'End-to-end website designing and visual direction for a modern digital platform—pairing luminous sky-blue gradients and crisp modular cards with a bespoke vector icon library and mobile-first UX.',
-    deliverables: ['Responsive Web Design', 'Landing Page & UI Kit', 'Custom Iconography', 'Interactive Prototypes'],
-    palette: ['#1E88E5', '#60A5FA', '#EBF5FF', '#0B1220'],
-    metricLabel: 'Signup Conversion',
-    metricValue: '+48%',
-    image: assetUrl('images/studio-collab.jpg'),
-  },
-  {
-    id: 'aether-botanicals',
-    title: 'Aether Pure Botanical Packaging',
-    client: 'Aether Skincare',
-    category: 'Packaging',
-    year: '2026',
-    tagline: 'Minimalist frosted vessels, product logo & typographic labels.',
-    description:
-      'Clean coastal minimalism crafted for retail shelves and unboxing moments. We engineered custom die-lines, frosted glass finishes, and calm cerulean-navy typography.',
-    deliverables: ['Structural Packaging', 'Print-Ready Die-Lines', '3D Mockup System', 'Retail Display'],
-    palette: ['#0B1F3B', '#3898EC', '#CBE6FF', '#FFFFFF'],
-    metricLabel: 'Shelf Conversion',
-    metricValue: '2.8x',
-    image: assetUrl('images/work-packaging.jpg'),
-  },
-  {
-    id: 'nordic-form-exhibition',
-    title: 'Nordic Form Editorial & Print',
-    client: 'Kunsthaus Civic Forum',
-    category: 'Brand & Print',
-    year: '2025',
-    tagline: 'Swiss-grid exhibition posters, wayfinding & collector catalog.',
-    description:
-      'High-contrast editorial design system built around modular typography, vivid cobalt ink tones, and crisp rhythm across 16 city-wide posters and a 120-page hardcover exhibition monograph.',
-    deliverables: ['Poster Series (16x)', 'Hardcover Monograph', 'Wayfinding Signage', 'Event Passes'],
-    palette: ['#111827', '#1D4ED8', '#60A5FA', '#F1F5F9'],
-    metricLabel: 'Exhibition Attendance',
-    metricValue: '42k+',
-    image: assetUrl('images/work-editorial.jpg'),
-  },
-];
+// Portfolio projects now come from the dashboard (Supabase table: projects).
+// Pricing & FAQs below are only used as a fallback if Supabase is not reachable.
 
 export interface PricingTier {
   id: string;
@@ -144,7 +52,7 @@ export const PRICING_TIERS: PricingTier[] = [
     features: [
       'Bespoke website design & full brand system',
       'Product packaging, flyers & campaign visuals',
-      'Direct senior creative director access',
+      'Direct creative director access',
       'Ongoing monthly design & website updates',
     ],
   },

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { FAQ_ITEMS } from '../data/portfolioData';
+import { useSiteContent } from '../lib/SiteContentContext';
 
 export const FaqSection: React.FC = () => {
+  const { content } = useSiteContent();
+  const { faqs, settings } = content;
   const [openIndex, setOpenIndex] = useState<number>(0);
+  if (faqs.length === 0) return null;
 
   return (
     <section id="faq" className="py-16 sm:py-24 bg-white">
@@ -16,16 +19,16 @@ export const FaqSection: React.FC = () => {
             Frequently asked questions
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Everything you need to know about partnering with Esteemart Graphics.
+            Everything you need to know about working with {settings.brandName}.
           </p>
         </div>
 
         <div className="mt-10 space-y-3.5">
-          {FAQ_ITEMS.map((item, idx) => {
+          {faqs.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
-                key={item.question}
+                key={item.id}
                 className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                   isOpen
                     ? 'bg-gradient-to-r from-[#87C5FA] to-[#B7DDFC] border-[#78BDF8] shadow-card'
@@ -56,7 +59,7 @@ export const FaqSection: React.FC = () => {
 
                 {isOpen && (
                   <div className="px-6 pb-5 pt-0 text-xs sm:text-sm text-[#0B1F3B]/90 leading-relaxed">
-                    {item.answer}
+                    <span className="whitespace-pre-line">{item.answer}</span>
                   </div>
                 )}
               </div>

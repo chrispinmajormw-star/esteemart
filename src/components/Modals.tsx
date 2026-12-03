@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, Copy, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { PortfolioProject } from '../data/portfolioData';
+import { X, Check, Copy, ArrowRight, CheckCircle2, ImageIcon, MessageCircle } from 'lucide-react';
+import { Project, whatsappLink } from '../lib/content';
+import { supabase } from '../lib/supabase';
+import { useSiteContent } from '../lib/SiteContentContext';
 
 interface ProjectModalProps {
-  project: PortfolioProject | null;
+  project: Project | null;
   onClose: () => void;
   onRequestSimilar: (projectTitle: string) => void;
 }
@@ -14,6 +16,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   onRequestSimilar,
 }) => {
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const [activeImage, setActiveImage] = useState<string>('');
+
+  useEffect(() => {
+    setActiveImage(project?.image || '');
+  }, [project]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -43,8 +50,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
         className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-device border border-sky-100"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative h-56 sm:h-64 bg-slate-100 overflow-hidden">
-          <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
+        <div className="relative h-64 sm:h-96 bg-slate-100 overflow-hidden">
+          {activeImage ? (
+            <img src={activeImage} alt={project.title} className="w-full h-full object-contain bg-slate-900" />
+          ) : (
+            <span className="w-full h-full flex items-center justify-center text-slate-300">
+              <ImageIcon className="w-12 h-12" />
+            </span>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -54,9 +67,27 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             <X className="w-5 h-5" />
           </button>
           <span className="absolute bottom-4 left-4 px-3.5 py-1 rounded-full bg-[#0B1220]/85 text-white text-xs font-semibold">
-            {project.category} &bull; {project.year}
+            {[project.category, project.year].filter(Boolean).join(' • ')}
           </span>
         </div>
+
+        {/* Thumbnail strip for extra images */}
+        {project.gallery.length > 0 && (
+          <div className="px-6 sm:px-8 pt-4 flex gap-2 overflow-x-auto">
+            {[project.image, ...project.gallery].filter(Boolean).map((img) => (
+              <button
+                key={img}
+                type="button"
+                onClick={() => setActiveImage(img)}
+                className={`shrink-0 w-20 h-16 rounded-xl overflow-hidden border-2 cursor-pointer ${
+                  activeImage === img ? 'border-[#1E88E5]' : 'border-transparent opacity-70 hover:opacity-100'
+                }`}
+              >
+                <img src={img} alt="" className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -68,17 +99,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 {project.title}
               </h3>
             </div>
-            <div className="px-4 py-2 rounded-2xl bg-[#EBF4FF] border border-[#CDE3FE] text-center shrink-0">
-              <p className="font-display font-extrabold text-lg text-[#1E88E5]">
-                {project.metricValue}
-              </p>
-              <p className="text-[10px] font-semibold text-slate-600">{project.metricLabel}</p>
-            </div>
+            {project.metricValue && (
+              <div className="px-4 py-2 rounded-2xl bg-[#EBF4FF] border border-[#CDE3FE] text-center shrink-0">
+                <p className="font-display font-extrabold text-lg text-[#1E88E5]">
+                  {project.metricValue}
+                </p>
+                <p className="text-[10px] font-semibold text-slate-600">{project.metricLabel}</p>
+              </div>
+            )}
           </div>
 
-          <p className="mt-4 text-sm text-slate-600 leading-relaxed">{project.description}</p>
+          <p className="mt-4 text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+            {project.description || project.tagline}
+          </p>
 
           {/* Color Palette Swatches */}
+          {project.palette.length > 0 && (
           <div className="mt-6">
             <p className="text-xs font-bold text-[#0B1220] uppercase tracking-wider mb-2.5">
               Color System (Click to Copy)
@@ -106,7 +142,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             </div>
           </div>
 
+          )}
+
           {/* Deliverables */}
+          {project.deliverables.length > 0 && (
           <div className="mt-6">
             <p className="text-xs font-bold text-[#0B1220] uppercase tracking-wider mb-2.5">
               Scope &amp; Deliverables
@@ -123,6 +162,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               ))}
             </div>
           </div>
+
+          )}
 
           <div className="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
             <button
@@ -154,11 +195,24 @@ interface InquiryModalProps {
 }
 
 export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage, onClose }) => {
+  const { content } = useSiteContent();
+  const { tiers, settings } = content;
+  const packageOptions = [
+    ...tiers.map((t) => ({ value: t.name, label: t.projectPrice ? `${t.name} (${t.projectPrice})` : t.name })),
+    { value: 'Custom Logo Creation', label: 'Custom Logo Creation' },
+    { value: 'Custom Website Design', label: 'Custom Website Design' },
+    { value: 'Flyers / Posters / Social Media', label: 'Flyers / Posters / Social Media' },
+    { value: 'Something else', label: 'Something else' },
+  ];
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [selectedPkg, setSelectedPkg] = useState(presetPackage || 'Website & Brand Pro');
+  const [phone, setPhone] = useState('');
+  const [selectedPkg, setSelectedPkg] = useState(presetPackage || packageOptions[0]?.value || '');
   const [brief, setBrief] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (presetPackage) setSelectedPkg(presetPackage);
@@ -170,10 +224,35 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    if (!supabase) {
+      // No database configured — fall back to WhatsApp / email
+      const text = `Hello, I'm ${name} (${email} ${phone}).\nPackage: ${selectedPkg}\n${brief}`;
+      const wa = whatsappLink(settings.whatsapp, text);
+      if (wa) window.open(wa, '_blank');
+      else if (settings.email)
+        window.location.href = `mailto:${settings.email}?subject=${encodeURIComponent('Project inquiry')}&body=${encodeURIComponent(text)}`;
+      setSubmitted(true);
+      return;
+    }
+    setSending(true);
+    const { error: err } = await supabase
+      .from('inquiries')
+      .insert({ name, email, phone, package: selectedPkg, brief });
+    setSending(false);
+    if (err) {
+      setError('Sorry, your message could not be sent. Please try WhatsApp or email instead.');
+      return;
+    }
     setSubmitted(true);
+    setName('');
+    setPhone('');
+    setBrief('');
   };
+
+  const waLink = whatsappLink(settings.whatsapp, `Hello ${settings.brandName}, I'd like to start a project.`);
 
   return (
     <div
@@ -205,9 +284,9 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
               Creative Brief Received
             </h3>
             <p className="mt-2 text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
-              Thanks, <span className="font-semibold text-[#0B1220]">{name || 'friend'}</span>!
-              Esteemart Graphics will review your <span className="font-semibold">{selectedPkg}</span>{' '}
-              brief and follow up at <span className="font-semibold">{email}</span> within 24 hours.
+              Thank you! {settings.brandName} will review your{' '}
+              <span className="font-semibold">{selectedPkg}</span> brief and follow up at{' '}
+              <span className="font-semibold">{email}</span> within 24 hours.
             </p>
             <button
               type="button"
@@ -237,21 +316,34 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Morgan"
+                  placeholder="Your full name"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Work Email
+                  Email
                 </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@company.com"
+                  placeholder="you@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Phone / WhatsApp <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+265 ..."
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                 />
               </div>
@@ -265,21 +357,14 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
                   onChange={(e) => setSelectedPkg(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                 >
-                  <option value="Logo & Starter Kit">Logo &amp; Starter Kit (MWK 150,000)</option>
-                  <option value="Website & Brand Pro">Website &amp; Brand Pro (MWK 450,000)</option>
-                  <option value="Full Studio Partner">Full Studio Partner (MWK 850,000+)</option>
-                  <option value="Custom Logo Creation">Custom Logo Creation</option>
-                  <option value="Custom Website Design">Custom Website Design</option>
-                  {presetPackage &&
-                    ![
-                      'Logo & Starter Kit',
-                      'Website & Brand Pro',
-                      'Full Studio Partner',
-                      'Custom Logo Creation',
-                      'Custom Website Design',
-                    ].includes(presetPackage) && (
-                      <option value={presetPackage}>{presetPackage}</option>
-                    )}
+                  {packageOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                  {presetPackage && !packageOptions.some((o) => o.value === presetPackage) && (
+                    <option value={presetPackage}>{presetPackage}</option>
+                  )}
                 </select>
               </div>
 
@@ -297,12 +382,27 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
                 />
               </div>
 
+              {error && <p className="text-xs text-red-600">{error}</p>}
+
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer"
+                disabled={sending}
+                className="w-full py-3 rounded-full bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer disabled:opacity-60"
               >
-                Send Creative Inquiry
+                {sending ? 'Sending…' : 'Send Inquiry'}
               </button>
+
+              {waLink && (
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-50"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Or chat with us on WhatsApp
+                </a>
+              )}
             </form>
           </>
         )}

@@ -1,18 +1,25 @@
 import React from 'react';
-import { ArrowRight, Mail, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Sparkles, Phone, MessageCircle, Facebook, Instagram } from 'lucide-react';
 import { assetUrl } from '../utils/assets';
+import { useSiteContent } from '../lib/SiteContentContext';
+import { whatsappLink } from '../lib/content';
 
 interface CtaBannerAndFooterProps {
   onOpenInquiry: (presetPackage?: string) => void;
 }
 
 export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry }) => {
+  const { content } = useSiteContent();
+  const { settings, projects } = content;
+  const previewImage = projects.find((p) => p.image)?.image || assetUrl('images/work-branding.jpg');
+  const wa = whatsappLink(settings.whatsapp, `Hello ${settings.brandName}, I'd like to start a project.`);
+
   return (
     <>
       {/* Vibrant Sky-Blue Bottom Banner matching reference */}
       <section className="relative overflow-hidden bg-[#1E88E5]">
         <img
-          src={assetUrl('images/hero-sky.jpg')}
+          src={settings.heroImage}
           alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-screen pointer-events-none"
         />
@@ -29,16 +36,13 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
             <div className="lg:col-span-7 pb-14 lg:pb-16 text-white">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur border border-white/30 text-[11px] font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Booking Q1 &amp; Q2 Brand Sprints</span>
+                <span>Now Booking New Projects</span>
               </span>
               <h2 className="mt-4 font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-tight">
-                Ready to elevate your brand
-                <br />
-                with Esteemart Graphics?
+                {settings.ctaTitle}
               </h2>
               <p className="mt-3 text-sm sm:text-[15px] text-white/90 max-w-md leading-relaxed">
-                From bespoke logo creation and modern website designing to tactile packaging—let&apos;s
-                craft something unmistakable together.
+                {settings.ctaText}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -50,12 +54,24 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   Start a Project
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <a
-                  href="#work"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-white/25 transition-all"
-                >
-                  Browse Case Studies
-                </a>
+                {wa ? (
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-white/25 transition-all"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Chat on WhatsApp
+                  </a>
+                ) : (
+                  <a
+                    href="#work"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-white/25 transition-all"
+                  >
+                    Browse Portfolio
+                  </a>
+                )}
               </div>
             </div>
 
@@ -65,8 +81,8 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                 <div className="bg-white rounded-t-[26px] p-4 pb-6">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                      <p className="text-xs font-bold text-[#0B1220]">Esteemart Portal</p>
-                      <p className="text-[10px] text-slate-400">Client Delivery Hub</p>
+                      <p className="text-xs font-bold text-[#0B1220]">{settings.brandName}</p>
+                      <p className="text-[10px] text-slate-400">Client Delivery</p>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#1E88E5] text-[10px] font-bold">
                       Active
@@ -74,8 +90,8 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   </div>
                   <div className="mt-3 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
                     <img
-                      src={assetUrl('images/work-branding.jpg')}
-                      alt="Esteemart Brand Kit Preview"
+                      src={previewImage}
+                      alt="Recent work preview"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -99,12 +115,11 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                 E
               </span>
               <span className="font-display font-bold text-lg tracking-tight">
-                Esteemart Graphics
+                {settings.brandName}
               </span>
             </div>
             <p className="mt-2 text-xs text-slate-400 max-w-xs leading-relaxed">
-              Independent logo creation, website designing, and visual brand studio crafting
-              luminous identities.
+              {settings.footerTagline}
             </p>
           </div>
 
@@ -127,23 +142,73 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           </div>
 
           <div className="flex flex-col gap-1.5 text-xs">
-            <a
-              href="mailto:hello@esteemartgraphics.com"
-              className="inline-flex items-center gap-1.5 text-slate-200 hover:text-sky-300 transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-[#38BDF8]" />
-              hello@esteemartgraphics.com
-            </a>
-            <span className="inline-flex items-center gap-1.5 text-slate-500">
-              <MapPin className="w-3.5 h-3.5" />
-              Malawi &bull; Serving Global Brands
-            </span>
+            {settings.email && (
+              <a
+                href={`mailto:${settings.email}`}
+                className="inline-flex items-center gap-1.5 text-slate-200 hover:text-sky-300 transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#38BDF8]" />
+                {settings.email}
+              </a>
+            )}
+            {settings.phone && (
+              <a
+                href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1.5 text-slate-200 hover:text-sky-300 transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#38BDF8]" />
+                {settings.phone}
+              </a>
+            )}
+            {wa && (
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-200 hover:text-sky-300 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-[#38BDF8]" />
+                WhatsApp
+              </a>
+            )}
+            {settings.location && (
+              <span className="inline-flex items-center gap-1.5 text-slate-500">
+                <MapPin className="w-3.5 h-3.5" />
+                {settings.location}
+              </span>
+            )}
+            {(settings.facebookUrl || settings.instagramUrl) && (
+              <div className="mt-1.5 flex items-center gap-2">
+                {settings.facebookUrl && (
+                  <a
+                    href={settings.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook"
+                    className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[#1877F2] text-white flex items-center justify-center transition-colors"
+                  >
+                    <Facebook className="w-4 h-4" />
+                  </a>
+                )}
+                {settings.instagramUrl && (
+                  <a
+                    href={settings.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="w-8 h-8 rounded-full bg-slate-800 hover:bg-pink-600 text-white flex items-center justify-center transition-colors"
+                  >
+                    <Instagram className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
         <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span>&copy; {new Date().getFullYear()} Esteemart Graphics. All rights reserved.</span>
-          <span>Designed with precision &amp; sky-bright craft.</span>
+          <span>&copy; {new Date().getFullYear()} {settings.brandName}. All rights reserved.</span>
+          <span>{settings.location}</span>
         </div>
       </footer>
     </>

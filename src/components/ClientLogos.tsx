@@ -1,36 +1,35 @@
 import React from 'react';
+import { useSiteContent } from '../lib/SiteContentContext';
 
-const PARTNER_LOGOS = [
-  { name: 'Solaris', color: '#1E88E5', shape: 'circle' },
-  { name: 'Aether', color: '#059669', shape: 'diamond' },
-  { name: 'NordicForm', color: '#7C3AED', shape: 'ring' },
-  { name: 'Lumina', color: '#2563EB', shape: 'spark' },
-  { name: 'Kinetix', color: '#0D9488', shape: 'grid' },
-  { name: 'VerveCo', color: '#0284C7', shape: 'wave' },
-];
+const COLORS = ['#1E88E5', '#059669', '#7C3AED', '#2563EB', '#0D9488', '#0284C7'];
 
+/** "Trusted by" strip — lists the client names you add in Dashboard → Site Settings. Hidden when empty. */
 export const ClientLogos: React.FC = () => {
+  const { content } = useSiteContent();
+  const clients = content.settings.clients.filter((c) => c.trim());
+  if (clients.length === 0) return null;
+
   return (
     <section className="py-10 bg-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-8 text-center">
         <p className="text-xs font-semibold text-slate-500 tracking-wide">
-          Trusted by Ambitious Brands &amp; Creative Partners
+          Trusted by Businesses &amp; Creative Partners
         </p>
 
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 items-center justify-items-center">
-          {PARTNER_LOGOS.map((partner) => (
+        <div className="mt-6 flex flex-wrap gap-x-10 gap-y-5 items-center justify-center">
+          {clients.map((name, i) => (
             <div
-              key={partner.name}
+              key={name}
               className="flex items-center gap-2 text-slate-700 opacity-85 hover:opacity-100 transition-opacity"
             >
               <span
                 className="w-6 h-6 rounded-lg flex items-center justify-center text-white font-display font-bold text-xs shadow-xs"
-                style={{ backgroundColor: partner.color }}
+                style={{ backgroundColor: COLORS[i % COLORS.length] }}
               >
-                {partner.name[0]}
+                {name.trim()[0]?.toUpperCase()}
               </span>
               <span className="font-display font-bold text-base tracking-tight text-[#0B1220]">
-                {partner.name}
+                {name}
               </span>
             </div>
           ))}
