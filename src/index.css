@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #0b1220;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Signature reference palette & shadows */
+.shadow-float {
+  box-shadow: 0 20px 50px -12px rgba(15, 42, 78, 0.14), 0 4px 16px -2px rgba(15, 42, 78, 0.06);
+}
+
+.shadow-card {
+  box-shadow: 0 12px 32px -10px rgba(15, 42, 78, 0.09), 0 1px 3px rgba(15, 42, 78, 0.04);
+}
+
+.shadow-device {
+  box-shadow: 0 32px 72px -16px rgba(11, 35, 71, 0.28), 0 8px 24px -6px rgba(11, 35, 71, 0.14);
+}
+
+/* Folder card top tab notch matching the reference "Your Finances Success, Our Mission" section */
+.folder-card {
+  position: relative;
+  border-radius: 0 24px 24px 24px;
+}
+
+.folder-card::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 0;
+  width: 46%;
+  height: 16px;
+  background: inherit;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 18px;
+}
+
+/* Subtle floating motion for hero cards */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 6.5s ease-in-out 1.2s infinite;
+}
