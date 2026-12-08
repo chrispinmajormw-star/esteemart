@@ -117,7 +117,7 @@ export const PROJECT_CATEGORIES = [
 // Defaults — used until you change them in the dashboard
 // ---------------------------------------------------------------------
 export const DEFAULT_SETTINGS: SiteSettings = {
-  brandName: 'Esteemart Consultancy',
+  brandName: 'Esteemart',
   heroEyebrow: 'Tech, GIS, Design & AI Consultancy',
   heroTitleLine1: 'Digital Systems, GIS',
   heroTitleLine2: '& Creative Consultancy',
@@ -245,6 +245,7 @@ export const mergeSettings = (data: any): SiteSettings => {
       // empty image fields fall back to the default picture
       if (v === undefined || v === null) continue;
       if (typeof v === 'string' && v === '' && key.toLowerCase().includes('image')) continue;
+      if (key === 'brandName' && (v === 'Esteemart Graphics' || v === 'Esteemart Consultancy')) continue;
       (merged as any)[key] = v;
     }
   }

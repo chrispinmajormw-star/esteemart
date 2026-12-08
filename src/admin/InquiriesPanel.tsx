@@ -66,7 +66,7 @@ export const InquiriesPanel: React.FC<{ onCount?: (n: number) => void }> = ({ on
       )}
       <div className="space-y-3">
         {rows.map((r) => {
-          const wa = whatsappLink(r.phone, `Hello ${r.name}, thank you for contacting Esteemart Graphics about "${r.package}".`);
+          const wa = whatsappLink(r.phone, `Hello ${r.name}, thank you for contacting Esteemart about "${r.package}".`);
           return (
             <div
               key={r.id}

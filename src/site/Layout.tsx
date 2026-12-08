@@ -11,7 +11,7 @@ export const useInquiry = () => useContext(InquiryContext);
 
 interface LayoutProps {
   page: PageKey;
-  /** Browser-tab title, e.g. "Portfolio" → "Portfolio | Esteemart Graphics" */
+  /** Browser-tab title, e.g. "Portfolio" → "Portfolio | Esteemart" */
   title?: string;
   /** Hide the big blue "Ready to elevate your brand" banner (e.g. on the Contact page) */
   hideCta?: boolean;
@@ -39,7 +39,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-full border-4 border-sky-100 border-t-[#1E88E5] animate-spin" />
-          <span className="text-xs font-semibold text-slate-400 tracking-wide">Esteemart Graphics</span>
+          <span className="text-xs font-semibold text-slate-400 tracking-wide">Esteemart</span>
         </div>
       </div>
     );

@@ -65,7 +65,7 @@ export interface FaqItem {
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'What services does Esteemart Consultancy offer?',
+    question: 'What services does Esteemart offer?',
     answer:
       'We provide fee-based consultancy across Websites & Web Platforms, Mobile Apps, Map Creation & GIS Systems, Organisation Management Systems, Dashboards & Analytics, Graphics & Brand Design, IT & AI Trainings, and Technical Mentorship.',
   },
