@@ -302,11 +302,16 @@ export async function loadSiteContent(): Promise<SiteContent> {
     return FALLBACK_CONTENT;
   }
 
+  const loadedTiers = (tiers.data ?? []).map(mapTier);
+  const hasLegacyGraphicsTiers = loadedTiers.some((t) =>
+    ['Logo & Starter Kit', 'Website & Brand Pro', 'Full Studio Partner'].includes(t.name)
+  );
+
   return {
     settings: mergeSettings(settings.data?.data),
     projects: (projects.data ?? []).map(mapProject),
     posts: (posts.data ?? []).map(mapPost),
-    tiers: (tiers.data ?? []).map(mapTier),
+    tiers: loadedTiers.length > 0 && !hasLegacyGraphicsTiers ? loadedTiers : FALLBACK_CONTENT.tiers,
     faqs: (faqs.data ?? []).map(mapFaq),
   };
 }
