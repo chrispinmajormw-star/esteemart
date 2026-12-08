@@ -8,18 +8,40 @@ type TextKey = {
   [K in keyof SiteSettings]: SiteSettings[K] extends string ? K : never;
 }[keyof SiteSettings];
 
+export type SettingsGroup = 'general' | 'hero' | 'systems' | 'training';
+
+const GROUPS: { id: SettingsGroup; label: string }[] = [
+  { id: 'general', label: 'General & Contact' },
+  { id: 'hero', label: 'Hero & About' },
+  { id: 'systems', label: 'Live Systems (Logos & Links)' },
+  { id: 'training', label: 'Training, Services & Footer' },
+];
+
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-    <h3 className="font-display font-bold text-base mb-4">{title}</h3>
+  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+    <h3 className="font-display font-bold text-base text-[#0B1220] mb-4">{title}</h3>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
   </div>
 );
 
-export const SettingsEditor: React.FC = () => {
+export const SettingsEditor: React.FC<{
+  initialGroup?: SettingsGroup;
+  onGroupChange?: (g: SettingsGroup) => void;
+}> = ({ initialGroup = 'general', onGroupChange }) => {
+  const [group, setGroup] = useState<SettingsGroup>(initialGroup);
   const [s, setS] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    setGroup(initialGroup);
+  }, [initialGroup]);
+
+  const selectGroup = (g: SettingsGroup) => {
+    setGroup(g);
+    onGroupChange?.(g);
+  };
 
   useEffect(() => {
     (async () => {
@@ -82,10 +104,22 @@ export const SettingsEditor: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3 sticky top-0 z-10 bg-slate-50 py-2">
-        <div>
-          <h2 className="font-display font-extrabold text-2xl">Site Settings</h2>
-          <p className="text-sm text-slate-500 mt-1">Text, pictures and contact details shown across the website.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <div className="flex flex-wrap gap-2">
+          {GROUPS.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              onClick={() => selectGroup(g.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                group === g.id
+                  ? 'bg-[#0B1220] text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-[#1E88E5]'
+              }`}
+            >
+              {g.label}
+            </button>
+          ))}
         </div>
         <button type="button" className={btnPrimary} onClick={save} disabled={saving}>
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
@@ -95,6 +129,8 @@ export const SettingsEditor: React.FC = () => {
 
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
 
+      {group === 'general' && (
+      <>
       <Section title="Contact & social media">
         {text('brandName', 'Business name')}
         {text('location', 'Location', 'e.g. Blantyre, Malawi')}
@@ -104,7 +140,11 @@ export const SettingsEditor: React.FC = () => {
         {text('facebookUrl', 'Facebook Page link', 'Copy the address from your browser when your Page is open.')}
         {text('instagramUrl', 'Instagram link (optional)')}
       </Section>
+      </>
+      )}
 
+      {group === 'hero' && (
+      <>
       <Section title="Top banner (hero)">
         {text('heroEyebrow', 'Small label above the title', undefined, true)}
         {text('heroTitleLine1', 'Title — line 1')}
@@ -115,6 +155,11 @@ export const SettingsEditor: React.FC = () => {
         {text('reviewsLabel', 'Label next to that number', 'e.g. Happy Clients')}
       </Section>
 
+      </>
+      )}
+
+      {group === 'general' && (
+      <>
       <Section title="Numbers / achievements">
         <div className="md:col-span-2 space-y-2">
           <p className="text-[11px] text-slate-400">Up to 3, e.g. “5+ / Years Experience”. Leave empty to hide.</p>
@@ -152,7 +197,10 @@ export const SettingsEditor: React.FC = () => {
           </Field>
         </div>
       </Section>
+      </>
+      )}
 
+      {group === 'systems' && (
       <Section title="Live Systems & Running Platforms (Logo + Link)">
         <div className="md:col-span-2 space-y-4">
           <p className="text-[11px] text-slate-400">
@@ -253,7 +301,10 @@ export const SettingsEditor: React.FC = () => {
           </button>
         </div>
       </Section>
+      )}
 
+      {group === 'training' && (
+      <>
       <Section title="Training & Mentorship Programs">
         <div className="md:col-span-2 space-y-4">
           <p className="text-[11px] text-slate-400">
@@ -391,7 +442,11 @@ export const SettingsEditor: React.FC = () => {
           </button>
         </div>
       </Section>
+      </>
+      )}
 
+      {group === 'hero' && (
+      <>
       <Section title="About section">
         {text('aboutBadge', 'Small label')}
         {text('aboutTitle', 'Heading')}
@@ -404,7 +459,11 @@ export const SettingsEditor: React.FC = () => {
         {text('ownerRole', 'Role / title')}
         {image('ownerImage', 'Photo')}
       </Section>
+      </>
+      )}
 
+      {group === 'training' && (
+      <>
       <Section title="Services">
         {text('servicesTitle', 'Heading', undefined, true)}
         {area('servicesText', 'Intro text')}
@@ -420,6 +479,8 @@ export const SettingsEditor: React.FC = () => {
         {area('ctaText', 'Banner text')}
         {area('footerTagline', 'Footer description')}
       </Section>
+      </>
+      )}
 
       <div className="flex justify-end">
         <button type="button" className={btnPrimary} onClick={save} disabled={saving}>

@@ -1,37 +1,52 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
+  ArrowRight,
   BriefcaseBusiness,
   ExternalLink,
   Facebook,
+  Globe,
+  GraduationCap,
   HelpCircle,
   Inbox,
+  LayoutDashboard,
   Loader2,
   LogOut,
   Megaphone,
   Settings,
+  Sparkles,
   Tag,
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { PROJECT_CATEGORIES } from '../lib/content';
 import { CollectionEditor, Row } from './CollectionEditor';
-import { SettingsEditor } from './SettingsEditor';
+import { SettingsEditor, SettingsGroup } from './SettingsEditor';
 import { InquiriesPanel } from './InquiriesPanel';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
-type Tab = 'settings' | 'portfolio' | 'posts' | 'pricing' | 'faqs' | 'inquiries';
+type Tab = 'overview' | 'portfolio' | 'posts' | 'inquiries' | 'pricing' | 'faqs' | 'settings';
 
-const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
-  { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness },
-  { id: 'posts', label: 'Updates & Facebook', icon: Megaphone },
-  { id: 'inquiries', label: 'Inquiries', icon: Inbox },
-  { id: 'pricing', label: 'Packages', icon: Tag },
-  { id: 'faqs', label: 'FAQs', icon: HelpCircle },
-  { id: 'settings', label: 'Site Settings', icon: Settings },
+const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
+  { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & training bookings' },
+  { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness, hint: 'Case studies & projects' },
+  { id: 'posts', label: 'Updates & Facebook', icon: Megaphone, hint: 'News & social posts' },
+  { id: 'pricing', label: 'Packages', icon: Tag, hint: 'Consultancy pricing tiers' },
+  { id: 'faqs', label: 'FAQs', icon: HelpCircle, hint: 'Common questions' },
+  { id: 'settings', label: 'Site Settings', icon: Settings, hint: 'Live systems, training & copy' },
 ];
 
 const siteUrl = () => window.location.href.replace(/admin\.html.*$/, '');
+
+interface OverviewStats {
+  newInquiries: number;
+  totalInquiries: number;
+  projects: number;
+  posts: number;
+  packages: number;
+  recentInquiries: { id: string; name: string; package: string; status: string; created_at: string }[];
+}
 
 // ---------------------------------------------------------------------
 // Login screen
@@ -68,19 +83,35 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-100 via-white to-sky-50">
-      <form onSubmit={login} className="w-full max-w-sm bg-white rounded-3xl shadow-float border border-sky-100 p-7 space-y-4">
-        <div>
-          <div className="w-11 h-11 rounded-xl bg-[#1E88E5] text-white flex items-center justify-center font-display font-extrabold">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0B1220] via-[#0F2447] to-[#1E88E5]">
+      <form
+        onSubmit={login}
+        className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/20 p-8 space-y-5"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1E88E5] to-[#0B4EA2] text-white flex items-center justify-center font-display font-extrabold text-xl shadow-md">
             E
           </div>
-          <h1 className="mt-3 font-display font-extrabold text-2xl">{recovery ? 'Set a new password' : 'Esteemart Dashboard'}</h1>
-          <p className="text-sm text-slate-500">{recovery ? 'Choose a new password.' : 'Sign in to manage your website.'}</p>
+          <div>
+            <h1 className="font-display font-extrabold text-2xl text-[#0B1220]">
+              {recovery ? 'Set a new password' : 'Esteemart Admin'}
+            </h1>
+            <p className="text-xs text-slate-500">
+              {recovery ? 'Choose a new password for your account.' : 'Sign in to manage systems, projects & bookings.'}
+            </p>
+          </div>
         </div>
         {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
         {!recovery && (
-          <Field label="Email">
-            <input className={inputCls} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field label="Email address">
+            <input
+              className={inputCls}
+              type="email"
+              required
+              placeholder="admin@esteemart.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </Field>
         )}
         <Field label={recovery ? 'New password' : 'Password'}>
@@ -89,20 +120,232 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
             type="password"
             required
             minLength={6}
+            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </Field>
-        <button type="submit" className={btnPrimary + ' w-full'} disabled={busy}>
+        <button type="submit" className={btnPrimary + ' w-full py-3'} disabled={busy}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-          {recovery ? 'Save password' : 'Sign in'}
+          {recovery ? 'Save password' : 'Sign in to Dashboard'}
         </button>
         {!recovery && (
-          <button type="button" onClick={forgot} className="w-full text-xs text-slate-500 hover:text-[#1E88E5] cursor-pointer">
+          <button
+            type="button"
+            onClick={forgot}
+            className="w-full text-xs font-medium text-slate-500 hover:text-[#1E88E5] transition-colors cursor-pointer"
+          >
             Forgot password?
           </button>
         )}
       </form>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
+// Overview Panel
+// ---------------------------------------------------------------------
+const OverviewPanel: React.FC<{
+  stats: OverviewStats | null;
+  onNavigate: (tab: Tab, settingsGroup?: SettingsGroup) => void;
+}> = ({ stats, onNavigate }) => {
+  const metricCards = [
+    {
+      label: 'New Inquiries & Bookings',
+      value: stats ? stats.newInquiries : '—',
+      sub: stats ? `${stats.totalInquiries} total received` : 'Loading…',
+      icon: Inbox,
+      accent: 'bg-sky-50 text-[#1E88E5]',
+      onClick: () => onNavigate('inquiries'),
+    },
+    {
+      label: 'Portfolio Projects',
+      value: stats ? stats.projects : '—',
+      sub: 'Published case studies',
+      icon: BriefcaseBusiness,
+      accent: 'bg-indigo-50 text-indigo-600',
+      onClick: () => onNavigate('portfolio'),
+    },
+    {
+      label: 'Updates & News',
+      value: stats ? stats.posts : '—',
+      sub: 'Website & Facebook posts',
+      icon: Megaphone,
+      accent: 'bg-emerald-50 text-emerald-600',
+      onClick: () => onNavigate('posts'),
+    },
+    {
+      label: 'Pricing Packages',
+      value: stats ? stats.packages : '—',
+      sub: 'Active consultancy tiers',
+      icon: Tag,
+      accent: 'bg-amber-50 text-amber-600',
+      onClick: () => onNavigate('pricing'),
+    },
+  ];
+
+  const quickActions: { title: string; desc: string; icon: React.ElementType; tab: Tab; group?: SettingsGroup }[] = [
+    {
+      title: 'Manage Live Systems',
+      desc: 'Add logos & live URLs for your running apps, websites & GIS portals',
+      icon: Globe,
+      tab: 'settings',
+      group: 'systems',
+    },
+    {
+      title: 'Edit Training Programs',
+      desc: 'Update workshops, bootcamps & 1-on-1 mentorship offerings',
+      icon: GraduationCap,
+      tab: 'settings',
+      group: 'training',
+    },
+    {
+      title: 'Add Portfolio Project',
+      desc: 'Publish new web, mobile, GIS, dashboard, or graphics work',
+      icon: BriefcaseBusiness,
+      tab: 'portfolio',
+    },
+    {
+      title: 'Post Update & Facebook',
+      desc: 'Share news to your website and Facebook Page in one click',
+      icon: Megaphone,
+      tab: 'posts',
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Welcome Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0B1220] via-[#13294B] to-[#1E88E5] p-6 sm:p-8 text-white shadow-lg">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-semibold">
+              <Sparkles className="w-3.5 h-3.5" />
+              Esteemart Control Center
+            </span>
+            <h2 className="mt-3 font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
+              Welcome back to your Dashboard
+            </h2>
+            <p className="mt-1.5 text-xs sm:text-sm text-white/80 max-w-xl">
+              Manage your live systems, training &amp; mentorship calendar, portfolio projects, pricing, and client inquiries from one place.
+            </p>
+          </div>
+          <a
+            href={siteUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0B1220] text-xs font-bold hover:bg-sky-50 transition-colors shrink-0 self-start sm:self-auto"
+          >
+            Open Live Website
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+
+      {/* Metrics Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {metricCards.map((m) => {
+          const Icon = m.icon;
+          return (
+            <button
+              key={m.label}
+              type="button"
+              onClick={m.onClick}
+              className="text-left bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-[#1E88E5]/50 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center justify-between">
+                <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${m.accent}`}>
+                  <Icon className="w-5 h-5" />
+                </span>
+                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1E88E5] group-hover:translate-x-0.5 transition-all" />
+              </div>
+              <p className="mt-4 font-display font-extrabold text-3xl text-[#0B1220]">{m.value}</p>
+              <p className="mt-1 text-xs font-semibold text-slate-700">{m.label}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{m.sub}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Quick Actions + Recent Inquiries */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+          <h3 className="font-display font-bold text-base text-[#0B1220]">Quick Actions</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Jump straight to common updates.</p>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {quickActions.map((qa) => {
+              const Icon = qa.icon;
+              return (
+                <button
+                  key={qa.title}
+                  type="button"
+                  onClick={() => onNavigate(qa.tab, qa.group)}
+                  className="text-left rounded-2xl border border-slate-200/80 p-4 hover:border-[#1E88E5] hover:bg-sky-50/40 transition-all cursor-pointer group"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center group-hover:bg-[#1E88E5] group-hover:text-white transition-colors">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <p className="mt-3 font-display font-bold text-sm text-[#0B1220]">{qa.title}</p>
+                  <p className="mt-1 text-[11px] text-slate-500 leading-relaxed">{qa.desc}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-base text-[#0B1220]">Recent Inquiries &amp; Bookings</h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('inquiries')}
+                className="text-xs font-semibold text-[#1E88E5] hover:underline cursor-pointer"
+              >
+                View all
+              </button>
+            </div>
+            <div className="mt-4 space-y-2.5">
+              {!stats && <p className="text-xs text-slate-400">Loading recent activity…</p>}
+              {stats && stats.recentInquiries.length === 0 && (
+                <p className="text-xs text-slate-400 py-6 text-center bg-slate-50 rounded-xl">
+                  No inquiries or bookings yet.
+                </p>
+              )}
+              {stats?.recentInquiries.map((inq) => (
+                <button
+                  key={inq.id}
+                  type="button"
+                  onClick={() => onNavigate('inquiries')}
+                  className="w-full text-left p-3 rounded-xl border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition-all cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-xs text-[#0B1220] truncate">{inq.name}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        inq.status === 'new'
+                          ? 'bg-sky-100 text-[#1E88E5]'
+                          : inq.status === 'done'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {inq.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#1E88E5] font-medium truncate mt-0.5">
+                    {inq.package || 'General Inquiry'}
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">
+                    {new Date(inq.created_at).toLocaleDateString()}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -115,8 +358,10 @@ export const AdminApp: React.FC = () => {
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [recovery, setRecovery] = useState(false);
-  const [tab, setTab] = useState<Tab>('portfolio');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [settingsGroup, setSettingsGroup] = useState<SettingsGroup>('general');
   const [newInquiries, setNewInquiries] = useState(0);
+  const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [fbBusy, setFbBusy] = useState<string | null>(null);
@@ -147,15 +392,41 @@ export const AdminApp: React.FC = () => {
       .then(({ data }) => setIsAdmin(Boolean(data)));
   }, [session]);
 
-  // Count new inquiries for the badge
-  useEffect(() => {
+  const loadOverview = useCallback(async () => {
     if (!supabase || !isAdmin) return;
-    supabase
-      .from('inquiries')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'new')
-      .then(({ count }) => setNewInquiries(count ?? 0));
+    const [newInq, allInq, proj, posts, pkgs, recent] = await Promise.all([
+      supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      supabase.from('inquiries').select('id', { count: 'exact', head: true }),
+      supabase.from('projects').select('id', { count: 'exact', head: true }),
+      supabase.from('posts').select('id', { count: 'exact', head: true }),
+      supabase.from('pricing_tiers').select('id', { count: 'exact', head: true }),
+      supabase
+        .from('inquiries')
+        .select('id, name, package, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(4),
+    ]);
+    const newCount = newInq.count ?? 0;
+    setNewInquiries(newCount);
+    setOverviewStats({
+      newInquiries: newCount,
+      totalInquiries: allInq.count ?? 0,
+      projects: proj.count ?? 0,
+      posts: posts.count ?? 0,
+      packages: pkgs.count ?? 0,
+      recentInquiries: recent.data ?? [],
+    });
   }, [isAdmin]);
+
+  useEffect(() => {
+    loadOverview();
+  }, [loadOverview]);
+
+  const navigate = (nextTab: Tab, group?: SettingsGroup) => {
+    if (group) setSettingsGroup(group);
+    setTab(nextTab);
+    if (nextTab === 'overview') loadOverview();
+  };
 
   const sendToFacebook = useCallback(async (r: Row, reload?: () => void) => {
     setFbBusy(r.id);
@@ -186,7 +457,7 @@ export const AdminApp: React.FC = () => {
 
   if (!ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
       </div>
     );
@@ -198,7 +469,7 @@ export const AdminApp: React.FC = () => {
 
   if (isAdmin === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
       </div>
     );
@@ -206,17 +477,17 @@ export const AdminApp: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-lg bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
+        <div className="max-w-lg bg-white rounded-3xl border border-slate-200 p-7 space-y-3 shadow-sm">
           <h1 className="font-display font-extrabold text-xl">Almost there</h1>
           <p className="text-sm text-slate-600">
             You are signed in as <b>{session.user.email}</b>, but this account is not an admin yet. Run this once in Supabase → SQL
             Editor:
           </p>
-          <pre className="text-xs bg-slate-900 text-sky-200 rounded-lg p-3 overflow-x-auto">
+          <pre className="text-xs bg-slate-900 text-sky-200 rounded-xl p-3 overflow-x-auto">
             {`insert into public.admins (user_id, email)\nvalues ('${session.user.id}', '${session.user.email}');`}
           </pre>
-          <div className="flex gap-2">
+          <div className="flex gap-2 pt-2">
             <button type="button" className={btnPrimary} onClick={() => window.location.reload()}>
               I did it — reload
             </button>
@@ -229,45 +500,66 @@ export const AdminApp: React.FC = () => {
     );
   }
 
+  const activeMeta = TABS.find((t) => t.id === tab)!;
+
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
       {/* Sidebar */}
-      <aside className="md:w-60 md:min-h-screen bg-[#0B1220] text-slate-300 flex md:flex-col">
-        <div className="hidden md:flex items-center gap-2.5 px-5 py-5 text-white">
-          <span className="w-8 h-8 rounded-lg bg-[#1E88E5] flex items-center justify-center font-display font-extrabold text-sm">
+      <aside className="md:w-64 md:min-h-screen bg-gradient-to-b from-[#0B1220] via-[#0F172A] to-[#0B1220] text-slate-300 flex md:flex-col shrink-0">
+        <div className="hidden md:flex items-center gap-3 px-5 py-6 text-white border-b border-white/10">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1E88E5] to-[#0B4EA2] flex items-center justify-center font-display font-extrabold text-sm shadow-md">
             E
           </span>
-          <span className="font-display font-bold">Dashboard</span>
+          <div>
+            <p className="font-display font-bold text-sm leading-tight">Esteemart</p>
+            <p className="text-[11px] text-slate-400">Admin Console</p>
+          </div>
         </div>
-        <nav className="flex md:flex-col overflow-x-auto md:overflow-visible px-2 md:px-3 py-2 gap-1 flex-1">
+
+        <nav className="flex md:flex-col overflow-x-auto md:overflow-visible px-2.5 md:px-3 py-3 gap-1 flex-1">
           {TABS.map((t) => {
             const Icon = t.icon;
+            const active = tab === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTab(t.id)}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer ${
-                  tab === t.id ? 'bg-[#1E88E5] text-white' : 'hover:bg-white/10'
+                onClick={() => navigate(t.id)}
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#1E88E5] text-white shadow-lg shadow-sky-500/20'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                {t.label}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t.label}</span>
                 {t.id === 'inquiries' && newInquiries > 0 && (
-                  <span className="ml-auto px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold">{newInquiries}</span>
+                  <span
+                    className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'
+                    }`}
+                  >
+                    {newInquiries}
+                  </span>
                 )}
               </button>
             );
           })}
         </nav>
+
         <div className="hidden md:flex flex-col gap-1 px-3 py-4 border-t border-white/10 text-sm">
-          <a href={siteUrl()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10">
+          <a
+            href={siteUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+          >
             <ExternalLink className="w-4 h-4" /> View website
           </a>
           <button
             type="button"
             onClick={() => supabase!.auth.signOut()}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 cursor-pointer text-left"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer text-left"
           >
             <LogOut className="w-4 h-4" /> Sign out
           </button>
@@ -275,174 +567,190 @@ export const AdminApp: React.FC = () => {
         </div>
       </aside>
 
-      {/* Main */}
-      <main className="flex-1 p-4 sm:p-8 max-w-5xl">
-        <div className="md:hidden flex justify-end gap-2 mb-4">
-          <a href={siteUrl()} target="_blank" rel="noopener noreferrer" className={btnGhost}>
-            <ExternalLink className="w-4 h-4" /> Website
-          </a>
-          <button type="button" className={btnGhost} onClick={() => supabase!.auth.signOut()}>
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-display font-extrabold text-lg sm:text-xl text-[#0B1220] truncate">
+              {activeMeta.label}
+            </h1>
+            <p className="text-xs text-slate-400 hidden sm:block">{activeMeta.hint}</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a href={siteUrl()} target="_blank" rel="noopener noreferrer" className={btnGhost}>
+              <ExternalLink className="w-4 h-4" />
+              <span className="hidden sm:inline">View Website</span>
+            </a>
+            <button type="button" className={btnGhost + ' md:hidden'} onClick={() => supabase!.auth.signOut()}>
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
 
-        {tab === 'settings' && <SettingsEditor />}
+        <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
+          {tab === 'overview' && <OverviewPanel stats={overviewStats} onNavigate={navigate} />}
 
-        {tab === 'portfolio' && (
-          <CollectionEditor
-            table="projects"
-            title="Portfolio"
-            description="Your real work. Mark up to 3 as “Featured” to show them in the phone preview at the top of the website."
-            imageFolder="projects"
-            blank={{
-              title: '',
-              client: '',
-              category: PROJECT_CATEGORIES[0],
-              year: String(new Date().getFullYear()),
-              tagline: '',
-              description: '',
-              deliverables: [],
-              palette: [],
-              metric_label: '',
-              metric_value: '',
-              image_url: '',
-              gallery: [],
-              featured: false,
-              published: true,
-            }}
-            fields={[
-              { key: 'title', label: 'Project title', type: 'text', required: true },
-              { key: 'client', label: 'Client name', type: 'text' },
-              { key: 'category', label: 'Category', type: 'select', options: PROJECT_CATEGORIES },
-              { key: 'year', label: 'Year', type: 'text' },
-              { key: 'image_url', label: 'Main picture', type: 'image' },
-              { key: 'gallery', label: 'More pictures (optional)', type: 'gallery' },
-              { key: 'tagline', label: 'Short line (shown on the card)', type: 'text', wide: true },
-              { key: 'description', label: 'Full description', type: 'textarea' },
-              { key: 'deliverables', label: 'What was delivered', type: 'lines' },
-              { key: 'palette', label: 'Brand colours (optional)', type: 'colors' },
-              { key: 'metric_value', label: 'Result number (optional)', type: 'text', hint: 'e.g. +40%' },
-              { key: 'metric_label', label: 'Result label (optional)', type: 'text', hint: 'e.g. More sales' },
-              { key: 'featured', label: 'Featured', type: 'bool', hint: 'Show at the top of the website' },
-              { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
-            ]}
-            rowTitle={(r) => r.title}
-            rowSubtitle={(r) => [r.client, r.category, r.year].filter(Boolean).join(' • ')}
-            rowImage={(r) => r.image_url}
-          />
-        )}
+          {tab === 'settings' && (
+            <SettingsEditor initialGroup={settingsGroup} onGroupChange={setSettingsGroup} />
+          )}
 
-        {tab === 'posts' && (
-          <div className="space-y-4">
-            {fbMsg && <Notice kind={fbMsg.kind}>{fbMsg.text}</Notice>}
+          {tab === 'portfolio' && (
             <CollectionEditor
-              table="posts"
-              title="Updates & Facebook"
-              description="Write an update once — it appears in the “Latest Updates” section of your website and can be posted to your Facebook Page at the same time."
-              imageFolder="posts"
-              orderByCreated
-              blank={{ title: '', body: '', image_url: '', link_url: '', published: true }}
+              table="projects"
+              title="Portfolio"
+              description="Your real work. Mark up to 3 as “Featured” to show them in the phone preview at the top of the website."
+              imageFolder="projects"
+              blank={{
+                title: '',
+                client: '',
+                category: PROJECT_CATEGORIES[0],
+                year: String(new Date().getFullYear()),
+                tagline: '',
+                description: '',
+                deliverables: [],
+                palette: [],
+                metric_label: '',
+                metric_value: '',
+                image_url: '',
+                gallery: [],
+                featured: false,
+                published: true,
+              }}
               fields={[
-                { key: 'title', label: 'Title (website only, optional)', type: 'text', wide: true },
-                { key: 'body', label: 'Message', type: 'textarea', required: true },
-                { key: 'image_url', label: 'Picture (optional)', type: 'image' },
-                { key: 'link_url', label: 'Link (optional)', type: 'url', wide: true },
+                { key: 'title', label: 'Project title', type: 'text', required: true },
+                { key: 'client', label: 'Client name', type: 'text' },
+                { key: 'category', label: 'Category', type: 'select', options: PROJECT_CATEGORIES },
+                { key: 'year', label: 'Year', type: 'text' },
+                { key: 'image_url', label: 'Main picture', type: 'image' },
+                { key: 'gallery', label: 'More pictures (optional)', type: 'gallery' },
+                { key: 'tagline', label: 'Short line (shown on the card)', type: 'text', wide: true },
+                { key: 'description', label: 'Full description', type: 'textarea' },
+                { key: 'deliverables', label: 'What was delivered', type: 'lines' },
+                { key: 'palette', label: 'Brand colours (optional)', type: 'colors' },
+                { key: 'metric_value', label: 'Result number (optional)', type: 'text', hint: 'e.g. +40%' },
+                { key: 'metric_label', label: 'Result label (optional)', type: 'text', hint: 'e.g. More users' },
+                { key: 'featured', label: 'Featured', type: 'bool', hint: 'Show at the top of the website' },
                 { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
               ]}
-              rowTitle={(r) => r.title || r.body?.slice(0, 60)}
-              rowSubtitle={(r) => new Date(r.created_at).toLocaleString()}
+              rowTitle={(r) => r.title}
+              rowSubtitle={(r) => [r.client, r.category, r.year].filter(Boolean).join(' • ')}
               rowImage={(r) => r.image_url}
-              formExtra={(_r, isNew) =>
-                isNew ? (
-                  <label className="mt-4 flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={alsoFacebook}
-                      onChange={(e) => setAlsoFacebook(e.target.checked)}
-                      className="w-4 h-4 accent-[#1877F2]"
-                    />
-                    <Facebook className="w-4 h-4 text-[#1877F2]" />
-                    Also post this to my Facebook Page
-                  </label>
-                ) : null
-              }
-              afterSave={async (r, isNew) => {
-                if (isNew && alsoFacebook) await sendToFacebook(r);
-              }}
-              rowActions={(r, reload) =>
-                r.facebook_post_id ? (
-                  <a
-                    href={`https://www.facebook.com/${r.facebook_post_id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1877F2]/10 text-[#1877F2] text-xs font-semibold"
-                  >
-                    <Facebook className="w-3.5 h-3.5" /> On Facebook
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={fbBusy === r.id}
-                    onClick={() => sendToFacebook(r, reload)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#1877F2]/30 text-[#1877F2] text-xs font-semibold hover:bg-[#1877F2]/10 cursor-pointer disabled:opacity-60"
-                  >
-                    {fbBusy === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}
-                    Post to Facebook
-                  </button>
-                )
-              }
             />
-          </div>
-        )}
+          )}
 
-        {tab === 'pricing' && (
-          <CollectionEditor
-            table="pricing_tiers"
-            title="Packages & Prices"
-            imageFolder="misc"
-            blank={{
-              name: '',
-              subtitle: '',
-              project_price: '',
-              retainer_price: '',
-              popular: false,
-              cta_label: 'Get Started',
-              features: [],
-              published: true,
-            }}
-            fields={[
-              { key: 'name', label: 'Package name', type: 'text', required: true },
-              { key: 'subtitle', label: 'Short description', type: 'text' },
-              { key: 'project_price', label: 'One-time price', type: 'text', hint: 'e.g. MWK 150,000' },
-              { key: 'retainer_price', label: 'Monthly price (optional)', type: 'text', hint: 'Leave empty if not offered' },
-              { key: 'cta_label', label: 'Button text', type: 'text' },
-              { key: 'features', label: 'What is included', type: 'lines' },
-              { key: 'popular', label: 'Popular', type: 'bool', hint: 'Highlight this package' },
-              { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
-            ]}
-            rowTitle={(r) => r.name}
-            rowSubtitle={(r) => [r.project_price, r.retainer_price && `${r.retainer_price}/month`].filter(Boolean).join(' • ')}
-          />
-        )}
+          {tab === 'posts' && (
+            <div className="space-y-4">
+              {fbMsg && <Notice kind={fbMsg.kind}>{fbMsg.text}</Notice>}
+              <CollectionEditor
+                table="posts"
+                title="Updates & Facebook"
+                description="Write an update once — it appears in the “Latest Updates” section of your website and can be posted to your Facebook Page at the same time."
+                imageFolder="posts"
+                orderByCreated
+                blank={{ title: '', body: '', image_url: '', link_url: '', published: true }}
+                fields={[
+                  { key: 'title', label: 'Title (website only, optional)', type: 'text', wide: true },
+                  { key: 'body', label: 'Message', type: 'textarea', required: true },
+                  { key: 'image_url', label: 'Picture (optional)', type: 'image' },
+                  { key: 'link_url', label: 'Link (optional)', type: 'url', wide: true },
+                  { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
+                ]}
+                rowTitle={(r) => r.title || r.body?.slice(0, 60)}
+                rowSubtitle={(r) => new Date(r.created_at).toLocaleString()}
+                rowImage={(r) => r.image_url}
+                formExtra={(_r, isNew) =>
+                  isNew ? (
+                    <label className="mt-4 flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={alsoFacebook}
+                        onChange={(e) => setAlsoFacebook(e.target.checked)}
+                        className="w-4 h-4 accent-[#1877F2]"
+                      />
+                      <Facebook className="w-4 h-4 text-[#1877F2]" />
+                      Also post this to my Facebook Page
+                    </label>
+                  ) : null
+                }
+                afterSave={async (r, isNew) => {
+                  if (isNew && alsoFacebook) await sendToFacebook(r);
+                }}
+                rowActions={(r, reload) =>
+                  r.facebook_post_id ? (
+                    <a
+                      href={`https://www.facebook.com/${r.facebook_post_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1877F2]/10 text-[#1877F2] text-xs font-semibold"
+                    >
+                      <Facebook className="w-3.5 h-3.5" /> On Facebook
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={fbBusy === r.id}
+                      onClick={() => sendToFacebook(r, reload)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#1877F2]/30 text-[#1877F2] text-xs font-semibold hover:bg-[#1877F2]/10 cursor-pointer disabled:opacity-60"
+                    >
+                      {fbBusy === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}
+                      Post to Facebook
+                    </button>
+                  )
+                }
+              />
+            </div>
+          )}
 
-        {tab === 'faqs' && (
-          <CollectionEditor
-            table="faqs"
-            title="Frequently Asked Questions"
-            imageFolder="misc"
-            blank={{ question: '', answer: '', published: true }}
-            fields={[
-              { key: 'question', label: 'Question', type: 'text', required: true, wide: true },
-              { key: 'answer', label: 'Answer', type: 'textarea', required: true },
-              { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
-            ]}
-            rowTitle={(r) => r.question}
-            rowSubtitle={(r) => r.answer}
-          />
-        )}
+          {tab === 'pricing' && (
+            <CollectionEditor
+              table="pricing_tiers"
+              title="Packages & Prices"
+              imageFolder="misc"
+              blank={{
+                name: '',
+                subtitle: '',
+                project_price: '',
+                retainer_price: '',
+                popular: false,
+                cta_label: 'Get Started',
+                features: [],
+                published: true,
+              }}
+              fields={[
+                { key: 'name', label: 'Package name', type: 'text', required: true },
+                { key: 'subtitle', label: 'Short description', type: 'text' },
+                { key: 'project_price', label: 'One-time price', type: 'text', hint: 'e.g. MWK 650,000' },
+                { key: 'retainer_price', label: 'Monthly price (optional)', type: 'text', hint: 'Leave empty if not offered' },
+                { key: 'cta_label', label: 'Button text', type: 'text' },
+                { key: 'features', label: 'What is included', type: 'lines' },
+                { key: 'popular', label: 'Popular', type: 'bool', hint: 'Highlight this package' },
+                { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
+              ]}
+              rowTitle={(r) => r.name}
+              rowSubtitle={(r) => [r.project_price, r.retainer_price && `${r.retainer_price}/month`].filter(Boolean).join(' • ')}
+            />
+          )}
 
-        {tab === 'inquiries' && <InquiriesPanel onCount={setNewInquiries} />}
-      </main>
+          {tab === 'faqs' && (
+            <CollectionEditor
+              table="faqs"
+              title="Frequently Asked Questions"
+              imageFolder="misc"
+              blank={{ question: '', answer: '', published: true }}
+              fields={[
+                { key: 'question', label: 'Question', type: 'text', required: true, wide: true },
+                { key: 'answer', label: 'Answer', type: 'textarea', required: true },
+                { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
+              ]}
+              rowTitle={(r) => r.question}
+              rowSubtitle={(r) => r.answer}
+            />
+          )}
+
+          {tab === 'inquiries' && <InquiriesPanel onCount={setNewInquiries} />}
+        </main>
+      </div>
     </div>
   );
 };

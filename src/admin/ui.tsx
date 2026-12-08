@@ -6,14 +6,14 @@ import { supabase, MEDIA_BUCKET } from '../lib/supabase';
 // Small shared form pieces for the dashboard
 // ---------------------------------------------------------------------
 export const inputCls =
-  'w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
 
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E88E5] text-white text-sm font-semibold hover:bg-[#1873C9] disabled:opacity-60 cursor-pointer';
+  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E88E5] text-white text-sm font-semibold shadow-sm hover:bg-[#1873C9] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer';
 export const btnGhost =
-  'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-[#1E88E5] hover:text-[#1E88E5] disabled:opacity-60 cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-[#1E88E5] hover:text-[#1E88E5] hover:bg-sky-50/40 transition-all disabled:opacity-60 cursor-pointer';
 export const btnDanger =
-  'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 bg-white text-red-600 text-sm font-medium hover:bg-red-50 cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 text-sm font-medium hover:bg-rose-50 transition-all cursor-pointer';
 
 export const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({
   label,
@@ -94,8 +94,8 @@ export const ImageInput: React.FC<{
   };
 
   return (
-    <div className="flex items-start gap-3">
-      <div className="w-28 h-20 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+    <div className="flex items-center gap-4">
+      <div className="w-28 h-20 rounded-xl bg-slate-50 border border-dashed border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
         {value ? (
           <img src={value} alt="" className="w-full h-full object-cover" />
         ) : (
