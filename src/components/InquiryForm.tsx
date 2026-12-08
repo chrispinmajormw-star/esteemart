@@ -79,7 +79,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h3 className="mt-4 font-display font-extrabold text-2xl text-[#0B1220]">
-              Creative Brief Received
+              Consultation Request Received
             </h3>
             <p className="mt-2 text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
               Thank you! {settings.brandName} will review your{' '}

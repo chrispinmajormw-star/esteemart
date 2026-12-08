@@ -13,7 +13,7 @@ export const ClientLogos: React.FC = () => {
     <section className="py-10 bg-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-8 text-center">
         <p className="text-xs font-semibold text-slate-500 tracking-wide">
-          Trusted by Businesses &amp; Creative Partners
+          Trusted by Organisations &amp; Partners
         </p>
 
         <div className="mt-6 flex flex-wrap gap-x-10 gap-y-5 items-center justify-center">

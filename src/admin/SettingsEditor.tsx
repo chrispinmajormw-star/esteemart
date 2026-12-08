@@ -261,7 +261,7 @@ export const SettingsEditor: React.FC = () => {
         {image('aboutImage', 'About picture')}
       </Section>
 
-      <Section title="Owner / Creative director">
+      <Section title="Founder / Principal Consultant">
         {text('ownerName', 'Name', 'Leave empty to hide the name card.')}
         {text('ownerRole', 'Role / title')}
         {image('ownerImage', 'Photo')}

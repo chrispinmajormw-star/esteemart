@@ -246,6 +246,24 @@ export const mergeSettings = (data: any): SiteSettings => {
       if (v === undefined || v === null) continue;
       if (typeof v === 'string' && v === '' && key.toLowerCase().includes('image')) continue;
       if (key === 'brandName' && (v === 'Esteemart Graphics' || v === 'Esteemart Consultancy')) continue;
+      // Ignore legacy graphics-only defaults if they were previously saved in Supabase
+      if (
+        typeof v === 'string' &&
+        (v.includes('Esteemart Graphics') ||
+          v === 'Logo Creation, Website Design & Visual Branding' ||
+          v === 'Elevate Your Brand,' ||
+          v === 'Amplify Your Vision' ||
+          v.startsWith('Custom logo creation, modern website designing') ||
+          v === 'Smart Design Systems Built for Growth' ||
+          v.startsWith('Every logo, website, and visual system we craft') ||
+          v === 'Creative Director' ||
+          v === 'About the Studio' ||
+          v === 'Design that builds trust' ||
+          v.startsWith('Great design isn’t just decoration') ||
+          v.startsWith('Logo creation, website designing, and visual branding studio'))
+      ) {
+        continue;
+      }
       (merged as any)[key] = v;
     }
   }
