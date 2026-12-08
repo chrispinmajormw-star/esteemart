@@ -5,6 +5,7 @@ export type PageKey =
   | 'portfolio'
   | 'about'
   | 'services'
+  | 'training'
   | 'updates'
   | 'pricing'
   | 'faq'
@@ -22,6 +23,7 @@ export const NAV_PAGES: PageInfo[] = [
   { key: 'portfolio', label: 'Portfolio', href: 'portfolio.html' },
   { key: 'about', label: 'About', href: 'about.html' },
   { key: 'services', label: 'Services', href: 'services.html' },
+  { key: 'training', label: 'Training', href: 'training.html' },
   { key: 'updates', label: 'Updates', href: 'updates.html' },
   { key: 'pricing', label: 'Pricing', href: 'pricing.html' },
   { key: 'faq', label: 'FAQ', href: 'faq.html' },

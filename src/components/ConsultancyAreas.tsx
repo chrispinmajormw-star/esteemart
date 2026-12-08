@@ -107,14 +107,24 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                 <p className="mt-2 text-xs text-slate-500 leading-relaxed">{summary}</p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onOpenInquiry(inquiryKey)}
-                className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-[#1E88E5] hover:text-[#0B1220] transition-colors cursor-pointer"
-              >
-                Request Consultation
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
+              {inquiryKey === 'IT & AI Training' || inquiryKey === 'Mentorship & Advisory' ? (
+                <a
+                  href="training.html#booking-calendar"
+                  className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-[#1E88E5] hover:text-[#0B1220] transition-colors"
+                >
+                  Book Session / Calendar
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry(inquiryKey)}
+                  className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-[#1E88E5] hover:text-[#0B1220] transition-colors cursor-pointer"
+                >
+                  Request Consultation
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           ))}
         </div>

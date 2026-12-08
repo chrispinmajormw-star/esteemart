@@ -254,6 +254,144 @@ export const SettingsEditor: React.FC = () => {
         </div>
       </Section>
 
+      <Section title="Training & Mentorship Programs">
+        <div className="md:col-span-2 space-y-4">
+          <p className="text-[11px] text-slate-400">
+            Manage workshops, bootcamps, and 1-on-1 mentorship offerings shown on the Training &amp; Booking Calendar page.
+          </p>
+          {(s.trainingPrograms || []).map((prog, i) => (
+            <div key={i} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-700">Program #{i + 1}</span>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  onClick={() =>
+                    set('trainingPrograms', s.trainingPrograms.filter((_, j) => j !== i))
+                  }
+                >
+                  <X className="w-4 h-4" /> Remove
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <Field label="Program Title">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. Applied AI & Automation for Teams"
+                    value={prog.title}
+                    onChange={(e) =>
+                      set(
+                        'trainingPrograms',
+                        s.trainingPrograms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Track">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. AI & Automation, GIS & Mapping"
+                    value={prog.track}
+                    onChange={(e) =>
+                      set(
+                        'trainingPrograms',
+                        s.trainingPrograms.map((x, j) => (j === i ? { ...x, track: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Duration">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. 2-Day Workshop or 60–90 Min Session"
+                    value={prog.duration}
+                    onChange={(e) =>
+                      set(
+                        'trainingPrograms',
+                        s.trainingPrograms.map((x, j) => (j === i ? { ...x, duration: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Format">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. Online / In-Person"
+                    value={prog.format}
+                    onChange={(e) =>
+                      set(
+                        'trainingPrograms',
+                        s.trainingPrograms.map((x, j) => (j === i ? { ...x, format: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Price (MWK)">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. MWK 650,000"
+                    value={prog.price}
+                    onChange={(e) =>
+                      set(
+                        'trainingPrograms',
+                        s.trainingPrograms.map((x, j) => (j === i ? { ...x, price: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Schedule / Next Date">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. Flexible / On-Demand or Weekly Slots Open"
+                    value={prog.nextDate}
+                    onChange={(e) =>
+                      set(
+                        'trainingPrograms',
+                        s.trainingPrograms.map((x, j) => (j === i ? { ...x, nextDate: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+              </div>
+              <Field label="Summary">
+                <textarea
+                  className={inputCls}
+                  rows={2}
+                  placeholder="What will participants learn?"
+                  value={prog.summary}
+                  onChange={(e) =>
+                    set(
+                      'trainingPrograms',
+                      s.trainingPrograms.map((x, j) => (j === i ? { ...x, summary: e.target.value } : x))
+                    )
+                  }
+                />
+              </Field>
+            </div>
+          ))}
+          <button
+            type="button"
+            className={btnGhost}
+            onClick={() =>
+              set('trainingPrograms', [
+                ...(s.trainingPrograms || []),
+                {
+                  title: '',
+                  track: '',
+                  duration: '',
+                  format: 'Online / In-Person',
+                  price: '',
+                  nextDate: 'Flexible / On-Demand',
+                  summary: '',
+                },
+              ])
+            }
+          >
+            <Plus className="w-4 h-4" /> Add training program
+          </button>
+        </div>
+      </Section>
+
       <Section title="About section">
         {text('aboutBadge', 'Small label')}
         {text('aboutTitle', 'Heading')}

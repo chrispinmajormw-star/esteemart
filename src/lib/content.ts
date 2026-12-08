@@ -18,6 +18,16 @@ export interface LiveSystem {
   logo: string;
 }
 
+export interface TrainingProgram {
+  title: string;
+  track: string;
+  duration: string;
+  format: string;
+  price: string;
+  nextDate: string;
+  summary: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   heroEyebrow: string;
@@ -30,6 +40,7 @@ export interface SiteSettings {
   stats: Stat[];
   clients: string[];
   liveSystems: LiveSystem[];
+  trainingPrograms: TrainingProgram[];
   aboutBadge: string;
   aboutTitle: string;
   aboutText: string;
@@ -149,6 +160,44 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       description: 'Real-time KPI tracking and visual reporting built for fast executive decisions.',
       url: '',
       logo: '',
+    },
+  ],
+  trainingPrograms: [
+    {
+      title: 'Applied AI & Automation for Teams',
+      track: 'AI & Automation',
+      duration: '2-Day Workshop',
+      format: 'Online / In-Person',
+      price: 'MWK 650,000',
+      nextDate: 'Flexible / On-Demand',
+      summary: 'Hands-on training on AI productivity, prompt workflows, document automation, and practical AI tools for daily operations.',
+    },
+    {
+      title: '1-on-1 Technical Mentorship & Advisory',
+      track: '1-on-1 Mentorship',
+      duration: '60–90 Min Session',
+      format: 'Online / In-Person',
+      price: 'MWK 150,000',
+      nextDate: 'Weekly Slots Open',
+      summary: 'Personalised coaching for developers, analysts, and founders on web apps, GIS, system architecture, or AI workflows.',
+    },
+    {
+      title: 'Map Creation, QGIS & Web GIS Bootcamp',
+      track: 'GIS & Mapping',
+      duration: '3-Day Hands-On',
+      format: 'Online / In-Person',
+      price: 'MWK 850,000',
+      nextDate: 'Flexible / On-Demand',
+      summary: 'Learn spatial data cleaning, thematic cartography, QGIS workflows, and publishing interactive web maps.',
+    },
+    {
+      title: 'Web Systems, Dashboards & Data Workflows',
+      track: 'Software & Web',
+      duration: '3-Day Workshop',
+      format: 'Online / In-Person',
+      price: 'MWK 750,000',
+      nextDate: 'Flexible / On-Demand',
+      summary: 'Build modern web interfaces, executive KPI dashboards, and structured data pipelines for your organisation.',
     },
   ],
   aboutBadge: 'About the Consultancy',
