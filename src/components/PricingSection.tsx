@@ -1,14 +1,369 @@
 import React, { useState } from 'react';
 import { Check, ArrowUpRight } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
+import { Tier } from '../lib/content';
+
+type ServiceTabKey =
+  | 'all'
+  | 'websites'
+  | 'mobile'
+  | 'gis'
+  | 'systems'
+  | 'dashboards'
+  | 'graphics'
+  | 'training';
+
+const SERVICE_TABS: { key: ServiceTabKey; label: string }[] = [
+  { key: 'all', label: 'All Services' },
+  { key: 'websites', label: 'Websites' },
+  { key: 'mobile', label: 'Mobile Apps' },
+  { key: 'gis', label: 'GIS & Maps' },
+  { key: 'systems', label: 'Management Systems' },
+  { key: 'dashboards', label: 'Dashboards' },
+  { key: 'graphics', label: 'Graphics Design' },
+  { key: 'training', label: 'IT, AI & Mentorship' },
+];
+
+const TAB_TIERS: Record<Exclude<ServiceTabKey, 'all'>, Tier[]> = {
+  websites: [
+    {
+      id: 'web-starter',
+      name: 'Business Landing Site',
+      subtitle: 'Fast, mobile-first presence for startups & professionals',
+      projectPrice: 'MWK 650,000',
+      retainerPrice: 'MWK 120,000',
+      popular: false,
+      ctaLabel: 'Start Website',
+      features: [
+        'Up to 5 custom responsive pages',
+        'Contact form, WhatsApp & map integration',
+        'SEO setup & fast cloud hosting deployment',
+        'Post-launch handover & editing guide',
+      ],
+    },
+    {
+      id: 'web-portal',
+      name: 'Custom Web Portal',
+      subtitle: 'Dynamic website with database, admin dashboard & forms',
+      projectPrice: 'MWK 1,500,000',
+      retainerPrice: 'MWK 250,000',
+      popular: true,
+      ctaLabel: 'Build Web Portal',
+      features: [
+        'Custom React / modern web architecture',
+        'Admin CMS dashboard for live content updates',
+        'User authentication & database integration',
+        '30-day post-launch support & training',
+      ],
+    },
+    {
+      id: 'web-enterprise',
+      name: 'E-Commerce / Web App',
+      subtitle: 'Full-featured web application with payments & workflows',
+      projectPrice: 'MWK 3,000,000+',
+      retainerPrice: 'MWK 450,000',
+      popular: false,
+      ctaLabel: 'Request Proposal',
+      features: [
+        'Custom web app or online store architecture',
+        'Local payment / API integrations & analytics',
+        'Role-based access & automated notifications',
+        'Ongoing maintenance & priority SLA',
+      ],
+    },
+  ],
+  mobile: [
+    {
+      id: 'mob-mvp',
+      name: 'Mobile App MVP',
+      subtitle: 'Focused Android / cross-platform app to launch fast',
+      projectPrice: 'MWK 2,500,000',
+      retainerPrice: 'MWK 350,000',
+      popular: false,
+      ctaLabel: 'Start App MVP',
+      features: [
+        'Android & cross-platform UI/UX build',
+        'Core user flows & cloud backend sync',
+        'Play Store / APK build & testing',
+        'Source code & deployment handover',
+      ],
+    },
+    {
+      id: 'mob-pro',
+      name: 'Business & Field App',
+      subtitle: 'Offline-capable mobile app for teams, clients & operations',
+      projectPrice: 'MWK 5,500,000',
+      retainerPrice: 'MWK 650,000',
+      popular: true,
+      ctaLabel: 'Build Business App',
+      features: [
+        'Offline-first local storage & auto-sync',
+        'GPS / location capture & push notifications',
+        'Admin web dashboard & API integration',
+        'Team training & 60-day launch support',
+      ],
+    },
+    {
+      id: 'mob-enterprise',
+      name: 'Enterprise Mobile Suite',
+      subtitle: 'High-scale iOS & Android ecosystem with custom integrations',
+      projectPrice: 'MWK 10,000,000+',
+      retainerPrice: 'MWK 1,200,000',
+      popular: false,
+      ctaLabel: 'Book Consultation',
+      features: [
+        'iOS & Android builds with advanced security',
+        'Mobile money / ERP / GIS system integration',
+        'Automated testing & release pipeline',
+        'Dedicated support & feature roadmap',
+      ],
+    },
+  ],
+  gis: [
+    {
+      id: 'gis-maps',
+      name: 'Custom Map Creation',
+      subtitle: 'Publication-grade thematic maps & spatial analysis',
+      projectPrice: 'MWK 450,000',
+      retainerPrice: 'MWK 150,000',
+      popular: false,
+      ctaLabel: 'Order Custom Map',
+      features: [
+        'Data cleaning, geocoding & spatial joins',
+        'High-resolution print & PDF/PNG map exports',
+        'Shapefile / GeoJSON deliverables included',
+        'Up to 2 revision rounds',
+      ],
+    },
+    {
+      id: 'gis-portal',
+      name: 'Interactive Web GIS',
+      subtitle: 'Online interactive map portal with layers, search & filters',
+      projectPrice: 'MWK 1,800,000',
+      retainerPrice: 'MWK 350,000',
+      popular: true,
+      ctaLabel: 'Build Web GIS',
+      features: [
+        'Interactive web map with custom spatial layers',
+        'Attribute popups, filtering & location search',
+        'Field data / CSV / PostGIS integration',
+        'Hosting setup & staff walkthrough',
+      ],
+    },
+    {
+      id: 'gis-enterprise',
+      name: 'Full GIS & M&E System',
+      subtitle: 'End-to-end spatial database, field collection & dashboards',
+      projectPrice: 'MWK 4,500,000+',
+      retainerPrice: 'MWK 750,000',
+      popular: false,
+      ctaLabel: 'Request Proposal',
+      features: [
+        'Spatial database + mobile field data collection',
+        'Live GIS monitoring & analytics dashboard',
+        'Custom reporting exports for stakeholders',
+        'Team GIS training & ongoing support',
+      ],
+    },
+  ],
+  systems: [
+    {
+      id: 'sys-team',
+      name: 'Departmental System',
+      subtitle: 'Streamline inventory, bookings, or records for a single team',
+      projectPrice: 'MWK 2,000,000',
+      retainerPrice: 'MWK 350,000',
+      popular: false,
+      ctaLabel: 'Start System',
+      features: [
+        'Custom database & web workflow interface',
+        'Role-based staff login & activity logs',
+        'CSV / PDF report generation',
+        'User guide & onboarding session',
+      ],
+    },
+    {
+      id: 'sys-org',
+      name: 'Organisation MIS',
+      subtitle: 'Complete management system tailored to your operations',
+      projectPrice: 'MWK 4,500,000',
+      retainerPrice: 'MWK 650,000',
+      popular: true,
+      ctaLabel: 'Build Org System',
+      features: [
+        'Modules for HR, operations, members, or finance',
+        'Automated approvals, alerts & audit trails',
+        'Built-in executive reporting dashboard',
+        'Staff training & 90-day support SLA',
+      ],
+    },
+    {
+      id: 'sys-enterprise',
+      name: 'Multi-Branch Enterprise',
+      subtitle: 'Organisation-wide platform with external APIs & integrations',
+      projectPrice: 'MWK 9,500,000+',
+      retainerPrice: 'MWK 1,400,000',
+      popular: false,
+      ctaLabel: 'Book Consultation',
+      features: [
+        'Multi-branch / multi-tenant architecture',
+        'Accounting, mobile app, or payment integrations',
+        'Automated backups & security hardening',
+        'Dedicated consultancy & continuous updates',
+      ],
+    },
+  ],
+  dashboards: [
+    {
+      id: 'dash-single',
+      name: 'KPI Starter Dashboard',
+      subtitle: 'Clean interactive dashboard from your spreadsheets or DB',
+      projectPrice: 'MWK 650,000',
+      retainerPrice: 'MWK 180,000',
+      popular: false,
+      ctaLabel: 'Order Dashboard',
+      features: [
+        '1–2 data sources (Excel, CSV, or database)',
+        'Interactive charts, filters & KPI cards',
+        'Exportable summary reports',
+        'Team walkthrough & handover',
+      ],
+    },
+    {
+      id: 'dash-live',
+      name: 'Live Operations Dashboard',
+      subtitle: 'Automated multi-source reporting for managers & teams',
+      projectPrice: 'MWK 1,500,000',
+      retainerPrice: 'MWK 350,000',
+      popular: true,
+      ctaLabel: 'Build Live Dashboard',
+      features: [
+        'Up to 5 automated live data pipelines',
+        'Drill-down views by region, team, or period',
+        'Scheduled email / WhatsApp summary alerts',
+        'Monthly check-ins & metric refinements',
+      ],
+    },
+    {
+      id: 'dash-bi',
+      name: 'Executive BI & Spatial Suite',
+      subtitle: 'Organisation-wide analytics combining KPIs & GIS maps',
+      projectPrice: 'MWK 3,200,000+',
+      retainerPrice: 'MWK 600,000',
+      popular: false,
+      ctaLabel: 'Request Proposal',
+      features: [
+        'Unified BI warehouse & custom web portal',
+        'Geo-spatial map overlays & trend forecasting',
+        'Role-based executive & donor views',
+        'Staff data literacy training included',
+      ],
+    },
+  ],
+  graphics: [
+    {
+      id: 'gfx-logo',
+      name: 'Logo & Starter Kit',
+      subtitle: 'Custom logo identity for new businesses & initiatives',
+      projectPrice: 'MWK 150,000',
+      retainerPrice: 'MWK 120,000',
+      popular: false,
+      ctaLabel: 'Select Logo Kit',
+      features: [
+        '3 custom logo concepts & revisions',
+        'Curated color palette & typography system',
+        'Business card & social profile kit',
+        'Vector source files (SVG, AI, PDF, PNG)',
+      ],
+    },
+    {
+      id: 'gfx-brand',
+      name: 'Complete Brand Identity',
+      subtitle: 'Full visual brand system, guidelines & collateral',
+      projectPrice: 'MWK 350,000',
+      retainerPrice: 'MWK 280,000',
+      popular: true,
+      ctaLabel: 'Build Brand Kit',
+      features: [
+        'Full logo suite & brand guidelines book',
+        'Letterhead, invoice, ID & social templates',
+        'Company profile or pitch deck design',
+        'Print-ready & editable master files',
+      ],
+    },
+    {
+      id: 'gfx-campaign',
+      name: 'Packaging, Flyers & Retainer',
+      subtitle: 'Product packaging, event posters & ongoing creative design',
+      projectPrice: 'MWK 250,000+',
+      retainerPrice: 'MWK 200,000',
+      popular: false,
+      ctaLabel: 'Book Design',
+      features: [
+        'Product packaging, labels & print-ready flyers',
+        'Monthly social media & campaign graphics',
+        'Fast turnaround for urgent promotions',
+        'Direct designer collaboration',
+      ],
+    },
+  ],
+  training: [
+    {
+      id: 'trn-mentor',
+      name: '1-on-1 Mentorship & Advisory',
+      subtitle: 'Personalised technical coaching, project review & career guidance',
+      projectPrice: 'MWK 150,000',
+      retainerPrice: 'MWK 400,000',
+      popular: false,
+      ctaLabel: 'Book Mentorship',
+      features: [
+        'Focused 1-on-1 coaching or architecture review',
+        'Practical roadmap for web, GIS, or AI projects',
+        'Hands-on code, tool, or workflow feedback',
+        'Follow-up resources & action checklist',
+      ],
+    },
+    {
+      id: 'trn-workshop',
+      name: 'Team IT & AI Workshop',
+      subtitle: 'Practical 1–3 day training for organisations & departments',
+      projectPrice: 'MWK 650,000',
+      retainerPrice: 'MWK 520,000',
+      popular: true,
+      ctaLabel: 'Book Team Workshop',
+      features: [
+        'Applied AI productivity & automation tools',
+        'Modern IT, data & digital workflow skills',
+        'Tailored exercises using your real tasks',
+        'Training slides, prompts & templates included',
+      ],
+    },
+    {
+      id: 'trn-bootcamp',
+      name: 'Corporate Technical Program',
+      subtitle: 'Multi-week upskilling in software, GIS, data & AI',
+      projectPrice: 'MWK 2,000,000+',
+      retainerPrice: 'MWK 1,600,000',
+      popular: false,
+      ctaLabel: 'Request Curriculum',
+      features: [
+        'Custom multi-module cohort training (up to 15 staff)',
+        'Web, GIS, dashboards, or AI automation tracks',
+        'Capstone project & skill assessments',
+        'Post-training advisory & Q&A support',
+      ],
+    },
+  ],
+};
 
 const SERVICE_RATES = [
-  { service: 'Websites & Web Portals', scope: 'Responsive multi-page site, CMS, or custom web portal', range: 'MWK 800,000 – 2,500,000' },
-  { service: 'Map Creation & GIS Systems', scope: 'Custom cartography, spatial layers, or interactive web GIS', range: 'MWK 1,500,000 – 5,000,000+' },
-  { service: 'Dashboards & Analytics', scope: 'Automated KPI tracking & live reporting dashboards', range: 'MWK 1,000,000 – 3,500,000' },
-  { service: 'Mobile Applications', scope: 'Android / cross-platform app with API & offline sync', range: 'MWK 3,500,000 – 12,000,000+' },
-  { service: 'Organisation Management Systems', scope: 'Custom HR, inventory, member, or workflow MIS', range: 'MWK 3,500,000 – 15,000,000+' },
-  { service: 'IT & AI Training Workshops', scope: 'Team workshops on IT tools, automation & applied AI', range: 'MWK 350,000 – 2,500,000' },
+  { service: 'Websites & Web Portals', scope: 'Responsive multi-page site, CMS, or custom web portal', range: 'MWK 650,000 – 3,000,000+' },
+  { service: 'Mobile Applications', scope: 'Android / cross-platform app with API & offline sync', range: 'MWK 2,500,000 – 12,000,000+' },
+  { service: 'Map Creation & GIS Systems', scope: 'Custom cartography, spatial layers, or interactive web GIS', range: 'MWK 450,000 – 5,000,000+' },
+  { service: 'Organisation Management Systems', scope: 'Custom HR, inventory, member, or workflow MIS', range: 'MWK 2,000,000 – 15,000,000+' },
+  { service: 'Dashboards & Analytics', scope: 'Automated KPI tracking & live reporting dashboards', range: 'MWK 650,000 – 3,500,000+' },
+  { service: 'Graphics & Brand Design', scope: 'Logos, brand identity kits, packaging, flyers & social visuals', range: 'MWK 150,000 – 500,000+' },
+  { service: 'IT & AI Training Workshops', scope: 'Team workshops on IT tools, automation & applied AI', range: 'MWK 650,000 – 2,500,000+' },
   { service: 'Technical Mentorship & Advisory', scope: '1-on-1 mentorship, architecture & digital strategy', range: 'MWK 150,000+ / session' },
 ];
 
@@ -18,10 +373,13 @@ interface PricingSectionProps {
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry }) => {
   const { content } = useSiteContent();
-  const tiers = content.tiers;
+  const [activeTab, setActiveTab] = useState<ServiceTabKey>('all');
+  const tiers = activeTab === 'all' ? content.tiers : TAB_TIERS[activeTab];
   const hasRetainer = tiers.some((t) => t.retainerPrice);
   const [retainer, setRetainer] = useState(false);
   if (tiers.length === 0) return null;
+
+  const activeTabLabel = SERVICE_TABS.find((t) => t.key === activeTab)?.label ?? 'All Services';
 
   return (
     <section id="pricing" className="py-16 sm:py-24 bg-[#F8FBFF] border-t border-sky-100/70">
@@ -73,8 +431,26 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
           )}
         </div>
 
-        {/* 3 Pricing Cards matching reference */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Service Category Tabs */}
+        <div className="mt-8 flex flex-wrap gap-2">
+          {SERVICE_TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === tab.key
+                  ? 'bg-[#0B1220] text-white shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:border-[#1E88E5] hover:text-[#1E88E5]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 3 Pricing Cards for the selected service */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {tiers.map((tier) => {
             const price = (retainer && tier.retainerPrice) || tier.projectPrice;
             return (
@@ -108,7 +484,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
 
                   <button
                     type="button"
-                    onClick={() => onOpenInquiry(tier.name)}
+                    onClick={() =>
+                      onOpenInquiry(activeTab === 'all' ? tier.name : `${activeTabLabel} — ${tier.name}`)
+                    }
                     className={`mt-6 w-full py-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       tier.popular
                         ? 'bg-[#0B1220] text-white hover:bg-[#1E88E5] shadow-sm'
