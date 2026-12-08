@@ -3,6 +3,7 @@ import { mountPage } from '../site/mount';
 import { Layout, useInquiry } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
 import { ServicesSection } from '../components/ServicesSection';
+import { ConsultancyAreas } from '../components/ConsultancyAreas';
 import { ProcessSection } from '../components/ProcessSection';
 
 const Services = () => {
@@ -10,9 +11,10 @@ const Services = () => {
   return (
     <>
       <PageHeader
-        title="Services"
-        subtitle="Logo creation, website design, packaging, flyers and complete brand identities."
+        title="Consultancy Services"
+        subtitle="Websites, mobile apps, GIS & map creation, management systems, dashboards, graphics design, and IT & AI training."
       />
+      <ConsultancyAreas onOpenInquiry={openInquiry} />
       <ServicesSection onOpenInquiry={openInquiry} />
       <ProcessSection />
       <div className="pb-16 text-center">

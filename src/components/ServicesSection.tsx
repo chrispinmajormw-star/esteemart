@@ -57,7 +57,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
               onClick={() => onOpenInquiry()}
               className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#1E88E5] transition-colors cursor-pointer"
             >
-              Book a Creative Call
+              Book a Consultation
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

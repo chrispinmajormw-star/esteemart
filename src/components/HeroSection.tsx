@@ -119,17 +119,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
           <div className="hidden md:block absolute left-2 lg:left-6 top-12 z-20 animate-float-slow">
             <div className="bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-float border border-sky-100 w-52">
               <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-                <span>{firstStat ? 'Studio Track Record' : 'Brand Deliverables'}</span>
+                <span>{firstStat ? 'Track Record' : 'Consultancy Scope'}</span>
                 <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#1E88E5] font-semibold">
-                  Ready
+                  Active
                 </span>
               </div>
               <div className="mt-2 font-display font-extrabold text-2xl text-[#0B1220]">
-                {firstStat ? `${firstStat.value} ${firstStat.label}` : 'Full File Kit'}
+                {firstStat ? `${firstStat.value} ${firstStat.label}` : 'Web, GIS & Apps'}
               </div>
               <div className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Print, SVG &amp; Web Files</span>
+                <span>Systems, Dashboards &amp; Design</span>
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-[#0B1220]">{settings.brandName}</p>
-                    <p className="text-[10px] text-slate-400">Live Portfolio Showcase</p>
+                    <p className="text-[10px] text-slate-400">Live Systems &amp; Portfolio</p>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-semibold">
@@ -265,16 +265,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
                   <Palette className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#0B1220]">Fast Turnaround</p>
-                  <p className="text-[11px] text-slate-500">Logo projects in 5–7 days</p>
+                  <p className="text-xs font-bold text-[#0B1220]">IT, AI &amp; Mentorship</p>
+                  <p className="text-[11px] text-slate-500">Workshops &amp; 1-on-1 Advisory</p>
                 </div>
               </div>
               <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 <span className="text-slate-500 flex items-center gap-1">
                   <Layers className="w-3.5 h-3.5 text-[#1E88E5]" />
-                  Vector + Guidelines
+                  End-to-End Delivery
                 </span>
-                <span className="font-bold text-[#1E88E5]">100%</span>
+                <span className="font-bold text-[#1E88E5]">Fee-Based</span>
               </div>
             </div>
           </div>

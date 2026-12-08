@@ -153,6 +153,107 @@ export const SettingsEditor: React.FC = () => {
         </div>
       </Section>
 
+      <Section title="Live Systems & Running Platforms (Logo + Link)">
+        <div className="md:col-span-2 space-y-4">
+          <p className="text-[11px] text-slate-400">
+            Showcase websites, mobile apps, GIS maps, management systems, or dashboards you created that are currently running. Leave empty to hide the section.
+          </p>
+          {(s.liveSystems || []).map((sys, i) => (
+            <div key={i} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-700">System #{i + 1}</span>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  onClick={() => set('liveSystems', s.liveSystems.filter((_, j) => j !== i))}
+                >
+                  <X className="w-4 h-4" /> Remove
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <Field label="System / Product Name">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. Malawi GIS Portal"
+                    value={sys.name}
+                    onChange={(e) =>
+                      set(
+                        'liveSystems',
+                        s.liveSystems.map((x, j) => (j === i ? { ...x, name: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+                <Field label="Category">
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. GIS & Mapping, Web App, Dashboard"
+                    value={sys.category}
+                    onChange={(e) =>
+                      set(
+                        'liveSystems',
+                        s.liveSystems.map((x, j) => (j === i ? { ...x, category: e.target.value } : x))
+                      )
+                    }
+                  />
+                </Field>
+              </div>
+              <Field label="Live URL (Link)">
+                <input
+                  className={inputCls}
+                  placeholder="https://example.com"
+                  value={sys.url}
+                  onChange={(e) =>
+                    set(
+                      'liveSystems',
+                      s.liveSystems.map((x, j) => (j === i ? { ...x, url: e.target.value } : x))
+                    )
+                  }
+                />
+              </Field>
+              <Field label="Short Description">
+                <textarea
+                  className={inputCls}
+                  rows={2}
+                  placeholder="What does this system do?"
+                  value={sys.description}
+                  onChange={(e) =>
+                    set(
+                      'liveSystems',
+                      s.liveSystems.map((x, j) => (j === i ? { ...x, description: e.target.value } : x))
+                    )
+                  }
+                />
+              </Field>
+              <Field label="System Logo">
+                <ImageInput
+                  value={sys.logo}
+                  onChange={(url) =>
+                    set(
+                      'liveSystems',
+                      s.liveSystems.map((x, j) => (j === i ? { ...x, logo: url } : x))
+                    )
+                  }
+                  folder="systems"
+                />
+              </Field>
+            </div>
+          ))}
+          <button
+            type="button"
+            className={btnGhost}
+            onClick={() =>
+              set('liveSystems', [
+                ...(s.liveSystems || []),
+                { name: '', category: '', description: '', url: '', logo: '' },
+              ])
+            }
+          >
+            <Plus className="w-4 h-4" /> Add running system
+          </button>
+        </div>
+      </Section>
+
       <Section title="About section">
         {text('aboutBadge', 'Small label')}
         {text('aboutTitle', 'Heading')}

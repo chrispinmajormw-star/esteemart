@@ -17,10 +17,15 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
   const { tiers, settings } = content;
   const packageOptions = [
     ...tiers.map((t) => ({ value: t.name, label: t.projectPrice ? `${t.name} (${t.projectPrice})` : t.name })),
-    { value: 'Custom Logo Creation', label: 'Custom Logo Creation' },
-    { value: 'Custom Website Design', label: 'Custom Website Design' },
-    { value: 'Flyers / Posters / Social Media', label: 'Flyers / Posters / Social Media' },
-    { value: 'Something else', label: 'Something else' },
+    { value: 'Websites & Web Platforms', label: 'Websites & Web Platforms' },
+    { value: 'Mobile App Development', label: 'Mobile App Development' },
+    { value: 'Map Creation & GIS Systems', label: 'Map Creation & GIS Systems' },
+    { value: 'Organisation Management System', label: 'Organisation Management System' },
+    { value: 'Dashboards & Analytics', label: 'Dashboards & Analytics' },
+    { value: 'Graphics & Brand Design', label: 'Graphics & Brand Design' },
+    { value: 'IT & AI Training', label: 'IT & AI Training' },
+    { value: 'Mentorship & Advisory', label: 'Mentorship & Advisory' },
+    { value: 'Other Consultancy', label: 'Other Consultancy' },
   ];
 
   const [name, setName] = useState('');
@@ -95,13 +100,13 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
         ) : (
           <>
             <span className="inline-block px-3 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-semibold">
-              Start a Project
+              Book a Consultation
             </span>
             <h3 className="mt-2 font-display font-extrabold text-2xl text-[#0B1220]">
-              Tell us about your brand
+              Tell us what you want to build or learn
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Share your goals and preferred scope—we reply within one business day.
+              Share your project, system, design, or training goals—we reply within one business day.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">

@@ -26,7 +26,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
   useEffect(() => {
     if (page === 'project') return; // the project page sets its own title
     const brand = content.settings.brandName;
-    document.title = title ? `${title} | ${brand}` : `${brand} | Logo, Website & Brand Design`;
+    document.title = title ? `${title} | ${brand}` : `${brand} | Tech, GIS, Design & AI Consultancy`;
   }, [page, title, content.settings.brandName]);
 
   const openInquiry = (pkg?: string) => {

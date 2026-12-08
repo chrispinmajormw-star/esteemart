@@ -85,10 +85,10 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
                       <p className="text-xs font-bold text-[#0B1220]">{settings.brandName}</p>
-                      <p className="text-[10px] text-slate-400">Client Delivery</p>
+                      <p className="text-[10px] text-slate-400">Consultancy Delivery</p>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#1E88E5] text-[10px] font-bold">
-                      Active
+                      Live
                     </span>
                   </div>
                   <div className="mt-3 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
@@ -99,8 +99,8 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                     />
                   </div>
                   <div className="mt-3 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#0B1220]">Final Brand Kit</span>
-                    <span className="text-emerald-600 font-semibold">Ready for Download</span>
+                    <span className="font-bold text-[#0B1220]">System &amp; Design Kit</span>
+                    <span className="text-emerald-600 font-semibold">Deployed &amp; Supported</span>
                   </div>
                 </div>
               </div>

@@ -10,6 +10,14 @@ export interface Stat {
   label: string;
 }
 
+export interface LiveSystem {
+  name: string;
+  category: string;
+  description: string;
+  url: string;
+  logo: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   heroEyebrow: string;
@@ -21,6 +29,7 @@ export interface SiteSettings {
   reviewsLabel: string;
   stats: Stat[];
   clients: string[];
+  liveSystems: LiveSystem[];
   aboutBadge: string;
   aboutTitle: string;
   aboutText: string;
@@ -95,49 +104,75 @@ export interface SiteContent {
 }
 
 export const PROJECT_CATEGORIES = [
-  'Logo Creation',
-  'Website Design',
-  'Packaging',
-  'Brand & Print',
-  'Social Media',
-  'Flyers & Posters',
+  'Websites & Web Apps',
+  'Mobile Apps',
+  'GIS & Mapping',
+  'Management Systems',
+  'Dashboards & Analytics',
+  'Graphics & Branding',
+  'IT & AI Training',
 ];
 
 // ---------------------------------------------------------------------
 // Defaults — used until you change them in the dashboard
 // ---------------------------------------------------------------------
 export const DEFAULT_SETTINGS: SiteSettings = {
-  brandName: 'Esteemart Graphics',
-  heroEyebrow: 'Logo Creation, Website Design & Visual Branding',
-  heroTitleLine1: 'Elevate Your Brand,',
-  heroTitleLine2: 'Amplify Your Vision',
+  brandName: 'Esteemart Consultancy',
+  heroEyebrow: 'Tech, GIS, Design & AI Consultancy',
+  heroTitleLine1: 'Digital Systems, GIS',
+  heroTitleLine2: '& Creative Consultancy',
   heroSubtitle:
-    'Custom logo creation, modern website designing, and visual brand identities crafted with clarity and character for ambitious businesses.',
+    'We build websites, mobile apps, GIS maps, organisation management systems, and dashboards—alongside graphics design, IT & AI training, and mentorship.',
   heroImage: assetUrl('images/hero-sky.jpg'),
   reviewsCount: '',
   reviewsLabel: 'Happy Clients',
   stats: [],
   clients: [],
-  aboutBadge: 'About the Studio',
-  aboutTitle: 'Design that builds trust',
+  liveSystems: [
+    {
+      name: 'Spatial & GIS Mapping Portal',
+      category: 'GIS & Map Creation',
+      description: 'Interactive web mapping and spatial data platform for field insights and planning.',
+      url: '',
+      logo: '',
+    },
+    {
+      name: 'Organisation Management Suite',
+      category: 'Management System',
+      description: 'Custom web platform streamlining operations, records, workflows, and reporting.',
+      url: '',
+      logo: '',
+    },
+    {
+      name: 'Live Analytics Dashboard',
+      category: 'Dashboards & Data',
+      description: 'Real-time KPI tracking and visual reporting built for fast executive decisions.',
+      url: '',
+      logo: '',
+    },
+  ],
+  aboutBadge: 'About the Consultancy',
+  aboutTitle: 'Technology, mapping & design built to solve real problems',
   aboutText:
-    'Great design isn’t just decoration—it builds instant trust, elevates perceived value, and turns first-time visitors into loyal customers.',
+    'From custom websites, mobile apps, GIS mapping, and organisation management systems to graphics design and hands-on IT & AI training—we help organisations and founders turn complex needs into reliable, running solutions.',
   aboutImage: assetUrl('images/studio-collab.jpg'),
   ownerName: '',
-  ownerRole: 'Creative Director',
+  ownerRole: 'Principal Consultant & Creative Technologist',
   ownerImage: assetUrl('images/studio-director.jpg'),
-  servicesTitle: 'Smart Design Systems Built for Growth',
+  servicesTitle: 'End-to-End Digital, Spatial & Creative Solutions',
   servicesText:
-    'Every logo, website, and visual system we craft is made to look crisp across mobile screens, websites, packaging, and print.',
+    'Whether you need a live website, mobile app, GIS map, management system, brand graphics, or team training in IT & AI—we deliver practical, fee-based consultancy tailored to your goals.',
   services: [
-    'Custom logo creation with full vector master files (AI, SVG, PDF)',
-    'Responsive website designing built for speed, clarity & conversions',
-    'Print-ready packaging, flyers, social media kits & brand guidelines',
+    'Custom websites, web portals & cross-platform mobile applications',
+    'Map creation, spatial analysis & interactive GIS systems',
+    'Organisation management systems & real-time analytics dashboards',
+    'Graphics design, logos, packaging & complete visual brand identities',
+    'Practical IT & AI trainings, workshops & 1-on-1 technical mentorship',
   ],
-  ctaTitle: 'Ready to elevate your brand with Esteemart Graphics?',
+  ctaTitle: 'Ready to build your next system, brand, or team skill?',
   ctaText:
-    'From bespoke logo creation and modern website designing to packaging and print—let’s craft something unmistakable together.',
-  footerTagline: 'Logo creation, website designing, and visual branding studio based in Malawi.',
+    'Book a consultancy engagement for websites, mobile apps, GIS mapping, management systems, dashboards, graphics design, or IT & AI training.',
+  footerTagline: 'Technology, GIS, management systems, graphics design, and IT & AI training consultancy based in Malawi.',
   email: '',
   phone: '',
   whatsapp: '',
