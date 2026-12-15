@@ -11,6 +11,7 @@ import {
   GraduationCap,
   HelpCircle,
   Inbox,
+  Shapes,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -25,12 +26,13 @@ import { CollectionEditor, Row } from './CollectionEditor';
 import { SettingsEditor, SettingsGroup } from './SettingsEditor';
 import { InquiriesPanel } from './InquiriesPanel';
 import { DocumentsPanel } from './DocumentsPanel';
+import { LogoStripsPanel } from './LogoStripsPanel';
 import { portfolioFields, portfolioFormNote } from './portfolioForm';
 import { ReviewsPanel } from './ReviewsPanel';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
-type Tab = 'overview' | 'portfolio' | 'posts' | 'inquiries' | 'documents' | 'reviews' | 'pricing' | 'faqs' | 'settings';
+type Tab = 'overview' | 'portfolio' | 'logos' | 'posts' | 'inquiries' | 'documents' | 'reviews' | 'pricing' | 'faqs' | 'settings';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
@@ -38,6 +40,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
   { id: 'reviews', label: 'Client Reviews', icon: Eye, hint: 'Watermarked previews & feedback' },
   { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness, hint: 'Case studies & projects' },
+  { id: 'logos', label: 'Apps & Client Logos', icon: Shapes, hint: 'Scrolling logo strips' },
   { id: 'posts', label: 'Updates & Facebook', icon: Megaphone, hint: 'News & social posts' },
   { id: 'pricing', label: 'Packages', icon: Tag, hint: 'Consultancy pricing tiers' },
   { id: 'faqs', label: 'FAQs', icon: HelpCircle, hint: 'Common questions' },
@@ -613,6 +616,8 @@ export const AdminApp: React.FC = () => {
           {tab === 'settings' && (
             <SettingsEditor initialGroup={settingsGroup} onGroupChange={setSettingsGroup} />
           )}
+
+          {tab === 'logos' && <LogoStripsPanel />}
 
           {tab === 'portfolio' && (
             <CollectionEditor

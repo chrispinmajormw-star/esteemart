@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { CtaBannerAndFooter } from '../components/CtaBannerAndFooter';
+import { ClientLogoStrip } from '../components/LogoMarquee';
 import { InquiryModal } from '../components/Modals';
 import { SiteContentProvider, useSiteContent } from '../lib/SiteContentContext';
 import { PageKey } from './pages';
@@ -58,6 +59,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
       <div className="min-h-screen bg-white text-[#071C41]">
         <Navbar active={page} onOpenInquiry={openInquiry} />
         <main>{children}</main>
+        <ClientLogoStrip />
         <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} />
         <InquiryModal open={inquiryOpen} presetPackage={presetPackage} onClose={() => setInquiryOpen(false)} />
       </div>

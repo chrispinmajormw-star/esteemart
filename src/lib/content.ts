@@ -123,12 +123,24 @@ export interface Faq {
   answer: string;
 }
 
+export interface LogoItem {
+  id: string;
+  name: string;
+  logo: string;
+  /** apps only: where a click takes the visitor */
+  link: string;
+  tagline: string;
+}
+
 export interface SiteContent {
   settings: SiteSettings;
   projects: Project[];
   posts: Post[];
   tiers: Tier[];
   faqs: Faq[];
+  /** Scrolling logo strips (empty until logo-strips.sql is run and logos are added) */
+  appLogos: LogoItem[];
+  clientLogos: LogoItem[];
 }
 
 export const PROJECT_CATEGORIES = [
@@ -272,6 +284,8 @@ const FALLBACK_CONTENT: SiteContent = {
   posts: [],
   tiers: PRICING_TIERS.map((t) => ({ ...t, popular: Boolean(t.popular) })),
   faqs: FAQ_ITEMS.map((f, i) => ({ id: String(i), ...f })),
+  appLogos: [],
+  clientLogos: [],
 };
 
 // ---------------------------------------------------------------------
@@ -384,6 +398,23 @@ export async function loadSiteContent(): Promise<SiteContent> {
     supabase.from('faqs').select('*').eq('published', true).order('sort_order', order),
   ]);
 
+  // Logo strips are loaded separately: if their tables don't exist yet, the rest of the site still works
+  const [apps, clients] = await Promise.all([
+    supabase.from('app_logos').select('*').eq('published', true).order('sort_order', order),
+    supabase.from('client_logos').select('*').eq('published', true).order('sort_order', order),
+  ]);
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const mapLogo = (r: any): LogoItem => ({
+    id: r.id,
+    name: r.name ?? '',
+    logo: r.logo_url ?? '',
+    link: r.link_url ?? '',
+    tagline: r.tagline ?? '',
+  });
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+  const appLogos = apps.error ? [] : (apps.data ?? []).map(mapLogo).filter((l) => l.logo);
+  const clientLogos = clients.error ? [] : (clients.data ?? []).map(mapLogo).filter((l) => l.logo);
+
   const firstError = [settings, projects, posts, tiers, faqs].find((r) => r.error)?.error;
   if (firstError) {
     console.warn('[estemsol] Could not load content from Supabase:', firstError.message);
@@ -401,6 +432,8 @@ export async function loadSiteContent(): Promise<SiteContent> {
     posts: (posts.data ?? []).map(mapPost),
     tiers: loadedTiers.length > 0 && !hasLegacyGraphicsTiers ? loadedTiers : FALLBACK_CONTENT.tiers,
     faqs: (faqs.data ?? []).map(mapFaq),
+    appLogos,
+    clientLogos,
   };
 }
 

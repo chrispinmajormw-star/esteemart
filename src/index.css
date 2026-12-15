@@ -67,3 +67,34 @@
 .animate-float-delayed {
   animation: floatSlow 6.5s ease-in-out 1.2s infinite;
 }
+
+/* ---------- Scrolling logo strips ---------- */
+@keyframes marquee-to-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-to-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-to-left var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-track.to-right {
+  animation-name: marquee-to-right;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+}

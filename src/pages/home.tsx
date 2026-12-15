@@ -1,7 +1,7 @@
 import { mountPage } from '../site/mount';
 import { Layout, useInquiry } from '../site/Layout';
 import { HeroSection } from '../components/HeroSection';
-import { ClientLogos } from '../components/ClientLogos';
+import { AppShowcase } from '../components/LogoMarquee';
 import { ConsultancyAreas } from '../components/ConsultancyAreas';
 import { LiveSystemsSection } from '../components/LiveSystemsSection';
 import { ProcessSection } from '../components/ProcessSection';
@@ -13,7 +13,7 @@ const Home = () => {
   return (
     <>
       <HeroSection onOpenInquiry={openInquiry} />
-      <ClientLogos />
+      <AppShowcase />
       <ConsultancyAreas onOpenInquiry={openInquiry} />
       <LiveSystemsSection />
       <PortfolioSection limit={4} hideFilters heading="Featured Work" />
