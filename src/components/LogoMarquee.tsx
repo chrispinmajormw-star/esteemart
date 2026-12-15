@@ -74,7 +74,7 @@ export const AppShowcase: React.FC = () => {
         </h2>
         <p className="mt-2 text-sm text-slate-500">Click any logo to open the app.</p>
       </div>
-      <div className="mt-8">
+      <div className="mt-8 max-w-6xl mx-auto px-5 sm:px-8">
         <Marquee direction="right" seconds={Math.max(25, items.length * 5)} label="Apps and platforms we have created">
           {(copy) => items.map((a, i) => card(a, i, copy === 1))}
         </Marquee>
@@ -103,7 +103,7 @@ export const ClientLogoStrip: React.FC = () => {
           Trusted by businesses &amp; organisations
         </h2>
       </div>
-      <div className="mt-8">
+      <div className="mt-8 max-w-6xl mx-auto px-5 sm:px-8">
         <Marquee direction="left" seconds={Math.max(25, items.length * 4)} label="Our clients">
           {(copy) =>
             usingLogos
