@@ -4,7 +4,9 @@ import {
   ArrowRight,
   BriefcaseBusiness,
   ExternalLink,
+  Eye,
   Facebook,
+  FileText,
   Globe,
   GraduationCap,
   HelpCircle,
@@ -22,14 +24,18 @@ import { PROJECT_CATEGORIES } from '../lib/content';
 import { CollectionEditor, Row } from './CollectionEditor';
 import { SettingsEditor, SettingsGroup } from './SettingsEditor';
 import { InquiriesPanel } from './InquiriesPanel';
+import { DocumentsPanel } from './DocumentsPanel';
+import { ReviewsPanel } from './ReviewsPanel';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
-type Tab = 'overview' | 'portfolio' | 'posts' | 'inquiries' | 'pricing' | 'faqs' | 'settings';
+type Tab = 'overview' | 'portfolio' | 'posts' | 'inquiries' | 'documents' | 'reviews' | 'pricing' | 'faqs' | 'settings';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & training bookings' },
+  { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
+  { id: 'reviews', label: 'Client Reviews', icon: Eye, hint: 'Watermarked previews & feedback' },
   { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness, hint: 'Case studies & projects' },
   { id: 'posts', label: 'Updates & Facebook', icon: Megaphone, hint: 'News & social posts' },
   { id: 'pricing', label: 'Packages', icon: Tag, hint: 'Consultancy pricing tiers' },
@@ -364,6 +370,8 @@ export const AdminApp: React.FC = () => {
   const [recovery, setRecovery] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
   const [settingsGroup, setSettingsGroup] = useState<SettingsGroup>('general');
+  const [openDocId, setOpenDocId] = useState<string | null>(null);
+  const [openReviewId, setOpenReviewId] = useState<string | null>(null);
   const [newInquiries, setNewInquiries] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
@@ -428,6 +436,8 @@ export const AdminApp: React.FC = () => {
 
   const navigate = (nextTab: Tab, group?: SettingsGroup) => {
     if (group) setSettingsGroup(group);
+    if (nextTab === 'documents') setOpenDocId(null);
+    if (nextTab === 'reviews') setOpenReviewId(null);
     setTab(nextTab);
     if (nextTab === 'overview') loadOverview();
   };
@@ -771,7 +781,21 @@ export const AdminApp: React.FC = () => {
             />
           )}
 
-          {tab === 'inquiries' && <InquiriesPanel onCount={setNewInquiries} />}
+          {tab === 'inquiries' && (
+            <InquiriesPanel
+              onCount={setNewInquiries}
+              onOpenDoc={(id) => {
+                setOpenDocId(id);
+                setTab('documents');
+              }}
+              onOpenReview={(id) => {
+                setOpenReviewId(id);
+                setTab('reviews');
+              }}
+            />
+          )}
+          {tab === 'documents' && <DocumentsPanel openDocId={openDocId} onOpenDoc={setOpenDocId} />}
+          {tab === 'reviews' && <ReviewsPanel openProjectId={openReviewId} onOpenProject={setOpenReviewId} />}
         </main>
       </div>
     </div>

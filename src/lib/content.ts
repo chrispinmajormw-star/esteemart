@@ -65,6 +65,14 @@ export interface SiteSettings {
   privacyText: string;
   refundText: string;
   legalUpdated: string;
+  /** Quotes, invoices & receipts */
+  businessAddress: string;
+  registrationNo: string;
+  paymentDetails: string;
+  defaultTaxRate: string;
+  quoteValidDays: string;
+  invoiceDueDays: string;
+  documentFooter: string;
 }
 
 export interface Project {
@@ -238,6 +246,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   privacyText: '',
   refundText: '',
   legalUpdated: '',
+  businessAddress: '',
+  registrationNo: '',
+  paymentDetails: '',
+  defaultTaxRate: '0',
+  quoteValidDays: '30',
+  invoiceDueDays: '14',
+  documentFooter: 'Thank you for your business.',
 };
 
 const FALLBACK_CONTENT: SiteContent = {

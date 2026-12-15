@@ -101,3 +101,30 @@ npx supabase functions deploy facebook-post
 Go to **Dashboard → Updates & Facebook → Add new**, write your message, add a picture, and keep **"Also post this to my Facebook Page"** ticked. Click **Save**. The post appears on your website and on Facebook. Older posts have a **Post to Facebook** button.
 
 **Never** put the Facebook token in the website code or in `.env`. It lives only in Supabase secrets.
+
+---
+
+## Part C: Quotes, Invoices, Receipts & Client Reviews
+
+### One-time setup
+In Supabase, go to **SQL Editor → New query**. Paste the whole of `supabase/billing-and-reviews.sql` and click **Run**. It's safe to run again later.
+
+Then go to **Dashboard → Site Settings → Invoices & Billing** and fill in your address, payment details (bank, Airtel Money, TNM Mpamba), tax rate and due-date defaults.
+
+### Quote → Invoice → Receipt
+1. In **Inquiries & Bookings**, each inquiry has three tabs: **Quotation**, **Invoice** and **Receipt**.
+2. **Quotation:** click *Create quotation*, add your prices, and save. Send it with *Copy link*, *WhatsApp* or *Email*. The client can **accept it online**.
+3. **Invoice:** click *Create invoice from Q-…*, or *Convert to invoice* inside the quote.
+4. **Receipt:** when money arrives, open the invoice and click *Record payment*. A receipt is created and the invoice balance updates. Part payments are fine (for example, a 50% deposit).
+5. To get a PDF, click *View / Print PDF*, then *Print / Save as PDF*.
+
+Numbers are automatic: Q-2026-001, INV-2026-001, RCT-2026-001.
+
+### Client review rooms
+1. Click **Create review room** on an inquiry, or go to **Client Reviews → New review room**.
+2. Upload images. They are resized and watermarked **on your computer**, and only the watermarked preview is uploaded. Add a link for websites and apps.
+3. Click *Copy link + PIN* or *WhatsApp* to send it to the client.
+4. The client comments by clicking on the image, then clicks **Approve** or **Request changes**.
+5. To upload a new version, click **v2** on an item. Old comments are marked resolved.
+
+**About protection:** right-click, dragging, saving and printing are blocked, but no website can stop a screenshot. That's why previews are always watermarked and lower resolution. Release the final files only after full payment.

@@ -9,7 +9,7 @@ type TextKey = {
   [K in keyof SiteSettings]: SiteSettings[K] extends string ? K : never;
 }[keyof SiteSettings];
 
-export type SettingsGroup = 'general' | 'hero' | 'systems' | 'training' | 'legal';
+export type SettingsGroup = 'general' | 'hero' | 'systems' | 'training' | 'legal' | 'billing';
 
 const GROUPS: { id: SettingsGroup; label: string }[] = [
   { id: 'general', label: 'General & Contact' },
@@ -17,6 +17,7 @@ const GROUPS: { id: SettingsGroup; label: string }[] = [
   { id: 'systems', label: 'Live Systems (Logos & Links)' },
   { id: 'training', label: 'Training, Services & Footer' },
   { id: 'legal', label: 'Legal Pages' },
+  { id: 'billing', label: 'Invoices & Billing' },
 ];
 
 const LEGAL_DOCS: { key: 'termsText' | 'privacyText' | 'refundText'; label: string; page: string; fallback: string }[] = [
@@ -488,6 +489,41 @@ export const SettingsEditor: React.FC<{
         {area('footerTagline', 'Footer description')}
       </Section>
       </>
+      )}
+
+      {group === 'billing' && (
+        <>
+          <Notice kind="info">
+            These details are printed on every quotation, invoice and receipt. Your business name, email and phone come
+            from General &amp; Contact.
+          </Notice>
+          <Section title="Business details">
+            {area('businessAddress', 'Business address', 'e.g. P.O. Box 123, Blantyre, Malawi')}
+            {text('registrationNo', 'Registration / TPIN number (optional)', 'Shown under your address if filled in.')}
+          </Section>
+          <Section title="How clients pay you">
+            <div className="md:col-span-2">
+              <Field
+                label="Payment details"
+                hint="Printed on quotations and invoices. One per line, e.g. bank name, account name and number, Airtel Money / TNM Mpamba numbers."
+              >
+                <textarea
+                  className={inputCls}
+                  rows={5}
+                  value={s.paymentDetails}
+                  placeholder={'National Bank of Malawi — Account: 1234567 — Name: estemsol\nAirtel Money: 099 xxx xxxx (Name)\nTNM Mpamba: 088 xxx xxxx (Name)'}
+                  onChange={(e) => set('paymentDetails', e.target.value)}
+                />
+              </Field>
+            </div>
+          </Section>
+          <Section title="Defaults for new documents">
+            {text('defaultTaxRate', 'Tax / VAT rate %', 'Use 0 if you do not charge VAT. Malawi standard VAT is 16.5% if you are VAT-registered.')}
+            {text('quoteValidDays', 'Quotation valid for (days)')}
+            {text('invoiceDueDays', 'Invoice due after (days)')}
+            {area('documentFooter', 'Footer message', 'Printed at the bottom of every document.')}
+          </Section>
+        </>
       )}
 
       {group === 'legal' && (
