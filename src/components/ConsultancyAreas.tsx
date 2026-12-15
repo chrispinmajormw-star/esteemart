@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Globe,
   Smartphone,
@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
+import { GraphicsServiceTabs } from './GraphicsServiceTabs';
+import { GRAPHICS_SERVICES, isGraphicsCategory } from '../data/graphicsServices';
 
 interface ConsultancyAreasProps {
   onOpenInquiry: (presetPackage?: string) => void;
@@ -161,6 +163,27 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
   const { content } = useSiteContent();
   const [activeTab, setActiveTab] = useState<ServiceTab>('request');
   const [selectedAreaId, setSelectedAreaId] = useState<string>(AREAS[0]!.id);
+  const [graphicsTab, setGraphicsTab] = useState<string>(GRAPHICS_SERVICES[0]!.id);
+
+  // Deep links: services.html#graphics-logos, #graphics-flyers, … or #view-websites
+  useEffect(() => {
+    const apply = () => {
+      const h = decodeURIComponent(window.location.hash.slice(1));
+      const g = h.match(/^graphics-(.+)$/);
+      if (g && GRAPHICS_SERVICES.some((x) => x.id === g[1])) {
+        setSelectedAreaId('graphics');
+        setGraphicsTab(g[1]!);
+        setActiveTab('view');
+      } else if (h === 'graphics' || AREAS.some((a) => `view-${a.id}` === h)) {
+        setSelectedAreaId(h === 'graphics' ? 'graphics' : h.slice(5));
+        setActiveTab('view');
+      } else return;
+      document.getElementById('consultancy')?.scrollIntoView({ behavior: 'smooth' });
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, []);
 
   const selectedArea = useMemo(
     () => AREAS.find((a) => a.id === selectedAreaId) ?? AREAS[0]!,
@@ -172,6 +195,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
     return content.projects.filter(
       (p) =>
         p.category.toLowerCase() === cat ||
+        (selectedArea.id === 'graphics' && isGraphicsCategory(p.category)) ||
         selectedArea.keywords.some(
           (kw) =>
             p.category.toLowerCase().includes(kw) ||
@@ -194,9 +218,11 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
     );
   }, [content.settings.liveSystems, selectedArea]);
 
-  const openViewFor = (areaId: string) => {
+  const openViewFor = (areaId: string, graphicsId?: string) => {
     setSelectedAreaId(areaId);
+    if (graphicsId) setGraphicsTab(graphicsId);
     setActiveTab('view');
+    document.getElementById('consultancy')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -268,6 +294,20 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                     {title}
                   </h3>
                   <p className="mt-2 text-xs text-slate-500 leading-relaxed">{summary}</p>
+                  {id === 'graphics' && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {GRAPHICS_SERVICES.map((g) => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => openViewFor('graphics', g.id)}
+                          className="px-2.5 py-1 rounded-full bg-[#F8FBFF] border border-sky-100 text-[10.5px] font-semibold text-[#071C41] hover:border-[#0690CF] hover:text-[#0690CF] transition-colors cursor-pointer"
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -367,6 +407,15 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                 )}
               </div>
 
+              {selectedArea.id === 'graphics' ? (
+                <GraphicsServiceTabs
+                  projects={content.projects}
+                  activeId={graphicsTab}
+                  onChange={setGraphicsTab}
+                  onRequest={onOpenInquiry}
+                />
+              ) : (
+              <>
               {/* Specific Things Done */}
               <div className="mt-6">
                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
@@ -512,6 +561,8 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   </div>
                 )}
               </div>
+              </>
+              )}
             </div>
           </div>
         )}

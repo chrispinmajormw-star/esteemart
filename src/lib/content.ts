@@ -135,6 +135,14 @@ export const PROJECT_CATEGORIES = [
   'Management Systems',
   'Dashboards & Analytics',
   'Graphics & Branding',
+  // Graphics sub-services (each has its own tab on the Services page)
+  'Logos',
+  'Flyers & Posters',
+  'Videos & Reels',
+  'Infographics & Illustrations',
+  'Print Design',
+  'Packaging',
+  'Event Branding',
   'IT & AI Training',
 ];
 
