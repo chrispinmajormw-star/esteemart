@@ -11,6 +11,7 @@ import {
   GraduationCap,
   HelpCircle,
   Inbox,
+  FileDown,
   Shapes,
   LayoutDashboard,
   Loader2,
@@ -620,6 +621,21 @@ export const AdminApp: React.FC = () => {
           {tab === 'logos' && <LogoStripsPanel />}
 
           {tab === 'portfolio' && (
+            <>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-4">
+              <p className="text-sm text-slate-700">
+                <b>PDF portfolio:</b> a branded A4 book of all your work, dated today. Choose the year and categories on the
+                next page, then click <b>Download PDF</b>.
+              </p>
+              <a
+                href="portfolio-book.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF]"
+              >
+                <FileDown className="w-4 h-4" /> Download portfolio PDF
+              </a>
+            </div>
             <CollectionEditor
               table="projects"
               title="Portfolio"
@@ -662,6 +678,7 @@ export const AdminApp: React.FC = () => {
                 ) : null
               }
             />
+            </>
           )}
 
           {tab === 'posts' && (

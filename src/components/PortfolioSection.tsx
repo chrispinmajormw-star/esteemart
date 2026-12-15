@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ExternalLink, ImageIcon, Play, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Download, ExternalLink, ImageIcon, Play, Sparkles } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
 
@@ -42,6 +42,15 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
               Explore logo creation, website designing, packaging, and print work crafted by{' '}
               {content.settings.brandName}. Click any project to see more.
             </p>
+            {!limit && projects.length > 0 && (
+              <a
+                href={activeCategory === 'All Work' ? 'portfolio-book.html' : `portfolio-book.html?cats=${encodeURIComponent(activeCategory)}`}
+                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#071C41] text-white text-xs font-semibold hover:bg-[#0690CF] transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                Download Portfolio (PDF){activeCategory !== 'All Work' && ` — ${activeCategory}`}
+              </a>
+            )}
           </div>
 
           {!hideFilters && categories.length > 2 && (
