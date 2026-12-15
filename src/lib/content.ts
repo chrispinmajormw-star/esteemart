@@ -76,6 +76,7 @@ export interface Project {
   metricValue: string;
   image: string;
   gallery: string[];
+  linkUrl: string;
   featured: boolean;
 }
 
@@ -256,6 +257,7 @@ export const mapProject = (r: any): Project => ({
   metricValue: r.metric_value ?? '',
   image: r.image_url ?? '',
   gallery: r.gallery ?? [],
+  linkUrl: r.link_url ?? '',
   featured: Boolean(r.featured),
 });
 

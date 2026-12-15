@@ -622,6 +622,7 @@ export const AdminApp: React.FC = () => {
                 metric_value: '',
                 image_url: '',
                 gallery: [],
+                link_url: '',
                 featured: false,
                 published: true,
               }}
@@ -632,6 +633,7 @@ export const AdminApp: React.FC = () => {
                 { key: 'year', label: 'Year', type: 'text' },
                 { key: 'image_url', label: 'Main picture', type: 'image' },
                 { key: 'gallery', label: 'More pictures (optional)', type: 'gallery' },
+                { key: 'link_url', label: 'External project link (optional)', type: 'url', wide: true, hint: 'e.g. https://clientsite.com — visitors can click to open the live work outside this site' },
                 { key: 'tagline', label: 'Short line (shown on the card)', type: 'text', wide: true },
                 { key: 'description', label: 'Full description', type: 'textarea' },
                 { key: 'deliverables', label: 'What was delivered', type: 'lines' },
@@ -644,6 +646,19 @@ export const AdminApp: React.FC = () => {
               rowTitle={(r) => r.title}
               rowSubtitle={(r) => [r.client, r.category, r.year].filter(Boolean).join(' • ')}
               rowImage={(r) => r.image_url}
+              rowActions={(r) =>
+                r.link_url ? (
+                  <a
+                    href={r.link_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0690CF] text-xs font-semibold hover:bg-sky-100 transition-colors"
+                    title={r.link_url}
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> Live link
+                  </a>
+                ) : null
+              }
             />
           )}
 

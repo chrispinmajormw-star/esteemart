@@ -44,11 +44,14 @@ create table if not exists public.projects (
   metric_value text default '',
   image_url text default '',
   gallery text[] default '{}',
+  link_url text default '',
   featured boolean default false,
   published boolean default true,
   sort_order int default 0,
   created_at timestamptz default now()
 );
+
+alter table public.projects add column if not exists link_url text default '';
 
 -- ---------- Updates / posts (can also go to Facebook) ----------
 create table if not exists public.posts (

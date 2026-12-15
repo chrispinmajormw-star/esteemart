@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy, ImageIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, ImageIcon } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout, useInquiry } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -140,10 +140,22 @@ const ProjectPage = () => {
               </div>
             )}
 
+            {project.linkUrl && (
+              <a
+                href={project.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors shadow-sm"
+              >
+                Visit Live Work
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            )}
+
             <button
               type="button"
               onClick={() => openInquiry(`Similar to ${project.title}`)}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#1E88E5] transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
             >
               I want something similar
               <ArrowRight className="w-4 h-4" />

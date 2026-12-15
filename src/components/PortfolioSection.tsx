@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ImageIcon, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, ImageIcon, Sparkles } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
 
@@ -78,12 +78,11 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
         {/* Portfolio Grid */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-7">
           {filtered.map((project) => (
-            <a
+            <div
               key={project.id}
-              href={projectUrl(project.id)}
-              className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-float hover:border-sky-200 transition-all duration-300 cursor-pointer flex flex-col"
+              className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-float hover:border-sky-200 transition-all duration-300 flex flex-col"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+              <a href={projectUrl(project.id)} className="relative aspect-[4/3] overflow-hidden bg-slate-100 block">
                 {project.image ? (
                   <img
                     src={project.image}
@@ -97,21 +96,21 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                   </span>
                 )}
                 <div className="absolute top-4 left-4 flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[11px] font-semibold text-[#0B1220] shadow-xs">
+                  <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[11px] font-semibold text-[#071C41] shadow-xs">
                     {project.category}
                   </span>
                 </div>
                 {project.metricValue && (
-                  <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#0B1220]/85 backdrop-blur text-[11px] font-bold text-white">
+                  <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#071C41]/85 backdrop-blur text-[11px] font-bold text-white">
                     {project.metricValue} {project.metricLabel}
                   </div>
                 )}
-              </div>
+              </a>
 
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#1E88E5]">
+                    <span className="text-xs font-semibold text-[#0690CF]">
                       {[project.client, project.year].filter(Boolean).join(' • ')}
                     </span>
                     <div className="flex items-center -space-x-1">
@@ -125,13 +124,15 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                       ))}
                     </div>
                   </div>
-                  <h3 className="mt-2 font-display font-bold text-xl text-[#0B1220] group-hover:text-[#1E88E5] transition-colors">
-                    {project.title}
-                  </h3>
+                  <a href={projectUrl(project.id)} className="block">
+                    <h3 className="mt-2 font-display font-bold text-xl text-[#071C41] group-hover:text-[#0690CF] transition-colors">
+                      {project.title}
+                    </h3>
+                  </a>
                   <p className="mt-1.5 text-sm text-slate-500 leading-relaxed">{project.tagline}</p>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-1.5">
                     {project.deliverables.slice(0, 2).map((item) => (
                       <span
@@ -142,13 +143,29 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                       </span>
                     ))}
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0B1220] group-hover:text-[#1E88E5] transition-colors">
-                    View Project
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
+                  <div className="flex items-center gap-2 ml-auto">
+                    {project.linkUrl && (
+                      <a
+                        href={project.linkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF4FF] text-[#0690CF] text-xs font-bold border border-[#CDE3FE] hover:bg-[#0690CF] hover:text-white transition-colors"
+                      >
+                        Visit Live
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    <a
+                      href={projectUrl(project.id)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#071C41] hover:text-[#0690CF] transition-colors"
+                    >
+                      {project.linkUrl ? 'Details' : 'View Project'}
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  </div>
                 </div>
               </div>
-            </a>
+            </div>
           ))}
         </div>
 

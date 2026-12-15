@@ -112,9 +112,21 @@ export const CollectionEditor: React.FC<Props> = ({
         payload.sort_order = rows.length ? Math.max(...rows.map((r) => r.sort_order ?? 0)) + 1 : 1;
       }
     }
-    const { data, error } = isNew
+    let { data, error } = isNew
       ? await supabase.from(table).insert(payload).select().single()
       : await supabase.from(table).update(payload).eq('id', editing.id).select().single();
+    if (error && error.message.includes('link_url')) {
+      if (!String(payload.link_url ?? '').trim()) {
+        delete payload.link_url;
+        ({ data, error } = isNew
+          ? await supabase.from(table).insert(payload).select().single()
+          : await supabase.from(table).update(payload).eq('id', editing.id).select().single());
+      } else {
+        setSaving(false);
+        flash('error', 'To save external project links, run "alter table public.projects add column if not exists link_url text default \'\';" in Supabase SQL Editor.');
+        return;
+      }
+    }
     if (error) {
       setSaving(false);
       flash('error', error.message);
