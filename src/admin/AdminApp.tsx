@@ -25,6 +25,7 @@ import { CollectionEditor, Row } from './CollectionEditor';
 import { SettingsEditor, SettingsGroup } from './SettingsEditor';
 import { InquiriesPanel } from './InquiriesPanel';
 import { DocumentsPanel } from './DocumentsPanel';
+import { portfolioFields, portfolioFormNote } from './portfolioForm';
 import { ReviewsPanel } from './ReviewsPanel';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
@@ -633,26 +634,12 @@ export const AdminApp: React.FC = () => {
                 image_url: '',
                 gallery: [],
                 link_url: '',
+                details: {},
                 featured: false,
                 published: true,
               }}
-              fields={[
-                { key: 'title', label: 'Project title', type: 'text', required: true },
-                { key: 'client', label: 'Client name', type: 'text' },
-                { key: 'category', label: 'Category', type: 'select', options: PROJECT_CATEGORIES },
-                { key: 'year', label: 'Year', type: 'text' },
-                { key: 'image_url', label: 'Main picture', type: 'image' },
-                { key: 'gallery', label: 'More pictures (optional)', type: 'gallery' },
-                { key: 'link_url', label: 'External project link (optional)', type: 'url', wide: true, hint: 'e.g. https://clientsite.com — visitors can click to open the live work outside this site' },
-                { key: 'tagline', label: 'Short line (shown on the card)', type: 'text', wide: true },
-                { key: 'description', label: 'Full description', type: 'textarea' },
-                { key: 'deliverables', label: 'What was delivered', type: 'lines' },
-                { key: 'palette', label: 'Brand colours (optional)', type: 'colors' },
-                { key: 'metric_value', label: 'Result number (optional)', type: 'text', hint: 'e.g. +40%' },
-                { key: 'metric_label', label: 'Result label (optional)', type: 'text', hint: 'e.g. More users' },
-                { key: 'featured', label: 'Featured', type: 'bool', hint: 'Show at the top of the website' },
-                { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
-              ]}
+              fields={portfolioFields}
+              formNote={portfolioFormNote}
               rowTitle={(r) => r.title}
               rowSubtitle={(r) => [r.client, r.category, r.year].filter(Boolean).join(' • ')}
               rowImage={(r) => r.image_url}

@@ -5,6 +5,7 @@ import { Layout, useInquiry } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
+import { graphicsServiceFor, youtubeId } from '../data/graphicsServices';
 
 const ProjectPage = () => {
   const { projects } = useSiteContent().content;
@@ -35,6 +36,14 @@ const ProjectPage = () => {
     );
   }
 
+  const svc = graphicsServiceFor(project.category);
+  const form = svc?.form;
+  const detailRows = (form?.details ?? [])
+    .map((d) => ({ label: d.label, value: (project.details?.[d.key] ?? '').trim() }))
+    .filter((d) => d.value);
+  const ytId = youtubeId(project.linkUrl);
+  const isVideo = svc?.id === 'videos';
+
   const prev = projects[index - 1];
   const next = projects[index + 1];
 
@@ -60,6 +69,17 @@ const ProjectPage = () => {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Pictures */}
           <div className="lg:col-span-8">
+            {isVideo && ytId ? (
+              <div className="rounded-3xl overflow-hidden bg-black border border-slate-200 aspect-video">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${ytId}`}
+                  title={project.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
             <div className="rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[4/3] flex items-center justify-center">
               {active ? (
                 <img src={active} alt={project.title} className="w-full h-full object-contain bg-slate-50" />
@@ -67,7 +87,8 @@ const ProjectPage = () => {
                 <ImageIcon className="w-12 h-12 text-slate-300" />
               )}
             </div>
-            {images.length > 1 && (
+            )}
+            {!(isVideo && ytId) && images.length > 1 && (
               <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {images.map((img) => (
                   <button
@@ -101,9 +122,25 @@ const ProjectPage = () => {
               </div>
             )}
 
+            {detailRows.length > 0 && (
+              <div>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Project details</h3>
+                <dl className="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-200 overflow-hidden">
+                  {detailRows.map((d) => (
+                    <div key={d.label} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
+                      <dt className="text-slate-500">{d.label}</dt>
+                      <dd className="font-semibold text-[#071C41] text-right">{d.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
             {project.deliverables.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Delivered</h3>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  {form?.deliverablesLabel?.replace(/\s*\(optional\)/i, '') ?? 'Delivered'}
+                </h3>
                 <ul className="mt-2 space-y-1.5">
                   {project.deliverables.map((d) => (
                     <li key={d} className="flex items-start gap-2 text-sm text-slate-700">
@@ -117,7 +154,9 @@ const ProjectPage = () => {
 
             {project.palette.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Colour palette</h3>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  {form?.paletteLabel ?? 'Colour palette'}
+                </h3>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {project.palette.map((hex) => (
                     <button
@@ -147,7 +186,7 @@ const ProjectPage = () => {
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors shadow-sm"
               >
-                Visit Live Work
+                {form?.linkButton ?? 'Visit Live Work'}
                 <ExternalLink className="w-4 h-4" />
               </a>
             )}

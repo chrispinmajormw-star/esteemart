@@ -1,3 +1,4 @@
+import { normaliseCategory, youtubeId } from '../data/graphicsServices';
 import { supabase } from './supabase';
 import { assetUrl } from '../utils/assets';
 import { FAQ_ITEMS, PRICING_TIERS } from '../data/portfolioData';
@@ -90,6 +91,8 @@ export interface Project {
   image: string;
   gallery: string[];
   linkUrl: string;
+  /** Extra fields for some kinds of work, e.g. { size: 'A5', platform: 'TikTok' } */
+  details: Record<string, string>;
   featured: boolean;
 }
 
@@ -134,9 +137,9 @@ export const PROJECT_CATEGORIES = [
   'GIS & Mapping',
   'Management Systems',
   'Dashboards & Analytics',
-  'Graphics & Branding',
   // Graphics sub-services (each has its own tab on the Services page)
   'Logos',
+  'Branding',
   'Flyers & Posters',
   'Videos & Reels',
   'Infographics & Illustrations',
@@ -279,7 +282,7 @@ export const mapProject = (r: any): Project => ({
   id: r.id,
   title: r.title ?? '',
   client: r.client ?? '',
-  category: r.category ?? '',
+  category: normaliseCategory(r.category ?? ''),
   year: r.year ?? '',
   tagline: r.tagline ?? '',
   description: r.description ?? '',
@@ -287,9 +290,11 @@ export const mapProject = (r: any): Project => ({
   palette: r.palette ?? [],
   metricLabel: r.metric_label ?? '',
   metricValue: r.metric_value ?? '',
-  image: r.image_url ?? '',
+  // Videos without a cover picture use the YouTube thumbnail
+  image: r.image_url || (youtubeId(r.link_url ?? '') ? `https://img.youtube.com/vi/${youtubeId(r.link_url)}/hqdefault.jpg` : ''),
   gallery: r.gallery ?? [],
   linkUrl: r.link_url ?? '',
+  details: r.details && typeof r.details === 'object' ? r.details : {},
   featured: Boolean(r.featured),
 });
 

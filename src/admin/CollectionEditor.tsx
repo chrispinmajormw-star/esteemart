@@ -34,7 +34,11 @@ interface Props {
   table: string;
   title: string;
   description?: string;
-  fields: FieldDef[];
+  /** Fixed list, or a function so the form can change with the row (e.g. its category).
+   *  Keys like "details.size" are stored inside the row's "details" object. */
+  fields: FieldDef[] | ((row: Row) => FieldDef[]);
+  /** Optional note shown at the top of the form */
+  formNote?: (row: Row) => React.ReactNode;
   /** blank row for "Add new" */
   blank: Row;
   /** what to show as the row title in the list */
@@ -56,7 +60,8 @@ export const CollectionEditor: React.FC<Props> = ({
   table,
   title,
   description,
-  fields,
+  fields: fieldsProp,
+  formNote,
   blank,
   rowTitle,
   rowSubtitle,
@@ -70,6 +75,11 @@ export const CollectionEditor: React.FC<Props> = ({
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Row | null>(null);
+  const fields: FieldDef[] = editing ? (typeof fieldsProp === 'function' ? fieldsProp(editing) : fieldsProp) : [];
+
+  // "details.size" → editing.details.size
+  const getVal = (row: Row, key: string) =>
+    key.startsWith('details.') ? (row.details ?? {})[key.slice(8)] : row[key];
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -98,7 +108,8 @@ export const CollectionEditor: React.FC<Props> = ({
   const save = async () => {
     if (!supabase || !editing) return;
     for (const f of fields) {
-      if (f.required && !String(editing[f.key] ?? '').trim()) {
+      const v = getVal(editing, f.key);
+      if (f.required && (Array.isArray(v) ? v.length === 0 : !String(v ?? '').trim())) {
         flash('error', `Please fill in "${f.label}".`);
         return;
       }
@@ -129,7 +140,12 @@ export const CollectionEditor: React.FC<Props> = ({
     }
     if (error) {
       setSaving(false);
-      flash('error', error.message);
+      flash(
+        'error',
+        error.message.includes('details')
+          ? `${error.message}. Run supabase/portfolio-details.sql in the Supabase SQL Editor first.`
+          : error.message
+      );
       return;
     }
     try {
@@ -177,10 +193,15 @@ export const CollectionEditor: React.FC<Props> = ({
     load();
   };
 
-  const set = (key: string, value: any) => setEditing((e) => (e ? { ...e, [key]: value } : e));
+  const set = (key: string, value: any) =>
+    setEditing((e) => {
+      if (!e) return e;
+      if (key.startsWith('details.')) return { ...e, details: { ...(e.details ?? {}), [key.slice(8)]: value } };
+      return { ...e, [key]: value };
+    });
 
   const renderField = (f: FieldDef) => {
-    const v = editing?.[f.key];
+    const v = editing ? getVal(editing, f.key) : undefined;
     switch (f.type) {
       case 'textarea':
         return <textarea className={inputCls} rows={5} value={v ?? ''} onChange={(e) => set(f.key, e.target.value)} />;
@@ -197,6 +218,8 @@ export const CollectionEditor: React.FC<Props> = ({
       case 'select':
         return (
           <select className={inputCls} value={v ?? ''} onChange={(e) => set(f.key, e.target.value)}>
+            {/* keep an old value that is no longer in the list */}
+            {v && !(f.options ?? []).includes(v) && <option value={v}>{v}</option>}
             {(f.options ?? []).map((o) => (
               <option key={o} value={o}>
                 {o}
@@ -239,6 +262,7 @@ export const CollectionEditor: React.FC<Props> = ({
               <X className="w-5 h-5" />
             </button>
           </div>
+          {formNote?.(editing)}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fields.map((f) => (
               <div

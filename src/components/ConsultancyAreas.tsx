@@ -194,14 +194,16 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
     const cat = selectedArea.projectCategory.toLowerCase();
     return content.projects.filter(
       (p) =>
-        p.category.toLowerCase() === cat ||
+        // graphics work only shows under Graphics & Brand Design
+        (selectedArea.id === 'graphics' || !isGraphicsCategory(p.category)) &&
+        (p.category.toLowerCase() === cat ||
         (selectedArea.id === 'graphics' && isGraphicsCategory(p.category)) ||
         selectedArea.keywords.some(
           (kw) =>
             p.category.toLowerCase().includes(kw) ||
             p.title.toLowerCase().includes(kw) ||
             p.tagline.toLowerCase().includes(kw)
-        )
+        ))
     );
   }, [content.projects, selectedArea]);
 

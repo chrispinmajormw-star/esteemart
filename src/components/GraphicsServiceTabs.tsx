@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowUpRight, CheckCircle2, ExternalLink, ImageIcon } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ExternalLink, ImageIcon, Play } from 'lucide-react';
 import type { Project } from '../lib/content';
 import { projectUrl } from '../site/pages';
 import { GRAPHICS_SERVICES, projectMatchesGraphicsService } from '../data/graphicsServices';
@@ -118,7 +118,14 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
           <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-4">
             {work.map((p) => (
               <div key={p.id} className="group rounded-2xl border border-slate-200/80 bg-white overflow-hidden flex flex-col">
-                <a href={projectUrl(p.id)} className="block aspect-[4/3] bg-slate-100 overflow-hidden">
+                <a href={projectUrl(p.id)} className="relative block aspect-[4/3] bg-slate-100 overflow-hidden">
+                  {active.id === 'videos' && (
+                    <span className="absolute inset-0 z-10 flex items-center justify-center">
+                      <span className="w-11 h-11 rounded-full bg-black/55 text-white flex items-center justify-center">
+                        <Play className="w-5 h-5 ml-0.5" fill="currentColor" />
+                      </span>
+                    </span>
+                  )}
                   {p.image ? (
                     <img
                       src={p.image}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ExternalLink, ImageIcon, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, ImageIcon, Play, Sparkles } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
 
@@ -95,6 +95,13 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                     <ImageIcon className="w-12 h-12" />
                   </span>
                 )}
+                {project.category === 'Videos & Reels' && (
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <span className="w-14 h-14 rounded-full bg-black/55 backdrop-blur text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
+                    </span>
+                  </span>
+                )}
                 <div className="absolute top-4 left-4 flex items-center gap-2">
                   <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[11px] font-semibold text-[#071C41] shadow-xs">
                     {project.category}
@@ -151,7 +158,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF4FF] text-[#0690CF] text-xs font-bold border border-[#CDE3FE] hover:bg-[#0690CF] hover:text-white transition-colors"
                       >
-                        Visit Live
+                        {project.category === 'Videos & Reels' ? 'Watch' : 'Visit Live'}
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     )}
