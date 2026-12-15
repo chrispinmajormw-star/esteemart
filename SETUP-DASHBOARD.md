@@ -128,3 +128,26 @@ Numbers are automatic: Q-2026-001, INV-2026-001, RCT-2026-001.
 5. To upload a new version, click **v2** on an item. Old comments are marked resolved.
 
 **About protection:** right-click, dragging, saving and printing are blocked, but no website can stop a screenshot. That's why previews are always watermarked and lower resolution. Release the final files only after full payment.
+
+---
+
+## Part D: Delivering final files (only through the review room)
+
+### One-time setup
+1. In **Supabase → SQL Editor**, run `supabase/final-files.sql`.
+2. Deploy the download function:
+   - **On the Supabase website:** go to **Edge Functions → Deploy a new function → Via Editor**. Name it exactly `review-download`, paste the contents of `supabase/functions/review-download/index.ts`, and click **Deploy**. Then open the function's **Details** (or Settings) and turn **OFF** "Verify JWT" / "Enforce JWT verification". Clients aren't logged in, and the function does its own checks.
+   - **Or from the terminal:** `npx supabase functions deploy review-download --no-verify-jwt`
+
+### Each project
+1. Open the review room. Under **Final files**, click **Upload final files** and add PDFs, print-ready images, AI/PSD, Word documents or ZIPs.
+2. The client sees the files with a **locked** Download button, and a checklist:
+   - ✔ Work approved (the client clicks *Approve*)
+   - ✔ Payment confirmed (the linked invoice is fully paid, **or** you tick *I confirm payment was received*)
+3. When both are ticked, the Download buttons **turn on automatically**. Use *Tell client on WhatsApp* to let them know.
+4. **Overrides:** *Release now* unlocks immediately, and *Keep locked* blocks downloads even if paid.
+5. You can see how many times each file was downloaded, and when.
+
+**Never send the files any other way.** Each download link is created on request, works for 5 minutes, and only after the checks pass.
+
+**File size:** the Supabase Free plan has an upload limit per file (50 MB as of 2026). For bigger files, compress them or split them into several ZIP parts.

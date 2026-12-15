@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Circle,
+  Download,
   ExternalLink,
+  FileArchive,
   Loader2,
   Lock,
   MessageSquare,
   MousePointerClick,
+  Unlock,
   RefreshCcw,
   RotateCcw,
   Send,
@@ -52,11 +56,37 @@ interface Project {
   decided_by: string;
   decided_at: string | null;
 }
+interface FinalFile {
+  id: string;
+  name: string;
+  size: number;
+  mime: string;
+  note: string;
+}
+interface Access {
+  approved: boolean;
+  paid: boolean;
+  has_invoice: boolean;
+  balance: number;
+  mode: 'auto' | 'released' | 'locked';
+  unlocked: boolean;
+}
 interface Data {
   project: Project;
   items: Item[];
   comments: Comment[];
+  files?: FinalFile[];
+  access?: Access | null;
 }
+
+const fileSize = (n: number) =>
+  n >= 1024 * 1024 * 1024
+    ? `${(n / 1024 / 1024 / 1024).toFixed(1)} GB`
+    : n >= 1024 * 1024
+      ? `${(n / 1024 / 1024).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(n / 1024))} KB`;
+
+const mwk = (n: number) => `MWK ${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 
 const token = new URLSearchParams(window.location.search).get('t') ?? '';
 const PIN_KEY = `review-pin-${token}`;
@@ -112,6 +142,8 @@ const ReviewPage: React.FC = () => {
   const [decision, setDecision] = useState<'approved' | 'changes_requested' | null>(null);
   const [note, setNote] = useState('');
   const [agree, setAgree] = useState(false);
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [dlError, setDlError] = useState('');
 
   const open = useCallback(
     async (usePin: string) => {
@@ -230,6 +262,39 @@ const ReviewPage: React.FC = () => {
       setAgree(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  const download = async (f: FinalFile) => {
+    if (!supabase) return;
+    setDownloading(f.id);
+    setDlError('');
+    const { data: res, error: err } = await supabase.functions.invoke('review-download', {
+      body: { token, pin, file_id: f.id },
+    });
+    setDownloading(null);
+    let message = '';
+    if (err) {
+      message = 'Download not available right now. Please try again.';
+      try {
+        const ctx = (err as { context?: Response }).context;
+        const b = ctx && typeof ctx.json === 'function' ? await ctx.json() : null;
+        if (b?.error) message = b.error;
+      } catch {
+        /* ignore */
+      }
+    } else if (res?.error) message = res.error;
+    if (message) {
+      setDlError(message);
+      open(pin); // refresh the lock state
+      return;
+    }
+    // Start the download (the link is valid for 5 minutes)
+    const a = document.createElement('a');
+    a.href = res.url as string;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   };
 
   const logo = <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt={settings.brandName} className="h-9 w-auto" />;
@@ -351,7 +416,9 @@ const ReviewPage: React.FC = () => {
             <b>{project.status === 'approved' ? '✔ Approved' : 'Changes requested'}</b> by {project.decided_by} on{' '}
             {new Date(project.decided_at).toLocaleString()}.
             {project.status === 'approved'
-              ? ' Thank you! Your final files will be delivered once the project is fully paid.'
+              ? data.access?.unlocked
+                ? ' Thank you! Your final files are ready to download below.'
+                : ' Thank you! Your final files will be available below once payment is confirmed.'
               : ' We are working on your changes and will update this page.'}
             {project.decision_note && <p className="mt-1 italic">“{project.decision_note}”</p>}
           </div>
@@ -633,6 +700,100 @@ const ReviewPage: React.FC = () => {
                   {sending ? 'Sending…' : decision === 'approved' ? 'Confirm approval' : 'Send change request'}
                 </button>
               </div>
+            )}
+          </div>
+        )}
+
+        {/* Final files */}
+        {(data.files?.length ?? 0) > 0 && data.access && (
+          <div
+            className={`rounded-2xl border p-5 sm:p-6 ${
+              data.access.unlocked ? 'bg-white border-emerald-200' : 'bg-white border-slate-200'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display font-bold text-lg flex items-center gap-2" style={{ color: NAVY }}>
+                {data.access.unlocked ? <Unlock className="w-5 h-5 text-emerald-600" /> : <Lock className="w-5 h-5 text-slate-400" />}
+                Your final files
+              </h2>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  data.access.unlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                {data.access.unlocked ? 'Ready to download' : 'Locked'}
+              </span>
+            </div>
+
+            {!data.access.unlocked && (
+              <>
+                <p className="mt-2 text-sm text-slate-500">
+                  Your full-quality files are ready and waiting. Download buttons activate automatically once:
+                </p>
+                <ul className="mt-3 space-y-2">
+                  {[
+                    { ok: data.access.approved, text: 'You approve the work (after all your comments are done)' },
+                    {
+                      ok: data.access.paid,
+                      text:
+                        data.access.has_invoice && data.access.balance > 0
+                          ? `Payment is confirmed (balance due: ${mwk(data.access.balance)})`
+                          : 'Payment is confirmed',
+                    },
+                  ].map((c) => (
+                    <li key={c.text} className="flex items-start gap-2 text-sm">
+                      {c.ok ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-slate-300 mt-0.5 shrink-0" />
+                      )}
+                      <span className={c.ok ? 'text-slate-700' : 'text-slate-500'}>{c.text}</span>
+                    </li>
+                  ))}
+                </ul>
+                {data.access.mode === 'locked' && data.access.approved && data.access.paid && (
+                  <p className="mt-3 text-xs text-slate-500">We are preparing your files and will release them shortly.</p>
+                )}
+              </>
+            )}
+
+            {dlError && <p className="mt-3 text-sm text-red-600">{dlError}</p>}
+
+            <div className="mt-4 divide-y divide-slate-100 border border-slate-100 rounded-xl">
+              {data.files!.map((f) => (
+                <div key={f.id} className="flex flex-wrap items-center gap-3 p-3">
+                  <FileArchive className="w-5 h-5 text-slate-400 shrink-0" />
+                  <span className="flex-1 min-w-[160px]">
+                    <span className="block text-sm font-semibold break-all text-slate-800">{f.name}</span>
+                    <span className="block text-[11px] text-slate-400">
+                      {fileSize(f.size)}
+                      {f.note && ` · ${f.note}`}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!data.access!.unlocked || downloading === f.id}
+                    onClick={() => download(f)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer"
+                    style={data.access!.unlocked ? { background: '#059669' } : undefined}
+                  >
+                    {downloading === f.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : data.access!.unlocked ? (
+                      <Download className="w-4 h-4" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
+                    Download
+                  </button>
+                </div>
+              ))}
+            </div>
+            {data.access.unlocked && (
+              <p className="mt-3 text-xs text-slate-400">
+                Thank you! Each download link is created just for you and expires after a few minutes. Click again any
+                time to download.
+              </p>
             )}
           </div>
         )}

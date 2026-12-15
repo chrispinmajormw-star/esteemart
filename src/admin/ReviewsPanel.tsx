@@ -23,6 +23,7 @@ import { supabase } from '../lib/supabase';
 import { SiteSettings, whatsappLink } from '../lib/content';
 import { loadSettings } from './docs';
 import { makeWatermarkedPreview, PREVIEW_SIZES } from './watermark';
+import { AccessState, FinalFilesCard } from './FinalFiles';
 import { btnDanger, btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
 const BUCKET = 'reviews';
@@ -40,6 +41,8 @@ export interface ReviewProject {
   pin: string;
   watermark_text: string;
   expires_at: string | null;
+  payment_confirmed: boolean;
+  release_mode: AccessState['mode'];
   decision_note: string;
   decided_by: string;
   decided_at: string | null;
@@ -352,9 +355,12 @@ const ProjectEditor: React.FC<{
   };
 
   const removeProject = async () => {
-    if (!window.confirm(`Delete the review room “${p.title}” with all previews and comments?`)) return;
+    if (!window.confirm(`Delete the review room “${p.title}” with all previews, final files and comments?`)) return;
     const paths = items.map((i) => (i.preview_url ? pathFromUrl(i.preview_url) : null)).filter(Boolean) as string[];
     if (paths.length) await supabase!.storage.from(BUCKET).remove(paths);
+    // private final files too
+    const { data: finals } = await supabase!.from('review_files').select('path').eq('project_id', p.id);
+    if (finals?.length) await supabase!.storage.from('deliverables').remove(finals.map((f) => f.path as string));
     await supabase!.from('review_projects').delete().eq('id', p.id);
     onChanged();
     onBack();
@@ -595,6 +601,14 @@ const ProjectEditor: React.FC<{
               </button>
             </div>
           </div>
+
+          <FinalFilesCard
+            project={{ ...p, payment_confirmed: Boolean(p.payment_confirmed), release_mode: p.release_mode ?? 'auto' }}
+            link={link}
+            pin={p.pin}
+            settings={settings}
+            onPatch={(patch) => setP((cur) => (cur ? { ...cur, ...patch } : cur))}
+          />
 
           {/* Comments */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
