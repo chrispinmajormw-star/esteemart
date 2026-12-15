@@ -89,12 +89,16 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
         className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/20 p-8 space-y-5"
       >
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1E88E5] to-[#0B4EA2] text-white flex items-center justify-center font-display font-extrabold text-xl shadow-md">
-            E
+          <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 p-2 flex items-center justify-center shadow-sm">
+            <img
+              src={`${import.meta.env.BASE_URL}images/brand/logo-mark-blue.png`}
+              alt="estemsol"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
-            <h1 className="font-display font-extrabold text-2xl text-[#0B1220]">
-              {recovery ? 'Set a new password' : 'Esteemart Admin'}
+            <h1 className="font-display font-extrabold text-2xl text-[#071C41]">
+              {recovery ? 'Set a new password' : 'estemsol Admin'}
             </h1>
             <p className="text-xs text-slate-500">
               {recovery ? 'Choose a new password for your account.' : 'Sign in to manage systems, projects & bookings.'}
@@ -108,7 +112,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
               className={inputCls}
               type="email"
               required
-              placeholder="admin@esteemart.com"
+              placeholder="admin@estemsol.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -217,12 +221,12 @@ const OverviewPanel: React.FC<{
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0B1220] via-[#13294B] to-[#1E88E5] p-6 sm:p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#071C41] via-[#0B2D63] to-[#0690CF] p-6 sm:p-8 text-white shadow-lg">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              Esteemart Control Center
+              estemsol Control Center
             </span>
             <h2 className="mt-3 font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
               Welcome back to your Dashboard
@@ -505,13 +509,17 @@ export const AdminApp: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
       {/* Sidebar */}
-      <aside className="md:w-64 md:min-h-screen bg-gradient-to-b from-[#0B1220] via-[#0F172A] to-[#0B1220] text-slate-300 flex md:flex-col shrink-0">
+      <aside className="md:w-64 md:min-h-screen bg-gradient-to-b from-[#071C41] via-[#0A224D] to-[#071C41] text-slate-300 flex md:flex-col shrink-0">
         <div className="hidden md:flex items-center gap-3 px-5 py-6 text-white border-b border-white/10">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1E88E5] to-[#0B4EA2] flex items-center justify-center font-display font-extrabold text-sm shadow-md">
-            E
+          <span className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shadow-md">
+            <img
+              src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`}
+              alt="estemsol"
+              className="w-full h-full object-contain"
+            />
           </span>
           <div>
-            <p className="font-display font-bold text-sm leading-tight">Esteemart</p>
+            <p className="font-display font-bold text-sm leading-tight">estemsol</p>
             <p className="text-[11px] text-slate-400">Admin Console</p>
           </div>
         </div>

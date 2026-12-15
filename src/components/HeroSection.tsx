@@ -8,7 +8,7 @@ interface HeroSectionProps {
   onOpenInquiry: (presetPackage?: string) => void;
 }
 
-const AVATAR_COLORS = ['#1E88E5', '#0E2A5C', '#38BDF8', '#4F46E5', '#0F172A'];
+const AVATAR_COLORS = ['#0690CF', '#071C41', '#38BDF8', '#4F46E5', '#0F172A'];
 
 const initialsOf = (name: string) =>
   name
@@ -46,7 +46,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(16,96,204,0.42) 0%, rgba(36,136,242,0.22) 44%, rgba(255,255,255,0.72) 76%, #FFFFFF 95%)',
+              'linear-gradient(180deg, rgba(7,28,65,0.44) 0%, rgba(6,144,207,0.26) 44%, rgba(255,255,255,0.72) 76%, #FFFFFF 95%)',
           }}
         />
       </div>
@@ -73,14 +73,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
             <button
               type="button"
               onClick={() => onOpenInquiry()}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0B1220] text-sm font-semibold shadow-float hover:bg-sky-50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#071C41] text-sm font-semibold shadow-float hover:bg-sky-50 transition-all cursor-pointer"
             >
               Start a Project
               <ArrowRight className="w-4 h-4" />
             </button>
             <a
               href="portfolio.html"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F3B]/30 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-[#0B1F3B]/45 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#071C41]/35 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-[#071C41]/50 transition-all"
             >
               View Portfolio
             </a>

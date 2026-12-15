@@ -4,6 +4,7 @@ import { CtaBannerAndFooter } from '../components/CtaBannerAndFooter';
 import { InquiryModal } from '../components/Modals';
 import { SiteContentProvider, useSiteContent } from '../lib/SiteContentContext';
 import { PageKey } from './pages';
+import { assetUrl } from '../utils/assets';
 
 // Any component on any page can open the "Start a Project" pop-up with useInquiry()
 const InquiryContext = createContext<(pkg?: string) => void>(() => {});
@@ -11,7 +12,7 @@ export const useInquiry = () => useContext(InquiryContext);
 
 interface LayoutProps {
   page: PageKey;
-  /** Browser-tab title, e.g. "Portfolio" → "Portfolio | Esteemart" */
+  /** Browser-tab title, e.g. "Portfolio" → "Portfolio | estemsol" */
   title?: string;
   /** Hide the big blue "Ready to elevate your brand" banner (e.g. on the Contact page) */
   hideCta?: boolean;
@@ -38,8 +39,15 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full border-4 border-sky-100 border-t-[#1E88E5] animate-spin" />
-          <span className="text-xs font-semibold text-slate-400 tracking-wide">Esteemart</span>
+          <div className="relative w-12 h-12 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-4 border-sky-100 border-t-[#0690CF] animate-spin" />
+            <img
+              src={assetUrl('images/brand/logo-mark-blue.png')}
+              alt="estemsol"
+              className="w-6 h-6 object-contain"
+            />
+          </div>
+          <span className="text-xs font-semibold text-[#071C41]/70 tracking-wide">estemsol</span>
         </div>
       </div>
     );
@@ -47,7 +55,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
 
   return (
     <InquiryContext.Provider value={openInquiry}>
-      <div className="min-h-screen bg-white text-[#0B1220]">
+      <div className="min-h-screen bg-white text-[#071C41]">
         <Navbar active={page} onOpenInquiry={openInquiry} />
         <main>{children}</main>
         <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} />

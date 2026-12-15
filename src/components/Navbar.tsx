@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { NAV_PAGES, PageKey } from '../site/pages';
+import { assetUrl } from '../utils/assets';
 
 interface NavbarProps {
   active: PageKey;
@@ -10,7 +11,6 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
   const { content } = useSiteContent();
-  const brandWord = content.settings.brandName.split(' ')[0] || 'Esteemart';
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -34,29 +34,14 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
         {/* Brand Logo */}
-        <a href="./" className="flex items-center gap-2.5 group">
-          <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
-              scrolled
-                ? 'bg-[#1E88E5] text-white shadow-sm'
-                : 'bg-white/20 backdrop-blur-md text-white border border-white/35'
+        <a href="./" className="flex items-center group" aria-label={content.settings.brandName}>
+          <img
+            src={assetUrl(scrolled ? 'images/brand/logo-horizontal-color.png' : 'images/brand/logo-horizontal-white.png')}
+            alt={`${content.settings.brandName} — Digital ideas. practical solutions`}
+            className={`h-9 sm:h-10 w-auto object-contain transition-all duration-300 ${
+              scrolled ? '' : 'drop-shadow-[0_2px_10px_rgba(7,28,65,0.25)]'
             }`}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M5 6.5C5 5.67157 5.67157 5 6.5 5H17.5C18.3284 5 19 5.67157 19 6.5V9.5C19 10.3284 18.3284 11 17.5 11H10.5L19 19H6.5C5.67157 19 5 18.3284 5 17.5V6.5Z"
-                fill="currentColor"
-              />
-              <circle cx="16.5" cy="14" r="2.2" fill="currentColor" fillOpacity="0.65" />
-            </svg>
-          </div>
-          <span
-            className={`font-display font-bold text-lg tracking-tight transition-colors ${
-              scrolled ? 'text-[#0B1220]' : 'text-white'
-            }`}
-          >
-            {brandWord}<span className={scrolled ? 'text-[#1E88E5]' : 'text-sky-100'}>.</span>
-          </span>
+          />
         </a>
 
         {/* Desktop Nav Links */}
@@ -69,8 +54,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               className={`relative text-sm font-medium transition-colors ${
                 scrolled
                   ? isActive(link.key)
-                    ? 'text-[#1E88E5]'
-                    : 'text-slate-600 hover:text-[#0B1220]'
+                    ? 'text-[#0690CF]'
+                    : 'text-slate-600 hover:text-[#071C41]'
                   : isActive(link.key)
                     ? 'text-white'
                     : 'text-white/80 hover:text-white'
@@ -88,8 +73,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             onClick={() => onOpenInquiry()}
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               scrolled
-                ? 'bg-[#0B1220] text-white hover:bg-[#1E88E5] shadow-sm'
-                : 'bg-white text-[#0B1220] hover:bg-sky-50 shadow-md'
+                ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm'
+                : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
             Start a Project
@@ -103,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
           className={`lg:hidden p-2 rounded-xl transition-colors cursor-pointer ${
-            scrolled ? 'text-[#0B1220] hover:bg-slate-100' : 'text-white hover:bg-white/15'
+            scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
           }`}
         >
           {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

@@ -6,7 +6,7 @@ interface ContextValue {
   loading: boolean;
 }
 
-const CACHE_KEY = 'esteemart-content-v1';
+const CACHE_KEY = 'estemsol-content-v1';
 const TIMEOUT_MS = 8000;
 
 // Last loaded content is kept in the browser so the next page opens instantly
@@ -51,7 +51,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setContent(c);
         writeCache(c);
       })
-      .catch((err) => console.warn('[Esteemart] content load failed', err))
+      .catch((err) => console.warn('[estemsol] content load failed', err))
       .finally(() => {
         clearTimeout(timer);
         if (!cancelled) setLoading(false);

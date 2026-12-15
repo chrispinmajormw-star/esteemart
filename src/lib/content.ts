@@ -128,7 +128,7 @@ export const PROJECT_CATEGORIES = [
 // Defaults — used until you change them in the dashboard
 // ---------------------------------------------------------------------
 export const DEFAULT_SETTINGS: SiteSettings = {
-  brandName: 'Esteemart',
+  brandName: 'estemsol',
   heroEyebrow: 'Tech, GIS, Design & AI Consultancy',
   heroTitleLine1: 'Digital Systems, GIS',
   heroTitleLine2: '& Creative Consultancy',
@@ -221,7 +221,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ctaTitle: 'Ready to build your next system, brand, or team skill?',
   ctaText:
     'Book a consultancy engagement for websites, mobile apps, GIS mapping, management systems, dashboards, graphics design, or IT & AI training.',
-  footerTagline: 'Technology, GIS, management systems, graphics design, and IT & AI training consultancy based in Malawi.',
+  footerTagline: 'Digital ideas. Practical solutions — Technology, GIS, management systems, graphics design, and IT & AI training consultancy based in Malawi.',
   email: '',
   phone: '',
   whatsapp: '',
@@ -294,7 +294,7 @@ export const mergeSettings = (data: any): SiteSettings => {
       // empty image fields fall back to the default picture
       if (v === undefined || v === null) continue;
       if (typeof v === 'string' && v === '' && key.toLowerCase().includes('image')) continue;
-      if (key === 'brandName' && (v === 'Esteemart Graphics' || v === 'Esteemart Consultancy')) continue;
+      if (key === 'brandName' && (v === 'Esteemart' || v === 'Esteemart Graphics' || v === 'Esteemart Consultancy')) continue;
       // Ignore legacy graphics-only defaults if they were previously saved in Supabase
       if (
         typeof v === 'string' &&
@@ -347,7 +347,7 @@ export async function loadSiteContent(): Promise<SiteContent> {
 
   const firstError = [settings, projects, posts, tiers, faqs].find((r) => r.error)?.error;
   if (firstError) {
-    console.warn('[Esteemart] Could not load content from Supabase:', firstError.message);
+    console.warn('[estemsol] Could not load content from Supabase:', firstError.message);
     return FALLBACK_CONTENT;
   }
 

@@ -20,7 +20,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
     <>
       {/* Vibrant Sky-Blue Bottom Banner matching reference */}
       {!hideCta && (
-      <section className="relative overflow-hidden bg-[#1E88E5]">
+      <section className="relative overflow-hidden bg-[#0690CF]">
         <img
           src={settings.heroImage}
           alt=""
@@ -30,7 +30,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(135deg, rgba(16,102,208,0.88) 0%, rgba(45,146,245,0.72) 55%, rgba(114,191,250,0.65) 100%)',
+              'linear-gradient(135deg, rgba(7,28,65,0.86) 0%, rgba(6,144,207,0.78) 55%, rgba(56,189,248,0.68) 100%)',
           }}
         />
 
@@ -52,7 +52,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                 <button
                   type="button"
                   onClick={() => onOpenInquiry()}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0B1220] text-sm font-bold shadow-float hover:bg-sky-50 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#071C41] text-sm font-bold shadow-float hover:bg-sky-50 transition-all cursor-pointer"
                 >
                   Start a Project
                   <ArrowRight className="w-4 h-4" />
@@ -80,14 +80,14 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
 
             {/* Peeking Showcase Frame on Bottom Right (matching reference bottom-right phone) */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[300px] rounded-t-[36px] bg-[#0B1220] p-3 pb-0 shadow-device border-x-[3px] border-t-[3px] border-slate-800">
+              <div className="w-full max-w-[300px] rounded-t-[36px] bg-[#071C41] p-3 pb-0 shadow-device border-x-[3px] border-t-[3px] border-slate-800">
                 <div className="bg-white rounded-t-[26px] p-4 pb-6">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                      <p className="text-xs font-bold text-[#0B1220]">{settings.brandName}</p>
+                      <p className="text-xs font-bold text-[#071C41]">{settings.brandName}</p>
                       <p className="text-[10px] text-slate-400">Consultancy Delivery</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#1E88E5] text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#0690CF] text-[10px] font-bold">
                       Live
                     </span>
                   </div>
@@ -99,7 +99,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                     />
                   </div>
                   <div className="mt-3 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#0B1220]">System &amp; Design Kit</span>
+                    <span className="font-bold text-[#071C41]">System &amp; Design Kit</span>
                     <span className="text-emerald-600 font-semibold">Deployed &amp; Supported</span>
                   </div>
                 </div>
@@ -111,18 +111,17 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
       )}
 
       {/* Clean Minimal Footer */}
-      <footer className="bg-[#0B1220] text-slate-400 py-12 border-t border-slate-800/70">
+      <footer className="bg-[#071C41] text-slate-300 py-12 border-t border-white/10">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div>
-            <div className="flex items-center gap-2.5 text-white">
-              <span className="w-8 h-8 rounded-lg bg-[#1E88E5] flex items-center justify-center font-display font-extrabold text-sm">
-                E
-              </span>
-              <span className="font-display font-bold text-lg tracking-tight">
-                {settings.brandName}
-              </span>
-            </div>
-            <p className="mt-2 text-xs text-slate-400 max-w-xs leading-relaxed">
+            <a href="./" className="inline-block" aria-label={settings.brandName}>
+              <img
+                src={assetUrl('images/brand/logo-horizontal-white.png')}
+                alt={`${settings.brandName} — Digital ideas. practical solutions`}
+                className="h-10 w-auto object-contain"
+              />
+            </a>
+            <p className="mt-3 text-xs text-slate-300/80 max-w-xs leading-relaxed">
               {settings.footerTagline}
             </p>
           </div>
