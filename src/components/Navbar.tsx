@@ -1,7 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  CircleHelp,
+  GraduationCap,
+  Images,
+  Info,
+  LayoutGrid,
+  Megaphone,
+  Menu,
+  Tag,
+  X,
+} from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
-import { NAV_PAGES, PageKey } from '../site/pages';
+import { NAV_MENU, NavChild, NavItem, PageKey } from '../site/pages';
 import { assetUrl } from '../utils/assets';
 
 interface NavbarProps {
@@ -9,10 +21,24 @@ interface NavbarProps {
   onOpenInquiry: (presetPackage?: string) => void;
 }
 
+const ICONS: Partial<Record<PageKey, React.ElementType>> = {
+  services: LayoutGrid,
+  training: GraduationCap,
+  pricing: Tag,
+  portfolio: Images,
+  updates: Megaphone,
+  about: Info,
+  faq: CircleHelp,
+};
+
 export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const navRef = useRef<HTMLElement>(null);
+  const lastPointer = useRef<string>('');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -20,16 +46,54 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // "Updates" only appears once you have posted something
-  const navLinks = NAV_PAGES.filter((p) => p.key !== 'updates' || content.posts.length > 0);
+  // Close dropdowns on Escape or a click outside
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenGroup(null);
+    const onClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenGroup(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, []);
+
+  // "Updates" only appears once you have posted something; empty groups disappear
+  const menu: NavItem[] = NAV_MENU.map((item) =>
+    item.kind === 'group'
+      ? { ...item, children: item.children.filter((c) => c.key !== 'updates' || content.posts.length > 0) }
+      : item
+  ).filter((item) => item.kind === 'link' || item.children.length > 0);
+
   const isActive = (key: PageKey) => key === active || (active === 'project' && key === 'portfolio');
+  const groupActive = (children: NavChild[]) => children.some((c) => isActive(c.key));
+
+  const openNow = (label: string) => {
+    window.clearTimeout(closeTimer.current);
+    setOpenGroup(label);
+  };
+  const closeSoon = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpenGroup(null), 150);
+  };
+
+  const topLinkCls = (on: boolean) =>
+    `relative inline-flex items-center gap-1 text-sm font-medium transition-colors cursor-pointer ${
+      scrolled
+        ? on
+          ? 'text-[#0690CF]'
+          : 'text-slate-600 hover:text-[#071C41]'
+        : on
+          ? 'text-white'
+          : 'text-white/80 hover:text-white'
+    } ${on ? "after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-current" : ''}`;
 
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/70 shadow-sm py-3'
-          : 'bg-transparent py-5'
+        scrolled ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/70 shadow-sm py-3' : 'bg-transparent py-5'
       }`}
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
@@ -44,26 +108,83 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           />
         </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden lg:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <a
-              key={link.key}
-              href={link.href}
-              aria-current={isActive(link.key) ? 'page' : undefined}
-              className={`relative text-sm font-medium transition-colors ${
-                scrolled
-                  ? isActive(link.key)
-                    ? 'text-[#0690CF]'
-                    : 'text-slate-600 hover:text-[#071C41]'
-                  : isActive(link.key)
-                    ? 'text-white'
-                    : 'text-white/80 hover:text-white'
-              } ${isActive(link.key) ? "after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-current" : ''}`}
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop menu */}
+        <nav ref={navRef} aria-label="Main" className="hidden lg:flex items-center gap-7">
+          {menu.map((item) =>
+            item.kind === 'link' ? (
+              <a
+                key={item.page.key}
+                href={item.page.href}
+                aria-current={isActive(item.page.key) ? 'page' : undefined}
+                className={topLinkCls(isActive(item.page.key))}
+              >
+                {item.page.label}
+              </a>
+            ) : (
+              <div
+                key={item.label}
+                className="relative"
+                // Hover only for a real mouse; touch screens use tap instead
+                onPointerEnter={(e) => e.pointerType === 'mouse' && openNow(item.label)}
+                onPointerLeave={(e) => e.pointerType === 'mouse' && closeSoon()}
+              >
+                <button
+                  type="button"
+                  aria-haspopup="true"
+                  aria-expanded={openGroup === item.label}
+                  onPointerDown={(e) => (lastPointer.current = e.pointerType)}
+                  onClick={(e) => {
+                    // A mouse already opened it on hover: keep it open
+                    if (lastPointer.current === 'mouse' && e.detail > 0) return openNow(item.label);
+                    // Tap or keyboard (Enter/Space): open / close
+                    setOpenGroup((g) => (g === item.label ? null : item.label));
+                  }}
+                  className={topLinkCls(groupActive(item.children))}
+                >
+                  {item.label}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${openGroup === item.label ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                {openGroup === item.label && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4">
+                    <div className="w-80 rounded-2xl bg-white shadow-float border border-slate-100 p-2">
+                      {item.children.map((c) => {
+                        const Icon = ICONS[c.key] ?? LayoutGrid;
+                        const on = isActive(c.key);
+                        return (
+                          <a
+                            key={c.key}
+                            href={c.href}
+                            aria-current={on ? 'page' : undefined}
+                            onClick={() => setOpenGroup(null)}
+                            className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
+                              on ? 'bg-sky-50' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <span
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                on ? 'bg-[#0690CF] text-white' : 'bg-[#EBF4FF] text-[#0690CF]'
+                              }`}
+                            >
+                              <Icon className="w-4.5 h-4.5" />
+                            </span>
+                            <span>
+                              <span className={`block text-sm font-semibold ${on ? 'text-[#0690CF]' : 'text-[#071C41]'}`}>
+                                {c.label}
+                              </span>
+                              <span className="block text-xs text-slate-500 leading-snug mt-0.5">{c.description}</span>
+                            </span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          )}
         </nav>
 
         {/* Right CTA */}
@@ -72,9 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             type="button"
             onClick={() => onOpenInquiry()}
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
-              scrolled
-                ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm'
-                : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
+              scrolled ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
             Start a Project
@@ -87,6 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
           className={`lg:hidden p-2 rounded-xl transition-colors cursor-pointer ${
             scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
           }`}
@@ -95,28 +215,53 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer: same groups, with small headings */}
       {mobileOpen && (
-        <div className="lg:hidden mx-4 mt-2 rounded-2xl bg-white shadow-float border border-slate-100 p-4 flex flex-col gap-2">
-          {navLinks.map((link) => (
-            <a
-              key={link.key}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className={`px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sky-50 hover:text-[#1E88E5] ${
-                isActive(link.key) ? 'bg-sky-50 text-[#1E88E5]' : 'text-slate-700'
-              }`}
-            >
-              {link.label}
-            </a>
-          ))}
+        <div className="lg:hidden mx-4 mt-2 rounded-2xl bg-white shadow-float border border-slate-100 p-3 max-h-[80vh] overflow-y-auto">
+          {menu.map((item, i) =>
+            item.kind === 'link' ? (
+              <a
+                key={item.page.key}
+                href={item.page.href}
+                onClick={() => setMobileOpen(false)}
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-sky-50 hover:text-[#0690CF] ${
+                  i > 0 ? 'mt-2 border-t border-slate-100 rounded-t-none pt-3' : ''
+                } ${
+                  isActive(item.page.key) ? 'bg-sky-50 text-[#0690CF]' : 'text-[#071C41]'
+                }`}
+              >
+                {item.page.label}
+              </a>
+            ) : (
+              <div key={item.label} className="mt-2 pt-2 border-t border-slate-100">
+                <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">{item.label}</p>
+                {item.children.map((c) => {
+                  const Icon = ICONS[c.key] ?? LayoutGrid;
+                  const on = isActive(c.key);
+                  return (
+                    <a
+                      key={c.key}
+                      href={c.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sky-50 hover:text-[#0690CF] ${
+                        on ? 'bg-sky-50 text-[#0690CF]' : 'text-slate-700'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 text-[#0690CF]" />
+                      {c.label}
+                    </a>
+                  );
+                })}
+              </div>
+            )
+          )}
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
               onOpenInquiry();
             }}
-            className="mt-2 w-full py-2.5 rounded-full bg-[#0B1220] text-white text-sm font-semibold cursor-pointer"
+            className="mt-3 w-full py-2.5 rounded-full bg-[#071C41] text-white text-sm font-semibold cursor-pointer"
           >
             Start a Project
           </button>

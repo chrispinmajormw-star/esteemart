@@ -34,3 +34,51 @@ export const NAV_PAGES: PageInfo[] = [
 export const projectUrl = (id: string) => `project.html?id=${encodeURIComponent(id)}`;
 export const contactUrl = (pkg?: string) =>
   pkg ? `contact.html?package=${encodeURIComponent(pkg)}` : 'contact.html';
+
+// ---------------------------------------------------------------------
+// Header menu: related pages grouped under dropdowns
+// ---------------------------------------------------------------------
+export interface NavChild extends PageInfo {
+  description: string;
+}
+
+export type NavItem =
+  | { kind: 'link'; page: PageInfo }
+  | { kind: 'group'; label: string; children: NavChild[] };
+
+const page = (key: PageKey) => NAV_PAGES.find((p) => p.key === key)!;
+const child = (key: PageKey, description: string, label?: string): NavChild => ({
+  ...page(key),
+  ...(label ? { label } : {}),
+  description,
+});
+
+export const NAV_MENU: NavItem[] = [
+  { kind: 'link', page: page('home') },
+  {
+    kind: 'group',
+    label: 'Services',
+    children: [
+      child('services', 'Websites, apps, GIS, systems, dashboards & graphics', 'All Services'),
+      child('training', 'IT & AI trainings, workshops and mentorship'),
+      child('pricing', 'Packages and prices in Malawi Kwacha'),
+    ],
+  },
+  {
+    kind: 'group',
+    label: 'Our Work',
+    children: [
+      child('portfolio', 'Projects we have delivered for clients'),
+      child('updates', 'News and latest work from the studio'),
+    ],
+  },
+  {
+    kind: 'group',
+    label: 'About',
+    children: [
+      child('about', 'Who we are and how we work', 'About Us'),
+      child('faq', 'Answers to common questions'),
+    ],
+  },
+  { kind: 'link', page: page('contact') },
+];
