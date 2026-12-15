@@ -3,6 +3,7 @@ import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { whatsappLink } from '../lib/content';
 import { supabase } from '../lib/supabase';
 import { useSiteContent } from '../lib/SiteContentContext';
+import { TermsCheckbox, agreementNote } from '../site/legal';
 
 interface InquiryFormProps {
   presetPackage?: string;
@@ -36,6 +37,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
     if (presetPackage) setSelectedPkg(presetPackage);
@@ -44,6 +46,10 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!agreed) {
+      setError('Please read and accept the Terms of Service and Privacy Policy first.');
+      return;
+    }
     if (!supabase) {
       // No database configured — fall back to WhatsApp / email
       const text = `Hello, I'm ${name} (${email} ${phone}).\nPackage: ${selectedPkg}\n${brief}`;
@@ -57,7 +63,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
     setSending(true);
     const { error: err } = await supabase
       .from('inquiries')
-      .insert({ name, email, phone, package: selectedPkg, brief });
+      .insert({ name, email, phone, package: selectedPkg, brief: brief + agreementNote(settings) });
     setSending(false);
     if (err) {
       setError('Sorry, your message could not be sent. Please try WhatsApp or email instead.');
@@ -67,6 +73,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
     setName('');
     setPhone('');
     setBrief('');
+    setAgreed(false);
   };
 
   const waLink = whatsappLink(settings.whatsapp, `Hello ${settings.brandName}, I'd like to start a project.`);
@@ -183,11 +190,13 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                 />
               </div>
 
+              <TermsCheckbox checked={agreed} onChange={setAgreed} />
+
               {error && <p className="text-xs text-red-600">{error}</p>}
 
               <button
                 type="submit"
-                disabled={sending}
+                disabled={sending || !agreed}
                 className="w-full py-3 rounded-full bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer disabled:opacity-60"
               >
                 {sending ? 'Sending…' : 'Send Inquiry'}

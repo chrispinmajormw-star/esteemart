@@ -3,18 +3,26 @@ import { Loader2, Plus, Save, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { DEFAULT_SETTINGS, mergeSettings, SiteSettings } from '../lib/content';
 import { btnGhost, btnPrimary, Field, ImageInput, inputCls, LinesInput, Notice } from './ui';
+import { DEFAULT_PRIVACY, DEFAULT_REFUND, DEFAULT_TERMS, LEGAL_LAST_UPDATED } from '../data/legal';
 
 type TextKey = {
   [K in keyof SiteSettings]: SiteSettings[K] extends string ? K : never;
 }[keyof SiteSettings];
 
-export type SettingsGroup = 'general' | 'hero' | 'systems' | 'training';
+export type SettingsGroup = 'general' | 'hero' | 'systems' | 'training' | 'legal';
 
 const GROUPS: { id: SettingsGroup; label: string }[] = [
   { id: 'general', label: 'General & Contact' },
   { id: 'hero', label: 'Hero & About' },
   { id: 'systems', label: 'Live Systems (Logos & Links)' },
   { id: 'training', label: 'Training, Services & Footer' },
+  { id: 'legal', label: 'Legal Pages' },
+];
+
+const LEGAL_DOCS: { key: 'termsText' | 'privacyText' | 'refundText'; label: string; page: string; fallback: string }[] = [
+  { key: 'termsText', label: 'Terms of Service', page: 'terms.html', fallback: DEFAULT_TERMS },
+  { key: 'privacyText', label: 'Privacy Policy', page: 'privacy.html', fallback: DEFAULT_PRIVACY },
+  { key: 'refundText', label: 'Cancellation & Refund Policy', page: 'refund.html', fallback: DEFAULT_REFUND },
 ];
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -480,6 +488,66 @@ export const SettingsEditor: React.FC<{
         {area('footerTagline', 'Footer description')}
       </Section>
       </>
+      )}
+
+      {group === 'legal' && (
+        <>
+          <Notice kind="info">
+            These texts appear on the Terms, Privacy and Refund pages. Formatting: start a line with{' '}
+            <code>## </code> for a heading, <code>- </code> for a bullet, and wrap words in <code>**double stars**</code>{' '}
+            for bold. <code>{'{{brand}}'}</code>, <code>{'{{email}}'}</code>, <code>{'{{phone}}'}</code>,{' '}
+            <code>{'{{whatsapp}}'}</code> and <code>{'{{location}}'}</code> are filled in automatically from General &amp;
+            Contact. When you change something important, update the date below.
+          </Notice>
+
+          <Section title="Version">
+            <div className="md:col-span-2">
+              <Field
+                label="Last updated date"
+                hint={`Shown at the top of each legal page and recorded with every inquiry. Leave empty to use ${LEGAL_LAST_UPDATED}.`}
+              >
+                <input
+                  className={inputCls + ' max-w-xs'}
+                  placeholder={LEGAL_LAST_UPDATED}
+                  value={s.legalUpdated}
+                  onChange={(e) => set('legalUpdated', e.target.value)}
+                />
+              </Field>
+            </div>
+          </Section>
+
+          {LEGAL_DOCS.map((doc) => (
+            <Section key={doc.key} title={doc.label}>
+              <div className="md:col-span-2 space-y-2">
+                <textarea
+                  className={inputCls + ' font-mono text-xs leading-relaxed'}
+                  rows={18}
+                  value={s[doc.key] || doc.fallback}
+                  onChange={(e) => set(doc.key, e.target.value === doc.fallback ? '' : e.target.value)}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <a className={btnGhost} href={doc.page} target="_blank" rel="noopener noreferrer">
+                    View page
+                  </a>
+                  {s[doc.key] && (
+                    <button
+                      type="button"
+                      className={btnGhost}
+                      onClick={() => {
+                        if (window.confirm(`Reset the ${doc.label} to the original text?`)) set(doc.key, '');
+                      }}
+                    >
+                      Reset to original text
+                    </button>
+                  )}
+                  <span className="text-[11px] text-slate-400">
+                    {s[doc.key] ? 'Custom text (edited)' : 'Using the original text'}
+                  </span>
+                </div>
+              </div>
+            </Section>
+          ))}
+        </>
       )}
 
       <div className="flex justify-end">

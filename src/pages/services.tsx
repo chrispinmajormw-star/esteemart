@@ -5,6 +5,7 @@ import { PageHeader } from '../site/PageHeader';
 import { ServicesSection } from '../components/ServicesSection';
 import { ConsultancyAreas } from '../components/ConsultancyAreas';
 import { ProcessSection } from '../components/ProcessSection';
+import { TermsNotice } from '../site/legal';
 
 const Services = () => {
   const openInquiry = useInquiry();
@@ -17,6 +18,7 @@ const Services = () => {
       <ConsultancyAreas onOpenInquiry={openInquiry} />
       <ServicesSection onOpenInquiry={openInquiry} />
       <ProcessSection />
+      <TermsNotice />
       <div className="pb-16 text-center">
         <a
           href="pricing.html"

@@ -14,6 +14,7 @@ import {
 import { useSiteContent } from '../lib/SiteContentContext';
 import { supabase } from '../lib/supabase';
 import { whatsappLink } from '../lib/content';
+import { TermsCheckbox, agreementNote } from '../site/legal';
 
 const TIME_SLOTS = [
   '09:00 – 10:30 CAT',
@@ -81,6 +82,7 @@ export const TrainingSection: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const [agreed, setAgreed] = useState(false);
 
   const filteredPrograms =
     activeTrack === 'All' ? programs : programs.filter((p) => p.track === activeTrack);
@@ -115,6 +117,10 @@ export const TrainingSection: React.FC = () => {
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!agreed) {
+      setError('Please read and accept the Terms of Service and Cancellation Policy first.');
+      return;
+    }
 
     const prettyDate = formatPrettyDate(selectedDate);
     const fullBrief = [
@@ -151,7 +157,7 @@ export const TrainingSection: React.FC = () => {
       email,
       phone,
       package: `Training: ${selectedProgram}`,
-      brief: fullBrief,
+      brief: fullBrief + agreementNote(settings),
     });
     setSending(false);
 
@@ -165,6 +171,7 @@ export const TrainingSection: React.FC = () => {
     setPhone('');
     setOrganisation('');
     setNotes('');
+    setAgreed(false);
   };
 
   const waQuickLink = whatsappLink(
@@ -558,12 +565,14 @@ export const TrainingSection: React.FC = () => {
                   />
                 </div>
 
+                <TermsCheckbox checked={agreed} onChange={setAgreed} variant="training" />
+
                 {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
 
                 <div className="pt-2 space-y-2.5">
                   <button
                     type="submit"
-                    disabled={sending}
+                    disabled={sending || !agreed}
                     className="w-full py-3 rounded-full bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {sending ? 'Submitting Booking…' : 'Confirm Booking Request'}

@@ -60,6 +60,11 @@ export interface SiteSettings {
   location: string;
   facebookUrl: string;
   instagramUrl: string;
+  /** Legal pages — empty means "use the built-in default text" */
+  termsText: string;
+  privacyText: string;
+  refundText: string;
+  legalUpdated: string;
 }
 
 export interface Project {
@@ -229,6 +234,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   location: 'Malawi',
   facebookUrl: '',
   instagramUrl: '',
+  termsText: '',
+  privacyText: '',
+  refundText: '',
+  legalUpdated: '',
 };
 
 const FALLBACK_CONTENT: SiteContent = {

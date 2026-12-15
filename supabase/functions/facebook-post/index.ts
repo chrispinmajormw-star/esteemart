@@ -19,16 +19,20 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+// Finds a secret even if its name was typed with extra spaces, lowercase letters
+// or a slightly different name (e.g. FACEBOOK_PAGE_ID instead of FB_PAGE_ID).
+const norm = (k: string) => k.trim().toUpperCase().replace(/[\s-]+/g, '_');
+const findSecret = (...names: string[]): string | undefined => {
+  const wanted = names.map(norm);
+  for (const [k, v] of Object.entries(Deno.env.toObject())) {
+    if (wanted.includes(norm(k)) && v && v.trim()) return v.trim().replace(/^["']|["']$/g, '');
+  }
+  return undefined;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-
-  const PAGE_ID = Deno.env.get('FB_PAGE_ID');
-  const PAGE_TOKEN = Deno.env.get('FB_PAGE_ACCESS_TOKEN');
-  const VERSION = Deno.env.get('FB_GRAPH_VERSION') || 'v24.0';
-  if (!PAGE_ID || !PAGE_TOKEN) {
-    return json({ error: 'Facebook is not set up yet: FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN secrets are missing.' }, 500);
-  }
 
   const url = Deno.env.get('SUPABASE_URL')!;
   const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -43,6 +47,26 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service);
   const { data: isAdmin } = await admin.from('admins').select('user_id').eq('user_id', userData.user.id).maybeSingle();
   if (!isAdmin) return json({ error: 'Only admins can post to Facebook.' }, 403);
+
+  // 1b. Facebook secrets (checked after login so only admins see this message)
+  const PAGE_ID = findSecret('FB_PAGE_ID', 'FACEBOOK_PAGE_ID', 'PAGE_ID');
+  const PAGE_TOKEN = findSecret('FB_PAGE_ACCESS_TOKEN', 'FACEBOOK_PAGE_ACCESS_TOKEN', 'PAGE_ACCESS_TOKEN', 'FB_ACCESS_TOKEN');
+  const VERSION = findSecret('FB_GRAPH_VERSION') || 'v24.0';
+  if (!PAGE_ID || !PAGE_TOKEN) {
+    // Names only, never values
+    const seen = Object.keys(Deno.env.toObject()).filter((k) => /FB|FACEBOOK|PAGE|TOKEN/i.test(k) && !k.startsWith('SUPABASE'));
+    const missing = [!PAGE_ID && 'FB_PAGE_ID', !PAGE_TOKEN && 'FB_PAGE_ACCESS_TOKEN'].filter(Boolean).join(' and ');
+    return json(
+      {
+        error:
+          `Facebook is not set up yet: ${missing} not found. ` +
+          (seen.length
+            ? `Secrets this function can see: ${seen.join(', ')}. Check the spelling and that each has a value.`
+            : 'This function cannot see ANY Facebook secrets. Add them in this same Supabase project (Edge Functions → Secrets), then redeploy.'),
+      },
+      500
+    );
+  }
 
   // 2. Load the post
   let postId: string | undefined;

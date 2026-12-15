@@ -10,7 +10,8 @@ export type PageKey =
   | 'pricing'
   | 'faq'
   | 'contact'
-  | 'project';
+  | 'project'
+  | 'legal';
 
 export interface PageInfo {
   key: PageKey;
