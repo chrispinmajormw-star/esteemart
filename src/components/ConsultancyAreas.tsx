@@ -113,9 +113,9 @@ const AREAS: AreaDef[] = [
   {
     id: 'graphics',
     icon: Palette,
-    title: 'Graphics & Brand Design',
+    title: 'Graphics Designing',
     summary: 'Custom logos, visual identities, packaging, flyers, and campaign collateral that build instant trust.',
-    inquiryKey: 'Graphics & Brand Design',
+    inquiryKey: 'Graphics Designing',
     projectCategory: 'Graphics & Branding',
     keywords: ['graphics', 'brand', 'logo', 'packaging', 'design', 'print'],
     specificWork: [
@@ -194,7 +194,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
     const cat = selectedArea.projectCategory.toLowerCase();
     return content.projects.filter(
       (p) =>
-        // graphics work only shows under Graphics & Brand Design
+        // graphics work only shows under Graphics Designing
         (selectedArea.id === 'graphics' || !isGraphicsCategory(p.category)) &&
         (p.category.toLowerCase() === cat ||
         (selectedArea.id === 'graphics' && isGraphicsCategory(p.category)) ||

@@ -67,7 +67,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What services does estemsol offer?',
     answer:
-      'We provide fee-based consultancy across Websites & Web Platforms, Mobile Apps, Map Creation & GIS Systems, Organisation Management Systems, Dashboards & Analytics, Graphics & Brand Design, IT & AI Trainings, and Technical Mentorship.',
+      'We provide fee-based consultancy across Websites & Web Platforms, Mobile Apps, Map Creation & GIS Systems, Organisation Management Systems, Dashboards & Analytics, Graphics Designing, IT & AI Trainings, and Technical Mentorship.',
   },
   {
     question: 'How long does a typical project or training take?',

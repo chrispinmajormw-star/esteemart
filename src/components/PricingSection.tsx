@@ -20,7 +20,7 @@ const SERVICE_TABS: { key: ServiceTabKey; label: string }[] = [
   { key: 'gis', label: 'GIS & Maps' },
   { key: 'systems', label: 'Management Systems' },
   { key: 'dashboards', label: 'Dashboards' },
-  { key: 'graphics', label: 'Graphics Design' },
+  { key: 'graphics', label: 'Graphics Designing' },
   { key: 'training', label: 'IT, AI & Mentorship' },
 ];
 
@@ -362,7 +362,7 @@ const SERVICE_RATES = [
   { service: 'Map Creation & GIS Systems', scope: 'Custom cartography, spatial layers, or interactive web GIS', range: 'MWK 450,000 – 5,000,000+' },
   { service: 'Organisation Management Systems', scope: 'Custom HR, inventory, member, or workflow MIS', range: 'MWK 2,000,000 – 15,000,000+' },
   { service: 'Dashboards & Analytics', scope: 'Automated KPI tracking & live reporting dashboards', range: 'MWK 650,000 – 3,500,000+' },
-  { service: 'Graphics & Brand Design', scope: 'Logos, brand identity kits, packaging, flyers & social visuals', range: 'MWK 150,000 – 500,000+' },
+  { service: 'Graphics Designing', scope: 'Logos, brand identity kits, packaging, flyers & social visuals', range: 'MWK 150,000 – 500,000+' },
   { service: 'IT & AI Training Workshops', scope: 'Team workshops on IT tools, automation & applied AI', range: 'MWK 650,000 – 2,500,000+' },
   { service: 'Technical Mentorship & Advisory', scope: '1-on-1 mentorship, architecture & digital strategy', range: 'MWK 150,000+ / session' },
 ];

@@ -11,7 +11,7 @@ interface Props {
   onRequest: (inquiryKey: string) => void;
 }
 
-/** Sub-tabs inside "Graphics & Brand Design" on the Services page */
+/** Sub-tabs inside "Graphics Designing" on the Services page */
 export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onChange, onRequest }) => {
   const active = GRAPHICS_SERVICES.find((s) => s.id === activeId) ?? GRAPHICS_SERVICES[0]!;
 
@@ -76,7 +76,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
           </div>
           <button
             type="button"
-            onClick={() => onRequest(`Graphics & Brand Design: ${active.label}`)}
+            onClick={() => onRequest(`Graphics Designing: ${active.label}`)}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#071C41] text-white text-xs sm:text-sm font-semibold hover:bg-[#0690CF] transition-colors shrink-0 self-start cursor-pointer"
           >
             Request {active.label}
