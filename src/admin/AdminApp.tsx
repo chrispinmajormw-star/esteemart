@@ -29,6 +29,7 @@ import { InquiriesPanel } from './InquiriesPanel';
 import { DocumentsPanel } from './DocumentsPanel';
 import { LogoStripsPanel } from './LogoStripsPanel';
 import { portfolioFields, portfolioFormNote } from './portfolioForm';
+import { blankPost, PortfolioBadge, postFields, preparePostEdit, syncPostToPortfolio } from './postForm';
 import { ReviewsPanel } from './ReviewsPanel';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
@@ -447,15 +448,16 @@ export const AdminApp: React.FC = () => {
     if (nextTab === 'overview') loadOverview();
   };
 
-  const sendToFacebook = useCallback(async (r: Row, reload?: () => void) => {
+  /** `before` = a message to show first (e.g. "Added to your Portfolio too.") */
+  const sendToFacebook = useCallback(async (r: Row, reload?: () => void, before = '') => {
     setFbBusy(r.id);
     setFbMsg(null);
     try {
       await postToFacebook(r.id);
-      setFbMsg({ kind: 'ok', text: 'Posted to your Facebook Page ✔' });
+      setFbMsg({ kind: 'ok', text: `${before ? `${before} ` : ''}Posted to your Facebook Page ✔` });
       reload?.();
     } catch (e) {
-      setFbMsg({ kind: 'error', text: `Facebook: ${(e as Error).message}` });
+      setFbMsg({ kind: 'error', text: `${before ? `${before} ` : ''}Facebook: ${(e as Error).message}` });
     } finally {
       setFbBusy(null);
     }
@@ -687,17 +689,12 @@ export const AdminApp: React.FC = () => {
               <CollectionEditor
                 table="posts"
                 title="Updates & Facebook"
-                description="Write an update once — it appears in the “Latest Updates” section of your website and can be posted to your Facebook Page at the same time."
+                description="Write it once: it appears in the website's “Latest Updates”, can be posted to your Facebook Page, and is added to your Portfolio (switch that off for simple news)."
                 imageFolder="posts"
                 orderByCreated
-                blank={{ title: '', body: '', image_url: '', link_url: '', published: true }}
-                fields={[
-                  { key: 'title', label: 'Title (website only, optional)', type: 'text', wide: true },
-                  { key: 'body', label: 'Message', type: 'textarea', required: true },
-                  { key: 'image_url', label: 'Picture (optional)', type: 'image' },
-                  { key: 'link_url', label: 'Link (optional)', type: 'url', wide: true },
-                  { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
-                ]}
+                blank={blankPost()}
+                fields={postFields}
+                prepareEdit={preparePostEdit}
                 rowTitle={(r) => r.title || r.body?.slice(0, 60)}
                 rowSubtitle={(r) => new Date(r.created_at).toLocaleString()}
                 rowImage={(r) => r.image_url}
@@ -715,11 +712,21 @@ export const AdminApp: React.FC = () => {
                     </label>
                   ) : null
                 }
-                afterSave={async (r, isNew) => {
-                  if (isNew && alsoFacebook) await sendToFacebook(r);
+                afterSave={async (r, isNew, draft) => {
+                  let note = '';
+                  try {
+                    note = await syncPostToPortfolio(r, draft);
+                  } catch (e) {
+                    setFbMsg({ kind: 'error', text: (e as Error).message });
+                    return;
+                  }
+                  if (isNew && alsoFacebook) await sendToFacebook(r, undefined, note);
+                  else if (note) setFbMsg({ kind: 'ok', text: note });
                 }}
-                rowActions={(r, reload) =>
-                  r.facebook_post_id ? (
+                rowActions={(r, reload) => (
+                  <>
+                  <PortfolioBadge projectId={r.project_id} />
+                  {r.facebook_post_id ? (
                     <a
                       href={`https://www.facebook.com/${r.facebook_post_id}`}
                       target="_blank"
@@ -738,8 +745,9 @@ export const AdminApp: React.FC = () => {
                       {fbBusy === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}
                       Post to Facebook
                     </button>
-                  )
-                }
+                  )}
+                  </>
+                )}
               />
             </div>
           )}

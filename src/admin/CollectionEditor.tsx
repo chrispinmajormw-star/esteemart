@@ -18,7 +18,7 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Row = Record<string, any>;
 
-export type FieldType = 'text' | 'textarea' | 'image' | 'gallery' | 'lines' | 'colors' | 'bool' | 'select' | 'url';
+export type FieldType = 'section' | 'text' | 'textarea' | 'image' | 'gallery' | 'lines' | 'colors' | 'bool' | 'select' | 'url';
 
 export interface FieldDef {
   key: string;
@@ -51,7 +51,10 @@ interface Props {
   /** extra buttons per row (e.g. "Post to Facebook") */
   rowActions?: (r: Row, reload: () => void) => React.ReactNode;
   /** called after a successful save, with the saved row */
-  afterSave?: (r: Row, isNew: boolean) => Promise<void> | void;
+  /** Runs after saving. `draft` is the full form, including temporary "_" fields that are not saved to this table. */
+  afterSave?: (r: Row, isNew: boolean, draft: Row) => Promise<void> | void;
+  /** Prepare a row for editing (e.g. load linked data into "_" fields) */
+  prepareEdit?: (r: Row) => Promise<Row> | Row;
   /** extra content shown under the form (e.g. "also post to Facebook" checkbox) */
   formExtra?: (editing: Row, isNew: boolean) => React.ReactNode;
 }
@@ -70,6 +73,7 @@ export const CollectionEditor: React.FC<Props> = ({
   orderByCreated,
   rowActions,
   afterSave,
+  prepareEdit,
   formExtra,
 }) => {
   const [rows, setRows] = useState<Row[]>([]);
@@ -77,9 +81,14 @@ export const CollectionEditor: React.FC<Props> = ({
   const [editing, setEditing] = useState<Row | null>(null);
   const fields: FieldDef[] = editing ? (typeof fieldsProp === 'function' ? fieldsProp(editing) : fieldsProp) : [];
 
-  // "details.size" → editing.details.size
-  const getVal = (row: Row, key: string) =>
-    key.startsWith('details.') ? (row.details ?? {})[key.slice(8)] : row[key];
+  // Dotted keys reach inside objects: "details.size" → row.details.size, "_p.details.size" → row._p.details.size
+  const getVal = (row: Row, key: string): any =>
+    key.split('.').reduce<any>((obj, k) => (obj == null ? undefined : obj[k]), row);
+  const setPath = (row: Row, path: string[], value: any): Row => {
+    const [head, ...rest] = path;
+    if (!head) return row;
+    return { ...row, [head]: rest.length ? setPath((row[head] as Row) ?? {}, rest, value) : value };
+  };
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -108,6 +117,7 @@ export const CollectionEditor: React.FC<Props> = ({
   const save = async () => {
     if (!supabase || !editing) return;
     for (const f of fields) {
+      if (f.type === 'section') continue;
       const v = getVal(editing, f.key);
       if (f.required && (Array.isArray(v) ? v.length === 0 : !String(v ?? '').trim())) {
         flash('error', `Please fill in "${f.label}".`);
@@ -117,6 +127,8 @@ export const CollectionEditor: React.FC<Props> = ({
     setSaving(true);
     const isNew = !editing.id;
     const payload: Row = { ...editing };
+    // "_" fields belong to the form only (e.g. the Portfolio section of a post)
+    for (const k of Object.keys(payload)) if (k.startsWith('_')) delete payload[k];
     if (isNew) {
       delete payload.id;
       if (!orderByCreated) {
@@ -149,7 +161,7 @@ export const CollectionEditor: React.FC<Props> = ({
       return;
     }
     try {
-      await afterSave?.(data, isNew);
+      await afterSave?.(data, isNew, editing);
     } catch (e) {
       flash('error', (e as Error).message);
     }
@@ -193,12 +205,7 @@ export const CollectionEditor: React.FC<Props> = ({
     load();
   };
 
-  const set = (key: string, value: any) =>
-    setEditing((e) => {
-      if (!e) return e;
-      if (key.startsWith('details.')) return { ...e, details: { ...(e.details ?? {}), [key.slice(8)]: value } };
-      return { ...e, [key]: value };
-    });
+  const set = (key: string, value: any) => setEditing((e) => (e ? setPath(e, key.split('.'), value) : e));
 
   const renderField = (f: FieldDef) => {
     const v = editing ? getVal(editing, f.key) : undefined;
@@ -264,7 +271,13 @@ export const CollectionEditor: React.FC<Props> = ({
           </div>
           {formNote?.(editing)}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {fields.map((f) => (
+            {fields.map((f) =>
+              f.type === 'section' ? (
+                <div key={f.key} className="md:col-span-2 mt-3 pt-4 border-t border-slate-200">
+                  <p className="font-display font-bold text-base text-[#071C41]">{f.label}</p>
+                  {f.hint && <p className="text-xs text-slate-500 mt-0.5">{f.hint}</p>}
+                </div>
+              ) : (
               <div
                 key={f.key}
                 className={
@@ -282,7 +295,8 @@ export const CollectionEditor: React.FC<Props> = ({
                   </Field>
                 )}
               </div>
-            ))}
+              )
+            )}
           </div>
           {formExtra?.(editing, !editing.id)}
           <div className="mt-5 flex gap-2">
@@ -358,7 +372,7 @@ export const CollectionEditor: React.FC<Props> = ({
                   {r.published ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
               )}
-              <button type="button" className={btnGhost} title="Edit" onClick={() => setEditing({ ...r })}>
+              <button type="button" className={btnGhost} title="Edit" onClick={async () => setEditing(prepareEdit ? await prepareEdit({ ...r }) : { ...r })}>
                 <Pencil className="w-4 h-4" />
               </button>
               <button type="button" className={btnDanger} title="Delete" onClick={() => remove(r)}>
