@@ -9,6 +9,7 @@ import {
   Lock,
   MessageSquare,
   MousePointerClick,
+  Receipt,
   Unlock,
   RefreshCcw,
   RotateCcw,
@@ -71,13 +72,31 @@ interface Access {
   mode: 'auto' | 'released' | 'locked';
   unlocked: boolean;
 }
+interface ClientDoc {
+  id: string;
+  doc_type: 'quote' | 'invoice' | 'receipt';
+  number: string;
+  status: string;
+  title: string;
+  total: number;
+  amount_paid: number;
+  currency: string;
+  issue_date: string;
+  due_date: string | null;
+  share_token: string;
+}
 interface Data {
   project: Project;
   items: Item[];
   comments: Comment[];
   files?: FinalFile[];
   access?: Access | null;
+  documents?: ClientDoc[];
 }
+
+const DOC_NAME: Record<ClientDoc['doc_type'], string> = { quote: 'Quotation', invoice: 'Invoice', receipt: 'Receipt' };
+const docDate = (iso?: string | null) =>
+  iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
 const fileSize = (n: number) =>
   n >= 1024 * 1024 * 1024
@@ -144,6 +163,7 @@ const ReviewPage: React.FC = () => {
   const [agree, setAgree] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [dlError, setDlError] = useState('');
+  const [deliveryTab, setDeliveryTab] = useState<'files' | 'docs' | null>(null);
 
   const open = useCallback(
     async (usePin: string) => {
@@ -704,13 +724,106 @@ const ReviewPage: React.FC = () => {
           </div>
         )}
 
-        {/* Final files */}
-        {(data.files?.length ?? 0) > 0 && data.access && (
+        {/* Final files + Receipts & Invoices */}
+        {((data.files?.length ?? 0) > 0 || (data.documents?.length ?? 0) > 0) && (() => {
+          const hasFiles = (data.files?.length ?? 0) > 0 && !!data.access;
+          const docs = data.documents ?? [];
+          const tab = deliveryTab ?? (hasFiles ? 'files' : 'docs');
+          const receipts = docs.filter((d) => d.doc_type === 'receipt').length;
+          return (
           <div
             className={`rounded-2xl border p-5 sm:p-6 ${
-              data.access.unlocked ? 'bg-white border-emerald-200' : 'bg-white border-slate-200'
+              tab === 'files' && data.access?.unlocked ? 'bg-white border-emerald-200' : 'bg-white border-slate-200'
             }`}
           >
+            {/* Tabs */}
+            <div role="tablist" aria-label="Your files" className="flex gap-1 p-1 mb-5 rounded-xl bg-slate-100 w-fit max-w-full overflow-x-auto">
+              {hasFiles && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'files'}
+                  onClick={() => setDeliveryTab('files')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    tab === 'files' ? 'bg-white shadow-sm text-[#071C41]' : 'text-slate-500 hover:text-[#071C41]'
+                  }`}
+                >
+                  <FileArchive className="w-4 h-4" /> Final files
+                </button>
+              )}
+              {docs.length > 0 && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'docs'}
+                  onClick={() => setDeliveryTab('docs')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    tab === 'docs' ? 'bg-white shadow-sm text-[#071C41]' : 'text-slate-500 hover:text-[#071C41]'
+                  }`}
+                >
+                  <Receipt className="w-4 h-4" /> Receipts &amp; Invoices
+                  {receipts > 0 && (
+                    <span className="px-1.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">{receipts}</span>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {tab === 'docs' ? (
+              <div>
+                <h2 className="font-display font-bold text-lg" style={{ color: NAVY }}>
+                  Receipts &amp; invoices
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Open any document to view it, then use <b>Print / Save as PDF</b> to download it.
+                </p>
+                <div className="mt-4 divide-y divide-slate-100 border border-slate-100 rounded-xl">
+                  {docs.map((d) => {
+                    const amount = d.doc_type === 'receipt' ? d.amount_paid : d.total;
+                    const balance = Math.max(d.total - d.amount_paid, 0);
+                    return (
+                      <div key={d.id} className="flex flex-wrap items-center gap-3 p-3">
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide ${
+                            d.doc_type === 'receipt'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : d.doc_type === 'invoice'
+                                ? 'bg-sky-100 text-sky-700'
+                                : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {DOC_NAME[d.doc_type]}
+                        </span>
+                        <span className="flex-1 min-w-[160px]">
+                          <span className="block text-sm font-semibold text-slate-800">
+                            {d.number}
+                            {d.title && <span className="font-normal text-slate-500"> · {d.title}</span>}
+                          </span>
+                          <span className="block text-[11px] text-slate-400">
+                            {docDate(d.issue_date)}
+                            {d.doc_type === 'invoice' && balance > 0 && d.status !== 'cancelled' && (
+                              <span className="text-amber-600 font-semibold"> · {mwk(balance)} due{d.due_date && ` by ${docDate(d.due_date)}`}</span>
+                            )}
+                            {d.doc_type === 'invoice' && balance <= 0 && <span className="text-emerald-600 font-semibold"> · Paid</span>}
+                          </span>
+                        </span>
+                        <span className="text-sm font-bold text-slate-800">{mwk(amount)}</span>
+                        <a
+                          href={`document.html?t=${encodeURIComponent(d.share_token)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
+                          style={{ background: d.doc_type === 'receipt' ? '#059669' : NAVY }}
+                        >
+                          <Download className="w-4 h-4" /> {d.doc_type === 'receipt' ? 'Receipt' : 'View'}
+                        </a>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : data.access ? (
+            <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display font-bold text-lg flex items-center gap-2" style={{ color: NAVY }}>
                 {data.access.unlocked ? <Unlock className="w-5 h-5 text-emerald-600" /> : <Lock className="w-5 h-5 text-slate-400" />}
@@ -795,8 +908,11 @@ const ReviewPage: React.FC = () => {
                 time to download.
               </p>
             )}
+            </>
+            ) : null}
           </div>
-        )}
+          );
+        })()}
 
         <footer className="pt-4 pb-8 text-center text-xs text-slate-400">
           © {new Date().getFullYear()} {settings.brandName}. All previews remain the property of {settings.brandName} until

@@ -44,6 +44,11 @@ export async function bumpInquiry(inquiryId: string | null | undefined, to: stri
   }
 }
 
+const friendly = (message: string) =>
+  message.includes('review_id')
+    ? 'To link documents to review rooms, run supabase/review-documents.sql in the Supabase SQL Editor first.'
+    : message;
+
 /** Saves a document (insert or update), keeping the stored total in sync */
 export async function saveDoc(doc: Partial<DocRow>): Promise<DocRow> {
   const t = calcTotals({
@@ -58,17 +63,18 @@ export async function saveDoc(doc: Partial<DocRow>): Promise<DocRow> {
   if (payload.id) {
     payload.updated_at = new Date().toISOString();
     const { data, error } = await db().from('documents').update(payload).eq('id', payload.id).select().single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(friendly(error.message));
     return data as DocRow;
   }
   delete payload.id;
   const { data, error } = await db().from('documents').insert(payload).select().single();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(friendly(error.message));
   return data as DocRow;
 }
 
 /** New blank quotation (optionally for an inquiry) */
-export async function newQuote(settings: SiteSettings, inquiry?: InquiryLike): Promise<DocRow> {
+/** New quotation. `extra` pre-fills fields, e.g. { review_id, client_name } when started from a review room. */
+export async function newQuote(settings: SiteSettings, inquiry?: InquiryLike, extra: Partial<DocRow> = {}): Promise<DocRow> {
   const issue = todayISO();
   // Pull the useful first lines of the brief into the description
   const firstLine =
@@ -105,6 +111,7 @@ export async function newQuote(settings: SiteSettings, inquiry?: InquiryLike): P
     payment_ref: '',
     notes: firstLine && firstLine.length < 200 ? `Based on your request: ${firstLine}` : '',
     meta: {},
+    ...extra,
   });
   await bumpInquiry(inquiry?.id, 'contacted');
   return doc;
@@ -117,6 +124,7 @@ export async function quoteToInvoice(quote: DocRow, settings: SiteSettings): Pro
     doc_type: 'invoice',
     number: await nextNumber('invoice'),
     inquiry_id: quote.inquiry_id ?? null,
+    ...(quote.review_id ? { review_id: quote.review_id } : {}),
     source_id: quote.id,
     status: 'draft',
     client_name: quote.client_name,
@@ -159,6 +167,7 @@ export async function recordPayment(
     doc_type: 'receipt',
     number: await nextNumber('receipt'),
     inquiry_id: invoice.inquiry_id ?? null,
+    ...(invoice.review_id ? { review_id: invoice.review_id } : {}),
     source_id: invoice.id,
     status: 'issued',
     client_name: invoice.client_name,

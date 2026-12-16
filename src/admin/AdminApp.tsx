@@ -812,7 +812,16 @@ export const AdminApp: React.FC = () => {
             />
           )}
           {tab === 'documents' && <DocumentsPanel openDocId={openDocId} onOpenDoc={setOpenDocId} />}
-          {tab === 'reviews' && <ReviewsPanel openProjectId={openReviewId} onOpenProject={setOpenReviewId} />}
+          {tab === 'reviews' && (
+            <ReviewsPanel
+              openProjectId={openReviewId}
+              onOpenProject={setOpenReviewId}
+              onOpenDoc={(id) => {
+                setOpenDocId(id);
+                setTab('documents');
+              }}
+            />
+          )}
         </main>
       </div>
     </div>

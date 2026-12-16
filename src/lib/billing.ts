@@ -25,6 +25,8 @@ export interface DocRow {
   doc_type: DocType;
   number: string;
   inquiry_id?: string | null;
+  /** Client review room this document belongs to (shown to the client there) */
+  review_id?: string | null;
   source_id?: string | null;
   status: string;
   client_name: string;

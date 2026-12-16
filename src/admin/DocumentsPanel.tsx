@@ -136,6 +136,16 @@ const DocEditor: React.FC<{
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [paying, setPaying] = useState(false);
+  const [rooms, setRooms] = useState<{ id: string; title: string; client_name: string; inquiry_id: string | null }[]>([]);
+
+  // Review rooms this document can be linked to (empty if billing-and-reviews.sql was not run)
+  useEffect(() => {
+    supabase!
+      .from('review_projects')
+      .select('id, title, client_name, inquiry_id')
+      .order('updated_at', { ascending: false })
+      .then(({ data }) => setRooms(data ?? []));
+  }, []);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase!.from('documents').select('*').eq('id', docId).single();
@@ -378,6 +388,36 @@ const DocEditor: React.FC<{
               value={doc.client_address}
               onChange={(e) => set('client_address', e.target.value)}
             />
+          </Field>
+          <Field
+            label="Client review room"
+            hint="The client sees this document (not drafts) under “Receipts & Invoices” in their review room. Linked invoices also count for unlocking final files."
+          >
+            {(() => {
+              const viaInquiry = !doc.review_id && doc.inquiry_id ? rooms.find((r) => r.inquiry_id === doc.inquiry_id) : undefined;
+              return (
+                <>
+                  <select
+                    className={inputCls}
+                    value={doc.review_id ?? ''}
+                    onChange={(e) => set('review_id', e.target.value || null)}
+                  >
+                    <option value="">{viaInquiry ? `Linked through the inquiry: ${viaInquiry.title}` : 'Not linked'}</option>
+                    {rooms.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.title}
+                        {r.client_name ? ` (${r.client_name})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  {(doc.review_id || viaInquiry) && (
+                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                      ✓ Visible to the client in their review room{doc.status === 'draft' ? ' once it is no longer a draft' : ''}
+                    </span>
+                  )}
+                </>
+              );
+            })()}
           </Field>
         </div>
 

@@ -24,6 +24,7 @@ import { SiteSettings, whatsappLink } from '../lib/content';
 import { loadSettings } from './docs';
 import { makeWatermarkedPreview, PREVIEW_SIZES } from './watermark';
 import { AccessState, FinalFilesCard } from './FinalFiles';
+import { RoomDocumentsCard } from './RoomDocuments';
 import { btnDanger, btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
 const BUCKET = 'reviews';
@@ -127,7 +128,8 @@ const ProjectEditor: React.FC<{
   settings: SiteSettings;
   onBack: () => void;
   onChanged: () => void;
-}> = ({ projectId, settings, onBack, onChanged }) => {
+  onOpenDoc?: (id: string) => void;
+}> = ({ projectId, settings, onBack, onChanged, onOpenDoc }) => {
   const [p, setP] = useState<ReviewProject | null>(null);
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [comments, setComments] = useState<ReviewComment[]>([]);
@@ -610,6 +612,8 @@ const ProjectEditor: React.FC<{
             onPatch={(patch) => setP((cur) => (cur ? { ...cur, ...patch } : cur))}
           />
 
+          <RoomDocumentsCard project={p} settings={settings} onOpenDoc={onOpenDoc} />
+
           {/* Comments */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
             <h3 className="font-display font-bold flex items-center gap-2">
@@ -684,7 +688,9 @@ const ProjectEditor: React.FC<{
 export const ReviewsPanel: React.FC<{
   openProjectId?: string | null;
   onOpenProject: (id: string | null) => void;
-}> = ({ openProjectId, onOpenProject }) => {
+  /** open a quote / invoice / receipt in the Quotes & Invoices tab */
+  onOpenDoc?: (id: string) => void;
+}> = ({ openProjectId, onOpenProject, onOpenDoc }) => {
   const [rows, setRows] = useState<(ReviewProject & { open_comments: number; item_count: number })[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -733,7 +739,14 @@ export const ReviewsPanel: React.FC<{
 
   if (openProjectId && settings) {
     return (
-      <ProjectEditor key={openProjectId} projectId={openProjectId} settings={settings} onBack={() => onOpenProject(null)} onChanged={load} />
+      <ProjectEditor
+        key={openProjectId}
+        projectId={openProjectId}
+        settings={settings}
+        onBack={() => onOpenProject(null)}
+        onChanged={load}
+        onOpenDoc={onOpenDoc}
+      />
     );
   }
 
