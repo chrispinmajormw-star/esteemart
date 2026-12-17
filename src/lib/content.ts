@@ -247,9 +247,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     },
   ],
   aboutBadge: 'About us',
-  aboutTitle: 'Technology, mapping & design built to solve real problems',
+  aboutTitle: 'We turn digital skills into solutions people can use',
   aboutText:
-    'From custom websites, mobile apps, GIS mapping, and organisation management systems to graphics design and hands-on IT & AI training—we help organisations and founders turn complex needs into reliable, running solutions.',
+    'estemsol is a technology and design consultancy based in Blantyre, Malawi. We build websites, mobile apps, GIS maps, management systems and dashboards, we design brands and graphics, and we train people in IT and AI. Everything we make starts with a real problem: a community that needs to see where the risks are, a business that needs to be found online, an organisation still running on paper and spreadsheets.\n\nWe started with maps and grew into software, and that shapes how we work. We look at the whole picture, we work from real data, and we build for the networks, budgets and phones people actually have. Our own apps, including SafeCom and Pickagig, show that a small team here can build systems that matter.\n\nWorking with us is open from start to finish. You get a clear quote, follow your project in a private review room, comment directly on drafts, and receive your final files once you approve. When the work is done, we train your team to run it, so the skills stay with you.',
   aboutImage: assetUrl('images/studio-collab.jpg'),
   visionText:
     'A Malawi, and an Africa, where every person and organisation can use AI and digital skills to solve the problems that hold their lives and communities back.',
@@ -380,6 +380,8 @@ export const mergeSettings = (data: any): SiteSettings => {
           v === 'Creative Director' ||
           v === 'About the Studio' ||
           v === 'About the Consultancy' ||
+          v === 'Technology, mapping & design built to solve real problems' ||
+          v.startsWith('From custom websites, mobile apps, GIS mapping, and organisation management systems') ||
           v === 'Design that builds trust' ||
           v.startsWith('Great design isn’t just decoration') ||
           v.startsWith('Logo creation, website designing, and visual branding studio'))
