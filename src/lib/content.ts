@@ -246,7 +246,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       summary: 'Build modern web interfaces, executive KPI dashboards, and structured data pipelines for your organisation.',
     },
   ],
-  aboutBadge: 'About the Consultancy',
+  aboutBadge: 'About us',
   aboutTitle: 'Technology, mapping & design built to solve real problems',
   aboutText:
     'From custom websites, mobile apps, GIS mapping, and organisation management systems to graphics design and hands-on IT & AI training—we help organisations and founders turn complex needs into reliable, running solutions.',
@@ -379,6 +379,7 @@ export const mergeSettings = (data: any): SiteSettings => {
           v.startsWith('Every logo, website, and visual system we craft') ||
           v === 'Creative Director' ||
           v === 'About the Studio' ||
+          v === 'About the Consultancy' ||
           v === 'Design that builds trust' ||
           v.startsWith('Great design isn’t just decoration') ||
           v.startsWith('Logo creation, website designing, and visual branding studio'))

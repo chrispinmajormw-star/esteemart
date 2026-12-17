@@ -2,7 +2,7 @@ import React from 'react';
 import { useSiteContent } from '../lib/SiteContentContext';
 
 /** Small label in the site's "network node" style */
-const NodeLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const NodeLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="inline-flex items-center gap-2.5 text-[14px] font-semibold text-[#0690CF]">
     <span className="relative flex w-2.5 h-2.5">
       <span className="absolute inset-0 rounded-full bg-[#0690CF]/25 scale-[1.8]" />
@@ -19,7 +19,7 @@ export const VisionMission: React.FC = () => {
   if (!settings.visionText && !settings.missionText && values.length === 0) return null;
 
   return (
-    <section className="relative bg-white py-16 sm:py-24 overflow-hidden">
+    <section className="relative bg-white pt-12 sm:pt-16 pb-16 sm:pb-24 overflow-hidden">
       {/* faint graticule, echoing the dark headers */}
       <div
         aria-hidden="true"
@@ -28,12 +28,13 @@ export const VisionMission: React.FC = () => {
           backgroundImage:
             'linear-gradient(rgba(6,144,207,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(6,144,207,0.06) 1px, transparent 1px)',
           backgroundSize: '56px 56px',
-          WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 20% 20%, #000 20%, transparent 75%)',
-          maskImage: 'radial-gradient(ellipse 70% 60% at 20% 20%, #000 20%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 20% 35%, #000 20%, transparent 75%)',
+          maskImage: 'radial-gradient(ellipse 70% 60% at 20% 35%, #000 20%, transparent 75%)',
         }}
       />
 
       <div className="relative max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="border-t border-[#D6E4F3] mb-12 sm:mb-16" />
         {settings.visionText && (
           <div className="max-w-4xl">
             <NodeLabel>Our vision</NodeLabel>
