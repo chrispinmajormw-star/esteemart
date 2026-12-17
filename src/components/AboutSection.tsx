@@ -2,8 +2,9 @@ import React from 'react';
 import { ArrowRight, Facebook } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { NodeLabel } from './VisionMission';
+import { ProcessFlow } from './ProcessFlow';
 
-/** About us: who we are and what we do, with the achievement numbers (and optional founder card). */
+/** About us: who we are and what we do, the numbers, and the How-we-work flow beside it. */
 export const AboutSection: React.FC = () => {
   const { content } = useSiteContent();
   const { settings } = content;
@@ -13,8 +14,8 @@ export const AboutSection: React.FC = () => {
     <section className="pt-16 sm:pt-24 pb-4 bg-white">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* About us: who we are and what we do */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          <div className={stats.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12 max-w-3xl'}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          <div className="lg:col-span-6">
             <NodeLabel>{settings.aboutBadge || 'About us'}</NodeLabel>
             <h2 className="mt-5 font-display font-bold text-[30px] sm:text-[40px] tracking-[-0.025em] text-[#071C41] leading-[1.15] text-balance">
               {settings.aboutTitle}
@@ -49,18 +50,21 @@ export const AboutSection: React.FC = () => {
                 </a>
               )}
             </div>
+            {stats.length > 0 && (
+              <dl className="mt-10 grid grid-cols-3 gap-x-6 max-w-xl">
+                {stats.map((s) => (
+                  <div key={s.label + s.value} className="border-t border-[#D6E4F3] pt-5 flex flex-col-reverse justify-end">
+                    <dt className="mt-2 text-[14px] text-slate-600 leading-snug">{s.label}</dt>
+                    <dd className="font-display font-bold text-[28px] sm:text-[34px] text-[#071C41] leading-none">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
-          {stats.length > 0 && (
-            <dl className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-x-6 lg:pt-12">
-              {stats.map((s) => (
-                <div key={s.label + s.value} className="border-t border-[#D6E4F3] py-5">
-                  <dd className="font-display font-bold text-[30px] sm:text-[36px] text-[#071C41] leading-none">{s.value}</dd>
-                  <dt className="mt-2 text-[14px] text-slate-600 leading-snug">{s.label}</dt>
-                </div>
-              ))}
-            </dl>
-          )}
+          <div className="lg:col-span-6">
+            <ProcessFlow />
+          </div>
         </div>
 
       </div>
