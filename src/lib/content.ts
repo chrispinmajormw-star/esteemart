@@ -29,6 +29,11 @@ export interface TrainingProgram {
   summary: string;
 }
 
+export interface ValueItem {
+  title: string;
+  text: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   heroEyebrow: string;
@@ -46,6 +51,10 @@ export interface SiteSettings {
   aboutTitle: string;
   aboutText: string;
   aboutImage: string;
+  /** About page: why we exist */
+  visionText: string;
+  missionText: string;
+  values: ValueItem[];
   ownerName: string;
   ownerRole: string;
   ownerImage: string;
@@ -242,6 +251,16 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   aboutText:
     'From custom websites, mobile apps, GIS mapping, and organisation management systems to graphics design and hands-on IT & AI training—we help organisations and founders turn complex needs into reliable, running solutions.',
   aboutImage: assetUrl('images/studio-collab.jpg'),
+  visionText:
+    'A Malawi, and an Africa, where every person and organisation can use AI and digital skills to solve the problems that hold their lives and communities back.',
+  missionText:
+    'We put AI, digital systems, maps and design to work on real human problems: we build tools people actually use, and we train people to build and run their own.',
+  values: [
+    { title: 'People before technology', text: 'We start with the people and the problem in front of them, then choose the tools. Never the other way round.' },
+    { title: 'Built for real conditions', text: 'What we make has to work on local networks, local budgets and the phones people already own.' },
+    { title: 'Skills that stay', text: 'Every project leaves people more capable. We train, document and hand over, so you are never stuck with us.' },
+    { title: 'AI used responsibly', text: 'We use AI honestly and safely: your data stays protected and people stay in control of every decision.' },
+  ],
   ownerName: '',
   ownerRole: 'Principal Consultant & Creative Technologist',
   ownerImage: assetUrl('images/studio-director.jpg'),

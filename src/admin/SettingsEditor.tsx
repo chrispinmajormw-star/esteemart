@@ -463,6 +463,39 @@ export const SettingsEditor: React.FC<{
         {image('aboutImage', 'About picture')}
       </Section>
 
+      <Section title="Vision, mission & values (About page)">
+        {area('visionText', 'Our vision', 'Where you want the world to be. One or two sentences.')}
+        {area('missionText', 'Our mission', 'What you do every day to get there.')}
+        <div className="md:col-span-2 space-y-3">
+          <p className="text-sm font-semibold text-slate-700">What we stand for</p>
+          <p className="text-xs text-slate-500 -mt-2">Short title plus one sentence each. Up to 6. Remove all to hide this part.</p>
+          {s.values.map((v, i) => (
+            <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+              <input
+                className={`${inputCls} sm:col-span-4`}
+                placeholder="Title, e.g. Skills that stay"
+                value={v.title}
+                onChange={(e) => set('values', s.values.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
+              />
+              <textarea
+                className={`${inputCls} sm:col-span-7 min-h-[64px]`}
+                placeholder="One sentence"
+                value={v.text}
+                onChange={(e) => set('values', s.values.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
+              />
+              <button type="button" className={`${btnGhost} sm:col-span-1`} aria-label="Remove value" onClick={() => set('values', s.values.filter((_, j) => j !== i))}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+          {s.values.length < 6 && (
+            <button type="button" className={btnGhost} onClick={() => set('values', [...s.values, { title: '', text: '' }])}>
+              <Plus className="w-4 h-4" /> Add value
+            </button>
+          )}
+        </div>
+      </Section>
+
       <Section title="Founder / Principal Consultant">
         {text('ownerName', 'Name', 'Leave empty to hide the name card.')}
         {text('ownerRole', 'Role / title')}
