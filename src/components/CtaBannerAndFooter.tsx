@@ -21,20 +21,6 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
       {/* Closing banner: deep-space surface with the logo orbit */}
       {!hideCta && (
       <section className="tech-surface relative isolate overflow-hidden">
-        {/* The logo's arcs, cropped by the right edge, with the mark as the hub */}
-        <svg
-          viewBox="0 0 600 600"
-          aria-hidden="true"
-          className="hidden lg:block absolute -right-16 top-1/2 -translate-y-1/2 w-[560px] h-[560px] pointer-events-none"
-        >
-          <circle cx="300" cy="300" r="128" fill="none" stroke="rgba(92,214,255,0.35)" strokeWidth="3" strokeLinecap="round" strokeDasharray="620 180" />
-          <circle cx="300" cy="300" r="194" fill="none" stroke="#0690CF" strokeWidth="10" strokeLinecap="round" strokeDasharray="980 240" transform="rotate(70 300 300)" />
-          <circle cx="300" cy="300" r="262" fill="none" stroke="rgba(92,214,255,0.3)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1300 350" transform="rotate(105 300 300)" />
-        </svg>
-        <div className="hidden lg:flex absolute right-[132px] top-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-[#071C41] border border-[#0690CF]/50 shadow-[0_0_60px_rgba(6,144,207,0.45)] items-center justify-center pointer-events-none">
-          <img src={assetUrl('images/brand/logo-mark-white.png')} alt="" className="w-[58%] h-auto" />
-        </div>
-
         <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-20 sm:pt-24 pb-0 lg:pb-24">
           <div className="max-w-xl text-white">
             <p className="inline-flex items-center gap-2.5 text-[13px] text-[#9CC9F0]">
@@ -77,12 +63,15 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           </div>
         </div>
 
-        {/* Phones and tablets: just the top of the logo mark, rising from the bottom edge */}
-        <div aria-hidden="true" className="lg:hidden relative z-10 mt-6 sm:mt-8 pt-8 h-[144px] sm:h-[172px] overflow-hidden flex justify-center pointer-events-none">
+        {/* The top of the logo mark, rising from the bottom edge (below the text on phones, to the right on large screens) */}
+        <div
+          aria-hidden="true"
+          className="relative z-10 mt-6 sm:mt-8 pt-8 h-[144px] sm:h-[172px] overflow-hidden flex justify-center pointer-events-none lg:absolute lg:mt-0 lg:bottom-0 lg:right-[max(0rem,calc((100%-72rem)/2-1rem))] lg:h-[230px] lg:w-[460px]"
+        >
           <img
             src={assetUrl('images/brand/logo-mark-white.png')}
             alt=""
-            className="w-[230px] sm:w-[290px] h-auto self-start opacity-95 drop-shadow-[0_0_28px_rgba(6,144,207,0.55)]"
+            className="w-[230px] sm:w-[290px] lg:w-[340px] h-auto self-start opacity-95 drop-shadow-[0_0_28px_rgba(6,144,207,0.55)]"
           />
         </div>
       </section>
