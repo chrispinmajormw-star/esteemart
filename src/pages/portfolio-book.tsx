@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import { mountPage } from '../site/mount';
+import { supabase } from '../lib/supabase';
 import { FALLBACK_CONTENT, loadSiteContent, PROJECT_CATEGORIES, SiteContent } from '../lib/content';
 import { GRAPHICS_CATEGORIES } from '../data/graphicsServices';
 import { NAVY, BLUE, today, todayISO } from './portfolio/shared';
@@ -236,4 +237,48 @@ const PortfolioBook: React.FC = () => {
   );
 };
 
-mountPage(<PortfolioBook />);
+/** The PDF portfolio is for the admin only: it opens from the dashboard (Portfolio tab). */
+const AdminOnly: React.FC = () => {
+  const [state, setState] = useState<'checking' | 'ok' | 'denied'>('checking');
+  useEffect(() => {
+    (async () => {
+      if (!supabase) return setState('denied');
+      const { data } = await supabase.auth.getSession();
+      const uid = data.session?.user.id;
+      if (!uid) return setState('denied');
+      const { data: row } = await supabase.from('admins').select('user_id').eq('user_id', uid).maybeSingle();
+      setState(row ? 'ok' : 'denied');
+    })();
+  }, []);
+
+  if (state === 'ok') return <PortfolioBook />;
+  if (state === 'checking') {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin" style={{ color: BLUE }} />
+      </div>
+    );
+  }
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-100 p-6">
+      <div className="max-w-md bg-white rounded-3xl p-8 text-center border border-slate-200">
+        <h1 className="font-display font-bold text-[22px]" style={{ color: NAVY }}>
+          Portfolio PDF
+        </h1>
+        <p className="mt-3 text-slate-600">
+          The downloadable portfolio is available from the admin dashboard. To see our work, visit the portfolio page.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <a href="portfolio.html" className="px-5 py-3 rounded-xl text-white font-semibold" style={{ background: BLUE }}>
+            View portfolio
+          </a>
+          <a href="admin.html" className="px-5 py-3 rounded-xl border border-slate-200 font-semibold" style={{ color: NAVY }}>
+            Admin sign in
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+mountPage(<AdminOnly />);
