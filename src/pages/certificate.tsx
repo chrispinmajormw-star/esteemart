@@ -1,0 +1,212 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Loader2, Printer, ShieldCheck } from 'lucide-react';
+import { mountPage } from '../site/mount';
+import { supabase } from '../lib/supabase';
+import { DEFAULT_SETTINGS, mergeSettings, SiteSettings } from '../lib/content';
+import { assetUrl } from '../utils/assets';
+import { siteLink, certificateUrl } from '../lib/courses';
+
+// =====================================================================
+// Certificate of completion (certificate.html?no=EST-2026-0001)
+// Also works as the public check: if the number is real, it shows.
+// A4 landscape; "Download" uses the browser's Save as PDF.
+// =====================================================================
+
+const no = (new URLSearchParams(window.location.search).get('no') || '').trim();
+
+interface Cert {
+  certificate_no: string;
+  full_name: string;
+  course_title: string;
+  duration: string | null;
+  issued_at: string;
+}
+
+const W = 1123; // A4 landscape at 96 dpi
+const H = 794;
+
+const prettyDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** the logo's open arcs, used as a corner ornament */
+const Orbit: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 600 600" className={className} aria-hidden="true">
+    <circle cx="300" cy="300" r="128" fill="none" stroke="#5CD6FF" strokeOpacity="0.55" strokeWidth="4" strokeLinecap="round" strokeDasharray="620 180" />
+    <circle cx="300" cy="300" r="194" fill="none" stroke="#0690CF" strokeWidth="12" strokeLinecap="round" strokeDasharray="980 240" transform="rotate(70 300 300)" />
+    <circle cx="300" cy="300" r="262" fill="none" stroke="#5CD6FF" strokeOpacity="0.45" strokeWidth="4" strokeLinecap="round" strokeDasharray="1300 350" transform="rotate(105 300 300)" />
+  </svg>
+);
+
+const CertificatePage: React.FC = () => {
+  const [cert, setCert] = useState<Cert | null>(null);
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [scale, setScale] = useState(1);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    (async () => {
+      if (supabase && no) {
+        const [{ data: s }, { data }] = await Promise.all([
+          supabase.from('site_settings').select('data').eq('id', 1).maybeSingle(),
+          supabase.rpc('certificate_verify', { p_no: no }),
+        ]);
+        setSettings(mergeSettings(s?.data));
+        if (data) setCert(data as Cert);
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (cert) document.title = `Certificate ${cert.certificate_no} - ${cert.full_name}`;
+  }, [cert]);
+
+  useLayoutEffect(() => {
+    const fit = () => setScale(Math.min(1, ((wrap.current?.clientWidth || W) - 0) / W));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [cert]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#EEF3F9]">
+        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+      </div>
+    );
+  }
+
+  if (!cert) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#EEF3F9] p-6">
+        <div className="max-w-md bg-white rounded-3xl p-8 text-center border border-[#D6E4F3]">
+          <h1 className="font-display font-bold text-[22px] text-[#071C41]">Certificate not found</h1>
+          <p className="mt-3 text-slate-600">
+            {no ? (
+              <>
+                There is no certificate with the number <b>{no}</b>. Check the number and try again.
+              </>
+            ) : (
+              'Add a certificate number to the link to check it.'
+            )}
+          </p>
+          <a href="training.html" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white font-semibold">
+            Our training
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  const brand = settings.brandName || 'estemsol';
+  const signer = settings.ownerName || '';
+  const signerRole = settings.ownerName ? settings.ownerRole || 'Director' : '';
+  const verifyAt = siteLink(certificateUrl(cert.certificate_no)).replace(/^https?:\/\//, '');
+
+  return (
+    <div className="cert-page min-h-screen bg-[#EEF3F9] py-6 sm:py-10 px-3 sm:px-6">
+      {/* toolbar (not printed) */}
+      <div className="cert-toolbar max-w-[1123px] mx-auto mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="inline-flex items-center gap-2 text-[14px] text-emerald-700 font-medium">
+          <ShieldCheck className="w-4 h-4" /> Verified certificate from {brand}
+        </p>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+        >
+          <Printer className="w-4 h-4" /> Download PDF / print
+        </button>
+      </div>
+      <p className="cert-toolbar max-w-[1123px] mx-auto -mt-3 mb-5 text-[12.5px] text-slate-500">
+        To save as PDF, choose “Save as PDF” as the printer, landscape.
+      </p>
+
+      <div ref={wrap} className="max-w-[1123px] mx-auto">
+        <div style={{ height: H * scale }} className="cert-holder">
+          <div
+            className="cert-sheet relative overflow-hidden bg-white shadow-[0_30px_60px_-30px_rgba(7,28,65,0.45)]"
+            style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+          >
+            {/* frame */}
+            <div className="absolute inset-[22px] border-[1.5px] border-[#071C41]" />
+            <div className="absolute inset-[30px] border border-[#0690CF]/40" />
+
+            {/* corner ornaments from the logo */}
+            <Orbit className="absolute -right-[170px] -top-[170px] w-[460px] h-[460px] opacity-90" />
+
+            {/* faint map grid */}
+            <div
+              className="absolute inset-[30px] pointer-events-none"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(6,144,207,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(6,144,207,0.05) 1px, transparent 1px)',
+                backgroundSize: '40px 40px',
+              }}
+            />
+
+            <div className="relative h-full flex flex-col items-center text-center px-[110px] pt-[70px] pb-[58px]">
+              <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt={brand} className="h-[54px] w-auto" />
+
+              <div className="my-auto flex flex-col items-center">
+              <p className="text-[15px] tracking-[0.06em] text-[#0690CF] font-semibold">Certificate of Completion</p>
+              <p className="mt-[26px] text-[17px] text-slate-600">This is to certify that</p>
+              <h1
+                className="mt-[14px] font-display font-bold text-[#071C41] leading-[1.1] tracking-[-0.02em] max-w-[860px]"
+                style={{ fontSize: cert.full_name.length > 28 ? 46 : 56 }}
+              >
+                {cert.full_name}
+              </h1>
+              <div className="mt-[18px] w-[120px] h-[3px] rounded-full bg-[#0690CF]" />
+              <p className="mt-[22px] text-[17px] text-slate-600">has successfully completed the online course</p>
+              <p
+                className="mt-[12px] font-display font-semibold text-[#071C41] leading-snug max-w-[820px]"
+                style={{ fontSize: cert.course_title.length > 55 ? 24 : 28 }}
+              >
+                {cert.course_title}
+              </p>
+              {cert.duration && (
+                <p className="mt-[10px] text-[15px] text-slate-500">
+                  A {cert.duration.toLowerCase().replace(/(\d+)\s*(week|month|day)s?/, '$1-$2')} live, instructor-led programme
+                </p>
+              )}
+              </div>
+
+              <div className="w-full flex items-end justify-between text-left">
+                <div>
+                  <p className="text-[12px] text-slate-500">Date issued</p>
+                  <p className="mt-1 font-semibold text-[16px] text-[#071C41]">{prettyDate(cert.issued_at)}</p>
+                </div>
+
+                <div className="text-center">
+                  <div className="w-[240px] border-t border-[#071C41]" />
+                  <p className="mt-2 font-semibold text-[15px] text-[#071C41]">{signer || `For ${brand}`}</p>
+                  {signerRole && <p className="text-[12.5px] text-slate-500">{signerRole}, {brand}</p>}
+                </div>
+
+                <div className="text-right">
+                  <p className="text-[12px] text-slate-500">Certificate no.</p>
+                  <p className="mt-1 font-mono font-medium text-[16px] text-[#071C41]">{cert.certificate_no}</p>
+                  <p className="mt-1 text-[11px] text-slate-400 max-w-[330px] break-words">Verify at {verifyAt}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @page { size: A4 landscape; margin: 0; }
+        @media print {
+          .cert-toolbar { display: none !important; }
+          .cert-page { background: #fff !important; padding: 0 !important; min-height: 0 !important; }
+          .cert-holder { height: auto !important; }
+          .cert-sheet { transform: none !important; box-shadow: none !important; width: 297mm !important; height: 210mm !important; }
+          html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+mountPage(<CertificatePage />);

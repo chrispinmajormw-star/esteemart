@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   ArrowRight,
+  BookOpen,
   BriefcaseBusiness,
   ExternalLink,
   Eye,
@@ -31,19 +32,35 @@ import { LogoStripsPanel } from './LogoStripsPanel';
 import { portfolioFields, portfolioFormNote } from './portfolioForm';
 import { blankPost, PortfolioBadge, postFields, preparePostEdit, syncPostToPortfolio } from './postForm';
 import { ReviewsPanel } from './ReviewsPanel';
+import { EnrolmentsPanel } from './EnrolmentsPanel';
+import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
-type Tab = 'overview' | 'portfolio' | 'logos' | 'posts' | 'inquiries' | 'documents' | 'reviews' | 'pricing' | 'faqs' | 'settings';
+type Tab =
+  | 'overview'
+  | 'portfolio'
+  | 'logos'
+  | 'posts'
+  | 'inquiries'
+  | 'enrolments'
+  | 'courses'
+  | 'documents'
+  | 'reviews'
+  | 'pricing'
+  | 'faqs'
+  | 'settings';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
-  { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & training bookings' },
+  { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
+  { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
   { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
   { id: 'reviews', label: 'Client Reviews', icon: Eye, hint: 'Watermarked previews & feedback' },
   { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness, hint: 'Case studies & projects' },
   { id: 'logos', label: 'Apps & Client Logos', icon: Shapes, hint: 'Scrolling logo strips' },
   { id: 'posts', label: 'Updates & Facebook', icon: Megaphone, hint: 'News & social posts' },
+  { id: 'courses', label: 'Online Courses', icon: BookOpen, hint: 'Individual courses on the Training page' },
   { id: 'pricing', label: 'Packages', icon: Tag, hint: 'Consultancy pricing tiers' },
   { id: 'faqs', label: 'FAQs', icon: HelpCircle, hint: 'Common questions' },
   { id: 'settings', label: 'Site Settings', icon: Settings, hint: 'Live systems, training & copy' },
@@ -379,6 +396,7 @@ export const AdminApp: React.FC = () => {
   const [openDocId, setOpenDocId] = useState<string | null>(null);
   const [openReviewId, setOpenReviewId] = useState<string | null>(null);
   const [newInquiries, setNewInquiries] = useState(0);
+  const [newEnrolments, setNewEnrolments] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -426,6 +444,12 @@ export const AdminApp: React.FC = () => {
     ]);
     const newCount = newInq.count ?? 0;
     setNewInquiries(newCount);
+    // new course registrations (the table may not exist until training-academy.sql is run)
+    supabase
+      .from('enrollments')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'registered')
+      .then(({ count }) => setNewEnrolments(count ?? 0));
     setOverviewStats({
       newInquiries: newCount,
       totalInquiries: allInq.count ?? 0,
@@ -558,13 +582,13 @@ export const AdminApp: React.FC = () => {
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{t.label}</span>
-                {t.id === 'inquiries' && newInquiries > 0 && (
+                {((t.id === 'inquiries' && newInquiries > 0) || (t.id === 'enrolments' && newEnrolments > 0)) && (
                   <span
                     className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'
                     }`}
                   >
-                    {newInquiries}
+                    {t.id === 'inquiries' ? newInquiries : newEnrolments}
                   </span>
                 )}
               </button>
@@ -811,6 +835,43 @@ export const AdminApp: React.FC = () => {
               }}
             />
           )}
+          {tab === 'enrolments' && <EnrolmentsPanel onCount={setNewEnrolments} />}
+
+          {tab === 'courses' && (
+            <CollectionEditor
+              table="courses"
+              title="Online Courses (Individual)"
+              description="Courses shown on Training → Individual. Visitors can view each course and register. Registrations arrive in Course Registrations."
+              imageFolder="misc"
+              blank={{
+                category: COURSE_CATEGORIES[0],
+                title: '',
+                summary: '',
+                outcomes: [],
+                level: 'Beginner',
+                duration: '4 weeks',
+                format: 'Live online',
+                price: 'MWK 200,000',
+                featured: false,
+                published: true,
+              }}
+              fields={[
+                { key: 'title', label: 'Course name', type: 'text', required: true, wide: true },
+                { key: 'category', label: 'Category', type: 'select', options: COURSE_CATEGORIES },
+                { key: 'level', label: 'Level', type: 'select', options: COURSE_LEVELS },
+                { key: 'duration', label: 'Duration', type: 'text', hint: 'e.g. 4 weeks' },
+                { key: 'format', label: 'Format', type: 'text', hint: 'e.g. Live online' },
+                { key: 'price', label: 'Price per person', type: 'text', required: true, hint: 'e.g. MWK 200,000 (individual courses: MWK 180,000 to 250,000)' },
+                { key: 'summary', label: 'Description', type: 'textarea', required: true },
+                { key: 'outcomes', label: "What you'll learn (optional)", type: 'lines', hint: 'One point per line' },
+                { key: 'featured', label: 'Recommended', type: 'bool', hint: 'Show under "Recommended" on the Training page' },
+                { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website and open for registration' },
+              ]}
+              rowTitle={(r) => r.title}
+              rowSubtitle={(r) => [r.category, r.level, r.price, r.featured && 'Recommended', !r.published && 'Hidden'].filter(Boolean).join(' • ')}
+            />
+          )}
+
           {tab === 'documents' && <DocumentsPanel openDocId={openDocId} onOpenDoc={setOpenDocId} />}
           {tab === 'reviews' && (
             <ReviewsPanel

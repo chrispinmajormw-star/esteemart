@@ -1,16 +1,16 @@
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
-import { TrainingSection } from '../components/TrainingSection';
+import { TrainingTabs } from '../components/training/TrainingTabs';
 import { TermsNotice } from '../site/legal';
 
 mountPage(
-  <Layout page="training" title="Training & Mentorship">
+  <Layout page="training" title="Training">
     <PageHeader
-      title="Training & Mentorship"
-      subtitle="Book practical IT & AI team workshops, GIS & web bootcamps, or 1-on-1 technical mentorship sessions."
+      title="Training"
+      subtitle="Live online courses for individuals, and hands-on workshops for organisations. Practical skills in GIS, data, design and digital technology."
     />
-    <TrainingSection />
+    <TrainingTabs />
     <TermsNotice variant="training" />
   </Layout>
 );

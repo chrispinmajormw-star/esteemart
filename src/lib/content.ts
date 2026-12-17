@@ -214,25 +214,25 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       track: 'AI & Automation',
       duration: '2-Day Workshop',
       format: 'Online / In-Person',
-      price: 'MWK 650,000',
+      price: 'MWK 1,500,000 per group',
       nextDate: 'Flexible / On-Demand',
       summary: 'Hands-on training on AI productivity, prompt workflows, document automation, and practical AI tools for daily operations.',
     },
     {
-      title: '1-on-1 Technical Mentorship & Advisory',
-      track: '1-on-1 Mentorship',
-      duration: '60–90 Min Session',
+      title: 'Team Technical Mentorship & Advisory',
+      track: 'Mentorship',
+      duration: 'Monthly programme',
       format: 'Online / In-Person',
-      price: 'MWK 150,000',
+      price: 'MWK 1,200,000 per month',
       nextDate: 'Weekly Slots Open',
-      summary: 'Personalised coaching for developers, analysts, and founders on web apps, GIS, system architecture, or AI workflows.',
+      summary: 'Ongoing coaching for your developers, analysts and managers on web apps, GIS, system architecture and AI workflows.',
     },
     {
       title: 'Map Creation, QGIS & Web GIS Bootcamp',
       track: 'GIS & Mapping',
       duration: '3-Day Hands-On',
       format: 'Online / In-Person',
-      price: 'MWK 850,000',
+      price: 'MWK 2,200,000 per group',
       nextDate: 'Flexible / On-Demand',
       summary: 'Learn spatial data cleaning, thematic cartography, QGIS workflows, and publishing interactive web maps.',
     },
@@ -241,7 +241,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       track: 'Software & Web',
       duration: '3-Day Workshop',
       format: 'Online / In-Person',
-      price: 'MWK 750,000',
+      price: 'MWK 2,000,000 per group',
       nextDate: 'Flexible / On-Demand',
       summary: 'Build modern web interfaces, executive KPI dashboards, and structured data pipelines for your organisation.',
     },
@@ -392,8 +392,30 @@ export const mergeSettings = (data: any): SiteSettings => {
       (merged as any)[key] = v;
     }
   }
+  merged.trainingPrograms = upgradeWorkshops(merged.trainingPrograms);
   return merged;
 };
+
+/**
+ * Workshops are now corporate (groups of more than 10). Old individual-level
+ * prices saved in the dashboard are replaced with the new group prices.
+ * Prices you have typed yourself are left alone.
+ */
+const OLD_WORKSHOP_PRICES: Record<string, string> = {
+  'MWK 650,000': 'MWK 1,500,000 per group',
+  'MWK 850,000': 'MWK 2,200,000 per group',
+  'MWK 750,000': 'MWK 2,000,000 per group',
+};
+function upgradeWorkshops(list: TrainingProgram[]): TrainingProgram[] {
+  if (!Array.isArray(list)) return DEFAULT_SETTINGS.trainingPrograms;
+  return list.map((p) => {
+    if (p.title === '1-on-1 Technical Mentorship & Advisory' && p.price === 'MWK 150,000') {
+      return DEFAULT_SETTINGS.trainingPrograms.find((d) => d.track === 'Mentorship') || p;
+    }
+    const price = OLD_WORKSHOP_PRICES[p.price];
+    return price ? { ...p, price } : p;
+  });
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 // ---------------------------------------------------------------------

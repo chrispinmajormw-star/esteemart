@@ -15,6 +15,7 @@ import { useSiteContent } from '../lib/SiteContentContext';
 import { supabase } from '../lib/supabase';
 import { whatsappLink } from '../lib/content';
 import { TermsCheckbox, agreementNote } from '../site/legal';
+import { NodeLabel } from './VisionMission';
 
 const TIME_SLOTS = [
   '09:00 – 10:30 CAT',
@@ -23,7 +24,7 @@ const TIME_SLOTS = [
   '16:00 – 17:30 CAT',
 ];
 
-const GROUP_SIZES = ['1-on-1 Session', 'Small Team (2–5)', 'Organisation (6–15+)'];
+const GROUP_SIZES = ['11–20 people', '21–50 people', 'More than 50'];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const toDateKey = (d: Date) =>
@@ -59,7 +60,7 @@ export const TrainingSection: React.FC = () => {
 
   const [activeTrack, setActiveTrack] = useState('All');
   const [selectedProgram, setSelectedProgram] = useState(
-    programs[0]?.title || '1-on-1 Technical Mentorship & Advisory'
+    programs[0]?.title || 'Custom group training'
   );
 
   const today = useMemo(() => {
@@ -124,13 +125,13 @@ export const TrainingSection: React.FC = () => {
 
     const prettyDate = formatPrettyDate(selectedDate);
     const fullBrief = [
-      `Training / Mentorship Booking`,
+      `Corporate Training Booking (group of more than 10)`,
       `Program: ${selectedProgram}`,
       `Preferred Date: ${prettyDate}`,
       `Time Slot: ${selectedSlot}`,
       `Format: ${format}`,
       `Participants: ${groupSize}`,
-      organisation.trim() ? `Organisation / Role: ${organisation.trim()}` : '',
+      organisation.trim() ? `Organisation: ${organisation.trim()}` : '',
       notes.trim() ? `Goals / Notes: ${notes.trim()}` : '',
     ]
       .filter(Boolean)
@@ -156,7 +157,7 @@ export const TrainingSection: React.FC = () => {
       name,
       email,
       phone,
-      package: `Training: ${selectedProgram}`,
+      package: `Corporate training: ${selectedProgram}`,
       brief: fullBrief + agreementNote(settings),
     });
     setSending(false);
@@ -182,19 +183,21 @@ export const TrainingSection: React.FC = () => {
   );
 
   return (
-    <section className="py-16 sm:py-20 bg-white">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+    <div>
+      <div>
         {/* Track Filter + Programs Grid */}
         {programs.length > 0 && (
           <div>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
-                  Workshops &amp; Coaching
-                </span>
-                <h2 className="mt-3 font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-[#0B1220]">
-                  Available Training &amp; Mentorship Programs
+                <NodeLabel>Corporate training</NodeLabel>
+                <h2 className="mt-4 font-display font-bold text-[28px] sm:text-[36px] leading-[1.15] tracking-[-0.02em] text-[#071C41]">
+                  Workshops for organisations
                 </h2>
+                <p className="mt-3 text-[16px] leading-[1.7] text-[#1F2E4A] max-w-2xl">
+                  Hands-on training for groups of more than 10 people from one organisation, online or in person in Malawi.
+                  Prices are per group. For one person, see the individual online courses.
+                </p>
               </div>
 
               {tracks.length > 2 && (
@@ -448,7 +451,7 @@ export const TrainingSection: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-bold text-[#0B1220] mb-2.5">
-                      Participants
+                      Number of participants
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       {GROUP_SIZES.map((sz) => (
@@ -490,9 +493,7 @@ export const TrainingSection: React.FC = () => {
                         {p.title} ({p.price})
                       </option>
                     ))}
-                    <option value="Custom IT / AI Training or Mentorship">
-                      Custom IT / AI Training or Mentorship
-                    </option>
+                    <option value="Custom group training">Custom group training (tell us the topic)</option>
                   </select>
                 </div>
 
@@ -540,13 +541,14 @@ export const TrainingSection: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Organisation / Role <span className="font-normal text-slate-400">(optional)</span>
+                      Organisation
                     </label>
                     <input
                       type="text"
                       value={organisation}
                       onChange={(e) => setOrganisation(e.target.value)}
-                      placeholder="e.g. NGO, Company, Student"
+                      placeholder="e.g. NGO, company, ministry, university"
+                      required
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                     />
                   </div>
@@ -595,6 +597,6 @@ export const TrainingSection: React.FC = () => {
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 };

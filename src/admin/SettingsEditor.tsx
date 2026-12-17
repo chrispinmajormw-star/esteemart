@@ -314,10 +314,11 @@ export const SettingsEditor: React.FC<{
 
       {group === 'training' && (
       <>
-      <Section title="Training & Mentorship Programs">
+      <Section title="Corporate workshops (Training → Corporate)">
         <div className="md:col-span-2 space-y-4">
           <p className="text-[11px] text-slate-400">
-            Manage workshops, bootcamps, and 1-on-1 mentorship offerings shown on the Training &amp; Booking Calendar page.
+            Workshops for organisations training groups of more than 10 people. Prices are per group. Individual online
+            courses are managed in the Online Courses tab.
           </p>
           {(s.trainingPrograms || []).map((prog, i) => (
             <div key={i} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
