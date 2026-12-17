@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Mail, MapPin, Sparkles, Phone, MessageCircle, Facebook, Instagram } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Phone, MessageCircle, Facebook, Instagram } from 'lucide-react';
 import { assetUrl } from '../utils/assets';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { whatsappLink } from '../lib/content';
@@ -13,98 +13,66 @@ interface CtaBannerAndFooterProps {
 
 export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry, hideCta }) => {
   const { content } = useSiteContent();
-  const { settings, projects } = content;
-  const previewImage = projects.find((p) => p.image)?.image || assetUrl('images/work-branding.jpg');
+  const { settings } = content;
   const wa = whatsappLink(settings.whatsapp, `Hello ${settings.brandName}, I'd like to start a project.`);
 
   return (
     <>
-      {/* Vibrant Sky-Blue Bottom Banner matching reference */}
+      {/* Closing banner: deep-space surface with the logo orbit */}
       {!hideCta && (
-      <section className="relative overflow-hidden bg-[#0690CF]">
-        <img
-          src={settings.heroImage}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-screen pointer-events-none"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(7,28,65,0.86) 0%, rgba(6,144,207,0.78) 55%, rgba(56,189,248,0.68) 100%)',
-          }}
-        />
+      <section className="tech-surface relative isolate overflow-hidden">
+        {/* The logo's arcs, cropped by the right edge, with the mark as the hub */}
+        <svg
+          viewBox="0 0 600 600"
+          aria-hidden="true"
+          className="absolute -right-48 lg:-right-16 top-1/2 -translate-y-1/2 w-[560px] h-[560px] pointer-events-none"
+        >
+          <circle cx="300" cy="300" r="128" fill="none" stroke="rgba(92,214,255,0.35)" strokeWidth="3" strokeLinecap="round" strokeDasharray="620 180" />
+          <circle cx="300" cy="300" r="194" fill="none" stroke="#0690CF" strokeWidth="10" strokeLinecap="round" strokeDasharray="980 240" transform="rotate(70 300 300)" />
+          <circle cx="300" cy="300" r="262" fill="none" stroke="rgba(92,214,255,0.3)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1300 350" transform="rotate(105 300 300)" />
+        </svg>
+        <div className="hidden lg:flex absolute right-[132px] top-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-[#071C41] border border-[#0690CF]/50 shadow-[0_0_60px_rgba(6,144,207,0.45)] items-center justify-center pointer-events-none">
+          <img src={assetUrl('images/brand/logo-mark-white.png')} alt="" className="w-[58%] h-auto" />
+        </div>
 
-        <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-0">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            <div className="lg:col-span-7 pb-14 lg:pb-16 text-white">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur border border-white/30 text-[11px] font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Now Booking New Projects</span>
-              </span>
-              <h2 className="mt-4 font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-tight">
-                {settings.ctaTitle}
-              </h2>
-              <p className="mt-3 text-sm sm:text-[15px] text-white/90 max-w-md leading-relaxed">
-                {settings.ctaText}
-              </p>
+        <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+          <div className="max-w-xl text-white">
+            <p className="inline-flex items-center gap-2.5 text-[13px] text-[#9CC9F0]">
+              <span className="w-2 h-2 rounded-full bg-[#5CD6FF]" />
+              Taking on new projects
+            </p>
+            <h2 className="mt-4 font-display font-bold text-[32px] sm:text-[42px] leading-[1.1] tracking-[-0.025em]">
+              {settings.ctaTitle}
+            </h2>
+            <p className="mt-4 text-[16.5px] text-[#B9CCE6] leading-[1.65]">{settings.ctaText}</p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenInquiry()}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#071C41] text-sm font-bold shadow-float hover:bg-sky-50 transition-all cursor-pointer"
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenInquiry()}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors cursor-pointer"
+              >
+                Start a project
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              {wa ? (
+                <a
+                  href={wa}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
                 >
-                  Start a Project
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                {wa ? (
-                  <a
-                    href={wa}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-white/25 transition-all"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Chat on WhatsApp
-                  </a>
-                ) : (
-                  <a
-                    href="portfolio.html"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/35 text-sm font-semibold hover:bg-white/25 transition-all"
-                  >
-                    Browse Portfolio
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Peeking Showcase Frame on Bottom Right (matching reference bottom-right phone) */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[300px] rounded-t-[36px] bg-[#071C41] p-3 pb-0 shadow-device border-x-[3px] border-t-[3px] border-slate-800">
-                <div className="bg-white rounded-t-[26px] p-4 pb-6">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div>
-                      <p className="text-xs font-bold text-[#071C41]">{settings.brandName}</p>
-                      <p className="text-[10px] text-slate-400">Consultancy Delivery</p>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#0690CF] text-[10px] font-bold">
-                      Live
-                    </span>
-                  </div>
-                  <div className="mt-3 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
-                    <img
-                      src={previewImage}
-                      alt="Recent work preview"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="mt-3 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#071C41]">System &amp; Design Kit</span>
-                    <span className="text-emerald-600 font-semibold">Deployed &amp; Supported</span>
-                  </div>
-                </div>
-              </div>
+                  <MessageCircle className="w-4 h-4" />
+                  Chat on WhatsApp
+                </a>
+              ) : (
+                <a
+                  href="portfolio.html"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
+                >
+                  See our work
+                </a>
+              )}
             </div>
           </div>
         </div>

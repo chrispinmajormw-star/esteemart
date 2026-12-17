@@ -2,8 +2,12 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    /* ICT type system: Sora (geometric, rounded like the logo) + IBM Plex (engineering heritage) */
+    --font-display: 'Sora', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --space: #040e24;
+    --pulse: #5cd6ff;
     --brand-blue: #0690cf;
     --brand-navy: #071c41;
   }
@@ -16,7 +20,80 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid #0690cf;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Deep-space surface with a map graticule (hero, page headers, banners) ---------- */
+.tech-surface {
+  background-color: var(--space);
+  background-image:
+    radial-gradient(ellipse 60% 70% at 78% 45%, rgba(6, 144, 207, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 0% 100%, rgba(7, 28, 65, 0.9), transparent 70%);
+}
+.tech-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(110, 168, 230, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 168, 230, 0.12) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 85%);
+}
+
+/* ---------- Orbit: one orchestrated load moment ---------- */
+.orbit-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: orbit-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.orbit-arc-1 { animation-delay: 0.15s; }
+.orbit-arc-2 { animation-delay: 0.3s; }
+@keyframes orbit-draw {
+  to { stroke-dashoffset: 0; }
+}
+.orbit-node,
+.orbit-spoke {
+  opacity: 0;
+  animation: orbit-appear 0.5s ease-out forwards;
+}
+.orbit-spoke { animation-delay: 1s; }
+@keyframes orbit-appear {
+  to { opacity: 1; }
+}
+.orbit-pulse {
+  filter: drop-shadow(0 0 6px #5cd6ff);
+}
+.hero-copy > * {
+  opacity: 0;
+  animation: orbit-appear 0.6s ease-out forwards;
+}
+.hero-copy > *:nth-child(2) { animation-delay: 0.08s; }
+.hero-copy > *:nth-child(3) { animation-delay: 0.16s; }
+.hero-copy > *:nth-child(4) { animation-delay: 0.24s; }
+.hero-copy > *:nth-child(5) { animation-delay: 0.32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-arc { animation: none; stroke-dashoffset: 0; }
+  .orbit-node, .orbit-spoke, .hero-copy > * { animation: none; opacity: 1; }
+  .orbit-pulse { display: none; }
+}
+
+@layer base {
 }
 
 /* Signature reference palette & shadows */

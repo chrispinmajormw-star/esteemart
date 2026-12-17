@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { useSiteContent } from '../lib/SiteContentContext';
+import { assetUrl } from '../utils/assets';
 
 interface PageHeaderProps {
   title: string;
@@ -10,39 +10,44 @@ interface PageHeaderProps {
   children?: React.ReactNode;
 }
 
-/** Blue banner at the top of every inner page (keeps the white navbar text readable). */
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent, children }) => {
-  const { settings } = useSiteContent().content;
-  return (
-    <section className="relative isolate overflow-hidden pt-32 sm:pt-36 pb-14 sm:pb-16">
-      <img
-        src={settings.heroImage}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 w-full h-full object-cover"
-      />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0E4FA3]/75 via-[#1E88E5]/65 to-[#1E88E5]/80" />
+/** Deep-space header at the top of every inner page, with a quiet partial orbit from the logo. */
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent, children }) => (
+  <section className="tech-surface relative isolate overflow-hidden pt-32 sm:pt-36 pb-14 sm:pb-16">
+    {/* Partial orbit: the logo's arcs, cropped by the right edge */}
+    <svg
+      viewBox="0 0 600 600"
+      aria-hidden="true"
+      className="absolute -right-24 top-[58%] -translate-y-1/2 w-[440px] h-[440px] opacity-80 pointer-events-none hidden md:block"
+    >
+      <circle cx="300" cy="300" r="128" fill="none" stroke="rgba(92,214,255,0.35)" strokeWidth="3" strokeLinecap="round" strokeDasharray="620 180" />
+      <circle cx="300" cy="300" r="194" fill="none" stroke="#0690CF" strokeWidth="10" strokeLinecap="round" strokeDasharray="980 240" transform="rotate(70 300 300)" />
+      <circle cx="300" cy="300" r="262" fill="none" stroke="rgba(92,214,255,0.3)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1300 350" transform="rotate(105 300 300)" />
+    </svg>
+    <div className="hidden md:flex absolute right-[76px] top-[58%] -translate-y-1/2 w-24 h-24 rounded-full bg-[#071C41] border border-[#0690CF]/50 shadow-[0_0_50px_rgba(6,144,207,0.45)] items-center justify-center pointer-events-none">
+      <img src={assetUrl('images/brand/logo-mark-white.png')} alt="" aria-hidden="true" className="w-[58%] h-auto" />
+    </div>
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 text-white">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-white/80">
-          <a href="./" className="hover:text-white">
-            Home
-          </a>
-          {parent && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <a href={parent.href} className="hover:text-white">
-                {parent.label}
-              </a>
-            </>
-          )}
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-white font-semibold truncate max-w-[60vw]">{title}</span>
-        </nav>
-        <h1 className="mt-3 font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.1]">{title}</h1>
-        {subtitle && <p className="mt-3 max-w-2xl text-sm sm:text-base text-white/90 leading-relaxed">{subtitle}</p>}
-        {children}
-      </div>
-    </section>
-  );
-};
+    <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 text-white">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-[#8FA9CB]">
+        <a href="./" className="hover:text-white">
+          Home
+        </a>
+        {parent && (
+          <>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <a href={parent.href} className="hover:text-white">
+              {parent.label}
+            </a>
+          </>
+        )}
+        <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-white/90 font-medium truncate max-w-[60vw]">{title}</span>
+      </nav>
+      <h1 className="mt-4 font-display font-bold text-[34px] sm:text-[48px] tracking-[-0.025em] leading-[1.08] max-w-3xl">
+        {title}
+      </h1>
+      {subtitle && <p className="mt-4 max-w-2xl text-[16.5px] text-[#B9CCE6] leading-[1.65]">{subtitle}</p>}
+      {children}
+    </div>
+  </section>
+);
