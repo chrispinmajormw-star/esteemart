@@ -432,7 +432,23 @@ const RequestCourses: React.FC<{ profile: Profile; onDone: () => void }> = ({ pr
 // ---------------------------------------------------------------------
 const TeachPage: React.FC = () => {
   const { session, profile, loading, refresh } = useAccount();
-  const approved = useMemo(() => (profile?.courses || []).filter((c) => c.status === 'approved'), [profile]);
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [allLoaded, setAllLoaded] = useState(false);
+  useEffect(() => {
+    if (profile?.is_admin)
+      loadCourses().then(({ courses }) => {
+        setAllCourses(courses);
+        setAllLoaded(true);
+      });
+  }, [profile?.is_admin]);
+  // admins can open any course; instructors only their approved ones
+  const approved = useMemo(
+    () =>
+      profile?.is_admin
+        ? allCourses.map((c) => ({ id: c.id, title: c.title, status: 'approved' as const }))
+        : (profile?.courses || []).filter((c) => c.status === 'approved'),
+    [profile, allCourses]
+  );
   const [courseId, setCourseId] = useState('');
   const [tab, setTab] = useState<Tab>('students');
   const [students, setStudents] = useState<Student[]>([]);
@@ -478,7 +494,7 @@ const TeachPage: React.FC = () => {
     setChatWith('');
   }, [load]);
 
-  if (loading || !profile) {
+  if (loading || !profile || (profile.is_admin && !allLoaded)) {
     return (
       <div className="py-24 flex justify-center">
         <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
@@ -490,16 +506,25 @@ const TeachPage: React.FC = () => {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
         <p className="text-[14px] text-slate-500">Signed in as {profile.email}</p>
-        <h2 className="font-display font-bold text-[26px] text-[#071C41]">Hello, {(profile.full_name || 'Instructor').split(' ')[0]}</h2>
+        <h2 className="font-display font-bold text-[26px] text-[#071C41]">
+          {profile.is_admin ? 'Instructor classroom (admin view)' : `Hello, ${(profile.full_name || 'Instructor').split(' ')[0]}`}
+        </h2>
       </div>
-      <button type="button" onClick={() => signOut()} className={`${btn} text-slate-500 hover:text-[#071C41]`}>
-        <LogOut className="w-4 h-4" /> Sign out
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {profile.is_admin && (
+          <a href="admin.html" className={`${btn} border border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]`}>
+            Admin dashboard
+          </a>
+        )}
+        <button type="button" onClick={() => signOut()} className={`${btn} text-slate-500 hover:text-[#071C41]`}>
+          <LogOut className="w-4 h-4" /> Sign out
+        </button>
+      </div>
     </div>
   );
 
   // waiting for approval
-  if (profile.instructor_status !== 'approved' || approved.length === 0) {
+  if (!profile.is_admin && (profile.instructor_status !== 'approved' || approved.length === 0)) {
     const rejected = profile.instructor_status === 'rejected';
     return (
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
@@ -650,6 +675,7 @@ const TeachPage: React.FC = () => {
         </div>
       </div>
 
+      {!profile.is_admin && (
       <div className="rounded-2xl border border-[#D6E4F3] bg-white p-5 space-y-3">
         <p className="text-[14px] font-semibold text-[#071C41]">Your courses</p>
         <ul className="flex flex-wrap gap-2">
@@ -665,6 +691,7 @@ const TeachPage: React.FC = () => {
           <CheckCircle2 className="w-3.5 h-3.5" /> New course requests are approved by the admin.
         </p>
       </div>
+      )}
     </div>
   );
 };

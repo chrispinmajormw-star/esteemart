@@ -4,7 +4,7 @@ import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
 import { supabase } from '../lib/supabase';
-import { authError, fetchProfile, homeFor, rpcError, useAccount } from '../lib/auth';
+import { authError, fetchProfile, homeFor, rpcError, signOut, useAccount } from '../lib/auth';
 import { Course, loadCourses } from '../lib/courses';
 import { COURSE_CATEGORIES } from '../data/courses';
 
@@ -40,7 +40,13 @@ async function finish() {
       : '?saved=1';
   }
   const p = await fetchProfile();
-  const home = homeFor(p);
+  // a registration being saved always lands on My courses; admins otherwise get the choice page
+  const home = claimToken ? 'learn.html' : p?.is_admin ? 'account.html' : homeFor(p);
+  if (home === 'account.html') {
+    finishing = false;
+    window.location.reload();
+    return;
+  }
   window.location.href = home + (home === 'learn.html' ? note : '');
 }
 
@@ -115,7 +121,7 @@ const AccountPage: React.FC = () => {
 
   // already signed in: go straight on (but not while setting a new password)
   useEffect(() => {
-    if (!loading && session && profile && mode !== 'reset') finish();
+    if (!loading && session && profile && mode !== 'reset' && !(profile.is_admin && !claimToken)) finish();
   }, [loading, session, profile, mode]);
 
   const submit = async (e: React.FormEvent) => {
@@ -173,6 +179,34 @@ const AccountPage: React.FC = () => {
       setBusy(false);
     }
   };
+
+  // signed in as admin: choose where to go
+  if (!loading && session && profile?.is_admin && !claimToken && mode !== 'reset') {
+    const choices = [
+      ['admin.html', 'Admin dashboard', 'Registrations, instructors, courses, website content and billing.'],
+      ['teach.html', 'Instructor classroom', 'Open any course as its teacher: students, assignments, grades and chat.'],
+      ['learn.html', 'My courses (student view)', 'Courses registered to your own account.'],
+    ];
+    return (
+      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+        <p className="text-[14px] text-slate-500">Signed in as {profile.email}</p>
+        <h2 className="mt-1 font-display font-bold text-[28px] text-[#071C41]">Where would you like to go?</h2>
+        <ul className="mt-7 space-y-3">
+          {choices.map(([href, t, d]) => (
+            <li key={href}>
+              <a href={href} className="block rounded-2xl border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF] hover:bg-sky-50/40 transition-colors">
+                <p className="font-display font-semibold text-[17px] text-[#071C41]">{t}</p>
+                <p className="mt-1 text-[14px] text-slate-600">{d}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => signOut()} className="mt-6 text-[14px] font-semibold text-slate-500 hover:text-[#071C41] cursor-pointer">
+          Sign out
+        </button>
+      </div>
+    );
+  }
 
   if (loading || (session && profile && mode !== 'reset')) {
     return (

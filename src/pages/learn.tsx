@@ -396,7 +396,7 @@ const LearnPage: React.FC = () => {
       window.location.href = 'account.html';
       return;
     }
-    if (profile?.role === 'instructor') {
+    if (profile?.role === 'instructor' && !profile.is_admin) {
       window.location.href = 'teach.html';
       return;
     }
