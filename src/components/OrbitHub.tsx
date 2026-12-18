@@ -264,9 +264,11 @@ export const OrbitHub: React.FC<{ nodes: OrbitNode[]; compact?: boolean; classNa
       >
         <img
           ref={markRef}
-          src={assetUrl('images/brand/logo-mark-white.png')}
+          src={assetUrl('images/brand/logo-mark-3d-sm.webp')}
           alt=""
-          className="w-[58%] h-auto will-change-transform"
+          width={320}
+          height={306}
+          className="w-[70%] h-auto will-change-transform drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
         />
       </div>
 

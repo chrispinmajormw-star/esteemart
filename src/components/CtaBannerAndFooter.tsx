@@ -63,15 +63,18 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           </div>
         </div>
 
-        {/* The top of the logo mark, rising from the bottom edge (below the text on phones, to the right on large screens) */}
+        {/* The top of the 3D logo mark, rising from the bottom edge (below the text on phones, to the right on large screens) */}
         <div
           aria-hidden="true"
-          className="relative z-10 mt-6 sm:mt-8 pt-8 h-[144px] sm:h-[172px] overflow-hidden flex justify-center pointer-events-none lg:absolute lg:mt-0 lg:bottom-0 lg:right-[max(0rem,calc((100%-72rem)/2-1rem))] lg:h-[230px] lg:w-[460px]"
+          className="relative z-10 mt-6 sm:mt-8 pt-8 h-[188px] sm:h-[232px] overflow-hidden flex justify-center pointer-events-none lg:absolute lg:mt-0 lg:bottom-0 lg:right-[max(0rem,calc((100%-72rem)/2-2rem))] lg:h-[290px] lg:w-[540px]"
         >
           <img
-            src={assetUrl('images/brand/logo-mark-white.png')}
+            src={assetUrl('images/brand/logo-mark-3d.webp')}
             alt=""
-            className="w-[230px] sm:w-[290px] lg:w-[340px] h-auto self-start opacity-95 drop-shadow-[0_0_28px_rgba(6,144,207,0.55)]"
+            width={900}
+            height={861}
+            loading="lazy"
+            className="w-[280px] sm:w-[360px] lg:w-[440px] h-auto self-start drop-shadow-[0_0_36px_rgba(6,144,207,0.6)]"
           />
         </div>
       </section>
