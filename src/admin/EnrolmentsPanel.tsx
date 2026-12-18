@@ -128,7 +128,8 @@ const Row: React.FC<{
   onToggle: () => void;
   onChanged: (next: Partial<Enrollment> & { id: string }) => void;
   onDeleted: (id: string) => void;
-}> = ({ e, settings, open, onToggle, onChanged, onDeleted }) => {
+  isOwner: boolean;
+}> = ({ e, settings, open, onToggle, onChanged, onDeleted, isOwner }) => {
   const [link, setLink] = useState(e.training_link || '');
   const [info, setInfo] = useState(e.session_info || '');
   const [busy, setBusy] = useState('');
@@ -310,10 +311,14 @@ const Row: React.FC<{
               </div>
             ) : (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="text-sm text-slate-600">Issue when the student completes the course.</span>
-                <button type="button" className={btnGhost} disabled={!!busy || e.status === 'cancelled'} onClick={issue}>
-                  {busy === 'cert' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />} Issue certificate
-                </button>
+                <span className="text-sm text-slate-600">
+                  {isOwner ? 'Issue when the student completes the course.' : 'Certificates are issued by the owner.'}
+                </span>
+                {isOwner && (
+                  <button type="button" className={btnGhost} disabled={!!busy || e.status === 'cancelled'} onClick={issue}>
+                    {busy === 'cert' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />} Issue certificate
+                  </button>
+                )}
               </div>
             )}
           </section>
@@ -363,9 +368,11 @@ const Row: React.FC<{
                 Cancel registration
               </button>
             )}
-            <button type="button" className={btnDanger} disabled={!!busy} onClick={remove}>
-              <Trash2 className="w-4 h-4" /> Delete
-            </button>
+            {isOwner && (
+              <button type="button" className={btnDanger} disabled={!!busy} onClick={remove}>
+                <Trash2 className="w-4 h-4" /> Delete
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -376,7 +383,7 @@ const Row: React.FC<{
 // ---------------------------------------------------------------------
 // Panel
 // ---------------------------------------------------------------------
-export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ onCount }) => {
+export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?: boolean }> = ({ onCount, isOwner = false }) => {
   const [rows, setRows] = useState<Enrollment[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -569,6 +576,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ o
               onToggle={() => setOpenId(openId === e.id ? null : e.id)}
               onChanged={(next) => setRows((rs) => rs.map((r) => (r.id === next.id ? { ...r, ...next } : r)))}
               onDeleted={(id) => setRows((rs) => rs.filter((r) => r.id !== id))}
+              isOwner={isOwner}
             />
           ))}
         </ul>

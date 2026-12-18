@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import {
   ArrowRight,
   UserCheck,
+  ShieldCheck,
   BookOpen,
   BriefcaseBusiness,
   ExternalLink,
@@ -35,6 +36,7 @@ import { blankPost, PortfolioBadge, postFields, preparePostEdit, syncPostToPortf
 import { ReviewsPanel } from './ReviewsPanel';
 import { EnrolmentsPanel } from './EnrolmentsPanel';
 import { InstructorsPanel } from './InstructorsPanel';
+import { PeoplePanel } from './PeoplePanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -53,12 +55,17 @@ type Tab =
   | 'reviews'
   | 'pricing'
   | 'faqs'
+  | 'people'
   | 'settings';
+
+/** only the owner (primary system admin) sees these */
+const OWNER_TABS: Tab[] = ['people', 'settings', 'instructors'];
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
+  { id: 'people', label: 'People', icon: ShieldCheck, hint: 'Everyone in the system: last login, deactivate, delete, admins (owner only)' },
   { id: 'instructors', label: 'Instructors & Accounts', icon: UserCheck, hint: 'Approve instructors, assign courses, student accounts' },
   { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
   { id: 'reviews', label: 'Client Reviews', icon: Eye, hint: 'Watermarked previews & feedback' },
@@ -395,6 +402,8 @@ export const AdminApp: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [adminRole, setAdminRole] = useState<'owner' | 'admin'>('admin');
+  const isOwner = adminRole === 'owner';
   const [recovery, setRecovery] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
   const [settingsGroup, setSettingsGroup] = useState<SettingsGroup>('general');
@@ -426,13 +435,24 @@ export const AdminApp: React.FC = () => {
       setIsAdmin(null);
       return;
     }
-    supabase
-      .from('admins')
-      .select('user_id')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data }) => setIsAdmin(Boolean(data)));
+    (async () => {
+      const { data } = await supabase.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+      if (!data) return setIsAdmin(false);
+      // owner or secondary admin (before admin-roles.sql is run, every admin counts as owner)
+      const { data: role, error } = await supabase.rpc('my_admin_role');
+      if (error) {
+        setAdminRole('owner');
+        return setIsAdmin(true);
+      }
+      setAdminRole(role === 'owner' ? 'owner' : 'admin');
+      setIsAdmin(role === 'owner' || role === 'admin');
+    })();
   }, [session]);
+
+  // a secondary admin never lands on an owner-only tab
+  useEffect(() => {
+    if (isAdmin && !isOwner && OWNER_TABS.includes(tab)) setTab('overview');
+  }, [isAdmin, isOwner, tab]);
 
   const loadOverview = useCallback(async () => {
     if (!supabase || !isAdmin) return;
@@ -582,7 +602,7 @@ export const AdminApp: React.FC = () => {
         </div>
 
         <nav className="flex md:flex-col overflow-x-auto md:overflow-visible px-2.5 md:px-3 py-3 gap-1 flex-1">
-          {TABS.map((t) => {
+          {TABS.filter((t) => isOwner || !OWNER_TABS.includes(t.id)).map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
             return (
@@ -630,7 +650,10 @@ export const AdminApp: React.FC = () => {
           >
             <LogOut className="w-4 h-4" /> Sign out
           </button>
-          <span className="px-3 pt-2 text-[11px] text-slate-500 truncate">{session.user.email}</span>
+          <span className="px-3 pt-2 text-[11px] text-slate-500 truncate">
+            {session.user.email}
+            <span className="block text-[10px] font-semibold text-slate-400">{isOwner ? 'Owner' : 'Admin'}</span>
+          </span>
         </div>
       </aside>
 
@@ -658,7 +681,7 @@ export const AdminApp: React.FC = () => {
         <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
           {tab === 'overview' && <OverviewPanel stats={overviewStats} onNavigate={navigate} />}
 
-          {tab === 'settings' && (
+          {tab === 'settings' && isOwner && (
             <SettingsEditor initialGroup={settingsGroup} onGroupChange={setSettingsGroup} />
           )}
 
@@ -867,9 +890,11 @@ export const AdminApp: React.FC = () => {
               }}
             />
           )}
-          {tab === 'enrolments' && <EnrolmentsPanel onCount={setNewEnrolments} />}
+          {tab === 'enrolments' && <EnrolmentsPanel onCount={setNewEnrolments} isOwner={isOwner} />}
 
-          {tab === 'instructors' && <InstructorsPanel onCount={setPendingInstructors} />}
+          {tab === 'people' && isOwner && <PeoplePanel meId={session.user.id} />}
+
+          {tab === 'instructors' && isOwner && <InstructorsPanel onCount={setPendingInstructors} />}
 
           {tab === 'courses' && (
             <CollectionEditor
