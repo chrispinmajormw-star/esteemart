@@ -1,5 +1,5 @@
 // Every page of the website. The navbar and footer are built from this list.
-// "href" is relative, so it works both locally and on GitHub Pages (/esteemart/).
+// "href" is relative, so it works both locally and on the live site (https://estemsol.cc.cd/).
 export type PageKey =
   | 'home'
   | 'portfolio'

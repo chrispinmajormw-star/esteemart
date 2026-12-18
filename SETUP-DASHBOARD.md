@@ -4,7 +4,7 @@
 
 | Where | Address |
 |---|---|
-| Live website | https://chrispinmajormw-star.github.io/esteemart/admin.html |
+| Live website | https://estemsol.cc.cd/admin.html |
 | On your PC (while `npm run dev` is running) | http://localhost:5173/admin.html |
 
 You can also scroll to the bottom of any page on the website and click the small **Admin** link in the footer.
@@ -38,8 +38,8 @@ Pictures are shrunk automatically before upload. Changes show on the website whe
    ```
 7. **Block strangers from signing up:** go to **Authentication → Sign In / Providers** and turn **off** "Allow new users to sign up".
 8. **Make password-reset links work:** go to **Authentication → URL Configuration**:
-   - Site URL: `https://chrispinmajormw-star.github.io/esteemart/`
-   - Redirect URLs, add: `https://chrispinmajormw-star.github.io/esteemart/admin.html` and `http://localhost:5173/admin.html`
+   - Site URL: `https://estemsol.cc.cd/`
+   - Redirect URLs, add: `https://estemsol.cc.cd/admin.html` and `http://localhost:5173/admin.html`
 
 ### Test locally
 ```powershell

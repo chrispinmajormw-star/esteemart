@@ -278,11 +278,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ctaText:
     'Book a consultancy engagement for websites, mobile apps, GIS mapping, management systems, dashboards, graphics design, or IT & AI training.',
   footerTagline: 'Digital ideas. Practical solutions — Technology, GIS, management systems, graphics design, and IT & AI training consultancy based in Malawi.',
-  email: '',
+  email: 'estemsolmw@yahoo.com',
   phone: '',
   whatsapp: '',
   location: 'Malawi',
-  facebookUrl: '',
+  facebookUrl: 'https://www.facebook.com/estemsol/',
   instagramUrl: '',
   termsText: '',
   privacyText: '',
