@@ -374,9 +374,72 @@ interface PricingSectionProps {
 export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry }) => {
   const { content } = useSiteContent();
   const [activeTab, setActiveTab] = useState<ServiceTabKey>('all');
-  const tiers = activeTab === 'all' ? content.tiers : TAB_TIERS[activeTab];
-  const hasRetainer = tiers.some((t) => t.retainerPrice);
+  // "All Services": key packages on top, every other dashboard package under "More packages"
+  const keyTiers = content.tiers.filter((t) => t.isKey);
+  const moreTiers = activeTab === 'all' && keyTiers.length ? content.tiers.filter((t) => !t.isKey) : [];
+  const tiers = activeTab === 'all' ? (keyTiers.length ? keyTiers : content.tiers) : TAB_TIERS[activeTab];
+  const hasRetainer = [...tiers, ...moreTiers].some((t) => t.retainerPrice);
   const [retainer, setRetainer] = useState(false);
+  const renderCard = (tier: (typeof tiers)[number]) => {
+    const price = (retainer && tier.retainerPrice) || tier.projectPrice;
+    return (
+      <div
+        key={tier.id}
+        className={`bg-white rounded-3xl p-7 flex flex-col justify-between transition-all ${
+          tier.popular
+            ? 'border-2 border-[#60A5FA] shadow-float relative'
+            : 'border border-slate-200/90 shadow-card'
+        }`}
+      >
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-display font-bold text-lg text-[#0B1220]">{tier.name}</h3>
+            {tier.popular && (
+              <span className="px-3 py-0.5 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-bold">
+                Popular
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-500">{tier.subtitle}</p>
+
+          <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
+            <span className="font-display font-extrabold text-3xl sm:text-[32px] text-[#0B1220] tracking-tight">
+              {price}
+            </span>
+            <span className="text-xs text-slate-400 font-medium">
+              {retainer && tier.retainerPrice ? '/ month' : '/ project'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              onOpenInquiry(activeTab === 'all' ? tier.name : `${activeTabLabel} — ${tier.name}`)
+            }
+            className={`mt-6 w-full py-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              tier.popular
+                ? 'bg-[#0B1220] text-white hover:bg-[#1E88E5] shadow-sm'
+                : 'bg-white text-[#0B1220] border border-slate-200 hover:border-[#1E88E5] hover:text-[#1E88E5]'
+            }`}
+          >
+            {tier.ctaLabel}
+          </button>
+
+          <ul className="mt-6 pt-5 border-t border-slate-100 space-y-3">
+            {tier.features.map((feat) => (
+              <li key={feat} className="flex items-start gap-2.5 text-xs text-slate-600">
+                <span className="w-4 h-4 rounded-full bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                </span>
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  };
+
   if (tiers.length === 0) return null;
 
   const activeTabLabel = SERVICE_TABS.find((t) => t.key === activeTab)?.label ?? 'All Services';
@@ -449,68 +512,21 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
           ))}
         </div>
 
-        {/* 3 Pricing Cards for the selected service */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tiers.map((tier) => {
-            const price = (retainer && tier.retainerPrice) || tier.projectPrice;
-            return (
-              <div
-                key={tier.id}
-                className={`bg-white rounded-3xl p-7 flex flex-col justify-between transition-all ${
-                  tier.popular
-                    ? 'border-2 border-[#60A5FA] shadow-float relative'
-                    : 'border border-slate-200/90 shadow-card'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display font-bold text-lg text-[#0B1220]">{tier.name}</h3>
-                    {tier.popular && (
-                      <span className="px-3 py-0.5 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-bold">
-                        Popular
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500">{tier.subtitle}</p>
+        {/* Key packages for the selected service */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{tiers.map(renderCard)}</div>
 
-                  <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
-                    <span className="font-display font-extrabold text-3xl sm:text-[32px] text-[#0B1220] tracking-tight">
-                      {price}
-                    </span>
-                    <span className="text-xs text-slate-400 font-medium">
-                      {retainer && tier.retainerPrice ? '/ month' : '/ project'}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenInquiry(activeTab === 'all' ? tier.name : `${activeTabLabel} — ${tier.name}`)
-                    }
-                    className={`mt-6 w-full py-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                      tier.popular
-                        ? 'bg-[#0B1220] text-white hover:bg-[#1E88E5] shadow-sm'
-                        : 'bg-white text-[#0B1220] border border-slate-200 hover:border-[#1E88E5] hover:text-[#1E88E5]'
-                    }`}
-                  >
-                    {tier.ctaLabel}
-                  </button>
-
-                  <ul className="mt-6 pt-5 border-t border-slate-100 space-y-3">
-                    {tier.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5 text-xs text-slate-600">
-                        <span className="w-4 h-4 rounded-full bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0 mt-0.5">
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        </span>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        {/* More packages added in the dashboard */}
+        {moreTiers.length > 0 && (
+          <div className="mt-14">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[#0B1220]">More packages</h3>
+                <p className="mt-1 text-xs sm:text-sm text-slate-500">Focused packages for specific needs.</p>
               </div>
-            );
-          })}
-        </div>
+            </div>
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{moreTiers.map(renderCard)}</div>
+          </div>
+        )}
 
         {/* Service-by-Service Consultancy Rate Guide */}
         <div className="mt-14 bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8">

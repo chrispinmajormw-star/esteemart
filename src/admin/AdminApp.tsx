@@ -806,6 +806,7 @@ export const AdminApp: React.FC = () => {
                 popular: false,
                 cta_label: 'Get Started',
                 features: [],
+                is_key: false,
                 published: true,
               }}
               fields={[
@@ -816,10 +817,15 @@ export const AdminApp: React.FC = () => {
                 { key: 'cta_label', label: 'Button text', type: 'text' },
                 { key: 'features', label: 'What is included', type: 'lines' },
                 { key: 'popular', label: 'Popular', type: 'bool', hint: 'Highlight this package' },
+                { key: 'is_key', label: 'Key package', type: 'bool', hint: 'Show in the top row (keep it to 3). Others appear under "More packages".' },
                 { key: 'published', label: 'Visible', type: 'bool', hint: 'Show on the website' },
               ]}
               rowTitle={(r) => r.name}
-              rowSubtitle={(r) => [r.project_price, r.retainer_price && `${r.retainer_price}/month`].filter(Boolean).join(' • ')}
+              rowSubtitle={(r) =>
+                [r.is_key ? 'Key package' : 'More packages', r.project_price, r.retainer_price && `${r.retainer_price}/month`, !r.published && 'Hidden']
+                  .filter(Boolean)
+                  .join(' • ')
+              }
             />
           )}
 

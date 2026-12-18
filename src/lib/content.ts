@@ -124,6 +124,8 @@ export interface Tier {
   popular: boolean;
   ctaLabel: string;
   features: string[];
+  /** key packages fill the top row of the Packages page; the rest go under "More packages" */
+  isKey?: boolean;
 }
 
 export interface Faq {
@@ -301,7 +303,7 @@ const FALLBACK_CONTENT: SiteContent = {
   settings: DEFAULT_SETTINGS,
   projects: [],
   posts: [],
-  tiers: PRICING_TIERS.map((t) => ({ ...t, popular: Boolean(t.popular) })),
+  tiers: PRICING_TIERS.map((t) => ({ ...t, popular: Boolean(t.popular), isKey: true })),
   faqs: FAQ_ITEMS.map((f, i) => ({ id: String(i), ...f })),
   appLogos: [],
   clientLogos: [],
@@ -350,6 +352,7 @@ export const mapTier = (r: any): Tier => ({
   popular: Boolean(r.popular),
   ctaLabel: r.cta_label || 'Get Started',
   features: r.features ?? [],
+  isKey: Boolean(r.is_key),
 });
 
 export const mapFaq = (r: any): Faq => ({
@@ -466,16 +469,18 @@ export async function loadSiteContent(): Promise<SiteContent> {
     return FALLBACK_CONTENT;
   }
 
-  const loadedTiers = (tiers.data ?? []).map(mapTier);
-  const hasLegacyGraphicsTiers = loadedTiers.some((t) =>
-    ['Logo & Starter Kit', 'Website & Brand Pro', 'Full Studio Partner'].includes(t.name)
-  );
+  // The three graphics packages from the very first setup are no longer offered: skip them.
+  const LEGACY = ['Logo & Starter Kit', 'Website & Brand Pro', 'Full Studio Partner'];
+  const loadedTiers = (tiers.data ?? []).map(mapTier).filter((t) => !LEGACY.includes(t.name));
+  // Key packages: the ones marked "Key package" in the dashboard, or the built-in three until some are marked.
+  const keyTiers = loadedTiers.some((t) => t.isKey) ? loadedTiers.filter((t) => t.isKey) : FALLBACK_CONTENT.tiers;
+  const moreTiers = loadedTiers.filter((t) => !t.isKey);
 
   return {
     settings: mergeSettings(settings.data?.data),
     projects: (projects.data ?? []).map(mapProject),
     posts: (posts.data ?? []).map(mapPost),
-    tiers: loadedTiers.length > 0 && !hasLegacyGraphicsTiers ? loadedTiers : FALLBACK_CONTENT.tiers,
+    tiers: [...keyTiers, ...moreTiers],
     faqs: (faqs.data ?? []).map(mapFaq),
     appLogos,
     clientLogos,
