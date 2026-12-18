@@ -64,6 +64,7 @@ export interface EnrollmentView {
   session_info: string;
   certificate_no: string | null;
   certificate_issued_at: string | null;
+  linked?: boolean;
 }
 
 export const STATUS_LABEL: Record<EnrollmentView['status'], string> = {

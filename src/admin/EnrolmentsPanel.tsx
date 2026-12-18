@@ -46,13 +46,18 @@ export interface Enrollment {
   certificate_issued_at: string | null;
   access_token: string;
   created_at: string;
+  user_id?: string | null;
+  final_grade?: string;
+  final_comment?: string;
+  instructor_completed?: boolean;
 }
 
-type Filter = 'all' | Enrollment['status'];
+type Filter = 'all' | 'ready' | Enrollment['status'];
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'registered', label: 'New (not paid)' },
   { id: 'paid', label: 'Paid' },
+  { id: 'ready', label: 'Ready for certificate' },
   { id: 'completed', label: 'Certified' },
   { id: 'cancelled', label: 'Cancelled' },
   { id: 'all', label: 'All' },
@@ -186,6 +191,14 @@ const Row: React.FC<{
             {e.course_title} • {date(e.created_at)}
           </p>
         </div>
+        {e.user_id && (
+          <span title="Has a student account" className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+            Account
+          </span>
+        )}
+        {e.instructor_completed && !e.certificate_no && (
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap bg-violet-100 text-violet-700">Ready for certificate</span>
+        )}
         {paid && e.training_link && (
           <span title="Training link attached" className="hidden sm:inline-flex text-[#1E88E5]">
             <Link2 className="w-4 h-4" />
@@ -279,6 +292,13 @@ const Row: React.FC<{
           {/* 3. certificate */}
           <section className="rounded-xl bg-slate-50 p-4">
             <p className="text-xs font-bold text-slate-700">3. Certificate</p>
+            {(e.final_grade || e.instructor_completed) && (
+              <p className="mt-1 text-sm text-slate-600">
+                Instructor: {e.instructor_completed ? 'completed the course' : 'not completed yet'}
+                {e.final_grade ? `, final grade ${e.final_grade}` : ''}
+                {e.final_comment ? ` (“${e.final_comment}”)` : ''}
+              </p>
+            )}
             {e.certificate_no ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="text-sm text-emerald-700 font-medium">
@@ -390,7 +410,9 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ o
       setError('');
       setRows((data as Enrollment[]) || []);
       // start on "All" when there is nothing new
-      if (!(data || []).some((r: Enrollment) => r.status === 'registered')) setFilter('all');
+      const list = (data || []) as Enrollment[];
+      if (list.some((r) => r.instructor_completed && !r.certificate_no)) setFilter('ready');
+      else if (!list.some((r) => r.status === 'registered')) setFilter('all');
     }
     setLoading(false);
   }, []);
@@ -400,7 +422,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ o
   }, [load]);
 
   useEffect(() => {
-    onCount?.(rows.filter((r) => r.status === 'registered').length);
+    onCount?.(rows.filter((r) => r.status === 'registered' || (r.instructor_completed && !r.certificate_no)).length);
   }, [rows, onCount]);
 
   const courses = useMemo(() => {
@@ -412,10 +434,11 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ o
   const inCourse = useCallback((r: Enrollment) => !course || (r.course_id || r.course_title) === course, [course]);
 
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = { all: 0, registered: 0, paid: 0, completed: 0, cancelled: 0 };
+    const c: Record<Filter, number> = { all: 0, ready: 0, registered: 0, paid: 0, completed: 0, cancelled: 0 };
     rows.filter(inCourse).forEach((r) => {
       c.all++;
       c[r.status]++;
+      if (r.instructor_completed && !r.certificate_no) c.ready++;
     });
     return c;
   }, [rows, inCourse]);
@@ -424,11 +447,13 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ o
     const term = q.trim().toLowerCase();
     return rows.filter(
       (r) =>
-        inCourse(r) &&
-        (filter === 'all' || r.status === filter) &&
-        (!term || `${r.full_name} ${r.email} ${r.phone} ${r.course_title}`.toLowerCase().includes(term))
+        // the open registration stays in view while you work on it, even if it no longer matches the filter
+        r.id === openId ||
+        (inCourse(r) &&
+        (filter === 'all' || (filter === 'ready' ? Boolean(r.instructor_completed && !r.certificate_no) : r.status === filter)) &&
+        (!term || `${r.full_name} ${r.email} ${r.phone} ${r.course_title}`.toLowerCase().includes(term)))
     );
-  }, [rows, filter, q, inCourse]);
+  }, [rows, filter, q, inCourse, openId]);
 
   // prefill the class link from the students already in that course
   useEffect(() => {

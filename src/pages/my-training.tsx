@@ -173,6 +173,31 @@ const StudentPage: React.FC = () => {
         </ol>
       )}
 
+      {!cancelled && (
+        <div className="mt-12 rounded-2xl bg-sky-50 p-5">
+          {e.linked ? (
+            <p className="text-[14.5px] text-[#1F2E4A]">
+              This course is saved to a student account.{' '}
+              <a href="learn.html" className="font-semibold text-[#0690CF] hover:underline">
+                Open My courses
+              </a>{' '}
+              for assignments, grades and chat.
+            </p>
+          ) : (
+            <>
+              <p className="text-[14.5px] font-semibold text-[#071C41]">Save this course to a student account</p>
+              <p className="mt-1 text-[13.5px] text-slate-600">Submit assignments, see grades and chat with your instructor.</p>
+              <a
+                href={`account.html?claim=${encodeURIComponent(token)}`}
+                className="mt-3 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
+              >
+                Save to my account
+              </a>
+            </>
+          )}
+        </div>
+      )}
+
       {wa && (
         <a
           href={wa}

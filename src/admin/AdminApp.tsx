@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   ArrowRight,
+  UserCheck,
   BookOpen,
   BriefcaseBusiness,
   ExternalLink,
@@ -33,6 +34,7 @@ import { portfolioFields, portfolioFormNote } from './portfolioForm';
 import { blankPost, PortfolioBadge, postFields, preparePostEdit, syncPostToPortfolio } from './postForm';
 import { ReviewsPanel } from './ReviewsPanel';
 import { EnrolmentsPanel } from './EnrolmentsPanel';
+import { InstructorsPanel } from './InstructorsPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
@@ -44,6 +46,7 @@ type Tab =
   | 'posts'
   | 'inquiries'
   | 'enrolments'
+  | 'instructors'
   | 'courses'
   | 'documents'
   | 'reviews'
@@ -55,6 +58,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
+  { id: 'instructors', label: 'Instructors & Accounts', icon: UserCheck, hint: 'Approve instructors, assign courses, student accounts' },
   { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
   { id: 'reviews', label: 'Client Reviews', icon: Eye, hint: 'Watermarked previews & feedback' },
   { id: 'portfolio', label: 'Portfolio', icon: BriefcaseBusiness, hint: 'Case studies & projects' },
@@ -397,6 +401,7 @@ export const AdminApp: React.FC = () => {
   const [openReviewId, setOpenReviewId] = useState<string | null>(null);
   const [newInquiries, setNewInquiries] = useState(0);
   const [newEnrolments, setNewEnrolments] = useState(0);
+  const [pendingInstructors, setPendingInstructors] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -444,12 +449,22 @@ export const AdminApp: React.FC = () => {
     ]);
     const newCount = newInq.count ?? 0;
     setNewInquiries(newCount);
-    // new course registrations (the table may not exist until training-academy.sql is run)
+    // new course registrations + students ready for a certificate
+    // (tables may not exist until the training SQL files are run)
+    Promise.all([
+      supabase.from('enrollments').select('id', { count: 'exact', head: true }).eq('status', 'registered'),
+      supabase
+        .from('enrollments')
+        .select('id', { count: 'exact', head: true })
+        .eq('instructor_completed', true)
+        .is('certificate_no', null),
+    ]).then(([a, b]) => setNewEnrolments((a.count ?? 0) + (b.error ? 0 : b.count ?? 0)));
     supabase
-      .from('enrollments')
+      .from('profiles')
       .select('id', { count: 'exact', head: true })
-      .eq('status', 'registered')
-      .then(({ count }) => setNewEnrolments(count ?? 0));
+      .eq('role', 'instructor')
+      .eq('instructor_status', 'pending')
+      .then(({ count }) => setPendingInstructors(count ?? 0));
     setOverviewStats({
       newInquiries: newCount,
       totalInquiries: allInq.count ?? 0,
@@ -582,13 +597,15 @@ export const AdminApp: React.FC = () => {
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{t.label}</span>
-                {((t.id === 'inquiries' && newInquiries > 0) || (t.id === 'enrolments' && newEnrolments > 0)) && (
+                {((t.id === 'inquiries' && newInquiries > 0) ||
+                  (t.id === 'enrolments' && newEnrolments > 0) ||
+                  (t.id === 'instructors' && pendingInstructors > 0)) && (
                   <span
                     className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'
                     }`}
                   >
-                    {t.id === 'inquiries' ? newInquiries : newEnrolments}
+                    {t.id === 'inquiries' ? newInquiries : t.id === 'enrolments' ? newEnrolments : pendingInstructors}
                   </span>
                 )}
               </button>
@@ -836,6 +853,8 @@ export const AdminApp: React.FC = () => {
             />
           )}
           {tab === 'enrolments' && <EnrolmentsPanel onCount={setNewEnrolments} />}
+
+          {tab === 'instructors' && <InstructorsPanel onCount={setPendingInstructors} />}
 
           {tab === 'courses' && (
             <CollectionEditor

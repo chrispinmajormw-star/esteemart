@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { NAV_MENU, NavChild, NavItem, PageKey } from '../site/pages';
+import { supabase } from '../lib/supabase';
 import { assetUrl } from '../utils/assets';
 
 interface NavbarProps {
@@ -35,6 +36,13 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // "Sign in" for visitors, "My classroom" once signed in (students & instructors)
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    supabase?.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+  }, []);
+  const accountHref = 'account.html';
+  const accountLabel = signedIn ? 'My classroom' : 'Sign in';
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const navRef = useRef<HTMLElement>(null);
@@ -189,6 +197,12 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
 
         {/* Right CTA */}
         <div className="hidden lg:flex items-center gap-3">
+          <a
+            href={accountHref}
+            className={`text-sm font-semibold transition-colors ${scrolled ? 'text-[#071C41] hover:text-[#0690CF]' : 'text-white/90 hover:text-white'}`}
+          >
+            {accountLabel}
+          </a>
           <button
             type="button"
             onClick={() => onOpenInquiry()}
@@ -265,6 +279,9 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           >
             Start a Project
           </button>
+          <a href={accountHref} className="mt-2 block w-full py-2.5 rounded-full border border-slate-200 text-center text-sm font-semibold text-[#071C41]">
+            {accountLabel}
+          </a>
         </div>
       )}
     </header>

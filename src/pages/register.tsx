@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import { whatsappLink } from '../lib/content';
 import { Course, loadCourse, siteLink, studentUrl } from '../lib/courses';
 import { TermsCheckbox, agreementNote } from '../site/legal';
+import { useAccount } from '../lib/auth';
 
 const courseId = new URLSearchParams(window.location.search).get('course') || '';
 
@@ -28,6 +29,7 @@ interface Done {
   course_title: string;
   course_price: string;
   full_name: string;
+  linked?: boolean;
 }
 
 const RegisterForm: React.FC = () => {
@@ -49,6 +51,18 @@ const RegisterForm: React.FC = () => {
   const [error, setError] = useState('');
   const [done, setDone] = useState<Done | null>(null);
   const [copied, setCopied] = useState(false);
+  const { profile } = useAccount();
+
+  // signed-in students: fill in what we already know
+  useEffect(() => {
+    if (!profile) return;
+    setForm((f) => ({
+      ...f,
+      full_name: f.full_name || profile.full_name || '',
+      email: f.email || profile.email || '',
+      phone: f.phone || profile.phone || '',
+    }));
+  }, [profile]);
 
   useEffect(() => {
     loadCourse(courseId).then(({ course: c }) => {
@@ -173,7 +187,30 @@ const RegisterForm: React.FC = () => {
             </div>
           )}
 
-          <div className="mt-7 rounded-2xl border border-[#D6E4F3] p-5">
+          {done.linked ? (
+            <div className="mt-7 rounded-2xl bg-sky-50 p-5">
+              <p className="text-[14px] font-semibold text-[#071C41]">Saved to your account</p>
+              <p className="mt-1 text-[13.5px] text-slate-600">Find this course, your training link, assignments and certificate in My courses.</p>
+              <a href="learn.html" className="mt-3 inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]">
+                Go to My courses
+              </a>
+            </div>
+          ) : (
+            <div className="mt-7 rounded-2xl bg-sky-50 p-5">
+              <p className="text-[14px] font-semibold text-[#071C41]">Create your student account</p>
+              <p className="mt-1 text-[13.5px] text-slate-600">
+                With an account you can submit assignments, see your grades, chat with your instructor and keep all your courses in one place.
+              </p>
+              <a
+                href={`account.html?claim=${encodeURIComponent(done.token)}`}
+                className="mt-3 inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
+              >
+                Create account or sign in
+              </a>
+            </div>
+          )}
+
+          <div className="mt-4 rounded-2xl border border-[#D6E4F3] p-5">
             <p className="text-[14px] font-semibold text-[#071C41]">Your student page</p>
             <p className="mt-1 text-[13.5px] text-slate-600">
               Save this link. It's private to you, and it's where your training link and certificate will appear.

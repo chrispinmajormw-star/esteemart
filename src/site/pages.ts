@@ -11,6 +11,7 @@ export type PageKey =
   | 'faq'
   | 'contact'
   | 'project'
+  | 'account'
   | 'legal';
 
 export interface PageInfo {
