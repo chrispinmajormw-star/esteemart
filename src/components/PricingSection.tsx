@@ -13,6 +13,18 @@ type ServiceTabKey =
   | 'graphics'
   | 'training';
 
+/** the service choices offered in the dashboard (Packages & Prices → Service) */
+export const PACKAGE_SERVICES = [
+  'All Services',
+  'Websites',
+  'Mobile Apps',
+  'GIS & Maps',
+  'Management Systems',
+  'Dashboards',
+  'Graphics Designing',
+  'IT, AI & Mentorship',
+];
+
 const SERVICE_TABS: { key: ServiceTabKey; label: string }[] = [
   { key: 'all', label: 'All Services' },
   { key: 'websites', label: 'Websites' },
@@ -376,12 +388,17 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
   const [activeTab, setActiveTab] = useState<ServiceTabKey>('all');
   // "All Services": key packages on top, every other dashboard package under "More packages"
   const keyTiers = content.tiers.filter((t) => t.isKey);
-  const moreTiers = activeTab === 'all' && keyTiers.length ? content.tiers.filter((t) => !t.isKey) : [];
+  const tabLabelOf = (key: ServiceTabKey) => SERVICE_TABS.find((t) => t.key === key)?.label ?? '';
+  // "All Services" lists every added package; a service tab lists the ones added for that service
+  const moreTiers = !keyTiers.length
+    ? []
+    : content.tiers.filter((t) => !t.isKey && (activeTab === 'all' || (t.service || 'All Services') === tabLabelOf(activeTab)));
   const tiers = activeTab === 'all' ? (keyTiers.length ? keyTiers : content.tiers) : TAB_TIERS[activeTab];
   const hasRetainer = [...tiers, ...moreTiers].some((t) => t.retainerPrice);
   const [retainer, setRetainer] = useState(false);
-  const renderCard = (tier: (typeof tiers)[number]) => {
+  const renderCard = (tier: (typeof tiers)[number], showService = false) => {
     const price = (retainer && tier.retainerPrice) || tier.projectPrice;
+    const serviceTag = showService && tier.service && tier.service !== 'All Services' ? tier.service : '';
     return (
       <div
         key={tier.id}
@@ -392,6 +409,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
         }`}
       >
         <div>
+          {serviceTag && <p className="mb-1.5 text-[11px] font-semibold text-[#1E88E5]">{serviceTag}</p>}
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display font-bold text-lg text-[#0B1220]">{tier.name}</h3>
             {tier.popular && (
@@ -513,7 +531,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
         </div>
 
         {/* Key packages for the selected service */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{tiers.map(renderCard)}</div>
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{tiers.map((t) => renderCard(t))}</div>
 
         {/* More packages added in the dashboard */}
         {moreTiers.length > 0 && (
@@ -521,10 +539,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
                 <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[#0B1220]">More packages</h3>
-                <p className="mt-1 text-xs sm:text-sm text-slate-500">Focused packages for specific needs.</p>
+                <p className="mt-1 text-xs sm:text-sm text-slate-500">
+                  {activeTab === 'all' ? 'Focused packages for specific needs.' : `More ${activeTabLabel} packages.`}
+                </p>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{moreTiers.map(renderCard)}</div>
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{moreTiers.map((t) => renderCard(t, activeTab === 'all'))}</div>
           </div>
         )}
 

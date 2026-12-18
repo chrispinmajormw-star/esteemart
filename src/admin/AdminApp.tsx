@@ -36,6 +36,7 @@ import { ReviewsPanel } from './ReviewsPanel';
 import { EnrolmentsPanel } from './EnrolmentsPanel';
 import { InstructorsPanel } from './InstructorsPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
+import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
 
@@ -807,10 +808,18 @@ export const AdminApp: React.FC = () => {
                 cta_label: 'Get Started',
                 features: [],
                 is_key: false,
+                service: 'All Services',
                 published: true,
               }}
               fields={[
                 { key: 'name', label: 'Package name', type: 'text', required: true },
+                {
+                  key: 'service',
+                  label: 'Service',
+                  type: 'select',
+                  options: PACKAGE_SERVICES,
+                  hint: 'The tab it appears on, under "More packages" (it also shows on All Services)',
+                },
                 { key: 'subtitle', label: 'Short description', type: 'text' },
                 { key: 'project_price', label: 'One-time price', type: 'text', hint: 'e.g. MWK 650,000' },
                 { key: 'retainer_price', label: 'Monthly price (optional)', type: 'text', hint: 'Leave empty if not offered' },
@@ -822,7 +831,7 @@ export const AdminApp: React.FC = () => {
               ]}
               rowTitle={(r) => r.name}
               rowSubtitle={(r) =>
-                [r.is_key ? 'Key package' : 'More packages', r.project_price, r.retainer_price && `${r.retainer_price}/month`, !r.published && 'Hidden']
+                [r.is_key ? 'Key package' : `More packages: ${r.service || 'All Services'}`, r.project_price, r.retainer_price && `${r.retainer_price}/month`, !r.published && 'Hidden']
                   .filter(Boolean)
                   .join(' • ')
               }

@@ -126,6 +126,8 @@ export interface Tier {
   features: string[];
   /** key packages fill the top row of the Packages page; the rest go under "More packages" */
   isKey?: boolean;
+  /** which service tab it belongs to on the Packages page, e.g. "Graphics Designing" ("All Services" = general) */
+  service?: string;
 }
 
 export interface Faq {
@@ -353,6 +355,7 @@ export const mapTier = (r: any): Tier => ({
   ctaLabel: r.cta_label || 'Get Started',
   features: r.features ?? [],
   isKey: Boolean(r.is_key),
+  service: r.service || 'All Services',
 });
 
 export const mapFaq = (r: any): Faq => ({
