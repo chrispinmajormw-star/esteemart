@@ -13,7 +13,7 @@ const pages = Object.fromEntries(
 )
 
 export default defineConfig({
-  base: process.env.VITE_BASE || './',
+  base: '/',
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
