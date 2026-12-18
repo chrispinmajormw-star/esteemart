@@ -29,6 +29,14 @@ export interface TrainingProgram {
   summary: string;
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+  bio: string;
+  /** photo URL (uploaded in the dashboard) */
+  photo: string;
+}
+
 export interface ValueItem {
   title: string;
   text: string;
@@ -55,6 +63,8 @@ export interface SiteSettings {
   visionText: string;
   missionText: string;
   values: ValueItem[];
+  /** About page: Our team */
+  team: TeamMember[];
   ownerName: string;
   ownerRole: string;
   ownerImage: string;
@@ -266,7 +276,21 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     { title: 'AI used responsibly', text: 'We use AI honestly and safely: your data stays protected and people stay in control of every decision.' },
   ],
   ownerName: '',
-  ownerRole: 'Principal Consultant & Creative Technologist',
+  team: [
+    {
+      name: 'Chrispin Mejah',
+      role: 'Managing Director',
+      bio: 'Chrispin Mejah is a technology and business-oriented leader passionate about innovation, entrepreneurship, and the use of digital solutions to address real-world challenges. He is committed to driving organizational growth, building strategic partnerships, and developing sustainable solutions that create meaningful impact across communities and industries.',
+      photo: assetUrl('images/team/chrispin-mejah.webp'),
+    },
+    {
+      name: 'Alexander Kude',
+      role: 'Director of Operations',
+      bio: 'Alexander Kude is an operations-focused professional dedicated to effective management, project coordination, and organizational development. He plays a key role in overseeing company operations, ensuring efficient service delivery, coordinating projects, and supporting the implementation of strategic objectives to promote growth, efficiency, and excellence.',
+      photo: assetUrl('images/team/alexander-kude.webp'),
+    },
+  ],
+  ownerRole: 'Managing Director',
   ownerImage: assetUrl('images/studio-director.jpg'),
   servicesTitle: 'End-to-End Digital, Spatial & Creative Solutions',
   servicesText:
@@ -386,6 +410,7 @@ export const mergeSettings = (data: any): SiteSettings => {
           v === 'Creative Director' ||
           v === 'About the Studio' ||
           v === 'About the Consultancy' ||
+          v === 'Principal Consultant & Creative Technologist' ||
           v.includes('We started with maps and grew into software') ||
           v === 'Technology, mapping & design built to solve real problems' ||
           v.startsWith('From custom websites, mobile apps, GIS mapping, and organisation management systems') ||
@@ -399,6 +424,11 @@ export const mergeSettings = (data: any): SiteSettings => {
     }
   }
   merged.trainingPrograms = upgradeWorkshops(merged.trainingPrograms);
+  // team members without a photo: the Managing Director uses the founder photo from Settings
+  merged.team = (Array.isArray(merged.team) ? merged.team : DEFAULT_SETTINGS.team).map((m, i) => ({
+    ...m,
+    photo: m.photo || (i === 0 || m.name === merged.ownerName ? merged.ownerImage : ''),
+  }));
   return merged;
 };
 

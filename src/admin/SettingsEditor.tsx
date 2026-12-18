@@ -497,8 +497,55 @@ export const SettingsEditor: React.FC<{
         </div>
       </Section>
 
-      <Section title="Founder / Principal Consultant">
-        {text('ownerName', 'Name', 'Leave empty to hide the name card.')}
+      <Section title="Our team (About page)">
+        <div className="md:col-span-2 space-y-4">
+          <p className="text-[11px] text-slate-400">
+            Each person shows with their photo, role and a short bio. Portrait photos work best (4:5, at least 800 px tall).
+          </p>
+          {(s.team || []).map((m, i) => {
+            const update = (patch: Partial<typeof m>) => set('team', s.team.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+            const move = (dir: -1 | 1) => {
+              const next = [...s.team];
+              const [item] = next.splice(i, 1);
+              next.splice(i + dir, 0, item!);
+              set('team', next);
+            };
+            return (
+              <div key={i} className="rounded-2xl border border-slate-200 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-700">{m.name || `Team member ${i + 1}`}</p>
+                  <div className="flex gap-1">
+                    <button type="button" className={btnGhost} disabled={i === 0} onClick={() => move(-1)} aria-label="Move up">
+                      ↑
+                    </button>
+                    <button type="button" className={btnGhost} disabled={i === s.team.length - 1} onClick={() => move(1)} aria-label="Move down">
+                      ↓
+                    </button>
+                    <button type="button" className={btnGhost} onClick={() => set('team', s.team.filter((_, j) => j !== i))} aria-label="Remove">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input className={inputCls} placeholder="Full name" value={m.name} onChange={(e) => update({ name: e.target.value })} />
+                  <input className={inputCls} placeholder="Role, e.g. Director of Operations" value={m.role} onChange={(e) => update({ role: e.target.value })} />
+                </div>
+                <textarea className={`${inputCls} min-h-[96px]`} placeholder="Short bio" value={m.bio} onChange={(e) => update({ bio: e.target.value })} />
+                <ImageInput value={m.photo} onChange={(url) => update({ photo: url })} folder="site" />
+              </div>
+            );
+          })}
+          <button type="button" className={btnGhost} onClick={() => set('team', [...(s.team || []), { name: '', role: '', bio: '', photo: '' }])}>
+            <Plus className="w-4 h-4" /> Add team member
+          </button>
+        </div>
+      </Section>
+
+      <Section title="Certificate signature">
+        <p className="md:col-span-2 text-[11px] text-slate-400 -mb-1">
+          The name and title printed on course certificates. The photo is used for the first team member if they have none.
+        </p>
+        {text('ownerName', 'Name')}
         {text('ownerRole', 'Role / title')}
         {image('ownerImage', 'Photo')}
       </Section>

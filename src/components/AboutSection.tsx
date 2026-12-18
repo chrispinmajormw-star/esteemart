@@ -73,33 +73,52 @@ export const AboutSection: React.FC = () => {
 };
 
 
-/** Founder / principal consultant card. Shown only when a name is set in the dashboard. */
-export const FounderCard: React.FC = () => {
+/** About page: Our team. Edited in the dashboard (Settings → Hero & About → Our team). */
+export const TeamSection: React.FC = () => {
   const { settings } = useSiteContent().content;
-  if (!settings.ownerName) return null;
+  const team = (settings.team || []).filter((m) => m.name.trim());
+  if (team.length === 0) return null;
+  const cols = team.length >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : team.length === 2 ? 'md:grid-cols-2' : 'max-w-md';
+
   return (
-    <section className="pb-16 sm:pb-24 bg-white">
+    <section className="bg-white pb-16 sm:pb-24">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-[#F8FBFF] border border-sky-100 rounded-3xl p-6 sm:p-8">
-            <div className="md:col-span-4">
-              <div className="rounded-2xl overflow-hidden aspect-square bg-sky-50">
-                <img
-                  src={settings.ownerImage}
-                  alt={settings.ownerName}
-                  className="w-full h-full object-cover object-top"
-                />
+        <div className="border-t border-[#D6E4F3] mb-12 sm:mb-16" />
+        <NodeLabel>Our team</NodeLabel>
+        <h2 className="mt-4 font-display font-bold text-[28px] sm:text-[36px] leading-[1.15] tracking-[-0.02em] text-[#071C41]">
+          The people behind {settings.brandName}
+        </h2>
+
+        <div className={`mt-10 grid grid-cols-1 ${cols} gap-8 lg:gap-10`}>
+          {team.map((m) => (
+            <article key={m.name} className="group flex flex-col">
+              <div className="relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-square bg-[#E8F0F9]">
+                {m.photo ? (
+                  <img
+                    src={m.photo}
+                    alt={`${m.name}, ${m.role}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center font-display font-bold text-[64px] text-[#9CC9F0]">
+                    {m.name
+                      .split(/\s+/)
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join('')}
+                  </div>
+                )}
+                {/* name plate on the photo */}
+                <div className="absolute inset-x-0 bottom-0 p-5 pt-16 bg-gradient-to-t from-[#040E24]/90 via-[#040E24]/50 to-transparent">
+                  <p className="text-[13px] font-semibold text-[#5CD6FF]">{m.role}</p>
+                  <h3 className="mt-0.5 font-display font-bold text-[22px] leading-tight text-white">{m.name}</h3>
+                </div>
               </div>
-            </div>
-            <div className="md:col-span-8">
-              <span className="text-xs font-semibold text-[#1E88E5]">{settings.ownerRole}</span>
-              <h3 className="mt-1 font-display font-extrabold text-2xl sm:text-3xl text-[#0B1220]">
-                {settings.ownerName}
-              </h3>
-              <p className="mt-3 text-sm sm:text-[15px] text-slate-500 leading-relaxed">
-                {settings.servicesText}
-              </p>
-            </div>
-          </div>
+              {m.bio && <p className="mt-5 text-[15px] leading-[1.7] text-[#1F2E4A]">{m.bio}</p>}
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
