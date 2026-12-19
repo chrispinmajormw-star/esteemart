@@ -6,6 +6,7 @@ import { PageHeader } from '../site/PageHeader';
 import { Freelancer, freelancerUrl, loadDirectory, MARKET_CATEGORIES } from '../lib/market';
 import { NodeLabel } from '../components/VisionMission';
 import { Initials } from '../components/market/ui';
+import { Stars } from '../components/Stars';
 
 const ALL = 'All categories';
 
@@ -121,6 +122,7 @@ const Directory: React.FC = () => {
                   <div className="min-w-0">
                     <p className="font-display font-semibold text-[17px] text-[#071C41] truncate">{f.display_name}</p>
                     <p className="text-[13.5px] text-slate-600 line-clamp-2">{f.headline || f.category}</p>
+                    {!!f.rating_count && <Stars value={Number(f.rating_avg)} count={f.rating_count} className="mt-1" />}
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-1.5">

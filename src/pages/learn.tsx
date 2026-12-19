@@ -21,6 +21,7 @@ import { supabase } from '../lib/supabase';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { fmtDate, Profile, rpcError, signOut, useAccount } from '../lib/auth';
 import { certificateUrl } from '../lib/courses';
+import { RateBox } from '../components/Reviews';
 import { Chat } from '../components/classroom/Chat';
 import { Assignment, averagePercent, dueText, MyCourse, safeUrl, Submission } from '../components/classroom/types';
 
@@ -145,6 +146,36 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
 // ---------------------------------------------------------------------
 // One course
 // ---------------------------------------------------------------------
+// Rate the course (students whose registration is paid or completed)
+const CourseRating: React.FC<{ courseId: string; meId: string; done: boolean }> = ({ courseId, meId, done }) => {
+  const [mine, setMine] = useState<{ rating: number; comment: string; hidden: boolean } | null | undefined>(undefined);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase!.from('course_reviews').select('rating, comment, hidden').eq('course_id', courseId).eq('user_id', meId).maybeSingle();
+    setMine(error ? undefined : ((data as { rating: number; comment: string; hidden: boolean }) ?? null));
+  }, [courseId, meId]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (mine === undefined) return null; // still loading, or ratings not set up yet
+  return (
+    <section className="lg:col-span-2">
+      <RateBox
+        id={courseId}
+        title="Rate this course"
+        hint={done ? 'How was the course? Your rating helps other students choose.' : 'Tell other students what the course is like so far. You can change your rating later.'}
+        existing={mine}
+        placeholder="What did you like? What could be better? (optional)"
+        onSave={async (rating, comment) => {
+          const { error } = await supabase!.rpc('rate_course', { p_course: courseId, p_rating: rating, p_comment: comment });
+          if (error) return error.message;
+          await load();
+          return null;
+        }}
+      />
+    </section>
+  );
+};
+
 const CourseRoom: React.FC<{ c: MyCourse; me: Profile }> = ({ c, me }) => {
   const { settings } = useSiteContent().content;
   const [tab, setTab] = useState<Tab>('overview');
@@ -280,6 +311,8 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile }> = ({ c, me }) => {
                 <p className="mt-2 text-[14px] text-slate-500">Starts when the course begins.</p>
               )}
             </section>
+
+            {c.paid && c.course_id && <CourseRating courseId={c.course_id} meId={me.id} done={c.status === 'completed' || c.instructor_completed} />}
 
             {/* certificate */}
             <section className="lg:col-span-2 rounded-2xl border border-[#D6E4F3] p-5 flex flex-wrap items-center justify-between gap-4">

@@ -4,6 +4,9 @@ import { COURSE_CATEGORIES, COURSE_INCLUDES } from '../../data/courses';
 import { Course, DEFAULT_COURSES } from '../../data/courses';
 import { loadCourses, registerUrl } from '../../lib/courses';
 import { NodeLabel } from '../VisionMission';
+import { Stars } from '../Stars';
+import { ReviewList } from '../Reviews';
+import { byRating, loadCourseRatings, loadCourseReviews, PublicReview, RatingSummary } from '../../lib/ratings';
 
 const RECOMMENDED = 'Recommended';
 const ALL = 'All courses';
@@ -18,8 +21,12 @@ const Meta: React.FC<{ icon: React.ElementType; children: React.ReactNode }> = (
 // ---------------------------------------------------------------------
 // View: full course details in a dialog
 // ---------------------------------------------------------------------
-const CourseDialog: React.FC<{ course: Course; onClose: () => void }> = ({ course, onClose }) => {
+const CourseDialog: React.FC<{ course: Course; rating?: RatingSummary; onClose: () => void }> = ({ course, rating, onClose }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const [reviews, setReviews] = useState<PublicReview[]>([]);
+  useEffect(() => {
+    if (rating?.count) loadCourseReviews(course.id).then(setReviews);
+  }, [course.id, rating?.count]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -62,6 +69,11 @@ const CourseDialog: React.FC<{ course: Course; onClose: () => void }> = ({ cours
               {course.duration && <span>{course.duration}</span>}
               {course.format && <span>{course.format}</span>}
             </div>
+            {!!rating?.count && (
+              <div className="mt-3 [&_span]:!text-white">
+                <Stars value={rating.avg} count={rating.count} size={15} />
+              </div>
+            )}
           </div>
         </div>
 
@@ -94,6 +106,15 @@ const CourseDialog: React.FC<{ course: Course; onClose: () => void }> = ({ cours
             </ul>
           </div>
 
+          {!!rating?.count && (
+            <div>
+              <h3 className="font-display font-semibold text-[16px] text-[#071C41]">What students say</h3>
+              <div className="mt-3">
+                <ReviewList reviews={reviews} />
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#D6E4F3] pt-6">
             <div>
               <p className="text-[13px] text-slate-500">Course fee, per person</p>
@@ -117,12 +138,14 @@ const CourseDialog: React.FC<{ course: Course; onClose: () => void }> = ({ cours
 // ---------------------------------------------------------------------
 export const CourseCatalog: React.FC = () => {
   const [courses, setCourses] = useState<Course[]>(DEFAULT_COURSES);
+  const [ratings, setRatings] = useState<Record<string, RatingSummary>>({});
   const [filter, setFilter] = useState(RECOMMENDED);
   const [query, setQuery] = useState('');
   const [viewing, setViewing] = useState<Course | null>(null);
 
   useEffect(() => {
     loadCourses().then(({ courses: c }) => setCourses(c));
+    loadCourseRatings().then(setRatings);
   }, []);
 
   // open a course from a link like training.html#course-qgis-...
@@ -146,13 +169,15 @@ export const CourseCatalog: React.FC = () => {
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return courses.filter((c) => {
+    const list = courses.filter((c) => {
       if (q) return `${c.title} ${c.summary} ${c.category}`.toLowerCase().includes(q);
       if (activeFilter === RECOMMENDED) return c.featured;
       if (activeFilter === ALL) return true;
       return c.category === activeFilter;
     });
-  }, [courses, activeFilter, query]);
+    // best rated first (a fair score, so a single 5-star rating doesn't jump the queue)
+    return byRating(list, (c) => ratings[c.id]?.score, (c) => ratings[c.id]?.count);
+  }, [courses, activeFilter, query, ratings]);
 
   // group by category when showing everything
   const groups = useMemo(() => {
@@ -259,6 +284,7 @@ export const CourseCatalog: React.FC = () => {
                 >
                   <p className="text-[12.5px] text-[#0690CF] font-medium">{c.category}</p>
                   <h4 className="mt-2 font-display font-semibold text-[17px] leading-snug text-[#071C41]">{c.title}</h4>
+                  {!!ratings[c.id]?.count && <Stars value={ratings[c.id]!.avg} count={ratings[c.id]!.count} className="mt-1.5" />}
                   <p className="mt-2 text-[14px] leading-[1.6] text-slate-600 line-clamp-3">{c.summary}</p>
 
                   <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-slate-600">
@@ -293,7 +319,7 @@ export const CourseCatalog: React.FC = () => {
         ))
       )}
 
-      {viewing && <CourseDialog course={viewing} onClose={() => setViewing(null)} />}
+      {viewing && <CourseDialog course={viewing} rating={ratings[viewing.id]} onClose={() => setViewing(null)} />}
     </div>
   );
 };

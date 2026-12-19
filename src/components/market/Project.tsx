@@ -21,6 +21,7 @@ import { useSiteContent } from '../../lib/SiteContentContext';
 import { docLink, loadProject, MarketProject, marketError, mwk, roomLink } from '../../lib/market';
 import { makeWatermarkedPreview, PREVIEW_SIZES } from '../../admin/watermark';
 import { btnBlue, btnLine, field, label } from './ui';
+import { RateBox } from '../Reviews';
 
 // =====================================================================
 // A marketplace project (after the client accepts a quote)
@@ -529,6 +530,36 @@ const WorkRoom: React.FC<{ p: MarketProject; meId: string; onChanged: () => void
 };
 
 // ---------------------------------------------------------------------
+// Client: rate the freelancer once the work is approved (one review per project)
+// ---------------------------------------------------------------------
+const RateFreelancer: React.FC<{ requestId: string }> = ({ requestId }) => {
+  const [mine, setMine] = useState<{ rating: number; comment: string; hidden: boolean } | null | undefined>(undefined);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase!.from('freelancer_reviews').select('rating, comment, hidden').eq('request_id', requestId).maybeSingle();
+    setMine(error ? undefined : ((data as { rating: number; comment: string; hidden: boolean }) ?? null));
+  }, [requestId]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (mine === undefined) return null;
+  return (
+    <RateBox
+      id={requestId}
+      title="Rate the freelancer"
+      hint="Your rating appears on their public profile and helps the best freelancers get found first."
+      existing={mine}
+      placeholder="How was the work, the communication and the timing? (optional)"
+      onSave={async (rating, comment) => {
+        const { error } = await supabase!.rpc('rate_freelancer', { p_request: requestId, p_rating: rating, p_comment: comment });
+        if (error) return error.message;
+        await load();
+        return null;
+      }}
+    />
+  );
+};
+
+// ---------------------------------------------------------------------
 // The panel shown inside an accepted request
 // ---------------------------------------------------------------------
 export const ProjectPanel: React.FC<{ requestId: string; side: 'client' | 'freelancer'; meId: string; onChanged?: () => void }> = ({
@@ -626,6 +657,7 @@ export const ProjectPanel: React.FC<{ requestId: string; side: 'client' | 'freel
               {p.stage === 'completed' && ' The freelancer has been paid, and this project is complete.'}
             </Box>
           )}
+          {p.review.status === 'approved' && <RateFreelancer requestId={requestId} />}
           {p.review.access_token && (
             <a href={roomLink(p.review.access_token)} target="_blank" rel="noopener noreferrer" className={btnBlue}>
               <ExternalLink className="w-4 h-4" />{' '}

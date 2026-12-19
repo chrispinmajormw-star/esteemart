@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   Store,
   MessageCircle,
+  Star,
   BookOpen,
   BriefcaseBusiness,
   ExternalLink,
@@ -41,6 +42,7 @@ import { InstructorsPanel } from './InstructorsPanel';
 import { PeoplePanel } from './PeoplePanel';
 import { MarketplacePanel } from './MarketplacePanel';
 import { WhatsAppPanel } from './WhatsAppPanel';
+import { RatingsPanel } from './RatingsPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -62,6 +64,7 @@ type Tab =
   | 'people'
   | 'marketplace'
   | 'whatsapp'
+  | 'ratings'
   | 'settings';
 
 /** only the owner (primary system admin) sees these */
@@ -72,6 +75,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
   { id: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Freelancer approvals, job posts, requests and quotes' },
+  { id: 'ratings', label: 'Ratings & reviews', icon: Star, hint: 'Course and freelancer reviews; hide abusive ones' },
   { id: 'whatsapp', label: 'WhatsApp alerts', icon: MessageCircle, hint: 'Automatic WhatsApp messages to you, clients and freelancers (owner only)' },
   { id: 'people', label: 'People', icon: ShieldCheck, hint: 'Everyone in the system: last login, deactivate, delete, admins (owner only)' },
   { id: 'instructors', label: 'Instructors & Accounts', icon: UserCheck, hint: 'Approve instructors, assign courses, student accounts' },
@@ -925,6 +929,8 @@ export const AdminApp: React.FC = () => {
           {tab === 'people' && isOwner && <PeoplePanel meId={session.user.id} />}
 
           {tab === 'whatsapp' && isOwner && <WhatsAppPanel />}
+
+          {tab === 'ratings' && <RatingsPanel />}
 
           {tab === 'marketplace' && <MarketplacePanel isOwner={isOwner} onCount={setPendingFreelancers} />}
 

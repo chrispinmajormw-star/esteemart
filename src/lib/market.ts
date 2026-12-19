@@ -42,6 +42,11 @@ export interface Freelancer {
   email: string;
   whatsapp: string;
   website: string;
+  rating_avg?: number;
+  rating_count?: number;
+  rating_score?: number;
+  completed_projects?: number;
+  reviews?: { author: string; project: string; rating: number; comment: string; date: string }[] | null;
 }
 
 export interface MyFreelancer extends Omit<Freelancer, 'contacts_visible'> {

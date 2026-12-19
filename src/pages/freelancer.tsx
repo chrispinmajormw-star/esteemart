@@ -8,6 +8,8 @@ import { useAccount } from '../lib/auth';
 import { whatsappLink } from '../lib/content';
 import { Freelancer, loadDirectory, marketError } from '../lib/market';
 import { btnBlue, btnLine, field, Initials, label, ProtectionNote } from '../components/market/ui';
+import { Stars } from '../components/Stars';
+import { ReviewList } from '../components/Reviews';
 
 const id = new URLSearchParams(window.location.search).get('id') || '';
 const here = () => window.location.pathname.split('/').pop() + window.location.search;
@@ -143,6 +145,14 @@ const Profile: React.FC = () => {
           <div>
             <h2 className="font-display font-bold text-[28px] sm:text-[32px] leading-tight text-[#071C41]">{f.display_name}</h2>
             <p className="mt-1 text-[16px] text-[#1F2E4A]">{f.headline}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Stars value={Number(f.rating_avg || 0)} count={f.rating_count ?? 0} size={16} />
+              {!!f.completed_projects && (
+                <span className="text-[13.5px] text-slate-500">
+                  {f.completed_projects} project{f.completed_projects === 1 ? '' : 's'} completed through estemsol
+                </span>
+              )}
+            </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-slate-500">
               <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <ShieldCheck className="w-4 h-4" /> Reviewed by estemsol
@@ -181,6 +191,14 @@ const Profile: React.FC = () => {
                 {s.price && <p className="mt-3 font-display font-bold text-[16px] text-[#071C41]">{s.price}</p>}
               </div>
             ))}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="font-display font-semibold text-[18px] text-[#071C41]">Client reviews</h3>
+          <p className="mt-1 text-[13.5px] text-slate-500">Only clients who paid through estemsol and approved the work can leave a review.</p>
+          <div className="mt-4">
+            <ReviewList reviews={f.reviews || []} showProject empty="No reviews yet." />
           </div>
         </section>
 
