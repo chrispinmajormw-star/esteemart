@@ -1,4 +1,4 @@
-# Esteemart Graphics: Dashboard & Facebook Setup
+# estemsol: Dashboard Guide & Setup
 
 ## How to open your dashboard
 
@@ -61,7 +61,7 @@ git push
 
 ## Part B: Facebook Page posting
 
-Facebook only allows apps to post to a **Page**, not a personal profile. You must be an admin of the Esteemart Graphics Page.
+Facebook only allows apps to post to a **Page**, not a personal profile. You must be an admin of the estemsol Page.
 
 ### 1. Create a Facebook app (free)
 1. Go to https://developers.facebook.com and log in with your Facebook account. Click **My Apps → Create App**.
@@ -71,7 +71,7 @@ Facebook only allows apps to post to a **Page**, not a personal profile. You mus
 ### 2. Get a Page token that doesn't expire
 1. Open **Tools → Graph API Explorer**: https://developers.facebook.com/tools/explorer
 2. Select your app at the top right. Under **Permissions**, add `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`.
-3. Click **Generate Access Token**, approve, and select the **Esteemart Graphics** Page.
+3. Click **Generate Access Token**, approve, and select the **estemsol** Page.
 4. Copy that token, open the **Access Token Debugger** (https://developers.facebook.com/tools/debug/accesstoken), paste it, click **Debug**, then **Extend Access Token**. Copy the new long-lived token.
 5. Back in the Graph API Explorer, paste the long-lived token into the token box and run this query:
    ```
@@ -151,3 +151,69 @@ Numbers are automatic: Q-2026-001, INV-2026-001, RCT-2026-001.
 **Never send the files any other way.** Each download link is created on request, works for 5 minutes, and only after the checks pass.
 
 **File size:** the Supabase Free plan has an upload limit per file (50 MB as of 2026). For bigger files, compress them or split them into several ZIP parts.
+
+---
+
+## Part E: Database files: what to run, in order
+
+Every file is safe to run again. If a feature says it "is not set up yet", run its file in **Supabase → SQL Editor**.
+
+| # | File | Adds |
+|---|---|---|
+| 1 | `schema.sql` | Website content, packages, FAQ, images |
+| 2 | `billing-and-reviews.sql` | Quotes, invoices, receipts, review rooms |
+| 3 | `final-files.sql` | Final files released through review rooms |
+| 4 | `training-academy.sql` | Courses, registrations, certificates |
+| 5 | `accounts-classroom.sql` | Student and instructor accounts, classroom |
+| 6 | `admin-roles.sql` | Owner and secondary admin, People page |
+| 7 | `packages-key-and-more.sql`, `packages-service.sql` | Key packages and the service tabs |
+| 8 | `marketplace.sql` | Freelancers, job board, requests, quotes |
+| 9 | `marketplace-projects.sql` | Protected payments, project rooms, payouts |
+| 10 | `whatsapp-alerts.sql` | WhatsApp alerts (see `WHATSAPP-SETUP.md`) |
+| 11 | `ratings.sql` | Course and freelancer ratings |
+| 12 | `faq-update.sql` | Updated and new FAQ questions |
+
+In **Authentication → Sign In / Providers**, keep **Allow new users to sign up** and **Email** on, and **Confirm email** off until you set up your own email sending (SMTP). In **Authentication → URL Configuration**, the Site URL is `https://estemsol.cc.cd/` and the redirect URL is `https://estemsol.cc.cd/**`.
+
+---
+
+## Part F: Owner and secondary admin
+
+- **You (owner)** see every tab. Only you can see **People**, **Site Settings**, **Instructors** and **WhatsApp alerts**, approve freelancers, release payouts to freelancers, and close marketplace projects.
+- **Secondary admins** (for example Alexander) can handle inquiries, registrations, the marketplace day to day, payment confirmations and reviews.
+- **To add a secondary admin:** create their login in Supabase → Authentication → Users → **Add user** (tick *Auto Confirm*), with a password you share privately. Then go to **People → Add a secondary admin**.
+- **People** lists every account with its last sign-in and sign-in history. From there you can deactivate, reactivate or delete an account.
+
+---
+
+## Part G: Training academy
+
+- **Online Courses:** add, edit, hide or reorder courses and prices (Individual and Corporate).
+- **Course Registrations:** new registrations arrive here. Click **Mark as paid** when the money arrives, add the class links, and issue the **certificate** once the instructor marks the student as completed.
+- **Instructors:** approve instructor accounts and choose which courses each one teaches. Instructors set assignments, grade work and chat with their class at `teach.html`. Students see everything at `learn.html`.
+
+---
+
+## Part H: Freelancer marketplace
+
+Open **Dashboard → Marketplace**.
+
+1. **Freelancers → Waiting for review:** open the portfolio PDF, then **Approve** or **Reject** with a note. Only approved freelancers appear on the website. Use **Suspend** to hide one later.
+2. **Job posts:** close or delete posts that break the rules.
+3. **Projects & requests → Needs you** shows what to act on:
+   - **Client reported a payment:** check your Airtel Money, Mpamba or bank statement for the reference, then **Confirm & issue receipt**. The client gets a receipt (RCT-…), and the freelancer sees "Payment secured".
+   - **Work approved:** pay the freelancer (their phone and WhatsApp are shown), then **Record payout** with the transaction reference. Owner only. Aim to pay within **7 working days**, as promised in the Terms.
+   - **Problem reported:** the payout is on hold. Read the project messages and the review room, talk to both sides, then **Mark resolved**, or use **Refund or cancel this project…** (owner only). Send the refund yourself first; this only records it.
+4. **If a client goes silent:** the Terms allow you to approve finished work for them after 14 days and a reminder. Open the **Review room (client view)** from the project and approve it there, typing your own name.
+
+The marketplace currently charges no fee. If you introduce one, update section 13 of the Terms at least 30 days before.
+
+---
+
+## Part I: Ratings, WhatsApp, legal pages and FAQ
+
+- **Ratings & reviews:** every course and freelancer review appears here. Hide only abusive reviews (insults, personal information, spam). Hidden reviews stop counting towards the ranking.
+- **WhatsApp alerts** (owner only): set up once by following `WHATSAPP-SETUP.md`, then use the tab to switch alerts on or off, set your alert numbers, send a test and check the delivery log.
+- **Legal pages** (Terms, Cancellation & Refunds, Privacy) use the built-in text unless you edit them in **Site Settings → Legal pages**. If you edited them before, click **Reset to original text** on each one to get the latest version, then add your own changes again. Clear the **Last updated** box there too, so the page shows the date of the latest version. When you change a policy, update that date.
+- **FAQ:** edit, hide or reorder questions in **Dashboard → FAQ**. `faq-update.sql` adds the questions about the academy, marketplace, ratings and WhatsApp.
+

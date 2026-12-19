@@ -274,6 +274,13 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
           <CheckCircle2 className="w-5 h-5 shrink-0" /> {saved}
         </p>
       )}
+      <p className="text-[13px] text-slate-500">
+        By {me ? 'saving' : 'sending'} your profile you agree to the{' '}
+        <a href="terms.html#14-rules-for-freelancers" target="_blank" rel="noopener" className="font-semibold text-[#0690CF] hover:underline">
+          rules for freelancers
+        </a>{' '}
+        in our Terms of Service, and confirm that your profile and portfolio are true and your own work.
+      </p>
       <button type="submit" disabled={!!busy} className={btnBlue}>
         {busy === 'save' && <Loader2 className="w-4 h-4 animate-spin" />} {me ? 'Save profile' : 'Send profile for review'}
       </button>

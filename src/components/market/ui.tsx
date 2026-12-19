@@ -24,6 +24,13 @@ export const btnLine = `${btn} border border-[#D6E4F3] text-[#071C41] hover:bord
 export const ProtectionNote: React.FC<{ className?: string }> = ({ className = '' }) => (
   <p className={`rounded-xl bg-emerald-50 p-4 text-[13.5px] leading-[1.6] text-emerald-800 ${className}`}>
     <b>Protected payment:</b> you pay estemsol, not the freelancer directly. We hold the payment while the work is done and
-    release it to the freelancer when you approve the final work. Keep payments inside the platform to stay protected.
+    release it to the freelancer when you approve the final work. Keep payments inside the platform to stay protected.{' '}
+    <a href="terms.html#13-freelancer-marketplace-how-it-works" target="_blank" rel="noopener" className="font-semibold underline">
+      How it works
+    </a>
+    {' · '}
+    <a href="refund.html#4-freelancer-marketplace-projects" target="_blank" rel="noopener" className="font-semibold underline">
+      Refunds
+    </a>
   </p>
 );

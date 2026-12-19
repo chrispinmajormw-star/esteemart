@@ -6,9 +6,9 @@ import { LEGAL_PAGES, LegalKey } from '../data/legal';
 import { useSiteContent } from '../lib/SiteContentContext';
 
 const SUBTITLES: Record<LegalKey, string> = {
-  terms: 'How we work together: quotes, payments, revisions, ownership and responsibilities.',
-  privacy: 'What information we collect, why, and how we keep it safe.',
-  refund: 'What happens if you need to cancel or reschedule a project or training session.',
+  terms: 'How we work together on projects, courses, accounts and the freelancer marketplace.',
+  privacy: 'What information we collect, who can see it, and how we keep it safe.',
+  refund: 'What happens if you cancel a project, a course or a marketplace project.',
 };
 
 /** Shared layout for Terms, Privacy and Refund pages */

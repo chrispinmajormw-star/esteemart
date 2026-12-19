@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { authError, fetchProfile, homeFor, rpcError, signOut, useAccount } from '../lib/auth';
 import { Course, loadCourses } from '../lib/courses';
 import { COURSE_CATEGORIES } from '../data/courses';
+import { TermsCheckbox } from '../site/legal';
 
 // =====================================================================
 // account.html: sign in, create a student or instructor account,
@@ -114,6 +115,7 @@ const AccountPage: React.FC = () => {
 
   const [f, setF] = useState({ full_name: '', email: '', phone: '', password: '', bio: '' });
   const [picked, setPicked] = useState<string[]>([]);
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -378,6 +380,8 @@ const AccountPage: React.FC = () => {
               </p>
             </>
           )}
+
+          {mode === 'signup' && <TermsCheckbox checked={agreed} onChange={setAgreed} variant={role === 'student' ? 'training' : 'project'} />}
 
           {error && (
             <p role="alert" className="text-[14px] text-rose-600 font-medium">
