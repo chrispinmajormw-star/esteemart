@@ -5,6 +5,7 @@ import {
   UserCheck,
   ShieldCheck,
   Store,
+  MessageCircle,
   BookOpen,
   BriefcaseBusiness,
   ExternalLink,
@@ -39,6 +40,7 @@ import { EnrolmentsPanel } from './EnrolmentsPanel';
 import { InstructorsPanel } from './InstructorsPanel';
 import { PeoplePanel } from './PeoplePanel';
 import { MarketplacePanel } from './MarketplacePanel';
+import { WhatsAppPanel } from './WhatsAppPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -59,16 +61,18 @@ type Tab =
   | 'faqs'
   | 'people'
   | 'marketplace'
+  | 'whatsapp'
   | 'settings';
 
 /** only the owner (primary system admin) sees these */
-const OWNER_TABS: Tab[] = ['people', 'settings', 'instructors'];
+const OWNER_TABS: Tab[] = ['people', 'settings', 'instructors', 'whatsapp'];
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
   { id: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Freelancer approvals, job posts, requests and quotes' },
+  { id: 'whatsapp', label: 'WhatsApp alerts', icon: MessageCircle, hint: 'Automatic WhatsApp messages to you, clients and freelancers (owner only)' },
   { id: 'people', label: 'People', icon: ShieldCheck, hint: 'Everyone in the system: last login, deactivate, delete, admins (owner only)' },
   { id: 'instructors', label: 'Instructors & Accounts', icon: UserCheck, hint: 'Approve instructors, assign courses, student accounts' },
   { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
@@ -919,6 +923,8 @@ export const AdminApp: React.FC = () => {
           {tab === 'enrolments' && <EnrolmentsPanel onCount={setNewEnrolments} isOwner={isOwner} />}
 
           {tab === 'people' && isOwner && <PeoplePanel meId={session.user.id} />}
+
+          {tab === 'whatsapp' && isOwner && <WhatsAppPanel />}
 
           {tab === 'marketplace' && <MarketplacePanel isOwner={isOwner} onCount={setPendingFreelancers} />}
 

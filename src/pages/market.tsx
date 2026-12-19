@@ -10,6 +10,7 @@ import { ProfileEditor } from '../components/market/ProfileEditor';
 import { RequestsList } from '../components/market/Requests';
 import { MyApplications, MyJobs } from '../components/market/Jobs';
 import { btnLine } from '../components/market/ui';
+import { WhatsAppOptIn } from '../components/market/WhatsAppOptIn';
 
 // =====================================================================
 // market.html: My marketplace
@@ -146,7 +147,11 @@ const Market: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="mt-6">
+        <WhatsAppOptIn side={mine ? 'freelancer' : 'client'} />
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <nav className="lg:col-span-3 flex lg:flex-col gap-1 overflow-x-auto" aria-label="Marketplace">
           {(['Hiring', 'Freelancing'] as const).map((g) => (
             <div key={g} className="contents lg:block">
