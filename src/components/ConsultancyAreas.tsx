@@ -274,7 +274,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                     {title}
                   </h3>
                   <p className="mt-2 text-[13.5px] text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">{summary}</p>
-                  {id === 'graphics' && (
+                  {id === 'graphics' && mode === 'detail' && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {GRAPHICS_SERVICES.map((g) => (
                         <button

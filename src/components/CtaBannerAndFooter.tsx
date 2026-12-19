@@ -243,9 +243,6 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
             <a href="account.html" className="text-slate-400 hover:text-slate-200 transition-colors">
               Sign in
             </a>
-            <a href="admin.html" className="text-slate-600 hover:text-slate-300 transition-colors">
-              Admin
-            </a>
           </span>
         </div>
       </footer>

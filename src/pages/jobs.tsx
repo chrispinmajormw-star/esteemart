@@ -286,8 +286,8 @@ const Board: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="jobs" title="Job board">
-    <PageHeader title="Job board" subtitle="Projects posted by clients. Reviewed freelancers can apply." />
+  <Layout page="jobs" title="Joboard">
+    <PageHeader title="Joboard" subtitle="Projects posted by clients. Reviewed freelancers can apply." />
     <Board />
     <HowHiringWorks />
   </Layout>

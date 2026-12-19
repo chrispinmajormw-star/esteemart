@@ -139,7 +139,7 @@ const Market: React.FC = () => {
             Find freelancers
           </a>
           <a href="jobs.html" className={btnLine}>
-            Job board
+            Joboard
           </a>
           <button type="button" onClick={() => signOut()} className="inline-flex items-center gap-2 px-3 py-2.5 text-[14px] font-semibold text-slate-500 hover:text-[#071C41] cursor-pointer">
             <LogOut className="w-4 h-4" /> Sign out

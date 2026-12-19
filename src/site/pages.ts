@@ -34,7 +34,7 @@ export const NAV_PAGES: PageInfo[] = [
   { key: 'pricing', label: 'Pricing', href: 'pricing.html' },
   { key: 'faq', label: 'FAQ', href: 'faq.html' },
   { key: 'freelancers', label: 'Freelancers', href: 'freelancers.html' },
-  { key: 'jobs', label: 'Job board', href: 'jobs.html' },
+  { key: 'jobs', label: 'Joboard', href: 'jobs.html' },
   { key: 'partner', label: 'Partner with us', href: 'partner.html' },
   { key: 'contact', label: 'Contact', href: 'contact.html' },
 ];
@@ -125,7 +125,7 @@ export const FOOTER_GROUPS: { title: string; links: { label: string; href: strin
     title: 'Marketplace',
     links: [
       { label: 'Find freelancers', href: 'freelancers.html' },
-      { label: 'Job board', href: 'jobs.html' },
+      { label: 'Joboard', href: 'jobs.html' },
       { label: 'Become a freelancer', href: 'account.html?as=freelancer' },
     ],
   },

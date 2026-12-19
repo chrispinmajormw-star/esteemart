@@ -167,7 +167,7 @@ Every file is safe to run again. If a feature says it "is not set up yet", run i
 | 5 | `accounts-classroom.sql` | Student and instructor accounts, classroom |
 | 6 | `admin-roles.sql` | Owner and secondary admin, People page |
 | 7 | `packages-key-and-more.sql`, `packages-service.sql` | Key packages and the service tabs |
-| 8 | `marketplace.sql` | Freelancers, job board, requests, quotes |
+| 8 | `marketplace.sql` | Freelancers, Joboard, requests, quotes |
 | 9 | `marketplace-projects.sql` | Protected payments, project rooms, payouts |
 | 10 | `whatsapp-alerts.sql` | WhatsApp alerts (see `WHATSAPP-SETUP.md`) |
 | 11 | `ratings.sql` | Course and freelancer ratings |
@@ -199,7 +199,7 @@ In **Authentication → Sign In / Providers**, keep **Allow new users to sign up
 Open **Dashboard → Marketplace**.
 
 1. **Freelancers → Waiting for review:** open the portfolio PDF, then **Approve** or **Reject** with a note. Only approved freelancers appear on the website. Use **Suspend** to hide one later.
-2. **Job posts:** close or delete posts that break the rules.
+2. **Job posts (Joboard):** close or delete posts that break the rules.
 3. **Projects & requests → Needs you** shows what to act on:
    - **Client reported a payment:** check your Airtel Money, Mpamba or bank statement for the reference, then **Confirm & issue receipt**. The client gets a receipt (RCT-…), and the freelancer sees "Payment secured".
    - **Work approved:** pay the freelancer (their phone and WhatsApp are shown), then **Record payout** with the transaction reference. Owner only. Aim to pay within **7 working days**, as promised in the Terms.

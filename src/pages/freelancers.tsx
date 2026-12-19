@@ -50,7 +50,7 @@ const Directory: React.FC = () => {
           </div>
           <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2">
             <a href="jobs.html" className="px-4 py-2.5 rounded-xl border border-[#D6E4F3] text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF]">
-              Job board
+              Joboard
             </a>
             <a href="account.html?as=freelancer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold hover:bg-[#057bb1]">
               <UserPlus className="w-4 h-4" /> Join as a freelancer

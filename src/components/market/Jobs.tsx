@@ -76,7 +76,7 @@ const JobForm: React.FC<{ onDone: () => void; onCancel: () => void }> = ({ onDon
           <input id="j-deadline" type="date" value={v.deadline} onChange={set('deadline')} className={field} />
         </div>
       </div>
-      <p className="text-[12.5px] text-slate-500">Your job is public on the Job board. Your name is shown; your contacts are not.</p>
+      <p className="text-[12.5px] text-slate-500">Your job is public on the Joboard. Your name is shown; your contacts are not.</p>
       {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={busy} className={btnBlue}>
@@ -191,7 +191,7 @@ export const MyJobs: React.FC<{ meId: string; directory: Freelancer[]; startPost
                   <div className="pt-3 flex flex-wrap gap-2">
                     {j.status === 'open' && (
                       <a href={jobUrl(j.id)} target="_blank" rel="noopener noreferrer" className={btnLine}>
-                        <ExternalLink className="w-4 h-4" /> View on Job board
+                        <ExternalLink className="w-4 h-4" /> View on Joboard
                       </a>
                     )}
                     <button type="button" onClick={() => toggleJob(j)} className={btnLine}>
@@ -298,7 +298,7 @@ export const MyApplications: React.FC<{ meId: string }> = ({ meId }) => {
       <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">
         You haven't applied to any jobs yet.{' '}
         <a href="jobs.html" className="font-semibold text-[#0690CF] hover:underline">
-          Browse the Job board
+          Browse the Joboard
         </a>
         .
       </div>
