@@ -15,7 +15,7 @@ interface LayoutProps {
   page: PageKey;
   /** Browser-tab title, e.g. "Portfolio" → "Portfolio | estemsol" */
   title?: string;
-  /** Hide the big blue "Ready to elevate your brand" banner (e.g. on the Contact page) */
+  /** Hide the closing banner (forms and dashboards, where it would distract from the task) */
   hideCta?: boolean;
   children: React.ReactNode;
 }
@@ -60,7 +60,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
         <Navbar active={page} onOpenInquiry={openInquiry} />
         <main>{children}</main>
         <ClientLogoStrip />
-        <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} />
+        <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} page={page} />
         <InquiryModal open={inquiryOpen} presetPackage={presetPackage} onClose={() => setInquiryOpen(false)} />
       </div>
     </InquiryContext.Provider>

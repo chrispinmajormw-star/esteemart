@@ -391,8 +391,8 @@ const RegisterForm: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="training" title="Register for a course">
-    <PageHeader title="Register for a course" subtitle="Live online training with a certificate of completion." parent={{ label: 'Training', href: 'training.html' }} />
+  <Layout page="training" title="Register for a course" hideCta>
+    <PageHeader compact title="Register for a course" subtitle="Live online training with a certificate of completion." parent={{ label: 'Training', href: 'training.html' }} />
     <RegisterForm />
   </Layout>
 );

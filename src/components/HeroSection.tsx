@@ -26,10 +26,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
             online · {settings.location || 'Malawi'}
           </p>
 
-          <h1 className="mt-5 font-display font-bold text-[38px] sm:text-[50px] lg:text-[54px] leading-[1.06] text-balance tracking-[-0.025em] text-white">
-            {settings.heroTitleLine1}
-            <br />
-            {settings.heroTitleLine2}
+          <h1 className="mt-5 font-display font-bold text-[38px] sm:text-[48px] xl:text-[52px] leading-[1.06] text-balance tracking-[-0.025em] text-white">
+            <span className="block lg:whitespace-nowrap">{settings.heroTitleLine1}</span>
+            <span className="block lg:whitespace-nowrap">{settings.heroTitleLine2}</span>
           </h1>
 
           <p className="mt-6 text-[17px] leading-[1.65] text-[#B9CCE6] max-w-[34rem]">{settings.heroSubtitle}</p>

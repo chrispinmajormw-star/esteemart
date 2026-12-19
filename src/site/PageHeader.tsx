@@ -7,12 +7,14 @@ interface PageHeaderProps {
   subtitle?: string;
   /** extra breadcrumb step between Home and this page, e.g. Portfolio on a project page */
   parent?: { label: string; href: string };
+  /** shorter header for task pages (dashboards, forms), so the work starts higher up the screen */
+  compact?: boolean;
   children?: React.ReactNode;
 }
 
 /** Deep-space header at the top of every inner page, with a quiet partial orbit from the logo. */
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent, children }) => (
-  <section className="tech-surface relative isolate overflow-hidden pt-32 sm:pt-36 pb-14 sm:pb-16">
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent, compact, children }) => (
+  <section className={`tech-surface relative isolate overflow-hidden ${compact ? 'pt-28 sm:pt-28 pb-8 sm:pb-9' : 'pt-32 sm:pt-36 pb-14 sm:pb-16'}`}>
     {/* Partial orbit: the logo's arcs, cropped by the right edge */}
     <svg
       viewBox="0 0 600 600"
@@ -43,10 +45,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent,
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-white/90 font-medium truncate max-w-[60vw]">{title}</span>
       </nav>
-      <h1 className="mt-4 font-display font-bold text-[34px] sm:text-[48px] tracking-[-0.025em] leading-[1.08] max-w-3xl">
+      <h1 className={`mt-4 font-display font-bold tracking-[-0.025em] leading-[1.08] max-w-3xl ${compact ? 'text-[28px] sm:text-[34px]' : 'text-[34px] sm:text-[48px]'}`}>
         {title}
       </h1>
-      {subtitle && <p className="mt-4 max-w-2xl text-[16.5px] text-[#B9CCE6] leading-[1.65]">{subtitle}</p>}
+      {subtitle && <p className={`max-w-2xl text-[#B9CCE6] leading-[1.65] ${compact ? 'mt-2 text-[15px]' : 'mt-4 text-[16.5px]'}`}>{subtitle}</p>}
       {children}
     </div>
   </section>

@@ -214,7 +214,7 @@ const StudentPage: React.FC = () => {
 
 mountPage(
   <Layout page="training" title="My training" hideCta>
-    <PageHeader title="My training" subtitle="Your course, training link and certificate in one place." parent={{ label: 'Training', href: 'training.html' }} />
+    <PageHeader compact title="My training" subtitle="Your course, training link and certificate in one place." parent={{ label: 'Training', href: 'training.html' }} />
     <StudentPage />
   </Layout>
 );

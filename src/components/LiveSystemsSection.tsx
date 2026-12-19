@@ -105,10 +105,10 @@ export const LiveSystemsSection: React.FC = () => {
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                      <Sparkles className="w-3.5 h-3.5 text-[#1E88E5]" />
-                      Add live link in Dashboard
-                    </span>
+                    <a href="contact.html" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0690CF] hover:underline">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Ask us for a demo
+                    </a>
                   )}
                 </div>
               </div>

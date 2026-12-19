@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  CircleUserRound,
   ArrowUpRight,
   ChevronDown,
   CircleHelp,
@@ -129,8 +130,9 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
         </a>
 
         {/* Desktop menu */}
-        <nav ref={navRef} aria-label="Main" className="hidden lg:flex items-center gap-7">
-          {menu.map((item) =>
+        <nav ref={navRef} aria-label="Main" className="hidden lg:flex items-center gap-6 xl:gap-8">
+          {/* the logo links home, so desktop doesn't need a separate Home item (the phone menu keeps it) */}
+          {menu.filter((item) => !(item.kind === 'link' && item.page.key === 'home')).map((item) =>
             item.kind === 'link' ? (
               <a
                 key={item.page.key}
@@ -208,12 +210,15 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
         </nav>
 
         {/* Right CTA */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3 shrink-0 ml-6">
           <a
             href={accountHref}
-            className={`text-sm font-semibold transition-colors ${scrolled ? 'text-[#071C41] hover:text-[#0690CF]' : 'text-white/90 hover:text-white'}`}
+            title={accountLabel}
+            className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${scrolled ? 'text-[#071C41] hover:text-[#0690CF]' : 'text-white/90 hover:text-white'}`}
           >
-            {accountLabel}
+            {/* icon only on smaller laptops, where the menu needs the room */}
+            <CircleUserRound className="w-5 h-5 xl:hidden" aria-hidden="true" />
+            <span className="sr-only xl:not-sr-only">{accountLabel}</span>
           </a>
           <button
             type="button"

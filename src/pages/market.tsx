@@ -234,7 +234,7 @@ const Market: React.FC = () => {
 
 mountPage(
   <Layout page="market" title="My marketplace" hideCta>
-    <PageHeader title="My marketplace" subtitle="Hire freelancers, post jobs, or sell your own services." />
+    <PageHeader compact title="My marketplace" subtitle="Hire freelancers, post jobs, or sell your own services." />
     <Market />
   </Layout>
 );

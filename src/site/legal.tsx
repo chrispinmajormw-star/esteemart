@@ -123,10 +123,10 @@ export const TermsNotice: React.FC<{ variant?: 'project' | 'training' }> = ({ va
   const points =
     variant === 'training'
       ? [
-          'Bookings are confirmed once we confirm the date and receive payment.',
-          'Reschedule for free if you tell us at least 48 hours before the session.',
-          'Less than 48 hours’ notice: one free reschedule, no refund.',
-          'Training materials are for participants’ own learning only.',
+          'Your place is confirmed once we confirm your payment; class links then appear in My courses.',
+          'Cancel 48 hours or more before the first class for a full refund.',
+          'Before half the course has run: 50% back, or move to a later intake.',
+          'Certificates are issued once your instructor confirms you completed the course.',
         ]
       : [
           'Work starts after you accept a written quote and pay a 50% deposit.',

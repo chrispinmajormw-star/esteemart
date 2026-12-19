@@ -8,6 +8,7 @@ import { fmtDate, useAccount } from '../lib/auth';
 import { JobPost, marketError, MARKET_CATEGORIES } from '../lib/market';
 import { NodeLabel } from '../components/VisionMission';
 import { btnBlue, btnLine, field, label } from '../components/market/ui';
+import { HowHiringWorks } from '../components/market/HowItWorks';
 
 const ALL = 'All categories';
 
@@ -288,5 +289,6 @@ mountPage(
   <Layout page="jobs" title="Job board">
     <PageHeader title="Job board" subtitle="Projects posted by clients. Reviewed freelancers can apply." />
     <Board />
+    <HowHiringWorks />
   </Layout>
 );

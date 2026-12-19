@@ -7,12 +7,14 @@ import { LiveSystemsSection } from '../components/LiveSystemsSection';
 import { ProcessSection } from '../components/ProcessSection';
 import { PortfolioSection } from '../components/PortfolioSection';
 import { UpdatesSection } from '../components/UpdatesSection';
+import { WaysToWork } from '../components/WaysToWork';
 
 const Home = () => {
   const openInquiry = useInquiry();
   return (
     <>
       <HeroSection onOpenInquiry={openInquiry} />
+      <WaysToWork />
       <AppShowcase />
       <ConsultancyAreas onOpenInquiry={openInquiry} />
       <LiveSystemsSection />

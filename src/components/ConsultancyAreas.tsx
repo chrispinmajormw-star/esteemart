@@ -18,10 +18,18 @@ import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
 import { GraphicsServiceTabs } from './GraphicsServiceTabs';
 import { GRAPHICS_SERVICES, isGraphicsCategory } from '../data/graphicsServices';
+import { SERVICE_RATES } from './PricingSection';
 
 interface ConsultancyAreasProps {
   onOpenInquiry: (presetPackage?: string) => void;
+  /** grid: the service cards (home). detail: one service at a time with what's included, prices and work (services page) */
+  mode?: 'grid' | 'detail';
 }
+
+// typical price range per service (same order as the Service Rate Guide on the pricing page)
+const RATE_FOR: Record<string, string> = Object.fromEntries(
+  ['websites', 'mobile', 'gis', 'management', 'dashboards', 'graphics', 'training', 'mentorship'].map((id, i) => [id, SERVICE_RATES[i]?.range ?? ''])
+);
 
 interface AreaDef {
   id: string;
@@ -159,14 +167,15 @@ const AREAS: AreaDef[] = [
 
 type ServiceTab = 'request' | 'view';
 
-export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquiry }) => {
+export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquiry, mode = 'grid' }) => {
   const { content } = useSiteContent();
-  const [activeTab, setActiveTab] = useState<ServiceTab>('request');
+  const [activeTab, setActiveTab] = useState<ServiceTab>(mode === 'detail' ? 'view' : 'request');
   const [selectedAreaId, setSelectedAreaId] = useState<string>(AREAS[0]!.id);
   const [graphicsTab, setGraphicsTab] = useState<string>(GRAPHICS_SERVICES[0]!.id);
 
   // Deep links: services.html#graphics-logos, #graphics-flyers, … or #view-websites
   useEffect(() => {
+    if (mode !== 'detail') return;
     const apply = () => {
       const h = decodeURIComponent(window.location.hash.slice(1));
       const g = h.match(/^graphics-(.+)$/);
@@ -183,7 +192,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
     apply();
     window.addEventListener('hashchange', apply);
     return () => window.removeEventListener('hashchange', apply);
-  }, []);
+  }, [mode]);
 
   const selectedArea = useMemo(
     () => AREAS.find((a) => a.id === selectedAreaId) ?? AREAS[0]!,
@@ -221,6 +230,11 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
   }, [content.settings.liveSystems, selectedArea]);
 
   const openViewFor = (areaId: string, graphicsId?: string) => {
+    // on the home page, open the service on the Services page
+    if (mode === 'grid') {
+      window.location.href = `services.html#${graphicsId ? `graphics-${graphicsId}` : `view-${areaId}`}`;
+      return;
+    }
     setSelectedAreaId(areaId);
     if (graphicsId) setGraphicsTab(graphicsId);
     setActiveTab('view');
@@ -232,52 +246,16 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#0690CF] text-xs font-semibold border border-[#CDE3FE]">
-              Consultancy Practice Areas
-            </span>
-            <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#071C41]">
-              More than graphics—complete digital, spatial &amp; AI solutions
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#071C41]">
+              {mode === 'detail' ? 'Explore each service' : 'Digital, spatial and AI solutions'}
             </h2>
-            <p className="mt-3 text-sm sm:text-[15px] text-slate-500 leading-relaxed">
-              {activeTab === 'request'
-                ? 'Choose a service below to request a consultation or book a session.'
-                : 'Select any service to see specific deliverables, systems, and completed work.'}
+            <p className="mt-3 text-[15px] sm:text-base text-slate-600 leading-relaxed">
+              {mode === 'detail'
+                ? 'Choose a service to see what\u2019s included, typical prices, and work we have delivered.'
+                : 'Request a quote for any service, or open it to see what\u2019s included and work we have delivered.'}
             </p>
           </div>
 
-          {/* Two Tabs: Request & View Service */}
-          <div
-            role="tablist"
-            aria-label="Service mode"
-            className="inline-flex p-1.5 rounded-full bg-white border border-slate-200 shadow-xs self-start lg:self-auto shrink-0"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'request'}
-              onClick={() => setActiveTab('request')}
-              className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === 'request'
-                  ? 'bg-[#071C41] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-[#071C41]'
-              }`}
-            >
-              Request
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'view'}
-              onClick={() => setActiveTab('view')}
-              className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === 'view'
-                  ? 'bg-[#0690CF] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-[#071C41]'
-              }`}
-            >
-              View Service
-            </button>
-          </div>
         </div>
 
         {/* TAB 1: REQUEST */}
@@ -286,7 +264,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
             {AREAS.map(({ id, icon: Icon, title, summary, inquiryKey }) => (
               <div
                 key={id}
-                className="group bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card hover:shadow-float hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+                className="group bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card hover:shadow-float hover:-translate-y-0.5 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="w-11 h-11 rounded-2xl bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center group-hover:bg-[#0690CF] group-hover:text-white transition-colors">
@@ -295,7 +273,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   <h3 className="mt-4 font-display font-bold text-base text-[#071C41] leading-snug">
                     {title}
                   </h3>
-                  <p className="mt-2 text-xs text-slate-500 leading-relaxed">{summary}</p>
+                  <p className="mt-2 text-[13.5px] text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">{summary}</p>
                   {id === 'graphics' && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {GRAPHICS_SERVICES.map((g) => (
@@ -312,22 +290,19 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   )}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  {inquiryKey === 'IT & AI Training' || inquiryKey === 'Mentorship & Advisory' ? (
-                    <a
-                      href="training.html#booking-calendar"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0690CF] hover:text-[#071C41] transition-colors"
-                    >
-                      Book Session
+                <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  {id === 'training' ? (
+                    <a href="training.html" className="inline-flex items-center gap-1 text-[13px] font-bold text-[#0690CF] hover:text-[#071C41] transition-colors">
+                      See courses
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={() => onOpenInquiry(inquiryKey)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0690CF] hover:text-[#071C41] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[13px] font-bold text-[#0690CF] hover:text-[#071C41] transition-colors cursor-pointer"
                     >
-                      Request
+                      Request a quote
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -335,9 +310,9 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   <button
                     type="button"
                     onClick={() => openViewFor(id)}
-                    className="text-[11px] font-semibold text-slate-500 hover:text-[#071C41] transition-colors cursor-pointer"
+                    className="text-[13px] font-semibold text-slate-500 hover:text-[#071C41] transition-colors cursor-pointer"
                   >
-                    View work
+                    Details
                   </button>
                 </div>
               </div>
@@ -388,25 +363,32 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   </div>
                 </div>
 
-                {selectedArea.inquiryKey === 'IT & AI Training' ||
-                selectedArea.inquiryKey === 'Mentorship & Advisory' ? (
-                  <a
-                    href="training.html#booking-calendar"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0690CF] text-white text-xs sm:text-sm font-semibold hover:bg-[#071C41] transition-colors shrink-0 self-start"
-                  >
-                    Book This Service
-                    <ArrowUpRight className="w-4 h-4" />
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onOpenInquiry(selectedArea.inquiryKey)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0690CF] text-white text-xs sm:text-sm font-semibold hover:bg-[#071C41] transition-colors shrink-0 self-start cursor-pointer"
-                  >
-                    Request This Service
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                )}
+                <div className="shrink-0 self-start flex flex-col items-start md:items-end gap-2">
+                  {RATE_FOR[selectedArea.id] && (
+                    <p className="text-[13px] text-slate-500 md:text-right">
+                      Typical investment
+                      <span className="block font-display font-bold text-[17px] text-[#071C41]">{RATE_FOR[selectedArea.id]}</span>
+                    </p>
+                  )}
+                  {selectedArea.id === 'training' ? (
+                    <a
+                      href="training.html"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors"
+                    >
+                      See courses and workshops
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onOpenInquiry(selectedArea.inquiryKey)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors cursor-pointer"
+                    >
+                      Request a quote
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {selectedArea.id === 'graphics' ? (
@@ -420,8 +402,8 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
               <>
               {/* Specific Things Done */}
               <div className="mt-6">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Specific Things Done Under {selectedArea.title}
+                <h4 className="text-[14px] font-semibold text-[#071C41]">
+                  What&apos;s included
                 </h4>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {selectedArea.specificWork.map((item) => (
@@ -439,8 +421,8 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
               {/* Matching Live Systems */}
               {matchingSystems.length > 0 && (
                 <div className="mt-8">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Live Systems &amp; Platforms Built
+                  <h4 className="text-[14px] font-semibold text-[#071C41]">
+                    Live systems we have built
                   </h4>
                   <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
                     {matchingSystems.map((sys) => (
@@ -481,8 +463,8 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
               {/* Matching Portfolio Work */}
               <div className="mt-8">
                 <div className="flex items-center justify-between gap-4">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Completed Portfolio Projects ({matchingProjects.length})
+                  <h4 className="text-[14px] font-semibold text-[#071C41]">
+                    Completed projects ({matchingProjects.length})
                   </h4>
                   <a
                     href="portfolio.html"

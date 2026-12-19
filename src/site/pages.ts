@@ -15,6 +15,7 @@ export type PageKey =
   | 'freelancers'
   | 'jobs'
   | 'market'
+  | 'partner'
   | 'legal';
 
 export interface PageInfo {
@@ -34,6 +35,7 @@ export const NAV_PAGES: PageInfo[] = [
   { key: 'faq', label: 'FAQ', href: 'faq.html' },
   { key: 'freelancers', label: 'Freelancers', href: 'freelancers.html' },
   { key: 'jobs', label: 'Job board', href: 'jobs.html' },
+  { key: 'partner', label: 'Partner with us', href: 'partner.html' },
   { key: 'contact', label: 'Contact', href: 'contact.html' },
 ];
 
@@ -66,8 +68,16 @@ export const NAV_MENU: NavItem[] = [
     label: 'Services',
     children: [
       child('services', 'Websites, apps, GIS, systems, dashboards & graphics', 'All Services'),
-      child('training', 'IT & AI trainings, workshops and mentorship'),
       child('pricing', 'Packages and prices in Malawi Kwacha'),
+    ],
+  },
+  { kind: 'link', page: page('training') },
+  {
+    kind: 'group',
+    label: 'Marketplace',
+    children: [
+      child('freelancers', 'Reviewed freelancers you can hire', 'Find freelancers'),
+      child('jobs', 'Projects posted by clients'),
     ],
   },
   {
@@ -80,19 +90,52 @@ export const NAV_MENU: NavItem[] = [
   },
   {
     kind: 'group',
-    label: 'Marketplace',
-    children: [
-      child('freelancers', 'Reviewed freelancers you can hire', 'Find freelancers'),
-      child('jobs', 'Projects posted by clients'),
-    ],
-  },
-  {
-    kind: 'group',
     label: 'About',
     children: [
       child('about', 'Who we are and how we work', 'About Us'),
+      child('partner', 'Universities, NGOs, companies and communities'),
       child('faq', 'Answers to common questions'),
     ],
   },
   { kind: 'link', page: page('contact') },
+];
+
+// ---------------------------------------------------------------------
+// Footer: links grouped by who they are for
+// ---------------------------------------------------------------------
+export const FOOTER_GROUPS: { title: string; links: { label: string; href: string; key?: PageKey }[] }[] = [
+  {
+    title: 'Services',
+    links: [
+      { label: 'All services', href: 'services.html' },
+      { label: 'Pricing', href: 'pricing.html' },
+      { label: 'Portfolio', href: 'portfolio.html' },
+      { label: 'Updates', href: 'updates.html', key: 'updates' },
+    ],
+  },
+  {
+    title: 'Academy',
+    links: [
+      { label: 'Courses', href: 'training.html' },
+      { label: 'My courses', href: 'learn.html' },
+      { label: 'Teach with us', href: 'account.html?as=instructor' },
+    ],
+  },
+  {
+    title: 'Marketplace',
+    links: [
+      { label: 'Find freelancers', href: 'freelancers.html' },
+      { label: 'Job board', href: 'jobs.html' },
+      { label: 'Become a freelancer', href: 'account.html?as=freelancer' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us', href: 'about.html' },
+      { label: 'Partner with us', href: 'partner.html' },
+      { label: 'FAQ', href: 'faq.html' },
+      { label: 'Contact', href: 'contact.html' },
+    ],
+  },
 ];

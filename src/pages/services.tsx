@@ -2,7 +2,6 @@ import { ArrowRight } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout, useInquiry } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
-import { ServicesSection } from '../components/ServicesSection';
 import { ConsultancyAreas } from '../components/ConsultancyAreas';
 import { ProcessSection } from '../components/ProcessSection';
 import { TermsNotice } from '../site/legal';
@@ -12,11 +11,10 @@ const Services = () => {
   return (
     <>
       <PageHeader
-        title="Consultancy Services"
-        subtitle="Websites, mobile apps, GIS & map creation, management systems, dashboards, graphics design, and IT & AI training."
+        title="Services"
+        subtitle="Websites, mobile apps, GIS and maps, management systems, dashboards, graphics design, and IT & AI training: what's included, typical prices, and work we have delivered."
       />
-      <ConsultancyAreas onOpenInquiry={openInquiry} />
-      <ServicesSection onOpenInquiry={openInquiry} />
+      <ConsultancyAreas onOpenInquiry={openInquiry} mode="detail" />
       <ProcessSection />
       <TermsNotice />
       <div className="pb-16 text-center">

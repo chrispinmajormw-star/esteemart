@@ -237,7 +237,7 @@ const AccountPage: React.FC = () => {
       <aside className="lg:col-span-5 order-2 lg:order-1">
         <div className="rounded-3xl tech-surface relative isolate overflow-hidden p-7 text-white">
           <div className="relative z-10">
-            <h2 className="font-display font-bold text-[22px] leading-snug">One account for your learning</h2>
+            <h2 className="font-display font-bold text-[22px] leading-snug">One account for everything you do with us</h2>
             <ul className="mt-5 space-y-4 text-[14.5px] text-[#C9DAEE]">
               {[
                 ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
@@ -407,7 +407,7 @@ const AccountPage: React.FC = () => {
 
 mountPage(
   <Layout page="account" title="Sign in" hideCta>
-    <PageHeader title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
+    <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
     <AccountPage />
   </Layout>
 );

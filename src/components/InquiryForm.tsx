@@ -32,7 +32,8 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [selectedPkg, setSelectedPkg] = useState(presetPackage || packageOptions[0]?.value || '');
+  // no service is pre-selected: people choose, so inquiries arrive under the right service
+  const [selectedPkg, setSelectedPkg] = useState(presetPackage || '');
   const [brief, setBrief] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -157,19 +158,25 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Package / Scope
+                <label htmlFor="inq-service" className="block text-xs font-semibold text-slate-700 mb-1">
+                  What do you need?
                 </label>
                 <select
+                  id="inq-service"
+                  required
                   value={selectedPkg}
                   onChange={(e) => setSelectedPkg(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                 >
+                  <option value="" disabled>
+                    Choose a service or package
+                  </option>
                   {packageOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
+                  <option value="Not sure yet">Not sure yet, I&apos;d like advice</option>
                   {presetPackage && !packageOptions.some((o) => o.value === presetPackage) && (
                     <option value={presetPackage}>{presetPackage}</option>
                   )}

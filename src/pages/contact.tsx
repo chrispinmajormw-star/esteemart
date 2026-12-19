@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Facebook, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -65,6 +65,25 @@ const Contact = () => {
                   </div>
                 );
               })}
+            </div>
+            {/* not a project? send people to the right place */}
+            <div className="pt-5">
+              <p className="text-sm font-semibold text-[#0B1220]">Looking for something else?</p>
+              <ul className="mt-2 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+                {[
+                  ['Register for a course', 'training.html'],
+                  ['Hire a freelancer', 'freelancers.html'],
+                  ['Become a freelancer', 'account.html?as=freelancer'],
+                  ['Partner with us', 'partner.html'],
+                ].map(([l, h]) => (
+                  <li key={h}>
+                    <a href={h} className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#071C41] hover:text-[#0690CF]">
+                      {l}
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
           <div className="lg:col-span-7 bg-white rounded-3xl border border-sky-100 shadow-card p-6 sm:p-8">

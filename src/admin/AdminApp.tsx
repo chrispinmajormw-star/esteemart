@@ -7,6 +7,7 @@ import {
   Store,
   MessageCircle,
   Star,
+  Handshake,
   BookOpen,
   BriefcaseBusiness,
   ExternalLink,
@@ -43,6 +44,7 @@ import { PeoplePanel } from './PeoplePanel';
 import { MarketplacePanel } from './MarketplacePanel';
 import { WhatsAppPanel } from './WhatsAppPanel';
 import { RatingsPanel } from './RatingsPanel';
+import { PartnersPanel } from './PartnersPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -65,6 +67,7 @@ type Tab =
   | 'marketplace'
   | 'whatsapp'
   | 'ratings'
+  | 'partners'
   | 'settings';
 
 /** only the owner (primary system admin) sees these */
@@ -75,6 +78,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
   { id: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Freelancer approvals, job posts, requests and quotes' },
+  { id: 'partners', label: 'Partnerships', icon: Handshake, hint: 'Applications from the Partner with us page' },
   { id: 'ratings', label: 'Ratings & reviews', icon: Star, hint: 'Course and freelancer reviews; hide abusive ones' },
   { id: 'whatsapp', label: 'WhatsApp alerts', icon: MessageCircle, hint: 'Automatic WhatsApp messages to you, clients and freelancers (owner only)' },
   { id: 'people', label: 'People', icon: ShieldCheck, hint: 'Everyone in the system: last login, deactivate, delete, admins (owner only)' },
@@ -425,6 +429,7 @@ export const AdminApp: React.FC = () => {
   const [newEnrolments, setNewEnrolments] = useState(0);
   const [pendingInstructors, setPendingInstructors] = useState(0);
   const [pendingFreelancers, setPendingFreelancers] = useState(0);
+  const [newPartners, setNewPartners] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -513,6 +518,11 @@ export const AdminApp: React.FC = () => {
           .or('issue.not.is.null,and(stage.eq.awaiting_payment,payment_report.not.is.null)');
         setPendingFreelancers((count ?? 0) + (projects ?? 0));
       });
+    supabase
+      .from('partner_applications')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'new')
+      .then(({ count, error }) => !error && setNewPartners(count ?? 0));
     setOverviewStats({
       newInquiries: newCount,
       totalInquiries: allInq.count ?? 0,
@@ -648,7 +658,8 @@ export const AdminApp: React.FC = () => {
                 {((t.id === 'inquiries' && newInquiries > 0) ||
                   (t.id === 'enrolments' && newEnrolments > 0) ||
                   (t.id === 'instructors' && pendingInstructors > 0) ||
-                  (t.id === 'marketplace' && pendingFreelancers > 0)) && (
+                  (t.id === 'marketplace' && pendingFreelancers > 0) ||
+                  (t.id === 'partners' && newPartners > 0)) && (
                   <span
                     className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'
@@ -660,6 +671,8 @@ export const AdminApp: React.FC = () => {
                         ? newEnrolments
                         : t.id === 'marketplace'
                           ? pendingFreelancers
+                          : t.id === 'partners'
+                            ? newPartners
                           : pendingInstructors}
                   </span>
                 )}
@@ -931,6 +944,8 @@ export const AdminApp: React.FC = () => {
           {tab === 'whatsapp' && isOwner && <WhatsAppPanel />}
 
           {tab === 'ratings' && <RatingsPanel />}
+
+          {tab === 'partners' && <PartnersPanel isOwner={isOwner} onCount={setNewPartners} />}
 
           {tab === 'marketplace' && <MarketplacePanel isOwner={isOwner} onCount={setPendingFreelancers} />}
 

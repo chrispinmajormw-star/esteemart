@@ -7,6 +7,7 @@ import { Freelancer, freelancerUrl, loadDirectory, MARKET_CATEGORIES } from '../
 import { NodeLabel } from '../components/VisionMission';
 import { Initials } from '../components/market/ui';
 import { Stars } from '../components/Stars';
+import { HowHiringWorks } from '../components/market/HowItWorks';
 
 const ALL = 'All categories';
 
@@ -161,5 +162,6 @@ mountPage(
   <Layout page="freelancers" title="Find freelancers">
     <PageHeader title="Find freelancers" subtitle="Reviewed designers, developers, GIS analysts and more, ready to work on your project." />
     <Directory />
+    <HowHiringWorks />
   </Layout>
 );

@@ -368,7 +368,7 @@ const TAB_TIERS: Record<Exclude<ServiceTabKey, 'all'>, Tier[]> = {
   ],
 };
 
-const SERVICE_RATES = [
+export const SERVICE_RATES = [
   { service: 'Websites & Web Portals', scope: 'Responsive multi-page site, CMS, or custom web portal', range: 'MWK 650,000 – 3,000,000+' },
   { service: 'Mobile Applications', scope: 'Android / cross-platform app with API & offline sync', range: 'MWK 2,500,000 – 12,000,000+' },
   { service: 'Map Creation & GIS Systems', scope: 'Custom cartography, spatial layers, or interactive web GIS', range: 'MWK 450,000 – 5,000,000+' },

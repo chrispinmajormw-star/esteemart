@@ -3,18 +3,63 @@ import { ArrowRight, Mail, MapPin, Phone, MessageCircle, Facebook, Instagram } f
 import { assetUrl } from '../utils/assets';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { whatsappLink } from '../lib/content';
-import { NAV_PAGES } from '../site/pages';
+import { FOOTER_GROUPS, PageKey } from '../site/pages';
 import { LEGAL_PAGES } from '../data/legal';
 
 interface CtaBannerAndFooterProps {
   onOpenInquiry: (presetPackage?: string) => void;
   hideCta?: boolean;
+  page?: PageKey;
 }
 
-export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry, hideCta }) => {
+const btnMain =
+  'inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors cursor-pointer';
+const btnGhostDark =
+  'inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors';
+
+export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry, hideCta, page }) => {
   const { content } = useSiteContent();
   const { settings } = content;
   const wa = whatsappLink(settings.whatsapp, `Hello ${settings.brandName}, I'd like to start a project.`);
+
+  // the closing banner speaks to the people on each page
+  const variant = page === 'training' ? 'academy' : page === 'freelancers' || page === 'jobs' ? 'market' : 'consult';
+  const waCourse = whatsappLink(settings.whatsapp, `Hello ${settings.brandName}, which course would suit me?`);
+  const banner = {
+    academy: {
+      eyebrow: 'Training academy',
+      title: 'Training a whole team?',
+      text: 'Corporate workshops for groups of more than 10, planned around your own tools and data. Not sure which course fits you? Ask us on WhatsApp.',
+      actions: (
+        <>
+          <button type="button" onClick={() => onOpenInquiry()} className={btnMain}>
+            Plan corporate training <ArrowRight className="w-4 h-4" />
+          </button>
+          {waCourse && (
+            <a href={waCourse} target="_blank" rel="noopener noreferrer" className={btnGhostDark}>
+              <MessageCircle className="w-4 h-4" /> Ask which course fits
+            </a>
+          )}
+        </>
+      ),
+    },
+    market: {
+      eyebrow: 'estemsol marketplace',
+      title: 'Hire with protected payment, or get hired',
+      text: 'Clients pay estemsol and the freelancer is paid when the work is approved. Freelancers get reviewed profiles and clients who have already paid.',
+      actions: (
+        <>
+          <a href="freelancers.html" className={btnMain}>
+            Find a freelancer <ArrowRight className="w-4 h-4" />
+          </a>
+          <a href="account.html?as=freelancer" className={btnGhostDark}>
+            Join as a freelancer
+          </a>
+        </>
+      ),
+    },
+    consult: null,
+  }[variant];
 
   return (
     <>
@@ -25,14 +70,16 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           <div className="max-w-xl text-white">
             <p className="inline-flex items-center gap-2.5 text-[13px] text-[#9CC9F0]">
               <span className="w-2 h-2 rounded-full bg-[#5CD6FF]" />
-              Taking on new projects
+              {banner ? banner.eyebrow : 'Taking on new projects'}
             </p>
             <h2 className="mt-4 font-display font-bold text-[32px] sm:text-[42px] leading-[1.1] tracking-[-0.025em]">
-              {settings.ctaTitle}
+              {banner ? banner.title : settings.ctaTitle}
             </h2>
-            <p className="mt-4 text-[16.5px] text-[#B9CCE6] leading-[1.65]">{settings.ctaText}</p>
+            <p className="mt-4 text-[16.5px] text-[#B9CCE6] leading-[1.65]">{banner ? banner.text : settings.ctaText}</p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
+              {banner ? banner.actions : (
+              <>
               <button
                 type="button"
                 onClick={() => onOpenInquiry()}
@@ -59,6 +106,8 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   See our work
                 </a>
               )}
+              </>
+              )}
             </div>
           </div>
         </div>
@@ -82,7 +131,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
 
       {/* Clean Minimal Footer */}
       <footer className="bg-[#071C41] text-slate-300 py-12 border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col lg:flex-row items-start justify-between gap-10">
           <div>
             <a href="./" className="inline-block" aria-label={settings.brandName}>
               <img
@@ -96,13 +145,24 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-xs font-medium text-slate-300">
-            {NAV_PAGES.filter((p) => p.key !== 'updates' || content.posts.length > 0).map((p) => (
-              <a key={p.key} href={p.href} className="hover:text-white transition-colors">
-                {p.label}
-              </a>
+          <nav aria-label="Footer" className="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-7">
+            {FOOTER_GROUPS.map((g) => (
+              <div key={g.title}>
+                <p className="text-[12px] font-semibold text-white">{g.title}</p>
+                <ul className="mt-3 space-y-2">
+                  {g.links
+                    .filter((l) => l.key !== 'updates' || content.posts.length > 0)
+                    .map((l) => (
+                      <li key={l.href}>
+                        <a href={l.href} className="text-[13px] text-slate-300 hover:text-white transition-colors whitespace-nowrap">
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             ))}
-          </div>
+          </nav>
 
           <div className="flex flex-col gap-1.5 text-xs">
             {settings.email && (
@@ -182,9 +242,6 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
             <span>{settings.location}</span>
             <a href="account.html" className="text-slate-400 hover:text-slate-200 transition-colors">
               Sign in
-            </a>
-            <a href="account.html?as=instructor" className="text-slate-400 hover:text-slate-200 transition-colors">
-              Teach with us
             </a>
             <a href="admin.html" className="text-slate-600 hover:text-slate-300 transition-colors">
               Admin
