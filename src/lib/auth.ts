@@ -18,7 +18,7 @@ export interface Profile {
   full_name: string;
   phone: string;
   bio: string;
-  role: 'student' | 'instructor';
+  role: 'student' | 'instructor' | 'freelancer' | 'client';
   instructor_status: 'pending' | 'approved' | 'rejected' | null;
   is_admin: boolean;
   courses: CourseLink[];
@@ -29,6 +29,7 @@ export const homeFor = (p: Profile | null) => {
   if (!p) return 'account.html';
   if (p.is_admin) return 'admin.html';
   if (p.role === 'instructor') return 'teach.html';
+  if (p.role === 'freelancer' || p.role === 'client') return 'market.html';
   return 'learn.html';
 };
 

@@ -36,13 +36,25 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // "Sign in" for visitors, "My classroom" once signed in (students & instructors)
-  const [signedIn, setSignedIn] = useState(false);
+  // "Sign in" for visitors; once signed in, "My marketplace" for freelancers and
+  // clients, "My classroom" for students and instructors
+  const [account, setAccount] = useState<{ href: string; label: string }>({ href: 'account.html', label: 'Sign in' });
   useEffect(() => {
-    supabase?.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    supabase?.auth.getSession().then(async ({ data }) => {
+      const uid = data.session?.user.id;
+      if (!uid) return;
+      setAccount({ href: 'account.html', label: 'My account' });
+      const { data: p } = await supabase!.from('profiles').select('role').eq('id', uid).maybeSingle();
+      const role = (p as { role?: string } | null)?.role;
+      setAccount(
+        role === 'freelancer' || role === 'client'
+          ? { href: 'market.html', label: 'My marketplace' }
+          : { href: 'account.html', label: 'My classroom' }
+      );
+    });
   }, []);
-  const accountHref = 'account.html';
-  const accountLabel = signedIn ? 'My classroom' : 'Sign in';
+  const accountHref = account.href;
+  const accountLabel = account.label;
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const navRef = useRef<HTMLElement>(null);

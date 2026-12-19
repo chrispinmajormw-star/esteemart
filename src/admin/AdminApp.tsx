@@ -4,6 +4,7 @@ import {
   ArrowRight,
   UserCheck,
   ShieldCheck,
+  Store,
   BookOpen,
   BriefcaseBusiness,
   ExternalLink,
@@ -37,6 +38,7 @@ import { ReviewsPanel } from './ReviewsPanel';
 import { EnrolmentsPanel } from './EnrolmentsPanel';
 import { InstructorsPanel } from './InstructorsPanel';
 import { PeoplePanel } from './PeoplePanel';
+import { MarketplacePanel } from './MarketplacePanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -56,6 +58,7 @@ type Tab =
   | 'pricing'
   | 'faqs'
   | 'people'
+  | 'marketplace'
   | 'settings';
 
 /** only the owner (primary system admin) sees these */
@@ -65,6 +68,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
+  { id: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Freelancer approvals, job posts, requests and quotes' },
   { id: 'people', label: 'People', icon: ShieldCheck, hint: 'Everyone in the system: last login, deactivate, delete, admins (owner only)' },
   { id: 'instructors', label: 'Instructors & Accounts', icon: UserCheck, hint: 'Approve instructors, assign courses, student accounts' },
   { id: 'documents', label: 'Quotes & Invoices', icon: FileText, hint: 'Quotations, invoices & receipts' },
@@ -412,6 +416,7 @@ export const AdminApp: React.FC = () => {
   const [newInquiries, setNewInquiries] = useState(0);
   const [newEnrolments, setNewEnrolments] = useState(0);
   const [pendingInstructors, setPendingInstructors] = useState(0);
+  const [pendingFreelancers, setPendingFreelancers] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -486,6 +491,11 @@ export const AdminApp: React.FC = () => {
       .eq('role', 'instructor')
       .eq('instructor_status', 'pending')
       .then(({ count }) => setPendingInstructors(count ?? 0));
+    supabase
+      .from('freelancers')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pending')
+      .then(({ count, error }) => !error && setPendingFreelancers(count ?? 0));
     setOverviewStats({
       newInquiries: newCount,
       totalInquiries: allInq.count ?? 0,
@@ -620,13 +630,20 @@ export const AdminApp: React.FC = () => {
                 <span className="truncate">{t.label}</span>
                 {((t.id === 'inquiries' && newInquiries > 0) ||
                   (t.id === 'enrolments' && newEnrolments > 0) ||
-                  (t.id === 'instructors' && pendingInstructors > 0)) && (
+                  (t.id === 'instructors' && pendingInstructors > 0) ||
+                  (t.id === 'marketplace' && pendingFreelancers > 0)) && (
                   <span
                     className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'
                     }`}
                   >
-                    {t.id === 'inquiries' ? newInquiries : t.id === 'enrolments' ? newEnrolments : pendingInstructors}
+                    {t.id === 'inquiries'
+                      ? newInquiries
+                      : t.id === 'enrolments'
+                        ? newEnrolments
+                        : t.id === 'marketplace'
+                          ? pendingFreelancers
+                          : pendingInstructors}
                   </span>
                 )}
               </button>
@@ -893,6 +910,8 @@ export const AdminApp: React.FC = () => {
           {tab === 'enrolments' && <EnrolmentsPanel onCount={setNewEnrolments} isOwner={isOwner} />}
 
           {tab === 'people' && isOwner && <PeoplePanel meId={session.user.id} />}
+
+          {tab === 'marketplace' && <MarketplacePanel isOwner={isOwner} onCount={setPendingFreelancers} />}
 
           {tab === 'instructors' && isOwner && <InstructorsPanel onCount={setPendingInstructors} />}
 

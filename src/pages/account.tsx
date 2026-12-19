@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, GraduationCap, Loader2, Presentation, Search } from 'lucide-react';
+import { Briefcase, CheckCircle2, GraduationCap, Loader2, Presentation, Search, UserRoundCheck } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -16,7 +16,13 @@ import { COURSE_CATEGORIES } from '../data/courses';
 
 const params = new URLSearchParams(window.location.search);
 const claimToken = params.get('claim') || '';
-const startAs = params.get('as') === 'instructor' ? 'instructor' : 'student';
+type Role = 'student' | 'instructor' | 'freelancer' | 'client';
+const startAs: Role = (['instructor', 'freelancer', 'client'] as const).find((r) => r === params.get('as')) || 'student';
+// return to the page the person came from (same site only)
+const nextUrl = (() => {
+  const n = params.get('next') || '';
+  return n && !/^[a-z]+:|^\/\//i.test(n) && !n.includes('..') ? n : '';
+})();
 
 type Mode = 'signin' | 'signup' | 'forgot' | 'reset';
 
@@ -40,6 +46,10 @@ async function finish() {
       : '?saved=1';
   }
   const p = await fetchProfile();
+  if (nextUrl && !claimToken) {
+    window.location.href = nextUrl;
+    return;
+  }
   // a registration being saved always lands on My courses; admins otherwise get the choice page
   const home = claimToken ? 'learn.html' : p?.is_admin ? 'account.html' : homeFor(p);
   if (home === 'account.html') {
@@ -98,8 +108,8 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
 // ---------------------------------------------------------------------
 const AccountPage: React.FC = () => {
   const { session, profile, loading } = useAccount();
-  const [mode, setMode] = useState<Mode>(params.get('reset') ? 'reset' : claimToken ? 'signup' : 'signin');
-  const [role, setRole] = useState<'student' | 'instructor'>(startAs);
+  const [mode, setMode] = useState<Mode>(params.get('reset') ? 'reset' : claimToken || params.get('as') ? 'signup' : 'signin');
+  const [role, setRole] = useState<Role>(startAs);
   const [courses, setCourses] = useState<Course[]>([]);
 
   const [f, setF] = useState({ full_name: '', email: '', phone: '', password: '', bio: '' });
@@ -121,7 +131,7 @@ const AccountPage: React.FC = () => {
 
   // already signed in: go straight on (but not while setting a new password)
   useEffect(() => {
-    if (!loading && session && profile && mode !== 'reset' && !(profile.is_admin && !claimToken)) finish();
+    if (!loading && session && profile && mode !== 'reset' && !(profile.is_admin && !claimToken && !nextUrl)) finish();
   }, [loading, session, profile, mode]);
 
   const submit = async (e: React.FormEvent) => {
@@ -181,11 +191,12 @@ const AccountPage: React.FC = () => {
   };
 
   // signed in as admin: choose where to go
-  if (!loading && session && profile?.is_admin && !claimToken && mode !== 'reset') {
+  if (!loading && session && profile?.is_admin && !claimToken && !nextUrl && mode !== 'reset') {
     const choices = [
       ['admin.html', 'Admin dashboard', 'Registrations, instructors, courses, website content and billing.'],
       ['teach.html', 'Instructor classroom', 'Open any course as its teacher: students, assignments, grades and chat.'],
       ['learn.html', 'My courses (student view)', 'Courses registered to your own account.'],
+      ['market.html', 'My marketplace', 'Hire freelancers, post jobs, or try the freelancer side.'],
     ];
     return (
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
@@ -229,6 +240,7 @@ const AccountPage: React.FC = () => {
               {[
                 ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
                 ['Instructors', 'Teach the courses you are approved for: see your students, set assignments, grade work and chat with your class.'],
+                ['Freelancers & clients', 'Sell your services with a reviewed profile and portfolio, or hire freelancers and post jobs, with payment held by estemsol until the work is approved.'],
               ].map(([t, d]) => (
                 <li key={t}>
                   <p className="font-semibold text-white">{t}</p>
@@ -282,6 +294,8 @@ const AccountPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 {(
                   [
+                    ['client', 'Client', 'I want to hire freelancers', Briefcase],
+                    ['freelancer', 'Freelancer', 'I want to sell my services', UserRoundCheck],
                     ['student', 'Student', 'I want to take courses', GraduationCap],
                     ['instructor', 'Instructor', 'I want to teach a course', Presentation],
                   ] as const
@@ -373,7 +387,7 @@ const AccountPage: React.FC = () => {
 
           <button type="submit" disabled={busy} className={primary}>
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-            {{ signin: 'Sign in', signup: role === 'instructor' ? 'Apply as instructor' : 'Create student account', forgot: 'Send reset link', reset: 'Save new password' }[mode]}
+            {{ signin: 'Sign in', signup: { instructor: 'Apply as instructor', student: 'Create student account', freelancer: 'Create freelancer account', client: 'Create client account' }[role], forgot: 'Send reset link', reset: 'Save new password' }[mode]}
           </button>
 
           {mode === 'forgot' && (
@@ -388,8 +402,8 @@ const AccountPage: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="account" title="Student & instructor account" hideCta>
-    <PageHeader title="Student & instructor account" subtitle="Sign in to your courses, or create an account to learn or teach with us." />
+  <Layout page="account" title="Sign in" hideCta>
+    <PageHeader title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
     <AccountPage />
   </Layout>
 );

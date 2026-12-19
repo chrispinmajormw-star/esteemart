@@ -12,6 +12,9 @@ export type PageKey =
   | 'contact'
   | 'project'
   | 'account'
+  | 'freelancers'
+  | 'jobs'
+  | 'market'
   | 'legal';
 
 export interface PageInfo {
@@ -29,6 +32,8 @@ export const NAV_PAGES: PageInfo[] = [
   { key: 'updates', label: 'Updates', href: 'updates.html' },
   { key: 'pricing', label: 'Pricing', href: 'pricing.html' },
   { key: 'faq', label: 'FAQ', href: 'faq.html' },
+  { key: 'freelancers', label: 'Freelancers', href: 'freelancers.html' },
+  { key: 'jobs', label: 'Job board', href: 'jobs.html' },
   { key: 'contact', label: 'Contact', href: 'contact.html' },
 ];
 
@@ -71,6 +76,14 @@ export const NAV_MENU: NavItem[] = [
     children: [
       child('portfolio', 'Projects we have delivered for clients'),
       child('updates', 'News and latest work from the studio'),
+    ],
+  },
+  {
+    kind: 'group',
+    label: 'Marketplace',
+    children: [
+      child('freelancers', 'Reviewed freelancers you can hire', 'Find freelancers'),
+      child('jobs', 'Projects posted by clients'),
     ],
   },
   {

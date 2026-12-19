@@ -181,7 +181,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           <span className="flex items-center gap-4">
             <span>{settings.location}</span>
             <a href="account.html" className="text-slate-400 hover:text-slate-200 transition-colors">
-              Student &amp; instructor login
+              Sign in
             </a>
             <a href="account.html?as=instructor" className="text-slate-400 hover:text-slate-200 transition-colors">
               Teach with us

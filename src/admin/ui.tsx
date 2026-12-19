@@ -32,7 +32,7 @@ export const Field: React.FC<{ label: string; hint?: string; children: React.Rea
 // ---------------------------------------------------------------------
 const MAX_SIDE = 1920;
 
-async function resizeImage(file: File, jpeg: boolean): Promise<Blob> {
+export async function resizeImage(file: File, jpeg: boolean): Promise<Blob> {
   if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') {
     return file;
   }
