@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, Loader2, Plus, Send, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { fmtDate } from '../../lib/auth';
-import { freelancerUrl, HireRequest, MarketQuote, marketError, mwk, QuoteItem, REQUEST_STATUS } from '../../lib/market';
+import { freelancerUrl, HireRequest, MarketQuote, marketError, mwk, QuoteItem, requestBadge } from '../../lib/market';
+import { ProjectPanel } from './Project';
 import { btnBlue, btnLine, field, label, ProtectionNote } from './ui';
 
 type Side = 'client' | 'freelancer';
@@ -285,7 +286,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
   return (
     <ul className="space-y-3">
       {rows.map((r) => {
-        const [label_, cls] = REQUEST_STATUS[r.status];
+        const [label_, cls] = requestBadge(r);
         const qs = quotes.filter((q) => q.request_id === r.id);
         const isOpen = open === r.id;
         const other = side === 'client' ? names[r.freelancer_id] || 'Freelancer' : r.client_name || 'Client';
@@ -321,13 +322,17 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
                   </p>
                 </div>
 
-                {r.status === 'accepted' && (
-                  <p className="flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14px] text-emerald-800">
-                    <CheckCircle2 className="w-5 h-5 shrink-0" />
-                    {side === 'client'
-                      ? 'You accepted the quote. estemsol will contact you with payment instructions; the freelancer starts once your payment is confirmed, and is paid when you approve the final work.'
-                      : 'The client accepted your quote. estemsol will confirm when the client has paid; start the work after that. You are paid when the client approves the final work.'}
-                  </p>
+                {r.stage ? (
+                  <ProjectPanel requestId={r.id} side={side} meId={meId} onChanged={load} />
+                ) : (
+                  r.status === 'accepted' && (
+                    <p className="flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14px] text-emerald-800">
+                      <CheckCircle2 className="w-5 h-5 shrink-0" />
+                      {side === 'client'
+                        ? 'You accepted the quote. estemsol will contact you with payment instructions; the freelancer starts once your payment is confirmed, and is paid when you approve the final work.'
+                        : 'The client accepted your quote. estemsol will confirm when the client has paid; start the work after that. You are paid when the client approves the final work.'}
+                    </p>
+                  )
                 )}
 
                 {qs.length > 0 && (

@@ -495,7 +495,16 @@ export const AdminApp: React.FC = () => {
       .from('freelancers')
       .select('id', { count: 'exact', head: true })
       .eq('status', 'pending')
-      .then(({ count, error }) => !error && setPendingFreelancers(count ?? 0));
+      .then(async ({ count, error }) => {
+        if (error) return;
+        // plus projects waiting on estemsol: a reported payment or a reported problem
+        const { count: projects } = await supabase!
+          .from('hire_requests')
+          .select('id', { count: 'exact', head: true })
+          .in('stage', ['awaiting_payment', 'in_progress'])
+          .or('issue.not.is.null,and(stage.eq.awaiting_payment,payment_report.not.is.null)');
+        setPendingFreelancers((count ?? 0) + (projects ?? 0));
+      });
     setOverviewStats({
       newInquiries: newCount,
       totalInquiries: allInq.count ?? 0,

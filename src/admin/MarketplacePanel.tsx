@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink, FileText, Loader2, Pause, Trash2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { freelancerUrl, HireRequest, JobPost, MarketQuote, mwk, MyFreelancer, REQUEST_STATUS } from '../lib/market';
+import { freelancerUrl, HireRequest, JobPost, MarketQuote, mwk, MyFreelancer, requestBadge } from '../lib/market';
+import { MarketProjectAdmin } from './MarketProjectAdmin';
 import { btnDanger, btnGhost, btnPrimary, inputCls, Notice } from './ui';
 
 // =====================================================================
 // Marketplace oversight: approve freelancers (owner), moderate job posts,
-// see every request and quote. Stage 2 (payments) will start from the
-// accepted quotes listed here.
+// see every request and quote, and run the projects that follow an
+// accepted quote (payments in, receipts, payouts).
 // =====================================================================
 
 type View = 'freelancers' | 'jobs' | 'requests';
@@ -27,11 +28,14 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
   const [jobs, setJobs] = useState<JobPost[]>([]);
   const [reqs, setReqs] = useState<HireRequest[]>([]);
   const [quotes, setQuotes] = useState<MarketQuote[]>([]);
+  const [approvedRooms, setApprovedRooms] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<FStatus | 'all'>('pending');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState('');
+  const [openReq, setOpenReq] = useState<string | null>(null);
+  const [reqFilter, setReqFilter] = useState<'action' | 'projects' | 'all'>('action');
 
   const load = useCallback(async () => {
     const [f, j, r, q] = await Promise.all([
@@ -52,6 +56,8 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
     setJobs((j.data as JobPost[]) || []);
     setReqs((r.data as HireRequest[]) || []);
     setQuotes((q.data as MarketQuote[]) || []);
+    const rooms = await supabase!.from('review_projects').select('market_request_id').eq('status', 'approved').not('market_request_id', 'is', null);
+    setApprovedRooms(new Set(((rooms.data as { market_request_id: string }[]) || []).map((x) => x.market_request_id)));
     if (!list.some((x) => x.status === 'pending')) setFilter((cur) => (cur === 'pending' ? 'all' : cur));
     setLoading(false);
   }, []);
@@ -61,7 +67,11 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
   }, [load]);
 
   const pending = fl.filter((f) => f.status === 'pending').length;
-  useEffect(() => onCount?.(pending), [pending, onCount]);
+  // a project needs you when: a payment was reported, a problem was reported, or the work is approved and ready to pay out
+  const needsYou = useMemo(() => reqs.filter(
+    (r) => (r.stage === 'awaiting_payment' && r.payment_report) || (r.issue && (r.stage === 'awaiting_payment' || r.stage === 'in_progress')) || (r.stage === 'in_progress' && approvedRooms.has(r.id))
+  ), [reqs, approvedRooms]);
+  useEffect(() => onCount?.(pending + needsYou.length), [pending, needsYou.length, onCount]);
 
   const names = useMemo(() => Object.fromEntries(fl.map((f) => [f.id, f.display_name])), [fl]);
 
@@ -90,7 +100,6 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
   }
 
   const shownF = fl.filter((f) => filter === 'all' || f.status === filter);
-  const accepted = quotes.filter((q) => q.status === 'accepted');
 
   return (
     <div className="space-y-5">
@@ -105,7 +114,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
           ['Freelancers approved', fl.filter((f) => f.status === 'approved').length],
           ['Waiting for review', pending],
           ['Open jobs', jobs.filter((j) => j.status === 'open').length],
-          ['Accepted quotes', accepted.length],
+          ['Projects needing you', needsYou.length],
         ].map(([l, n]) => (
           <div key={l} className="rounded-2xl bg-white border border-slate-200 p-4">
             <p className="text-2xl font-extrabold text-[#0B1220]">{n}</p>
@@ -119,7 +128,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
           [
             ['freelancers', `Freelancers`],
             ['jobs', `Job posts (${jobs.length})`],
-            ['requests', `Requests & quotes (${reqs.length})`],
+            ['requests', `Projects & requests (${reqs.length})`],
           ] as [View, string][]
         ).map(([id, l]) => (
           <button key={id} type="button" onClick={() => setView(id)} className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${view === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
@@ -241,37 +250,66 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
           </ul>
         ))}
 
-      {view === 'requests' &&
-        (reqs.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No requests yet.</div>
-        ) : (
-          <ul className="space-y-2.5">
-            {reqs.map((r) => {
-              const qs = quotes.filter((q) => q.request_id === r.id);
-              const acc = qs.find((q) => q.status === 'accepted');
-              const latest = qs[0];
+      {view === 'requests' && (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['action', `Needs you ${needsYou.length}`],
+                ['projects', `All projects ${reqs.filter((r) => r.stage).length}`],
+                ['all', `Everything ${reqs.length}`],
+              ] as const
+            ).map(([id, l]) => (
+              <button key={id} type="button" onClick={() => setReqFilter(id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${reqFilter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+          {(() => {
+            const shown = reqFilter === 'action' ? needsYou : reqFilter === 'projects' ? reqs.filter((r) => r.stage) : reqs;
+            if (shown.length === 0) {
               return (
-                <li key={r.id} className={`bg-white border rounded-2xl p-4 ${acc ? 'border-emerald-300' : 'border-slate-200'}`}>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-[#0B1220]">{r.title}</p>
-                      <p className="text-xs text-slate-500">
-                        {r.client_name} → {names[r.freelancer_id] || 'Freelancer'} • {date(r.created_at)}
-                      </p>
-                    </div>
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${REQUEST_STATUS[r.status][1]}`}>{REQUEST_STATUS[r.status][0]}</span>
-                  </div>
-                  {latest && (
-                    <p className="mt-2 text-sm text-slate-600">
-                      {acc ? <b className="text-emerald-700">Accepted quote: {mwk(acc.total)}</b> : `Latest quote: ${mwk(latest.total)} (${latest.status})`}
-                      {acc?.delivery_days ? `, delivery ${acc.delivery_days} days` : ''}
-                    </p>
-                  )}
-                </li>
+                <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+                  {reqFilter === 'action' ? 'Nothing needs you right now.' : 'Nothing here yet.'}
+                </div>
               );
-            })}
-          </ul>
-        ))}
+            }
+            return (
+              <ul className="space-y-2.5">
+                {shown.map((r) => {
+                  const qs = quotes.filter((q) => q.request_id === r.id);
+                  const acc = qs.find((q) => q.status === 'accepted');
+                  const latest = qs[0];
+                  const [bl, bc] = requestBadge(r);
+                  const isOpen = openReq === r.id;
+                  return (
+                    <li key={r.id} className={`bg-white border rounded-2xl p-4 ${r.issue && r.stage !== 'completed' ? 'border-rose-300' : acc ? 'border-emerald-300' : 'border-slate-200'}`}>
+                      <button type="button" disabled={!r.stage} onClick={() => setOpenReq(isOpen ? null : r.id)} className="w-full text-left flex flex-wrap items-center gap-3 enabled:cursor-pointer">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-[#0B1220]">{r.title}</p>
+                          <p className="text-xs text-slate-500">
+                            {r.client_name} → {names[r.freelancer_id] || 'Freelancer'} • {date(r.created_at)}
+                          </p>
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${bc}`}>{bl}</span>
+                      </button>
+                      {latest && !isOpen && (
+                        <p className="mt-2 text-sm text-slate-600">
+                          {acc ? <b className="text-emerald-700">Accepted quote: {mwk(acc.total)}</b> : `Latest quote: ${mwk(latest.total)} (${latest.status})`}
+                          {acc?.delivery_days ? `, delivery ${acc.delivery_days} days` : ''}
+                          {r.stage === 'awaiting_payment' && r.payment_report ? ' • client reported a payment' : ''}
+                          {r.stage ? ' • open to manage' : ''}
+                        </p>
+                      )}
+                      {isOpen && <MarketProjectAdmin r={r} freelancer={fl.find((f) => f.id === r.freelancer_id)} isOwner={isOwner} onChanged={load} />}
+                    </li>
+                  );
+                })}
+              </ul>
+            );
+          })()}
+        </>
+      )}
     </div>
   );
 };

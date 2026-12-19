@@ -85,10 +85,76 @@ export interface HireRequest {
   deadline: string | null;
   job_id: string | null;
   application_id: string | null;
-  status: 'new' | 'quoted' | 'accepted' | 'declined' | 'cancelled';
+  status: 'new' | 'quoted' | 'accepted' | 'declined' | 'cancelled' | 'completed';
+  stage?: ProjectStage | null;
+  issue?: { by: 'client' | 'freelancer'; note: string; at: string } | null;
+  payment_report?: { method: string; reference: string; note: string; at: string } | null;
   created_at: string;
   updated_at: string;
 }
+
+// ---------- Projects (Stage 2: after a quote is accepted) ----------
+export type ProjectStage = 'awaiting_payment' | 'in_progress' | 'completed' | 'refunded' | 'cancelled';
+
+export interface ProjectDoc {
+  doc_type: 'invoice' | 'receipt';
+  number: string;
+  total: number;
+  amount_paid: number;
+  issue_date: string;
+  share_token: string;
+}
+
+export interface MarketProject {
+  side: 'client' | 'freelancer' | 'admin';
+  stage: ProjectStage;
+  total: number;
+  paid: number;
+  currency: string;
+  invoice_number: string;
+  due_date: string | null;
+  payment_report: HireRequest['payment_report'];
+  payout: { amount: number; method: string; reference: string; note: string; at: string } | null;
+  issue: HireRequest['issue'];
+  closed_note: string;
+  review: {
+    id: string;
+    status: 'in_review' | 'changes_requested' | 'approved' | 'closed';
+    decision_note: string;
+    decided_at: string | null;
+    watermark_text: string;
+    items: number;
+    open_comments: number;
+    files: number;
+    unlocked: boolean;
+    access_token: string | null;
+  };
+  documents: ProjectDoc[] | null;
+}
+
+export const loadProject = async (requestId: string): Promise<MarketProject | null> => {
+  const { data, error } = await supabase!.rpc('market_project', { p_request: requestId });
+  if (error) throw new Error(error.message);
+  return (data as MarketProject) || null;
+};
+
+/** The badge for a request: once a project has started, its stage says more than the request status */
+export const requestBadge = (r: Pick<HireRequest, 'status' | 'stage' | 'issue'>): [string, string] => {
+  if (r.issue && (r.stage === 'awaiting_payment' || r.stage === 'in_progress')) return ['Problem reported', 'bg-rose-50 text-rose-700'];
+  if (r.stage) return STAGE_BADGE[r.stage];
+  return REQUEST_STATUS[r.status];
+};
+
+export const STAGE_BADGE: Record<ProjectStage, [string, string]> = {
+  awaiting_payment: ['Awaiting payment', 'bg-amber-50 text-amber-700'],
+  in_progress: ['In progress', 'bg-sky-50 text-[#0690CF]'],
+  completed: ['Completed', 'bg-emerald-50 text-emerald-700'],
+  refunded: ['Refunded', 'bg-slate-100 text-slate-500'],
+  cancelled: ['Cancelled', 'bg-slate-100 text-slate-500'],
+};
+
+export const docLink = (token: string) => `document.html?t=${encodeURIComponent(token)}`;
+export const roomLink = (token: string) => `review.html?t=${encodeURIComponent(token)}`;
 
 export interface QuoteItem {
   description: string;
@@ -117,6 +183,7 @@ export const REQUEST_STATUS: Record<HireRequest['status'], [string, string]> = {
   accepted: ['Quote accepted', 'bg-emerald-50 text-emerald-700'],
   declined: ['Declined', 'bg-slate-100 text-slate-500'],
   cancelled: ['Cancelled', 'bg-slate-100 text-slate-500'],
+  completed: ['Completed', 'bg-emerald-50 text-emerald-700'],
 };
 
 export const mwk = (n: number | string) => `MWK ${Number(n || 0).toLocaleString('en-US')}`;

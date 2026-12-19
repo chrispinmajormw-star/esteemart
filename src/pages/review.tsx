@@ -425,7 +425,12 @@ const ReviewPage: React.FC = () => {
           {project.description && <p className="mt-2 text-sm text-slate-600 max-w-3xl whitespace-pre-line">{project.description}</p>}
         </div>
 
-        {project.decided_at && (
+        {project.decided_at && project.status === 'in_review' && (
+          <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-[#08466B]">
+            <b>Updated after your change request.</b> New versions are ready below. Please have another look, then approve or ask for more changes.
+          </div>
+        )}
+        {project.decided_at && (project.status === 'approved' || project.status === 'changes_requested') && (
           <div
             className={`rounded-2xl border p-4 text-sm ${
               project.status === 'approved'
