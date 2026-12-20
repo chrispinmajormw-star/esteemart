@@ -75,104 +75,57 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
           </div>
         )}
 
-        {/* Portfolio Grid */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-7">
+        {/* Portfolio grid: compact cards, the whole card opens the project */}
+        <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {filtered.map((project) => (
-            <div
+            <a
               key={project.id}
-              className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-float hover:border-sky-200 transition-all duration-300 flex flex-col"
+              href={projectUrl(project.id)}
+              className="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-float hover:border-sky-200 transition-all duration-300 flex flex-col focus-visible:outline-2 focus-visible:outline-[#0690CF]"
             >
-              <a href={projectUrl(project.id)} className="relative aspect-[4/3] overflow-hidden bg-slate-100 block">
+              <span className="relative aspect-[4/3] overflow-hidden bg-slate-100 block">
                 {project.image ? (
                   <img
                     src={project.image}
-                    alt={project.title}
+                    alt=""
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                   />
                 ) : (
                   <span className="w-full h-full flex items-center justify-center text-slate-300">
-                    <ImageIcon className="w-12 h-12" />
+                    <ImageIcon className="w-9 h-9" />
                   </span>
                 )}
                 {project.category === 'Videos & Reels' && (
                   <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="w-14 h-14 rounded-full bg-black/55 backdrop-blur text-white flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
+                    <span className="w-10 h-10 rounded-full bg-black/55 backdrop-blur text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Play className="w-4 h-4 ml-0.5" fill="currentColor" />
                     </span>
                   </span>
                 )}
-                <div className="absolute top-4 left-4 flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[11px] font-semibold text-[#071C41] shadow-xs">
-                    {project.category}
-                  </span>
-                </div>
-                {project.metricValue && (
-                  <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#071C41]/85 backdrop-blur text-[11px] font-bold text-white">
-                    {project.metricValue} {project.metricLabel}
-                  </div>
-                )}
-              </a>
+                <span className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 rounded-full bg-white/95 backdrop-blur text-[10.5px] font-semibold text-[#071C41] shadow-xs">
+                  {project.category}
+                </span>
+              </span>
 
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#0690CF]">
-                      {[project.client, project.year].filter(Boolean).join(' • ')}
+              <span className="p-3 sm:p-4 flex-1 flex flex-col">
+                <span className="font-display font-semibold text-[14px] sm:text-[15px] leading-snug text-[#071C41] group-hover:text-[#0690CF] transition-colors line-clamp-2">
+                  {project.title}
+                </span>
+                {project.tagline && <span className="hidden sm:block mt-1 text-[12.5px] text-slate-500 leading-snug line-clamp-1">{project.tagline}</span>}
+                <span className="mt-auto pt-2 flex items-center justify-between gap-2 text-[11.5px]">
+                  <span className="min-w-0 truncate text-slate-400">{[project.client, project.year].filter(Boolean).join(' • ')}</span>
+                  {project.linkUrl ? (
+                    <span className="shrink-0 inline-flex items-center gap-0.5 font-semibold text-[#0690CF]">
+                      {project.category === 'Videos & Reels' ? 'Watch' : 'Live'}
+                      <ExternalLink className="w-3 h-3" />
                     </span>
-                    <div className="flex items-center -space-x-1">
-                      {project.palette.map((hex) => (
-                        <span
-                          key={hex}
-                          style={{ backgroundColor: hex }}
-                          className="w-4 h-4 rounded-full border border-slate-200"
-                          title={hex}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <a href={projectUrl(project.id)} className="block">
-                    <h3 className="mt-2 font-display font-bold text-xl text-[#071C41] group-hover:text-[#0690CF] transition-colors">
-                      {project.title}
-                    </h3>
-                  </a>
-                  <p className="mt-1.5 text-sm text-slate-500 leading-relaxed">{project.tagline}</p>
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.deliverables.slice(0, 2).map((item) => (
-                      <span
-                        key={item}
-                        className="px-2.5 py-1 rounded-full bg-[#F5F9FF] text-slate-600 text-[11px] font-medium"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2 ml-auto">
-                    {project.linkUrl && (
-                      <a
-                        href={project.linkUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF4FF] text-[#0690CF] text-xs font-bold border border-[#CDE3FE] hover:bg-[#0690CF] hover:text-white transition-colors"
-                      >
-                        {project.category === 'Videos & Reels' ? 'Watch' : 'Visit Live'}
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                    <a
-                      href={projectUrl(project.id)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#071C41] hover:text-[#0690CF] transition-colors"
-                    >
-                      {project.linkUrl ? 'Details' : 'View Project'}
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
+                  ) : (
+                    <ArrowUpRight className="shrink-0 w-3.5 h-3.5 text-slate-400 group-hover:text-[#0690CF]" />
+                  )}
+                </span>
+              </span>
+            </a>
           ))}
         </div>
 

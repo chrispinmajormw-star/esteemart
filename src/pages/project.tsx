@@ -6,6 +6,7 @@ import { PageHeader } from '../site/PageHeader';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { projectUrl } from '../site/pages';
 import { graphicsServiceFor, youtubeId } from '../data/graphicsServices';
+import { Gallery } from '../components/ImageViewer';
 
 const ProjectPage = () => {
   const { projects } = useSiteContent().content;
@@ -15,7 +16,6 @@ const ProjectPage = () => {
   const project = index >= 0 ? projects[index] : undefined;
 
   const images = project ? [project.image, ...project.gallery].filter(Boolean) : [];
-  const [active, setActive] = useState(images[0] ?? '');
   const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
@@ -79,29 +79,11 @@ const ProjectPage = () => {
                   allowFullScreen
                 />
               </div>
+            ) : images.length ? (
+              <Gallery images={images} title={project.title} />
             ) : (
-            <div className="rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[4/3] flex items-center justify-center">
-              {active ? (
-                <img src={active} alt={project.title} className="w-full h-full object-contain bg-slate-50" />
-              ) : (
+              <div className="rounded-3xl bg-slate-100 border border-slate-200 aspect-[4/3] grid place-items-center">
                 <ImageIcon className="w-12 h-12 text-slate-300" />
-              )}
-            </div>
-            )}
-            {!(isVideo && ytId) && images.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                {images.map((img) => (
-                  <button
-                    key={img}
-                    type="button"
-                    onClick={() => setActive(img)}
-                    className={`shrink-0 w-24 h-20 rounded-xl overflow-hidden border-2 cursor-pointer ${
-                      active === img ? 'border-[#1E88E5]' : 'border-transparent opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
-                  </button>
-                ))}
               </div>
             )}
           </div>
