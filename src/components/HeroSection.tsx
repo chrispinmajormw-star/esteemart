@@ -18,15 +18,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-center">
         {/* Text */}
         <div className="lg:col-span-6 hero-copy">
-          <p className="inline-flex items-center gap-2.5 font-mono text-[12.5px] text-[#9CC9F0]">
-            <span className="relative flex w-2 h-2">
-              <span className="absolute inset-0 rounded-full bg-[#5CD6FF] animate-ping opacity-60 motion-reduce:hidden" />
-              <span className="relative w-2 h-2 rounded-full bg-[#5CD6FF]" />
-            </span>
-            online · {settings.location || 'Malawi'}
-          </p>
-
-          <h1 className="mt-5 font-display font-bold text-[38px] sm:text-[48px] xl:text-[52px] leading-[1.06] text-balance tracking-[-0.025em] text-white">
+          <h1 className="font-display font-bold text-[38px] sm:text-[48px] xl:text-[52px] leading-[1.06] text-balance tracking-[-0.025em] text-white">
             <span className="block lg:whitespace-nowrap">{settings.heroTitleLine1}</span>
             <span className="block lg:whitespace-nowrap">{settings.heroTitleLine2}</span>
           </h1>
