@@ -78,11 +78,11 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
 
   return (
     <div className="rounded-xl border border-[#D6E4F3]">
-      <div className="p-2.5 border-b border-[#D6E4F3] relative">
+      <div className="p-2.5 lg:p-2 border-b border-[#D6E4F3] relative">
         <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#F2F6FB] text-[14px] focus:outline-none" />
       </div>
-      <div className="max-h-64 overflow-y-auto p-2">
+      <div className="max-h-64 lg:max-h-32 overflow-y-auto p-2">
         {groups.map((g) => (
           <div key={g.cat} className="mb-2">
             <p className="px-2 pt-1 pb-1 text-[12px] font-semibold text-[#0690CF]">{g.cat}</p>
@@ -99,7 +99,7 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
         ))}
         {groups.length === 0 && <p className="p-3 text-sm text-slate-500">No course matches.</p>}
       </div>
-      <p className="px-3 py-2 border-t border-[#D6E4F3] text-[12.5px] text-slate-500">
+      <p className="px-3 py-2 lg:py-1.5 border-t border-[#D6E4F3] text-[12.5px] text-slate-500">
         {value.length === 0 ? 'Choose up to 5 courses.' : `${value.length} chosen${value.length >= 5 ? ' (maximum)' : ''}.`}
       </p>
     </div>
@@ -281,7 +281,7 @@ const AccountPage: React.FC = () => {
           </div>
         )}
 
-        <h2 className="mt-7 font-display font-bold text-[28px] text-[#071C41]">{title}</h2>
+        <h2 className="mt-7 lg:mt-5 font-display font-bold text-[28px] lg:text-[24px] text-[#071C41]">{title}</h2>
 
         {notice && (
           <p className="mt-4 flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14.5px] text-emerald-800">
@@ -289,11 +289,11 @@ const AccountPage: React.FC = () => {
           </p>
         )}
 
-        <form onSubmit={submit} className="mt-6 space-y-5">
+        <form onSubmit={submit} className="mt-6 lg:mt-4 space-y-5 lg:space-y-3 form-compact">
           {mode === 'signup' && (
             <div>
               <p className={label}>I am joining as</p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-2">
                 {(
                   [
                     ['client', 'Client', 'I want to hire freelancers', Briefcase],
@@ -307,13 +307,16 @@ const AccountPage: React.FC = () => {
                     type="button"
                     aria-pressed={role === id}
                     onClick={() => setRole(id)}
-                    className={`text-left p-4 rounded-xl border-2 transition-colors cursor-pointer ${
+                    title={d}
+                    className={`text-left p-4 lg:px-3 lg:py-2.5 rounded-xl border-2 transition-colors cursor-pointer ${
                       role === id ? 'border-[#0690CF] bg-sky-50/60' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'
                     }`}
                   >
-                    <Icon className="w-5 h-5 text-[#0690CF]" />
-                    <p className="mt-2 font-semibold text-[15px] text-[#071C41]">{t}</p>
-                    <p className="text-[13px] text-slate-500">{d}</p>
+                    <span className="lg:flex lg:items-center lg:gap-2">
+                      <Icon className="w-5 h-5 text-[#0690CF] shrink-0" />
+                      <span className="block mt-2 lg:mt-0 font-semibold text-[15px] lg:text-[14px] text-[#071C41]">{t}</span>
+                    </span>
+                    <p className="text-[13px] text-slate-500 lg:hidden">{d}</p>
                   </button>
                 ))}
               </div>
@@ -321,7 +324,7 @@ const AccountPage: React.FC = () => {
           )}
 
           {mode === 'signup' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-4">
               <div>
                 <label htmlFor="full_name" className={label}>Full name</label>
                 <input id="full_name" required autoComplete="name" value={f.full_name} onChange={set('full_name')} className={input} placeholder="As on your certificate" />
@@ -333,6 +336,7 @@ const AccountPage: React.FC = () => {
             </div>
           )}
 
+          <div className={mode === 'signup' ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-4' : 'space-y-5 lg:space-y-3.5'}>
           {mode !== 'reset' && (
             <div>
               <label htmlFor="email" className={label}>Email address</label>
@@ -363,25 +367,24 @@ const AccountPage: React.FC = () => {
               />
             </div>
           )}
+          </div>
 
           {mode === 'signup' && role === 'instructor' && (
-            <>
+            <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
               <div>
                 <p className={label}>Which courses do you want to teach?</p>
                 <CoursePicker courses={courses} value={picked} onChange={setPicked} />
               </div>
-              <div>
+              {/* desktop: beside the course list, same height */}
+              <div className="flex flex-col">
                 <label htmlFor="bio" className={label}>Your experience</label>
-                <textarea id="bio" rows={4} value={f.bio} onChange={set('bio')} className={`${input} resize-none`} placeholder="Your qualifications, the tools you use and any teaching experience." />
+                <textarea id="bio" rows={4} value={f.bio} onChange={set('bio')} className={`${input} resize-none lg:flex-1 lg:min-h-0`} placeholder="Your qualifications, the tools you use and any teaching experience." />
+                <p className="mt-3 lg:mt-2 rounded-xl bg-amber-50 p-4 lg:px-3 lg:py-2 text-[13.5px] lg:text-[12.5px] text-amber-800">
+                  Instructor accounts are reviewed before they open.
+                </p>
               </div>
-              <p className="rounded-xl bg-amber-50 p-4 text-[13.5px] text-amber-800">
-                Instructor accounts are reviewed before they open. Once we approve you and your courses, you'll see your
-                students when you sign in.
-              </p>
-            </>
+            </div>
           )}
-
-          {mode === 'signup' && <TermsCheckbox checked={agreed} onChange={setAgreed} variant={role === 'student' ? 'training' : 'project'} />}
 
           {error && (
             <p role="alert" className="text-[14px] text-rose-600 font-medium">
@@ -389,10 +392,17 @@ const AccountPage: React.FC = () => {
             </p>
           )}
 
-          <button type="submit" disabled={busy} className={primary}>
+          <div className={mode === 'signup' ? 'space-y-5 lg:space-y-0 lg:flex lg:items-center lg:gap-3' : ''}>
+            {mode === 'signup' && (
+              <div className="lg:flex-1 lg:min-w-0">
+                <TermsCheckbox checked={agreed} onChange={setAgreed} variant={role === 'student' ? 'training' : 'project'} />
+              </div>
+            )}
+            <button type="submit" disabled={busy} className={`${primary} ${mode === 'signup' ? 'lg:w-auto lg:shrink-0 lg:px-5' : ''}`}>
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             {{ signin: 'Sign in', signup: { instructor: 'Apply as instructor', student: 'Create student account', freelancer: 'Create freelancer account', client: 'Create client account' }[role], forgot: 'Send reset link', reset: 'Save new password' }[mode]}
           </button>
+          </div>
 
           {mode === 'forgot' && (
             <button type="button" onClick={() => setMode('signin')} className="w-full text-[14px] font-medium text-[#0690CF] cursor-pointer">

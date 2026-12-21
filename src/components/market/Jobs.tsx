@@ -38,7 +38,7 @@ const JobForm: React.FC<{ onDone: () => void; onCancel: () => void }> = ({ onDon
   };
 
   return (
-    <form onSubmit={save} id="post-job" className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
+    <form onSubmit={save} id="post-job" className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
       <p className="font-display font-semibold text-[17px] text-[#071C41]">Post a job</p>
       <div>
         <label className={label} htmlFor="j-title">Title</label>
@@ -60,7 +60,7 @@ const JobForm: React.FC<{ onDone: () => void; onCancel: () => void }> = ({ onDon
       </div>
       <div>
         <label className={label} htmlFor="j-desc">What do you need?</label>
-        <textarea id="j-desc" rows={6} value={v.description} onChange={set('description')} className={`${field} resize-y`} placeholder="The work, what you already have, what the result should be, and anything else freelancers should know." />
+        <textarea id="j-desc" rows={6} value={v.description} onChange={set('description')} className={`${field} resize-y lg:h-28`} placeholder="The work, what you already have, what the result should be, and anything else freelancers should know." />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>

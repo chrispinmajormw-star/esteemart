@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { useAccount } from '../lib/auth';
 import { whatsappLink } from '../lib/content';
 import { Freelancer, loadDirectory, marketError } from '../lib/market';
-import { btnBlue, btnLine, field, Initials, label, ProtectionNote } from '../components/market/ui';
+import { btnBlue, btnLine, field, Initials, label, ProtectionNoteShort } from '../components/market/ui';
 import { Stars } from '../components/Stars';
 import { ReviewList } from '../components/Reviews';
 
@@ -56,7 +56,7 @@ const RequestForm: React.FC<{ f: Freelancer; onClose: () => void }> = ({ f, onCl
   }
 
   return (
-    <form onSubmit={send} className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
+    <form onSubmit={send} className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
       <p className="font-display font-semibold text-[17px] text-[#071C41]">Request {f.display_name.split(' ')[0]}</p>
       <div>
         <label className={label} htmlFor="r-title">What do you need?</label>
@@ -64,7 +64,7 @@ const RequestForm: React.FC<{ f: Freelancer; onClose: () => void }> = ({ f, onCl
       </div>
       <div>
         <label className={label} htmlFor="r-details">Details</label>
-        <textarea id="r-details" required rows={5} value={v.details} onChange={set('details')} className={`${field} resize-y`} placeholder="Describe the work, what you already have, and anything the freelancer should know." />
+        <textarea id="r-details" required rows={5} value={v.details} onChange={set('details')} className={`${field} resize-y lg:h-24`} placeholder="Describe the work, what you already have, and anything the freelancer should know." />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -80,7 +80,7 @@ const RequestForm: React.FC<{ f: Freelancer; onClose: () => void }> = ({ f, onCl
           <input id="r-deadline" type="date" value={v.deadline} onChange={set('deadline')} className={field} />
         </div>
       </div>
-      <ProtectionNote />
+      <ProtectionNoteShort />
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={busy} className={btnBlue}>

@@ -123,125 +123,128 @@ const ApplyForm: React.FC = () => {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-6" noValidate={false}>
+    <form onSubmit={submit} className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-x-10 form-compact" noValidate={false}>
       {/* hidden from people, filled by spam bots */}
       <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={trap} onChange={(e) => setTrap(e.target.value)} name="company_website" />
 
-      <fieldset>
-        <legend className="mb-3 text-[14px] font-semibold text-[#071C41]">How would you like to partner? <span className="font-normal text-slate-400">Choose one or more</span></legend>
-        <div className="flex flex-wrap gap-2">
-          {TYPES.map((t) => {
-            const on = types.includes(t.id);
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(t.id)}
-                className={`px-4 py-2.5 rounded-full text-[14px] font-semibold border transition-colors cursor-pointer ${
-                  on ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#D6E4F3] text-[#1F2E4A] hover:border-[#0690CF]'
-                }`}
-              >
-                {on && <CheckCircle2 className="inline w-4 h-4 mr-1.5 -mt-0.5" />}
-                {t.id}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* left: what you have in mind */}
+      <div className="space-y-6 lg:space-y-4 lg:col-span-5">
+        <fieldset>
+          <legend className="mb-3 lg:mb-2 text-[14px] font-semibold text-[#071C41]">How would you like to partner? <span className="font-normal text-slate-400">Choose one or more</span></legend>
+          <div className="flex flex-wrap gap-2">
+            {TYPES.map((t) => {
+              const on = types.includes(t.id);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(t.id)}
+                  className={`px-4 py-2.5 lg:px-3 lg:py-1.5 rounded-full text-[14px] lg:text-[13.5px] font-semibold border transition-colors cursor-pointer ${
+                    on ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#D6E4F3] text-[#1F2E4A] hover:border-[#0690CF]'
+                  }`}
+                >
+                  {on && <CheckCircle2 className="inline w-4 h-4 mr-1.5 -mt-0.5" />}
+                  {t.id}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
         <div>
-          <Label htmlFor="p-org">Organisation</Label>
-          <input id="p-org" required minLength={2} className={field} value={f.organisation} onChange={set('organisation')} placeholder="e.g. Mzuzu University" />
-        </div>
-        <div>
-          <Label htmlFor="p-type">Type of organisation</Label>
-          <select id="p-type" required className={field} value={f.org_type} onChange={set('org_type')}>
-            <option value="" disabled>
-              Choose one
-            </option>
-            {ORG_TYPES.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
+          <Label htmlFor="p-proposal">What would you like to do together?</Label>
+          <textarea
+            id="p-proposal"
+            required
+            rows={6}
+            className={`${field} resize-y lg:h-[8.5rem]`}
+            value={f.proposal}
+            onChange={set('proposal')}
+            placeholder="Tell us about your organisation, the idea, who it would reach, and any timing. A few sentences is enough to start."
+          />
         </div>
         <div>
-          <Label htmlFor="p-name">Your name</Label>
-          <input id="p-name" required minLength={2} autoComplete="name" className={field} value={f.contact_name} onChange={set('contact_name')} />
-        </div>
-        <div>
-          <Label htmlFor="p-role" optional>
-            Your role
+          <Label htmlFor="p-heard" optional>
+            How did you hear about us?
           </Label>
-          <input id="p-role" className={field} value={f.contact_role} onChange={set('contact_role')} placeholder="e.g. Head of Department" />
-        </div>
-        <div>
-          <Label htmlFor="p-email">Email</Label>
-          <input id="p-email" type="email" required autoComplete="email" className={field} value={f.email} onChange={set('email')} placeholder="you@organisation.org" />
-        </div>
-        <div>
-          <Label htmlFor="p-phone">Phone / WhatsApp</Label>
-          <input id="p-phone" type="tel" required minLength={6} autoComplete="tel" className={field} value={f.phone} onChange={set('phone')} placeholder="+265 ..." />
-        </div>
-        <div>
-          <Label htmlFor="p-web" optional>
-            Website
-          </Label>
-          <input id="p-web" className={field} value={f.website} onChange={set('website')} placeholder="www.organisation.org" />
-        </div>
-        <div>
-          <Label htmlFor="p-loc" optional>
-            City and country
-          </Label>
-          <input id="p-loc" className={field} value={f.location} onChange={set('location')} placeholder="e.g. Lilongwe, Malawi" />
+          <input id="p-heard" className={field} value={f.heard_from} onChange={set('heard_from')} />
         </div>
       </div>
 
-      <div>
-        <Label htmlFor="p-proposal">What would you like to do together?</Label>
-        <textarea
-          id="p-proposal"
-          required
-          rows={6}
-          className={`${field} resize-y`}
-          value={f.proposal}
-          onChange={set('proposal')}
-          placeholder="Tell us about your organisation, the idea, who it would reach, and any timing. A few sentences is enough to start."
-        />
+      {/* right: who you are, then send */}
+      <div className="space-y-6 lg:space-y-4 lg:col-span-7 mt-6 lg:mt-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-3">
+          <div>
+            <Label htmlFor="p-org">Organisation</Label>
+            <input id="p-org" required minLength={2} className={field} value={f.organisation} onChange={set('organisation')} placeholder="e.g. Mzuzu University" />
+          </div>
+          <div>
+            <Label htmlFor="p-type">Type of organisation</Label>
+            <select id="p-type" required className={field} value={f.org_type} onChange={set('org_type')}>
+              <option value="" disabled>
+                Choose one
+              </option>
+              {ORG_TYPES.map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label htmlFor="p-name">Your name</Label>
+            <input id="p-name" required minLength={2} autoComplete="name" className={field} value={f.contact_name} onChange={set('contact_name')} />
+          </div>
+          <div>
+            <Label htmlFor="p-role" optional>
+              Your role
+            </Label>
+            <input id="p-role" className={field} value={f.contact_role} onChange={set('contact_role')} placeholder="e.g. Head of Department" />
+          </div>
+          <div>
+            <Label htmlFor="p-email">Email</Label>
+            <input id="p-email" type="email" required autoComplete="email" className={field} value={f.email} onChange={set('email')} placeholder="you@organisation.org" />
+          </div>
+          <div>
+            <Label htmlFor="p-phone">Phone / WhatsApp</Label>
+            <input id="p-phone" type="tel" required minLength={6} autoComplete="tel" className={field} value={f.phone} onChange={set('phone')} placeholder="+265 ..." />
+          </div>
+          <div>
+            <Label htmlFor="p-web" optional>
+              Website
+            </Label>
+            <input id="p-web" className={field} value={f.website} onChange={set('website')} placeholder="www.organisation.org" />
+          </div>
+          <div>
+            <Label htmlFor="p-loc" optional>
+              City and country
+            </Label>
+            <input id="p-loc" className={field} value={f.location} onChange={set('location')} placeholder="e.g. Lilongwe, Malawi" />
+          </div>
+        </div>
+        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#0690CF] shrink-0 cursor-pointer" />
+          <span className="text-[13px] text-slate-600 leading-relaxed">
+            estemsol may contact me about this application, as described in the{' '}
+            <a href="privacy.html" target="_blank" rel="noopener" className="font-semibold text-[#0690CF] hover:underline">
+              Privacy Policy
+            </a>
+            .
+          </span>
+        </label>
+
+        {error && (
+          <p role="alert" className="text-[14px] font-medium text-rose-600">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors disabled:opacity-60 cursor-pointer"
+        >
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send application
+        </button>
       </div>
-
-      <div>
-        <Label htmlFor="p-heard" optional>
-          How did you hear about us?
-        </Label>
-        <input id="p-heard" className={field} value={f.heard_from} onChange={set('heard_from')} />
-      </div>
-
-      <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-        <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#0690CF] shrink-0 cursor-pointer" />
-        <span className="text-[13px] text-slate-600 leading-relaxed">
-          estemsol may contact me about this application, as described in the{' '}
-          <a href="privacy.html" target="_blank" rel="noopener" className="font-semibold text-[#0690CF] hover:underline">
-            Privacy Policy
-          </a>
-          .
-        </span>
-      </label>
-
-      {error && (
-        <p role="alert" className="text-[14px] font-medium text-rose-600">
-          {error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={busy}
-        className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors disabled:opacity-60 cursor-pointer"
-      >
-        {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send application
-      </button>
     </form>
   );
 };
@@ -320,10 +323,10 @@ const Partner: React.FC = () => (
     </section>
 
     {/* application */}
-    <section id="apply" className="py-16 sm:py-20 bg-white scroll-mt-20">
-      <div className="max-w-3xl mx-auto px-5 sm:px-8">
-        <h2 className="font-display font-bold text-[26px] sm:text-[30px] tracking-[-0.02em] text-[#071C41]">Apply to partner</h2>
-        <p className="mt-2 mb-8 text-[15.5px] text-slate-600">We reply to every application within 3 working days.</p>
+    <section id="apply" className="py-16 sm:py-20 lg:py-10 bg-white scroll-mt-16">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-5 sm:px-8">
+        <h2 className="font-display font-bold text-[26px] sm:text-[30px] lg:text-[26px] tracking-[-0.02em] text-[#071C41]">Apply to partner</h2>
+        <p className="mt-2 mb-8 lg:mt-1 lg:mb-5 text-[15.5px] text-slate-600">We reply to every application within 3 working days.</p>
         <ApplyForm />
       </div>
     </section>

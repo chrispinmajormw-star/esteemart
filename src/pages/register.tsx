@@ -256,12 +256,12 @@ const RegisterForm: React.FC = () => {
 
   // ---------- Form ----------
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 lg:py-8">
       <a href="training.html" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0690CF] hover:underline">
         <ArrowLeft className="w-4 h-4" /> All courses
       </a>
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div className="mt-6 lg:mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Course summary */}
         <aside className="lg:col-span-5 lg:sticky lg:top-28 rounded-3xl overflow-hidden border border-[#D6E4F3]">
           <div className="tech-surface relative isolate px-6 py-7 text-white">
@@ -300,32 +300,31 @@ const RegisterForm: React.FC = () => {
         </aside>
 
         {/* Details form */}
-        <form onSubmit={submit} className="lg:col-span-7 space-y-5" noValidate={false}>
+        <form onSubmit={submit} className="lg:col-span-7 space-y-5 lg:space-y-3.5 form-compact" noValidate={false}>
           <div>
-            <h2 className="font-display font-bold text-[26px] text-[#071C41]">Your details</h2>
-            <p className="mt-1.5 text-[15px] text-slate-600">
+            <h2 className="font-display font-bold text-[26px] lg:text-[22px] text-[#071C41]">Your details</h2>
+            <p className="mt-1.5 lg:mt-1 text-[15px] lg:text-[14px] text-slate-600">
               Fill in the form to register. We'll contact you with payment details, and your training link follows once
               payment is confirmed.
             </p>
           </div>
 
-          <div>
-            <Label htmlFor="full_name">Full name</Label>
-            <input id="full_name" required autoComplete="name" value={form.full_name} onChange={set('full_name')} className={input} placeholder="As it should appear on your certificate" />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-4">
+            <div>
+              <Label htmlFor="full_name">Full name</Label>
+              <input id="full_name" required autoComplete="name" value={form.full_name} onChange={set('full_name')} className={input} placeholder="As it should appear on your certificate" />
+            </div>
             <div>
               <Label htmlFor="email">Email address</Label>
               <input id="email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} className={input} placeholder="you@example.com" />
             </div>
-            <div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-4">
+            <div className="sm:col-span-2 lg:col-span-1">
               <Label htmlFor="phone">Phone / WhatsApp</Label>
               <input id="phone" type="tel" required minLength={6} autoComplete="tel" value={form.phone} onChange={set('phone')} className={input} placeholder="+265 ..." />
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <Label htmlFor="location" optional>
                 City and country
@@ -334,7 +333,7 @@ const RegisterForm: React.FC = () => {
             </div>
             <div>
               <Label htmlFor="occupation" optional>
-                Occupation or institution
+                Occupation
               </Label>
               <input id="occupation" value={form.occupation} onChange={set('occupation')} className={input} placeholder="e.g. Student at MUST, GIS officer" />
             </div>
@@ -353,7 +352,7 @@ const RegisterForm: React.FC = () => {
             <Label htmlFor="goals" optional>
               What do you want to achieve?
             </Label>
-            <textarea id="goals" rows={3} value={form.goals} onChange={set('goals')} className={`${input} resize-none`} placeholder="e.g. Map my research area, get a GIS job, analyse my thesis data" />
+            <textarea id="goals" rows={3} value={form.goals} onChange={set('goals')} className={`${input} resize-none lg:h-[4.25rem]`} placeholder="e.g. Map my research area, get a GIS job, analyse my thesis data" />
           </div>
 
           <TermsCheckbox checked={agreed} onChange={setAgreed} variant="training" />

@@ -111,7 +111,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
   };
 
   return (
-    <form onSubmit={save} className="space-y-8">
+    <form onSubmit={save} className="space-y-8 lg:space-y-5 form-compact">
       {me ? (
         <div className={`rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 ${STATUS[me.status][1]}`}>
           <div>
@@ -143,20 +143,23 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
         </div>
       )}
 
+      {/* desktop: two columns (about you | services, portfolio, contacts) */}
+      <div className="space-y-8 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+      <div className="space-y-8 lg:space-y-4">
       {/* photo + basics */}
-      <section className="grid grid-cols-1 sm:grid-cols-12 gap-5">
-        <div className="sm:col-span-3">
+      <section className="grid grid-cols-1 sm:grid-cols-12 gap-5 lg:gap-x-4 lg:gap-y-3">
+        <div className="sm:col-span-3 lg:col-span-4">
           <p className={label}>Photo</p>
-          <button type="button" onClick={() => photoRef.current?.click()} className="relative w-32 h-32 rounded-3xl overflow-hidden group cursor-pointer" aria-label="Upload photo">
+          <button type="button" onClick={() => photoRef.current?.click()} className="relative w-32 h-32 lg:w-[6.5rem] lg:h-[6.5rem] rounded-3xl overflow-hidden group cursor-pointer" aria-label="Upload photo">
             {v.photo_url ? <img src={v.photo_url} alt="" className="w-full h-full object-cover object-top" /> : <Initials name={v.display_name || '?'} className="w-full h-full text-[34px]" />}
             <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
               {busy === 'photo' ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImagePlus className="w-6 h-6" />}
             </span>
           </button>
           <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0], 'photo')} />
-          <p className="mt-2 text-[12px] text-slate-500">A clear, friendly headshot.</p>
+          <p className="mt-2 text-[12px] text-slate-500 lg:hidden">A clear, friendly headshot.</p>
         </div>
-        <div className="sm:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="sm:col-span-9 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 lg:gap-3 content-start">
           <div>
             <label className={label} htmlFor="p-name">Name shown to clients</label>
             <input id="p-name" required value={v.display_name} onChange={set('display_name')} className={field} />
@@ -169,48 +172,51 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
               ))}
             </select>
           </div>
-          <div className="sm:col-span-2">
+        </div>
+          <div className="sm:col-span-12">
             <label className={label} htmlFor="p-head">Headline</label>
             <input id="p-head" value={v.headline} onChange={set('headline')} className={field} placeholder="e.g. Brand designer for NGOs and small businesses" />
           </div>
-          <div>
+          <div className="sm:col-span-6">
             <label className={label} htmlFor="p-loc">Location</label>
             <input id="p-loc" value={v.location} onChange={set('location')} className={field} placeholder="e.g. Blantyre, Malawi" />
           </div>
-          <div>
+          <div className="sm:col-span-6">
             <label className={label} htmlFor="p-skills">Skills <span className="font-normal text-slate-400">(comma separated)</span></label>
             <input id="p-skills" value={v.skills} onChange={set('skills')} className={field} placeholder="Illustrator, Canva, Logo design" />
           </div>
-        </div>
       </section>
 
       <section>
         <label className={label} htmlFor="p-bio">Your background</label>
-        <textarea id="p-bio" required rows={5} value={v.bio} onChange={set('bio')} className={`${field} resize-y`} placeholder="Your experience, education, the kind of clients you've worked with, and what makes your work reliable." />
+        <textarea id="p-bio" required rows={5} value={v.bio} onChange={set('bio')} className={`${field} resize-y lg:h-32`} placeholder="Your experience, education, the kind of clients you've worked with, and what makes your work reliable." />
       </section>
 
+      </div>
+
+      <div className="space-y-8 lg:space-y-4">
       {/* services */}
       <section>
         <p className={label}>Services you offer</p>
         <div className="space-y-3">
           {services.map((s, i) => (
-            <div key={i} className="rounded-2xl border border-[#D6E4F3] p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+            <div key={i} className="rounded-2xl border border-[#D6E4F3] p-4 lg:p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-3 lg:gap-2 items-start">
               <input
-                className={`${field} sm:col-span-4`}
+                className={`${field} sm:col-span-4 lg:col-span-7`}
                 aria-label="Service"
                 placeholder="Service, e.g. Logo design"
                 value={s.title}
                 onChange={(e) => setServices((l) => l.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
               />
               <input
-                className={`${field} sm:col-span-4`}
+                className={`${field} sm:col-span-4 lg:col-span-12 lg:order-last`}
                 aria-label="What's included"
                 placeholder="What's included"
                 value={s.description}
                 onChange={(e) => setServices((l) => l.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))}
               />
               <input
-                className={`${field} sm:col-span-3`}
+                className={`${field} sm:col-span-3 lg:col-span-4`}
                 aria-label="Price"
                 placeholder="From MWK 150,000"
                 value={s.price}
@@ -229,7 +235,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
           ))}
         </div>
         {services.length < 8 && (
-          <button type="button" onClick={() => setServices((l) => [...l, { title: '', description: '', price: '' }])} className={`${btnLine} mt-3`}>
+          <button type="button" onClick={() => setServices((l) => [...l, { title: '', description: '', price: '' }])} className={`${btnLine} mt-3 lg:mt-2 lg:py-1.5`}>
             <Plus className="w-4 h-4" /> Add a service
           </button>
         )}
@@ -238,7 +244,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
       {/* portfolio */}
       <section>
         <p className={label}>Portfolio (PDF, up to 10 MB)</p>
-        <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-5 flex flex-wrap items-center gap-4">
+        <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-5 lg:px-4 lg:py-3 flex flex-wrap items-center gap-4 lg:gap-3">
           <FileText className={`w-8 h-8 ${v.portfolio_url ? 'text-[#0690CF]' : 'text-slate-300'}`} />
           <div className="flex-1 min-w-[12rem]">
             {v.portfolio_url ? (
@@ -259,8 +265,8 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
       {/* contacts */}
       <section>
         <p className={label}>Contacts</p>
-        <p className="-mt-1 mb-3 text-[12.5px] text-slate-500">Shown only to signed-in members, not to anonymous visitors.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <p className="-mt-1 mb-3 lg:mb-2 text-[12.5px] text-slate-500">Shown only to signed-in members, not to anonymous visitors.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-3">
           <input className={field} type="tel" placeholder="Phone" value={v.phone} onChange={set('phone')} aria-label="Phone" />
           <input className={field} type="email" placeholder="Email" value={v.email} onChange={set('email')} aria-label="Email" />
           <input className={field} type="tel" placeholder="WhatsApp number" value={v.whatsapp} onChange={set('whatsapp')} aria-label="WhatsApp" />
@@ -268,22 +274,28 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
         </div>
       </section>
 
+      </div>
+      </div>
+
       {error && <p role="alert" className="text-[14px] text-rose-600 font-medium">{error}</p>}
       {saved && (
         <p className="flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14.5px] text-emerald-800">
           <CheckCircle2 className="w-5 h-5 shrink-0" /> {saved}
         </p>
       )}
-      <p className="text-[13px] text-slate-500">
+      {/* desktop: the save bar stays at the bottom of the screen */}
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6 lg:sticky lg:bottom-0 lg:z-10 lg:px-4 lg:py-3 lg:rounded-t-2xl lg:bg-white/95 lg:backdrop-blur lg:border lg:border-b-0 lg:border-[#D6E4F3] lg:shadow-[0_-10px_24px_-16px_rgba(7,28,65,0.35)]">
+      <p className="text-[13px] text-slate-500 lg:flex-1">
         By {me ? 'saving' : 'sending'} your profile you agree to the{' '}
         <a href="terms.html#14-rules-for-freelancers" target="_blank" rel="noopener" className="font-semibold text-[#0690CF] hover:underline">
           rules for freelancers
         </a>{' '}
         in our Terms of Service, and confirm that your profile and portfolio are true and your own work.
       </p>
-      <button type="submit" disabled={!!busy} className={btnBlue}>
+      <button type="submit" disabled={!!busy} className={`${btnBlue} shrink-0`}>
         {busy === 'save' && <Loader2 className="w-4 h-4 animate-spin" />} {me ? 'Save profile' : 'Send profile for review'}
       </button>
+      </div>
     </form>
   );
 };

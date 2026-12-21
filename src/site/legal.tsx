@@ -195,7 +195,7 @@ export const TermsCheckbox: React.FC<{
   onChange: (v: boolean) => void;
   variant?: 'project' | 'training';
 }> = ({ checked, onChange, variant = 'project' }) => (
-  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+  <label className="flex items-start gap-2.5 p-3 lg:px-3 lg:py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
     <input
       type="checkbox"
       required

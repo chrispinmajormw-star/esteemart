@@ -175,3 +175,25 @@
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
 }
+
+/* ------------------------------------------------------------------
+   Compact forms on desktop: add class "form-compact" to a form so the
+   whole form fits on a laptop screen without scrolling. Phones and
+   tablets keep the roomier layout. (Not in a layer, so it wins over
+   the field classes.)
+   ------------------------------------------------------------------ */
+@media (min-width: 1024px) {
+  .form-compact input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  .form-compact select {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .form-compact textarea {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .form-compact label:not(:has(input)),
+  .form-compact .form-label {
+    margin-bottom: 0.3rem;
+  }
+}
