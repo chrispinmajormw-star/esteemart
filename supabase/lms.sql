@@ -1016,6 +1016,12 @@ begin
       warnings := warnings || jsonb_build_array(format('%s → live class "%s" has no meeting link.', r.mtitle, r.title));
     end if;
   end loop;
+  -- starter drafts written from the curriculum that the instructor has not reviewed yet
+  select count(*) into n from public.lms_items i join public.lms_modules m on m.id = i.module_id
+   where i.course_id = p_course and not i.archived and not m.archived and coalesce((i.settings ->> 'starter')::boolean, false);
+  if n > 0 then
+    warnings := warnings || jsonb_build_array(format('%s item%s still the unreviewed starter draft from the curriculum (blue dot). Review each one and press "Mark as reviewed".', n, case when n = 1 then ' is' else 's are' end));
+  end if;
   return jsonb_build_object('problems', problems, 'warnings', warnings);
 end;
 $$;

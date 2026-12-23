@@ -311,12 +311,12 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
               </div>
             ) : (
               <>
-                <a href="account.html" className="text-[14px] font-semibold text-[#071C41] hover:text-[#0690CF] whitespace-nowrap">
+                <a href={`account.html?side=${side}`} className="text-[14px] font-semibold text-[#071C41] hover:text-[#0690CF] whitespace-nowrap">
                   Log in
                 </a>
                 <a
                   href={cfg.join.href}
-                  className="px-4 py-2.5 rounded-lg border border-[#0690CF] text-[#0690CF] text-[14px] font-semibold hover:bg-[#0690CF] hover:text-white transition-colors whitespace-nowrap"
+                  className="px-4 py-2.5 rounded-lg bg-[#0690CF] text-white text-[14px] font-semibold hover:bg-[#057bb1] transition-colors whitespace-nowrap"
                 >
                   {cfg.join.label}
                 </a>
@@ -328,6 +328,11 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           <div className="lg:hidden ml-auto flex items-center gap-1">
             <SmartSearch side={side} variant="button" />
             {account.signedIn && side === 'edu' && <NotificationsBell />}
+            {!account.signedIn && (
+              <a href={cfg.join.href} className="px-3 py-2 rounded-lg bg-[#0690CF] text-white text-[13.5px] font-semibold whitespace-nowrap">
+                {side === 'edu' ? 'Join free' : 'Join'}
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
@@ -375,7 +380,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 <a href={cfg.join.href} className="block py-2.5 rounded-xl bg-[#0690CF] text-white text-center text-[14px] font-semibold">
                   {cfg.join.label}
                 </a>
-                <a href="account.html" className="block py-2.5 rounded-xl border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
+                <a href={`account.html?side=${side}`} className="block py-2.5 rounded-xl border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
                   Log in
                 </a>
               </>

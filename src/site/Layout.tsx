@@ -4,6 +4,7 @@ import { CtaBannerAndFooter } from '../components/CtaBannerAndFooter';
 import { ClientLogoStrip } from '../components/LogoMarquee';
 import { InquiryModal } from '../components/Modals';
 import { SideNavbar } from '../components/SideNavbar';
+import { SideFooter } from '../components/SideFooter';
 import { SiteContentProvider, useSiteContent } from '../lib/SiteContentContext';
 import { PageKey } from './pages';
 import { Side, SideContext, sideFor } from './side';
@@ -57,8 +58,14 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, side: sideProp, ch
           <SideNavbar side={side} onOpenInquiry={() => openInquiry()} />
         )}
         <main id="main-content">{children}</main>
-        <ClientLogoStrip />
-        <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} page={page} />
+        {side === 'main' ? (
+          <>
+            <ClientLogoStrip />
+            <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} page={page} />
+          </>
+        ) : (
+          <SideFooter side={side} />
+        )}
         <InquiryModal open={inquiryOpen} presetPackage={presetPackage} onClose={() => setInquiryOpen(false)} />
       </div>
     </InquiryContext.Provider>

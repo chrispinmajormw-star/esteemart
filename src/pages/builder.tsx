@@ -963,7 +963,11 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                             <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab shrink-0" aria-hidden="true" />
                             <Icon className="w-4 h-4 text-[#0690CF] shrink-0" />
                             <span className={`flex-1 min-w-0 truncate text-[13px] ${sel === it.id ? 'font-semibold text-[#071C41]' : 'text-[#1F2E4A]'}`}>{it.title}</span>
-                            {empty && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="No content yet" />}
+                            {empty ? (
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="No content yet" />
+                            ) : it.settings.starter ? (
+                              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" title="Starter draft: review before publishing" />
+                            ) : null}
                           </button>
                         </li>
                       );
@@ -974,7 +978,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
               <button type="button" onClick={addModule} className={`${btn} w-full border border-dashed border-[#9CC9F0] text-[#0690CF] bg-white`}>
                 <Plus className="w-4 h-4" /> Add module
               </button>
-              <p className="text-[12px] text-slate-500 px-1">Drag items to reorder them or move them to another module. An amber dot means no content yet.</p>
+              <p className="text-[12px] text-slate-500 px-1">Drag items to reorder them or move them to another module. An amber dot means no content yet; a blue dot means a starter draft you have not reviewed yet.</p>
             </div>
           </aside>
 
@@ -1037,6 +1041,22 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                   <button type="button" onClick={() => duplicate('item', item.id)} className={`${btn} border border-[#DCE6F2] bg-white`}><Copy className="w-4 h-4" /> Duplicate</button>
                   <button type="button" onClick={() => remove('item', item.id, item.title)} aria-label={`Remove ${item.title}`} className={`${btn} text-rose-600 hover:bg-rose-50`}><Trash2 className="w-4 h-4" /></button>
                 </div>
+                {item.settings.starter && (
+                  <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 flex flex-wrap items-start gap-3">
+                    <div className="flex-1 min-w-[16rem] text-[13.5px] text-[#0B3A6B]">
+                      <p className="font-semibold">Starter draft from the Estemsol Academy curriculum</p>
+                      <p className="mt-1">
+                        {item.kind === 'quiz'
+                          ? 'These questions were written from the curriculum. Check every question and answer, adapt them to what you taught, and add or remove questions.'
+                          : 'This lesson was written from the curriculum. Check it, adapt the examples and steps to your version of the software, add your video and files, then mark it as reviewed.'}{' '}
+                        Students only see it once the course is published.
+                      </p>
+                    </div>
+                    <button type="button" onClick={() => patchSettings(item, { starter: false })} className={`${btn} bg-[#071C41] text-white`}>
+                      <CheckCircle2 className="w-4 h-4" /> Mark as reviewed
+                    </button>
+                  </div>
+                )}
                 <label className="block"><span className={lbl}>Title</span><input className={`${input} text-[16px] font-semibold`} value={item.title} onChange={(e) => patchItem(item.id, { title: e.target.value })} /></label>
                 <label className="block">
                   <span className={lbl}>{item.kind === 'lesson' ? 'Short introduction (optional)' : 'Introduction shown to students'}</span>
@@ -1053,7 +1073,11 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                   <>
                     <div>
                       <h3 className="font-display font-semibold text-[16px] text-[#071C41] mb-2">Lesson content</h3>
-                      <BlocksEditor blocks={item.blocks} folder={folder(item.id)} onChange={(blocks) => patchItem(item.id, { blocks })} />
+                      <BlocksEditor
+                        blocks={item.blocks}
+                        folder={folder(item.id)}
+                        onChange={(blocks) => patchItem(item.id, item.settings.starter ? { blocks, settings: { ...item.settings, starter: false } } : { blocks })}
+                      />
                     </div>
                     {item.blocks.some((b) => b.type === 'video') && (
                       <Num label="Students must watch at least" value={item.settings.min_watch_pct ?? 0} onChange={(n) => patchSettings(item, { min_watch_pct: Math.min(100, n) })} max={100} suffix="% of each video" hint="0 = they can mark the lesson complete at any time" />

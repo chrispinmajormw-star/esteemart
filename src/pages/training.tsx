@@ -11,6 +11,7 @@ import { CourseCatalog, showCategory } from '../components/training/CourseCatalo
 import { CourseCover, colorFor } from '../components/training/CourseCover';
 import { COURSE_CATEGORY_ICONS } from '../components/SideNavbar';
 import { TrainingSection } from '../components/TrainingSection';
+import { useAccount } from '../site/useAccount';
 
 // =====================================================================
 // estemsol edu home (training.html): hero, categories, the course
@@ -19,6 +20,7 @@ import { TrainingSection } from '../components/TrainingSection';
 // =====================================================================
 
 const EduHome: React.FC = () => {
+  const account = useAccount();
   const [courses, setCourses] = useState<Course[]>(DEFAULT_COURSES);
   const [ratings, setRatings] = useState<Record<string, RatingSummary>>({});
   const [bundles, setBundles] = useState<{ id: string; title: string; description: string; course_ids: string[]; price: number }[]>([]);
@@ -77,6 +79,19 @@ const EduHome: React.FC = () => {
                 Train your team
               </a>
             </div>
+            {!account.signedIn && (
+              <p className="mt-5 text-[15px] text-[#1F2E4A]">
+                New to estemsol edu?{' '}
+                <a href="account.html?as=student" className="font-semibold text-[#0577AD] underline underline-offset-4 hover:text-[#071C41]">
+                  Create your free account
+                </a>{' '}
+                or{' '}
+                <a href="account.html?side=edu" className="font-semibold text-[#0577AD] underline underline-offset-4 hover:text-[#071C41]">
+                  log in
+                </a>
+                .
+              </p>
+            )}
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5">
               {facts.map((f) => (
                 <li key={f.text} className="inline-flex items-center gap-2 text-[14px] text-[#1F2E4A]">

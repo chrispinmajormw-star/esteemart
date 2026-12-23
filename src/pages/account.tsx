@@ -27,6 +27,16 @@ const nextUrl = (() => {
 
 type Mode = 'signin' | 'signup' | 'forgot' | 'reset';
 
+// which side of estemsol the visitor came from: learners and instructors see estemsol edu,
+// freelancers and clients estemsol market
+const asParam = params.get('as') || '';
+const pageSide: 'main' | 'edu' | 'market' =
+  claimToken || asParam === 'student' || asParam === 'instructor' || params.get('side') === 'edu'
+    ? 'edu'
+    : asParam === 'freelancer' || asParam === 'client' || params.get('side') === 'market'
+      ? 'market'
+      : 'main';
+
 const input =
   'w-full px-3.5 py-3 rounded-xl border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 const label = 'block text-[13.5px] font-semibold text-[#071C41] mb-1.5';
@@ -237,13 +247,23 @@ const AccountPage: React.FC = () => {
       <aside className="lg:col-span-5 order-2 lg:order-1">
         <div className="rounded-3xl tech-surface relative isolate overflow-hidden p-7 text-white">
           <div className="relative z-10">
-            <h2 className="font-display font-bold text-[22px] leading-snug">One account for everything you do with us</h2>
+            <h2 className="font-display font-bold text-[22px] leading-snug">
+              {pageSide === 'edu' ? 'Join estemsol edu for free' : 'One account for everything you do with us'}
+            </h2>
             <ul className="mt-5 space-y-4 text-[14.5px] text-[#C9DAEE]">
-              {[
-                ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
-                ['Instructors', 'Teach the courses you are approved for: see your students, set assignments, grade work and chat with your class.'],
-                ['Freelancers & clients', 'Sell your services with a reviewed profile and portfolio, or hire freelancers and post jobs, with payment held by estemsol until the work is approved.'],
-              ].map(([t, d]) => (
+              {(pageSide === 'edu'
+                ? [
+                    ['Learn step by step', 'Video lessons, notes, quizzes and assignments, opening in order as you progress. Pick up where you stopped, on your phone or computer.'],
+                    ['Get feedback', 'Your instructor marks your work and answers your questions. Join live classes with reminders.'],
+                    ['Earn a certificate', 'Finish the course to get a certificate anyone can check by its QR code, and add it to LinkedIn.'],
+                    ['Teach with us', 'Instructors build and run their courses from the same account once approved.'],
+                  ]
+                : [
+                    ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
+                    ['Instructors', 'Teach the courses you are approved for: see your students, set assignments, grade work and chat with your class.'],
+                    ['Freelancers & clients', 'Sell your services with a reviewed profile and portfolio, or hire freelancers and post jobs, with payment held by estemsol until the work is approved.'],
+                  ]
+              ).map(([t, d]) => (
                 <li key={t}>
                   <p className="font-semibold text-white">{t}</p>
                   <p className="mt-1 leading-[1.6]">{d}</p>
@@ -416,8 +436,12 @@ const AccountPage: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="account" title="Sign in" hideCta>
-    <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
+  <Layout page="account" side={pageSide} title={pageSide === 'edu' ? 'Join or log in' : 'Sign in'} hideCta>
+    {pageSide === 'edu' ? (
+      <PageHeader compact title="Your estemsol edu account" subtitle="Create a free account to start learning, or log in to continue your courses." />
+    ) : (
+      <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
+    )}
     <AccountPage />
   </Layout>
 );

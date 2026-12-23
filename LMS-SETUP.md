@@ -422,3 +422,50 @@ The database tests are `tests/lms_db_test.py` and `tests/lms_db_test2.py`. Run t
 | `INSTRUCTOR-GUIDE.md` | Instructors |
 | `STUDENT-GUIDE.md` | Students |
 | `TEST-RESULTS.md` | Every automated test and its result |
+
+## 11. Starter content, academy and market footers, easier sign-up
+
+### Install
+
+In the Supabase SQL Editor, run these files in order:
+
+1. `supabase/lms.sql`. It adds the "unreviewed starter draft" check.
+2. `supabase/lms-starter-content.sql`. It is about 420 KB; paste it whole and press Run. At the end it shows a table of what it filled.
+3. `supabase/lms-phase4.sql` (always last).
+
+### Starter content
+
+- **What it fills:** every empty lesson in the 41 draft courses gets a starter draft written from the Master Curriculum. Each draft has five parts:
+  - what you will learn;
+  - key ideas;
+  - an example (mostly set in Malawi);
+  - a practice task;
+  - self-check questions.
+- **Quizzes:** every module quiz gets 5 marked questions with explanations. Every final examination gets 15 objective questions and one scenario question that the instructor marks.
+- **Matching each course:** the drafts name each course's own software, for example SPSS, QGIS, Google Earth Engine, Adobe Illustrator or Figma.
+- **For instructors:** they review and adapt each draft, add their video, then press **Mark as reviewed**. A blue dot in the course builder marks anything not yet reviewed, and the course check lists it.
+- **What it never changes:**
+  - published courses;
+  - lessons that already have content;
+  - quizzes that already have questions.
+
+  Running the file again changes nothing.
+- **Not filled:** *Advanced Microsoft Excel and Dashboard Development*. The curriculum gives it the GIS outline (coordinate systems, digitising and so on), so GIS lessons would not fit. Its outline should be rewritten for Excel first.
+- **Where the content lives:** in `scripts/starter-content/`, one file per family of courses. To rebuild the SQL after editing them, run:
+
+  ```
+  python3 scripts/starter-content/build.py supabase/lms-starter-content.sql
+  ```
+
+### Footers and sign-up
+
+- **Separate footers:**
+  - estemsol edu pages (training, course registration, My courses, classroom, builder) and estemsol market pages (freelancers, Joboard, My marketplace) now have their own footers, with only the links each side needs.
+  - They have no client logo strip, no closing banner with the 3D logo, and no logo and tagline block.
+  - The consultancy footer stays on the main website.
+- **Sign-up for visitors who are not signed in:**
+  - The edu header has a solid **Join for free** button, and on phones a **Join free** button sits in the header bar.
+  - The training page shows "New to estemsol edu? Create your free account or log in".
+  - The edu footer starts with a sign-up band.
+- **Sign-up page:** opening the account page from the academy (`account.html?as=student`, or `?side=edu` to log in) shows it as estemsol edu, with the benefits for learners.
+- **Certificate check:** `certificate.html` without a number now shows a form to type a certificate number. The footer links to it as "Check a certificate".

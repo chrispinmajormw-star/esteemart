@@ -4,6 +4,8 @@ Sign in, then open **Classroom → Course builder**. You see only the courses th
 
 ## 1. Build the course
 
+Most lessons and quizzes already contain a **starter draft** written from the Estemsol Academy curriculum (a blue dot in the list). Your job is to check and adapt it: fix anything that does not match your version of the software, add your video and files, check every quiz answer, then press **Mark as reviewed**. Editing a lesson's content also marks it reviewed. The course check lists anything still unreviewed.
+
 The modules, lessons, knowledge checks, assignments, capstone project and final exam from the curriculum are already in place. An amber dot in the list means an item still has no content.
 
 1. **Lessons:**

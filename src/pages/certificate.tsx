@@ -13,7 +13,7 @@ import { siteLink, certificateUrl } from '../lib/courses';
 // A4 landscape; "Download" uses the browser's Save as PDF.
 // =====================================================================
 
-const no = (new URLSearchParams(window.location.search).get('no') || '').trim();
+const no = (new URLSearchParams(window.location.search).get('no') || '').trim().toUpperCase();
 
 interface Cert {
   certificate_no: string;
@@ -96,18 +96,23 @@ const CertificatePage: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#EEF3F9] p-6">
         <div className="max-w-md bg-white rounded-3xl p-8 text-center border border-[#D6E4F3]">
-          <h1 className="font-display font-bold text-[22px] text-[#071C41]">Certificate not found</h1>
+          <h1 className="font-display font-bold text-[22px] text-[#071C41]">{no ? 'Certificate not found' : 'Check a certificate'}</h1>
           <p className="mt-3 text-slate-600">
             {no ? (
               <>
                 There is no certificate with the number <b>{no}</b>. Check the number and try again.
               </>
             ) : (
-              'Add a certificate number to the link to check it.'
+              'Type the number printed on the certificate, or scan its QR code.'
             )}
           </p>
-          <a href="training.html" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white font-semibold">
-            Our training
+          <form action="certificate.html" method="get" className="mt-5 flex gap-2 text-left">
+            <label htmlFor="cert-no" className="sr-only">Certificate number</label>
+            <input id="cert-no" name="no" required defaultValue={no} placeholder="EST-2026-0001" className="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-[#D6E4F3] text-[15px] uppercase focus:outline-none focus:border-[#0690CF]" />
+            <button type="submit" className="px-5 py-3 rounded-xl bg-[#071C41] text-white font-semibold cursor-pointer">Check</button>
+          </form>
+          <a href="training.html" className="mt-5 inline-flex text-[14px] font-semibold text-[#0690CF]">
+            Browse estemsol edu courses
           </a>
         </div>
       </div>

@@ -63,6 +63,8 @@ export interface ItemSettings {
   formats?: string;
   rubric?: RubricRow[];
   weight?: number | string;
+  /** filled in from the curriculum and not yet reviewed by the instructor */
+  starter?: boolean;
   [k: string]: unknown;
 }
 
