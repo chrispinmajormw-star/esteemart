@@ -207,7 +207,7 @@ const Board: React.FC = () => {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8">
-            <NodeLabel>estemsol marketplace</NodeLabel>
+            <NodeLabel>estemsol market</NodeLabel>
             <h2 className="mt-4 font-display font-bold text-[28px] sm:text-[34px] leading-[1.15] tracking-[-0.02em] text-[#071C41]">
               Work people are looking for
             </h2>

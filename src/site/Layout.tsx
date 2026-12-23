@@ -3,9 +3,10 @@ import { Navbar } from '../components/Navbar';
 import { CtaBannerAndFooter } from '../components/CtaBannerAndFooter';
 import { ClientLogoStrip } from '../components/LogoMarquee';
 import { InquiryModal } from '../components/Modals';
-import { QuickSearch } from '../components/QuickSearch';
+import { SideNavbar } from '../components/SideNavbar';
 import { SiteContentProvider, useSiteContent } from '../lib/SiteContentContext';
 import { PageKey } from './pages';
+import { Side, SideContext, sideFor } from './side';
 
 // Any component on any page can open the "Start a Project" pop-up with useInquiry()
 const InquiryContext = createContext<(pkg?: string) => void>(() => {});
@@ -17,31 +18,23 @@ interface LayoutProps {
   title?: string;
   /** Hide the closing banner (forms and dashboards, where it would distract from the task) */
   hideCta?: boolean;
+  /** which side of the site this page belongs to (estemsol, edu, market). Worked out from the page if left out */
+  side?: Side;
   children: React.ReactNode;
 }
 
-const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
+const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, side: sideProp, children }) => {
+  const side = sideProp ?? sideFor(page);
   const { content } = useSiteContent();
   const [inquiryOpen, setInquiryOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [presetPackage, setPresetPackage] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (page === 'project') return; // the project page sets its own title
     const brand = content.settings.brandName;
-    document.title = title ? `${title} | ${brand}` : `${brand} | Tech, GIS, Design & AI Consultancy`;
-  }, [page, title, content.settings.brandName]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    const site = side === 'main' ? brand : `${brand} ${side}`;
+    document.title = title ? `${title} | ${site}` : `${brand} | Tech, GIS, Design & AI Consultancy`;
+  }, [page, title, side, content.settings.brandName]);
 
   const openInquiry = (pkg?: string) => {
     setPresetPackage(pkg);
@@ -49,6 +42,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
   };
 
   return (
+    <SideContext.Provider value={side}>
     <InquiryContext.Provider value={openInquiry}>
       <div className="min-h-screen bg-white text-[#071C41]">
         <a
@@ -57,14 +51,18 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
         >
           Skip to main content
         </a>
-        <Navbar active={page} onOpenInquiry={openInquiry} onOpenSearch={() => setSearchOpen(true)} />
+        {side === 'main' ? (
+          <Navbar active={page} onOpenInquiry={openInquiry} />
+        ) : (
+          <SideNavbar side={side} onOpenInquiry={() => openInquiry()} />
+        )}
         <main id="main-content">{children}</main>
         <ClientLogoStrip />
         <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} page={page} />
         <InquiryModal open={inquiryOpen} presetPackage={presetPackage} onClose={() => setInquiryOpen(false)} />
-        <QuickSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
     </InquiryContext.Provider>
+    </SideContext.Provider>
   );
 };
 

@@ -524,7 +524,7 @@ const LearnPage: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="account" title="My courses" hideCta>
+  <Layout page="account" side="edu" title="My courses" hideCta>
     <PageHeader compact title="My courses" subtitle="Your training links, assignments, grades, chats and certificates." />
     <LearnPage />
   </Layout>

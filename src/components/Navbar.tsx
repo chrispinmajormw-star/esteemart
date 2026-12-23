@@ -14,7 +14,6 @@ import {
   Mail,
   Megaphone,
   Menu,
-  Search,
   ShieldCheck,
   Tag,
   Users,
@@ -23,12 +22,13 @@ import {
 import { useSiteContent } from '../lib/SiteContentContext';
 import { NAV_MENU, NavChild, NavItem, PageKey } from '../site/pages';
 import { supabase } from '../lib/supabase';
+import { useAccount } from '../site/useAccount';
+import { SmartSearch } from './SmartSearch';
 import { assetUrl } from '../utils/assets';
 
 interface NavbarProps {
   active: PageKey;
   onOpenInquiry: (presetPackage?: string) => void;
-  onOpenSearch?: () => void;
 }
 
 const ICONS: Partial<Record<PageKey, React.ElementType>> = {
@@ -45,40 +45,13 @@ const ICONS: Partial<Record<PageKey, React.ElementType>> = {
   contact: Mail,
 };
 
-export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSearch }) => {
+export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // "Sign in" for visitors; once signed in, show a compact Account menu and hide the center Marketplace dropdown
-  const [signedIn, setSignedIn] = useState(false);
-  const [account, setAccount] = useState<{ href: string; label: string; role: string }>({
-    href: 'account.html',
-    label: 'Sign in',
-    role: '',
-  });
-  useEffect(() => {
-    const syncAccount = async (uid?: string) => {
-      if (!uid) {
-        setSignedIn(false);
-        setAccount({ href: 'account.html', label: 'Sign in', role: '' });
-        return;
-      }
-      setSignedIn(true);
-      setAccount({ href: 'account.html', label: 'My account', role: '' });
-      const { data: p } = await supabase!.from('profiles').select('role').eq('id', uid).maybeSingle();
-      const role = (p as { role?: string } | null)?.role ?? '';
-      if (role === 'admin' || role === 'owner') {
-        setAccount({ href: 'admin.html', label: 'Admin dashboard', role });
-      } else if (role === 'freelancer' || role === 'client') {
-        setAccount({ href: 'market.html', label: 'My marketplace', role });
-      } else {
-        setAccount({ href: 'account.html', label: 'My classroom', role });
-      }
-    };
-    supabase?.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id));
-    const sub = supabase?.auth.onAuthStateChange((_event, session) => syncAccount(session?.user.id));
-    return () => sub?.data.subscription.unsubscribe();
-  }, []);
+  // "Sign in" for visitors; once signed in, a compact Account menu (and the center Marketplace dropdown hides)
+  const account = useAccount();
+  const signedIn = account.signedIn;
   const accountHref = account.href;
   const accountLabel = account.label;
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -248,21 +221,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
 
         {/* Right CTA */}
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          {onOpenSearch && (
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Quick search (Ctrl+K)"
-              title="Search pages, services & projects (Ctrl+K)"
-              className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                scrolled
-                  ? 'text-slate-600 hover:text-[#071C41] hover:bg-slate-100'
-                  : 'text-white/85 hover:text-white hover:bg-white/15'
-              }`}
-            >
-              <Search className="w-4.5 h-4.5" />
-            </button>
-          )}
+          <SmartSearch side="main" variant="button" tone={scrolled ? 'dark' : 'light'} hotkey />
           {signedIn ? (
             <div ref={accountRef} className="relative">
               <button
@@ -348,18 +307,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
 
         {/* Mobile Controls */}
         <div className="lg:hidden flex items-center gap-1">
-          {onOpenSearch && (
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search site"
-              className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
-              }`}
-            >
-              <Search className="w-5 h-5" />
-            </button>
-          )}
+          <SmartSearch side="main" variant="button" tone={scrolled ? 'dark' : 'light'} />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

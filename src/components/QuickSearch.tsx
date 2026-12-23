@@ -26,10 +26,12 @@ const SERVICE_LINKS: SearchItem[] = [
   { id: 'svc-trn', group: 'Services & Packages', title: 'IT, AI & Mentorship Training', subtitle: 'Courses, corporate workshops & coaching', href: 'pricing.html?tab=training' },
 ];
 
+/** Smart compact search popover anchored below the top bar without blocking the screen */
 export const QuickSearch: React.FC<QuickSearchProps> = ({ open, onClose }) => {
   const { projects } = useSiteContent().content;
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -38,14 +40,25 @@ export const QuickSearch: React.FC<QuickSearchProps> = ({ open, onClose }) => {
       setCursor(0);
       return;
     }
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 10);
-    return () => {
-      document.body.style.overflow = prev;
-      window.clearTimeout(focusTimer);
+    const onMouseDown = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('[data-search-trigger="true"]')) return;
+        onClose();
+      }
     };
-  }, [open]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
 
   const items = useMemo<SearchItem[]>(() => {
     const pages: SearchItem[] = NAV_PAGES.filter((p) => p.key !== 'project' && p.key !== 'market' && p.key !== 'legal').map((p) => ({
@@ -69,10 +82,10 @@ export const QuickSearch: React.FC<QuickSearchProps> = ({ open, onClose }) => {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items.slice(0, 10);
+    if (!q) return items.slice(0, 7);
     return items
       .filter((item) => `${item.title} ${item.subtitle} ${item.group}`.toLowerCase().includes(q))
-      .slice(0, 12);
+      .slice(0, 8);
   }, [items, query]);
 
   useEffect(() => {
@@ -108,84 +121,78 @@ export const QuickSearch: React.FC<QuickSearchProps> = ({ open, onClose }) => {
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
-      aria-modal="true"
       aria-label="Quick site search"
-      className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-16 sm:pt-24 bg-[#040E24]/60 backdrop-blur-sm"
-      onClick={onClose}
+      onKeyDown={handleKeyDown}
+      className="fixed top-[68px] right-4 sm:right-[max(1.25rem,calc((100%-72rem)/2+1.25rem))] z-[60] w-[min(92vw,420px)] bg-white rounded-2xl shadow-[0_24px_60px_-15px_rgba(7,28,65,0.28)] border border-[#D6E4F3] overflow-hidden"
     >
-      <div
-        className="w-full max-w-xl bg-white rounded-2xl shadow-device border border-[#D6E4F3] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
-      >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#D6E4F3]">
-          <Search className="w-5 h-5 text-[#0690CF] shrink-0" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search pages, services, pricing tabs, or projects…"
-            className="w-full text-sm text-[#071C41] placeholder:text-slate-400 focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close search"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-[#071C41] hover:bg-slate-100 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-[#D6E4F3]">
+        <Search className="w-4 h-4 text-[#0690CF] shrink-0" />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Jump to page, service, or project…"
+          className="w-full text-[13.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close search"
+          className="p-1 rounded-lg text-slate-400 hover:text-[#071C41] hover:bg-slate-100 cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-2">
-          {results.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-500">
-              No pages, services, or projects match &ldquo;{query}&rdquo;.
-            </p>
-          ) : (
-            <ul role="listbox" aria-label="Search results" className="space-y-1">
-              {results.map((item, idx) => {
-                const Icon = iconFor(item.group, item.href);
-                const selected = idx === cursor;
-                return (
-                  <li key={item.id}>
-                    <a
-                      href={item.href}
-                      onMouseEnter={() => setCursor(idx)}
-                      onClick={onClose}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
-                        selected ? 'bg-[#EBF4FF] text-[#071C41]' : 'hover:bg-slate-50 text-[#071C41]'
+      <div className="max-h-[340px] overflow-y-auto p-1.5">
+        {results.length === 0 ? (
+          <p className="py-8 text-center text-xs text-slate-500">
+            No matches for &ldquo;{query}&rdquo;.
+          </p>
+        ) : (
+          <ul role="listbox" aria-label="Search results" className="space-y-0.5">
+            {results.map((item, idx) => {
+              const Icon = iconFor(item.group, item.href);
+              const selected = idx === cursor;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    onMouseEnter={() => setCursor(idx)}
+                    onClick={onClose}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors ${
+                      selected ? 'bg-[#EBF4FF] text-[#071C41]' : 'hover:bg-slate-50 text-[#071C41]'
+                    }`}
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                        selected ? 'bg-[#0690CF] text-white' : 'bg-[#F2F6FB] text-[#0690CF]'
                       }`}
                     >
-                      <span
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                          selected ? 'bg-[#0690CF] text-white' : 'bg-[#F2F6FB] text-[#0690CF]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold truncate">{item.title}</span>
-                        <span className="block text-xs text-slate-500 truncate">{item.subtitle}</span>
-                      </span>
-                      <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
-                        {item.group === 'Services & Packages' ? 'Service' : item.group}
-                      </span>
-                      <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${selected ? 'text-[#0690CF]' : 'text-slate-300'}`} />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                      <Icon className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold truncate">{item.title}</span>
+                      <span className="block text-[11px] text-slate-500 truncate">{item.subtitle}</span>
+                    </span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
+                      {item.group === 'Services & Packages' ? 'Service' : item.group}
+                    </span>
+                    <ArrowRight className={`w-3 h-3 shrink-0 ${selected ? 'text-[#0690CF]' : 'text-slate-300'}`} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
-        <div className="px-4 py-2.5 bg-[#F8FBFF] border-t border-[#D6E4F3] flex items-center justify-between text-[11px] text-slate-500">
-          <span>Use ↑ ↓ arrows and Enter to open</span>
-          <span>Esc to close</span>
-        </div>
+      <div className="px-3.5 py-2 bg-[#F8FBFF] border-t border-[#D6E4F3] flex items-center justify-between text-[10.5px] text-slate-500">
+        <span>↑ ↓ Navigate &bull; Enter Open</span>
+        <span>Ctrl+K / Esc</span>
       </div>
     </div>
   );

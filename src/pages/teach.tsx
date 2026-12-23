@@ -697,7 +697,7 @@ const TeachPage: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="account" title="Instructor classroom" hideCta>
+  <Layout page="account" side="edu" title="Instructor classroom" hideCta>
     <PageHeader compact title="Instructor classroom" subtitle="Your students, assignments, grades and class chat." />
     <TeachPage />
   </Layout>

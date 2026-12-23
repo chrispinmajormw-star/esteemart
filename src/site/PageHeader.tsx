@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { assetUrl } from '../utils/assets';
+import { SIDE_HOME, useSide } from './side';
 
 interface PageHeaderProps {
   title: string;
@@ -13,8 +14,17 @@ interface PageHeaderProps {
 }
 
 /** Deep-space header at the top of every inner page, with a quiet partial orbit from the logo. */
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent, compact, children }) => (
-  <section className={`tech-surface relative isolate overflow-hidden ${compact ? 'pt-28 sm:pt-28 pb-8 sm:pb-9' : 'pt-32 sm:pt-36 pb-14 sm:pb-16'}`}>
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent, compact, children }) => {
+  // on estemsol edu / market the header is taller (side strip + white bar) and the breadcrumb starts at that side
+  const side = useSide();
+  const root = SIDE_HOME[side];
+  const top =
+    side === 'main'
+      ? compact ? 'pt-28 sm:pt-28 pb-8 sm:pb-9' : 'pt-32 sm:pt-36 pb-14 sm:pb-16'
+      : compact ? 'pt-[8.5rem] pb-8 sm:pb-9' : 'pt-[9.5rem] sm:pt-40 pb-14 sm:pb-16';
+  const showParent = parent && parent.href !== root.href;
+  return (
+  <section className={`tech-surface relative isolate overflow-hidden ${top}`}>
     {/* Partial orbit: the logo's arcs, cropped by the right edge */}
     <svg
       viewBox="0 0 600 600"
@@ -31,14 +41,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent,
 
     <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 text-white">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-[#8FA9CB]">
-        <a href="./" className="hover:text-white">
-          Home
+        <a href={root.href} className="hover:text-white">
+          {root.label}
         </a>
-        {parent && (
+        {showParent && (
           <>
             <ChevronRight className="w-3.5 h-3.5" />
-            <a href={parent.href} className="hover:text-white">
-              {parent.label}
+            <a href={parent!.href} className="hover:text-white">
+              {parent!.label}
             </a>
           </>
         )}
@@ -53,3 +63,4 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent,
     </div>
   </section>
 );
+};
