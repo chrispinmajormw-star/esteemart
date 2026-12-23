@@ -8,6 +8,8 @@ sql("select set_config('request.uid',%s,false)",ADMIN)
 e_id=sql("select id::text from enrollments where user_id=%s and course_id=%s",STU,C)[0][0]
 sql("update enrollments set certificate_no=null, certificate_issued_at=null, certificate_revoked_at=null, status='paid', instructor_completed=false where id=%s",e_id)
 sql("update lms_courses set cert_rules = jsonb_set(cert_rules,'{auto_issue}','true') where course_id=%s",C)
+sql("delete from lms_cohorts where course_id=%s",C)   # class groups left by other tests would make registration ask for one
+sql("do $$ begin if to_regclass('public.app_rate_hits') is not null then delete from public.app_rate_hits; end if; end $$")   # fresh rate limits for repeated runs
 # ---- certificate rules ----
 st=rpc(STU,'lms_cert_status',e_id)
 labels={c['label']:c['ok'] for c in st['checks']}

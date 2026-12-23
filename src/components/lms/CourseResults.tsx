@@ -104,7 +104,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
         {!rows.length ? (
           <p className="mt-3 rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No registrations yet.</p>
         ) : (
-          <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+          <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
             <table className="w-full text-[13.5px] min-w-[52rem]">
               <thead className="bg-[#F7FAFD] text-left text-slate-500">
                 <tr>
@@ -197,7 +197,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
       <section>
         <h3 className="font-display font-semibold text-[17px] text-[#071C41]">How far students get</h3>
         <p className="text-[13px] text-slate-500">Paid students who have finished each step ({r.students} in total). A sharp drop shows where students get stuck.</p>
-        <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white p-4 space-y-1.5 max-h-[28rem] overflow-y-auto">
+        <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white p-4 space-y-1.5 max-h-[28rem] overflow-y-auto" tabIndex={0} aria-label="How far students get, step by step">
           {r.funnel.map((f) => {
             const pct = r.students ? Math.round((f.done / r.students) * 100) : 0;
             return (
@@ -218,7 +218,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
 
       <section>
         <h3 className="font-display font-semibold text-[17px] text-[#071C41]">Quizzes</h3>
-        <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+        <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[36rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>

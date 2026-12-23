@@ -718,11 +718,11 @@ export const AdminApp: React.FC = () => {
             <p className="text-xs text-slate-400 hidden sm:block">{activeMeta.hint}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <a href={siteUrl()} target="_blank" rel="noopener noreferrer" className={btnGhost}>
+            <a href={siteUrl()} target="_blank" rel="noopener noreferrer" className={btnGhost} aria-label="View website">
               <ExternalLink className="w-4 h-4" />
               <span className="hidden sm:inline">View Website</span>
             </a>
-            <button type="button" className={btnGhost + ' md:hidden'} onClick={() => supabase!.auth.signOut()}>
+            <button type="button" className={btnGhost + ' md:hidden'} onClick={() => supabase!.auth.signOut()} aria-label="Sign out">
               <LogOut className="w-4 h-4" />
             </button>
           </div>

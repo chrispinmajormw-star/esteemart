@@ -93,7 +93,9 @@ const ApplyForm: React.FC = () => {
     setBusy(false);
     if (err) {
       return setError(
-        /already have your application/i.test(err.message)
+        /too many attempts/i.test(err.message)
+          ? 'Please wait a few minutes and try again.'
+          : /already have your application/i.test(err.message)
           ? 'We already have your application. We\u2019ll be in touch soon.'
           : /relation|does not exist|schema cache/i.test(err.message)
             ? `Applications are not switched on yet. Please email ${settings.email || 'us'} instead.`

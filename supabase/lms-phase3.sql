@@ -234,9 +234,12 @@ $$;
 
 -- check a coupon before registering (registration page)
 create or replace function public.lms_check_coupon(p_code text, p_course text default null, p_bundle uuid default null)
-returns jsonb language plpgsql stable security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare price numeric; r jsonb;
 begin
+  if to_regprocedure('public._rate_limit(text,integer,interval,text)') is not null then
+    execute 'select public._rate_limit($1, $2, $3, $4)' using 'coupon', 20, interval '10 minutes', p_code;
+  end if;
   if p_bundle is not null then select b.price into price from public.lms_bundles b where b.id = p_bundle and b.active;
   else select public._price_num(c.price) into price from public.courses c where c.id = p_course and c.published; end if;
   if price is null then return jsonb_build_object('error', 'Course not found.'); end if;
@@ -355,6 +358,9 @@ create or replace function public.lms_report_payment(p_token text, p_method text
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare e public.enrollments;
 begin
+  if to_regprocedure('public._rate_limit(text,integer,interval,text)') is not null then
+    execute 'select public._rate_limit($1, $2, $3, $4)' using 'report_payment', 10, interval '1 hour', p_token;
+  end if;
   select * into e from public.enrollments where access_token = p_token and length(p_token) >= 20;
   if not found then raise exception 'Registration not found.'; end if;
   if e.status = 'cancelled' then raise exception 'This registration was cancelled.'; end if;
@@ -401,6 +407,9 @@ create or replace function public.lms_cancel_or_refund(p_token text, p_reason te
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare e public.enrollments; win int; prog int;
 begin
+  if to_regprocedure('public._rate_limit(text,integer,interval,text)') is not null then
+    execute 'select public._rate_limit($1, $2, $3, $4)' using 'cancel_refund', 10, interval '1 hour', p_token;
+  end if;
   select * into e from public.enrollments where access_token = p_token and length(p_token) >= 20;
   if not found then raise exception 'Registration not found.'; end if;
   if e.status = 'cancelled' then raise exception 'This registration is already cancelled.'; end if;

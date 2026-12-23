@@ -572,7 +572,7 @@ const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }
         </span>
       )}
       <NotificationsBell />
-      <a href="learn.html" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-semibold text-[#071C41] hover:bg-[#F2F6FB]">
+      <a href="learn.html" aria-label="My learning" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-semibold text-[#071C41] hover:bg-[#F2F6FB]">
         <FileText className="w-4 h-4" />
         <span className="hidden sm:inline">My learning</span>
       </a>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, CheckCircle2, Copy, Loader2, Plus, ShieldAlert, Trash2, XCircle } from 'lucide-react';
+import { AlertTriangle, Award, CheckCircle2, Copy, Loader2, Plus, RefreshCw, ShieldAlert, Trash2, XCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { certificateUrl, siteLink, studentUrl } from '../lib/courses';
 import { fmtDate } from '../lib/auth';
@@ -12,7 +12,7 @@ import type { CertCheck } from '../components/lms/CertificateProgress';
 // the audit log. Every action is checked again by the database.
 // =====================================================================
 
-type Sub = 'overview' | 'todo' | 'certificates' | 'coupons' | 'bundles' | 'group' | 'settings' | 'audit';
+type Sub = 'overview' | 'todo' | 'certificates' | 'coupons' | 'bundles' | 'group' | 'settings' | 'audit' | 'health';
 const input = 'w-full px-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF]';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
 const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-[13.5px] font-semibold cursor-pointer disabled:opacity-50';
@@ -97,7 +97,7 @@ const Overview: React.FC = () => {
       </section>
       <section>
         <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Course performance</h3>
-        <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+        <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[52rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>
@@ -344,7 +344,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
           {!(show === 'ready' ? ready : progress).length && <p className="text-[14px] text-slate-500">Nobody here right now.</p>}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[40rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>
@@ -467,7 +467,7 @@ const Coupons: React.FC = () => {
       </form>
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       {rows && (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[40rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>{['Code', 'Discount', 'For', 'Used', 'Valid until', 'Status'].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
@@ -735,7 +735,7 @@ const Audit: React.FC = () => {
       {!rows ? (
         <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
       ) : (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13px] min-w-[48rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>{['When', 'Who', 'What', 'Changes'].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
@@ -763,6 +763,223 @@ const Audit: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------
+interface HealthData {
+  checked_at: string;
+  files: { file: string; what: string; ok: boolean }[];
+  exposed_functions: string[];
+  tables_without_rls: string[];
+  db_bytes: number;
+  db_limit_bytes: number;
+  storage: { bucket: string; files: number; bytes: number }[];
+  storage_limit_bytes: number;
+  largest_tables: { table: string; bytes: number; rows: number }[];
+  accounts: number;
+  errors_open: number;
+  errors_24h: number;
+  rate_hits_24h: number;
+  last_backup: { at: string; size_bytes: number; note: string } | null;
+  backups: { id: number; at: string; ok: boolean; size_bytes: number | null; note: string; kind: string }[];
+}
+interface ErrorRow {
+  id: number;
+  first_at: string;
+  last_at: string;
+  count: number;
+  page: string;
+  message: string;
+  detail: string;
+  user_agent: string;
+  resolved: boolean;
+}
+const size = (b?: number | null) =>
+  b == null ? '—' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : b < 1024 ** 3 ? `${(b / 1024 ** 2).toFixed(1)} MB` : `${(b / 1024 ** 3).toFixed(2)} GB`;
+
+const Meter: React.FC<{ label: string; used: number; limit: number; hint: string }> = ({ label, used, limit, hint }) => {
+  const pct = Math.min(100, (used / limit) * 100);
+  const tone = pct >= 85 ? 'bg-rose-500' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-500';
+  return (
+    <div className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+      <p className="text-[12.5px] text-slate-500">{label}</p>
+      <p className="mt-1 font-display font-bold text-[20px] text-[#071C41]">
+        {size(used)} <span className="text-[13px] font-normal text-slate-500">of {size(limit)}</span>
+      </p>
+      <div className="mt-2 h-2 rounded-full bg-[#EEF3F9]" role="meter" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+        <div className={`h-2 rounded-full ${tone}`} style={{ width: `${Math.max(pct, 1)}%` }} />
+      </div>
+      <p className="mt-1.5 text-[12px] text-slate-500">{hint}</p>
+    </div>
+  );
+};
+
+const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
+  const [h, setH] = useState<HealthData | null>(null);
+  const [errors, setErrors] = useState<ErrorRow[] | null>(null);
+  const [showResolved, setShowResolved] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(() => {
+    setError('');
+    rpc<HealthData>('app_health').then(setH).catch((e) => setError(/app_health/.test(String(e?.message || e)) ? 'Run supabase/lms-phase4.sql in the Supabase SQL Editor to switch this page on.' : lmsError(e)));
+    let q = supabase!.from('app_errors').select('*').order('last_at', { ascending: false }).limit(100);
+    if (!showResolved) q = q.eq('resolved', false);
+    q.then(({ data }) => setErrors((data as ErrorRow[]) || []));
+  }, [showResolved]);
+  useEffect(load, [load]);
+  const resolve = async (ids: number[]) => {
+    await supabase!.from('app_errors').update({ resolved: true }).in('id', ids);
+    load();
+  };
+  if (error) return <p className="rounded-2xl bg-amber-50 border border-amber-100 p-5 text-amber-800">{error}</p>;
+  if (!h) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  const missing = h.files.filter((f) => !f.ok);
+  const storageUsed = h.storage.reduce((a, b) => a + Number(b.bytes || 0), 0);
+  const backupAgeH = h.last_backup ? (Date.now() - new Date(h.last_backup.at).getTime()) / 36e5 : null;
+  const problems: string[] = [];
+  if (missing.length) problems.push(`${missing.length} database file${missing.length > 1 ? 's are' : ' is'} not installed (see below).`);
+  if (h.exposed_functions.length || h.tables_without_rls.length) problems.push('Some database parts are not locked. Run supabase/lms-phase4.sql again in the SQL Editor.');
+  if (backupAgeH == null) problems.push('No backup recorded yet. Set up the nightly backup (docs/BACKUP-AND-RECOVERY.md).');
+  else if (backupAgeH > 48) problems.push(`The last backup is ${Math.round(backupAgeH / 24)} days old. Check GitHub → Actions → Nightly database and file backup.`);
+  if (h.db_bytes / h.db_limit_bytes > 0.85) problems.push('The database is close to the Free-plan limit.');
+  if (storageUsed / h.storage_limit_bytes > 0.85) problems.push('File storage is close to the Free-plan limit.');
+
+  return (
+    <div className="space-y-8">
+      <div className={`rounded-2xl p-5 flex gap-3 ${problems.length ? 'bg-amber-50 border border-amber-100 text-amber-900' : 'bg-emerald-50 border border-emerald-100 text-emerald-900'}`}>
+        {problems.length ? <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" /> : <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />}
+        <div className="flex-1">
+          <p className="font-semibold">{problems.length ? 'Needs attention' : 'Everything looks fine'}</p>
+          {problems.length > 0 && (
+            <ul className="mt-1 list-disc pl-5 text-[14px] space-y-0.5">
+              {problems.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          )}
+          <p className="mt-1 text-[12.5px] opacity-80">Checked {fmtDate(h.checked_at, true)}</p>
+        </div>
+        <button type="button" onClick={load} className={`${btn} self-start border border-current/20`} aria-label="Check again">
+          <RefreshCw className="w-4 h-4" /> Check again
+        </button>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Meter label="Database" used={h.db_bytes} limit={h.db_limit_bytes} hint="Supabase Free plan: 500 MB" />
+        <Meter label="Uploaded files" used={storageUsed} limit={h.storage_limit_bytes} hint="Free plan: 1 GB, 50 MB per file" />
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+          <p className="text-[12.5px] text-slate-500">Last backup</p>
+          <p className="mt-1 font-display font-bold text-[20px] text-[#071C41]">{h.last_backup ? fmtDate(h.last_backup.at, true) : 'None yet'}</p>
+          <p className="mt-1.5 text-[12px] text-slate-500">{h.last_backup ? `${size(h.last_backup.size_bytes)} encrypted · kept 30 days` : 'Set up in GitHub (see the guide)'}</p>
+        </div>
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+          <p className="text-[12.5px] text-slate-500">Website errors (24 hours)</p>
+          <p className="mt-1 font-display font-bold text-[20px] text-[#071C41]">{h.errors_24h}</p>
+          <p className="mt-1.5 text-[12px] text-slate-500">{h.errors_open} not resolved · {h.accounts} accounts · {h.rate_hits_24h} rate-limited actions</p>
+        </div>
+      </div>
+
+      <section>
+        <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Database files installed</h3>
+        <p className="text-[13px] text-slate-500">Each file in the supabase folder adds part of the website. Run any missing one in the Supabase SQL Editor, then run lms-phase4.sql again.</p>
+        <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+          {h.files.map((f) => (
+            <li key={f.file} className="px-4 py-2.5 flex items-center gap-3 text-[13.5px]">
+              {f.ok ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-label="Installed" /> : <XCircle className="w-4 h-4 text-rose-600 shrink-0" aria-label="Missing" />}
+              <span className="font-mono text-[12.5px] text-[#071C41]">{f.file}</span>
+              <span className="text-slate-500">{f.what}</span>
+              {!f.ok && <span className="ml-auto text-[12px] font-semibold text-rose-600">Not installed</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Website errors</h3>
+          <label className="flex items-center gap-1.5 text-[13px] text-slate-600">
+            <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} className="accent-[#0690CF]" /> Show resolved
+          </label>
+          {!!errors?.filter((e) => !e.resolved).length && (
+            <button type="button" onClick={() => resolve(errors.filter((e) => !e.resolved).map((e) => e.id))} className="ml-auto text-[13px] font-semibold text-[#0690CF] cursor-pointer">
+              Mark all as resolved
+            </button>
+          )}
+        </div>
+        <p className="text-[13px] text-slate-500">Errors that happened in visitors' browsers. The same error is counted, not repeated. Send the details to whoever maintains the website.</p>
+        {!errors ? (
+          <Loader2 className="mt-3 w-5 h-5 animate-spin text-[#0690CF]" />
+        ) : !errors.length ? (
+          <p className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white p-5 text-[14px] text-slate-500">No errors. Good.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {errors.map((e) => (
+              <li key={e.id} className={`rounded-2xl border border-[#DCE6F2] bg-white p-4 ${e.resolved ? 'opacity-60' : ''}`}>
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className="flex-1 min-w-[14rem]">
+                    <p className="font-mono text-[12.5px] text-rose-700 break-words">{e.message}</p>
+                    <p className="mt-1 text-[12.5px] text-slate-500">
+                      {e.page || '—'} · {e.count} time{e.count > 1 ? 's' : ''} · last {fmtDate(e.last_at, true)}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setOpen(open === e.id ? null : e.id)} className="text-[13px] font-semibold text-[#071C41] cursor-pointer" aria-expanded={open === e.id}>
+                    {open === e.id ? 'Hide details' : 'Details'}
+                  </button>
+                  {!e.resolved && (
+                    <button type="button" onClick={() => resolve([e.id])} className="text-[13px] font-semibold text-emerald-700 cursor-pointer">
+                      Resolved
+                    </button>
+                  )}
+                </div>
+                {open === e.id && (
+                  <pre className="mt-3 max-h-60 overflow-auto rounded-xl bg-[#F7FAFD] p-3 text-[11.5px] whitespace-pre-wrap break-words text-slate-700">
+                    {`First seen: ${fmtDate(e.first_at, true)}\nBrowser: ${e.user_agent}\n\n${e.detail || '(no details)'}`}
+                  </pre>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <section>
+          <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Backups</h3>
+          <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+            {h.backups.map((b) => (
+              <li key={b.id} className="px-4 py-2.5 flex items-center gap-3 text-[13px]">
+                {b.ok ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-label="Succeeded" /> : <XCircle className="w-4 h-4 text-rose-600 shrink-0" aria-label="Failed" />}
+                <span className="text-[#071C41]">{fmtDate(b.at, true)}</span>
+                <span className="text-slate-500 truncate">{b.ok ? size(b.size_bytes) : b.note}</span>
+              </li>
+            ))}
+            {!h.backups.length && <li className="px-4 py-4 text-[13.5px] text-slate-500">No backups recorded yet.</li>}
+          </ul>
+          {isOwner && (
+            <p className="mt-2 text-[12.5px] text-slate-500">
+              Backups are encrypted and kept for 30 days in GitHub → Actions → “Nightly database and file backup”. The restore steps are in docs/BACKUP-AND-RECOVERY.md.
+            </p>
+          )}
+        </section>
+        <section>
+          <h3 className="font-display font-semibold text-[16px] text-[#071C41]">What takes the most space</h3>
+          <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+            {h.storage.map((s) => (
+              <li key={`b-${s.bucket}`} className="px-4 py-2.5 flex items-center gap-3 text-[13px]">
+                <span className="text-[#071C41]">Files: {s.bucket}</span>
+                <span className="ml-auto text-slate-500">{s.files} files · {size(s.bytes)}</span>
+              </li>
+            ))}
+            {h.largest_tables.slice(0, 6).map((t) => (
+              <li key={t.table} className="px-4 py-2.5 flex items-center gap-3 text-[13px]">
+                <span className="font-mono text-[12.5px] text-[#071C41]">{t.table}</span>
+                <span className="ml-auto text-slate-500">{size(t.bytes)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
 export const AcademyPanel: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
   const [sub, setSub] = useState<Sub>('overview');
   const subs: [Sub, string][] = [
@@ -774,6 +991,7 @@ export const AcademyPanel: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
     ['group', 'Group enrolment'],
     ['settings', 'Settings'],
     ['audit', 'Audit log'],
+    ['health', 'System health'],
   ];
   return (
     <div>
@@ -793,6 +1011,7 @@ export const AcademyPanel: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
       {sub === 'group' && <GroupEnrol />}
       {sub === 'settings' && <Settings />}
       {sub === 'audit' && <Audit />}
+      {sub === 'health' && <Health isOwner={isOwner} />}
     </div>
   );
 };

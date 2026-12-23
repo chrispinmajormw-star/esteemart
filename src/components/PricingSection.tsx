@@ -500,6 +500,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
               type="button"
               role="switch"
               aria-checked={retainer}
+              aria-label="Monthly retainer pricing"
               onClick={() => setRetainer((prev) => !prev)}
               className="relative w-12 h-6 rounded-full bg-[#071C41] transition-colors p-0.5 cursor-pointer shrink-0"
             >

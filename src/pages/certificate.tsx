@@ -250,7 +250,7 @@ const CertificatePage: React.FC = () => {
                     <p className="mt-1 font-mono font-medium text-[16px] text-[#071C41]">{cert.certificate_no}</p>
                     <p className="mt-1 text-[11px] text-slate-400 max-w-[250px] break-words">Verify at {verifyAt}</p>
                   </div>
-                  {qr && <div className="w-[84px] h-[84px] shrink-0 [&>svg]:w-full [&>svg]:h-full" aria-label="QR code to verify this certificate" dangerouslySetInnerHTML={{ __html: qr }} />}
+                  {qr && <div className="w-[84px] h-[84px] shrink-0 [&>svg]:w-full [&>svg]:h-full" role="img" aria-label="QR code to verify this certificate" dangerouslySetInnerHTML={{ __html: qr }} />}
                 </div>
               </div>
             </div>

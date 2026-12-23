@@ -1035,7 +1035,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                   </select>
                   <a href={courseUrl(courseId, item.id)} target="_blank" rel="noopener" className={`${btn} border border-[#DCE6F2] bg-white`}><Eye className="w-4 h-4" /> Preview</a>
                   <button type="button" onClick={() => duplicate('item', item.id)} className={`${btn} border border-[#DCE6F2] bg-white`}><Copy className="w-4 h-4" /> Duplicate</button>
-                  <button type="button" onClick={() => remove('item', item.id, item.title)} className={`${btn} text-rose-600 hover:bg-rose-50`}><Trash2 className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => remove('item', item.id, item.title)} aria-label={`Remove ${item.title}`} className={`${btn} text-rose-600 hover:bg-rose-50`}><Trash2 className="w-4 h-4" /></button>
                 </div>
                 <label className="block"><span className={lbl}>Title</span><input className={`${input} text-[16px] font-semibold`} value={item.title} onChange={(e) => patchItem(item.id, { title: e.target.value })} /></label>
                 <label className="block">

@@ -1,0 +1,105 @@
+name: Nightly database and file backup
+
+# Every night: dump the Supabase database (accounts, courses, marks, payments...),
+# download every uploaded file, encrypt it all with your backup passphrase and keep
+# it for 30 days under Actions -> this workflow -> the run -> Artifacts.
+# The repository is public, so the file is useless without the passphrase.
+# Running daily also keeps a Free-plan project from being paused for inactivity.
+#
+# GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret:
+#   SUPABASE_DB_URL            Supabase -> Connect -> "Session pooler" connection string, with the password filled in
+#   BACKUP_PASSPHRASE          a long passphrase (16+ characters) kept somewhere safe OFFLINE as well
+#   SUPABASE_URL               https://lakxagvycgbnuyljhdys.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY  Supabase -> Project Settings -> API keys -> service_role (only for the file backup)
+
+on:
+  schedule:
+    - cron: '17 23 * * *'   # 01:17 in Malawi
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        run: |
+          missing=""
+          [ -n "$SUPABASE_DB_URL" ] || missing="$missing SUPABASE_DB_URL"
+          [ -n "$BACKUP_PASSPHRASE" ] || missing="$missing BACKUP_PASSPHRASE"
+          if [ -n "$missing" ]; then echo "::error::Add these repository secrets first:$missing (see the top of backup.yml)"; exit 1; fi
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$SUPABASE_URL" ]; then
+            echo "::warning::SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set: uploaded files will NOT be backed up, only the database."
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Install the PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          psql --version
+
+      - name: Dump the database
+        run: |
+          mkdir -p work
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f work/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f work/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f work/data.sql --use-copy --data-only
+          ls -l work
+          test -s work/schema.sql && test -s work/data.sql
+
+      - name: Download uploaded files
+        if: env.SUPABASE_SERVICE_ROLE_KEY != '' && env.SUPABASE_URL != ''
+        run: python3 scripts/backup/storage.py backup work/storage
+
+      - name: Note what is inside
+        run: |
+          {
+            echo "estemsol backup made $(date -u +%Y-%m-%dT%H:%M:%SZ) by run $GITHUB_RUN_ID"
+            echo "Restore with docs/BACKUP-AND-RECOVERY.md"
+          } > work/README.txt
+
+      - name: Encrypt
+        run: |
+          name="estemsol-backup-$(date -u +%Y-%m-%d).tgz.gpg"
+          bash scripts/backup/pack.sh work "$name"
+          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
+          echo "BACKUP_SIZE=$(wc -c < "$name")" >> "$GITHUB_ENV"
+          rm -rf work
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Record the backup (shown in Admin -> Academy -> System health)
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -c \
+            "insert into public.app_backups (kind, ok, size_bytes, note) values ('github', true, $BACKUP_SIZE, 'Run $GITHUB_RUN_ID: $BACKUP_FILE')" \
+            || echo "::warning::Backup saved, but it could not be recorded (run lms-phase4.sql)."
+
+      - name: Record a failed backup
+        if: failure() && env.SUPABASE_DB_URL != ''
+        run: |
+          psql "$SUPABASE_DB_URL" -q -c \
+            "insert into public.app_backups (kind, ok, note) values ('github', false, 'Run $GITHUB_RUN_ID failed: see GitHub Actions')" || true

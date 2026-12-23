@@ -378,3 +378,47 @@ The database tests are `tests/lms_db_test.py` and `tests/lms_db_test2.py`. Run t
   - phone layouts, with no page errors.
 
   The Phase 2 browser test (17/17) still passes.
+
+## 10. Phase 4: security hardening, error log, backups, final documentation
+
+### Install
+
+1. In the Supabase SQL Editor, run `supabase/lms-phase3.sql` again, then `supabase/lms-phase4.sql`. **From now on, `lms-phase4.sql` always runs last**, after any other file.
+2. Set up the nightly backup: `docs/BACKUP-AND-RECOVERY.md`, "One-time setup".
+3. Open **Admin → Academy → System health**. It should say "Everything looks fine" once the first backup has run.
+
+### What changed
+
+- **Internal database functions are locked.**
+  - Before this, Supabase let anyone call the database's internal helper functions directly. One of them could return another student's marks if given their account ID.
+  - They can now only be used by the database itself.
+  - System health checks this every time it opens.
+- **Rate limits** on the contact form, partner applications, registrations, hire requests, job applications, submissions, coupon checks, payment reports and refund requests (`docs/DEPLOYMENT.md` §6). They count per IP address, or per account when signed in, and admins are never limited. People who hit a limit see "Please wait a few minutes and try again".
+- **Error log:**
+  - Unexpected errors in visitors' browsers are recorded without the private part of the page address.
+  - Repeats of the same error are counted rather than stored again.
+  - The log is capped at 2,000 entries.
+- **System health page** (Admin → Academy → System health):
+  - database and file usage against the Free-plan limits;
+  - the last backup and recent backups;
+  - website errors;
+  - which database files are installed;
+  - security checks.
+- **Nightly encrypted backup** of the database and every uploaded file, through GitHub Actions (kept for 30 days), plus a manual restore workflow. Both are tested.
+- **Fixes found by the full re-test:**
+  - The student dashboard was wider than a phone screen when a live class or assignment had a long name.
+  - Several buttons and links had no name for screen readers (pricing switch, remove lesson, sign out, view website, my learning).
+  - A form list had no label.
+  - Scrollable tables could not be reached with the keyboard.
+  - The certificate QR code is now announced as an image.
+
+### Documentation (folder `docs/`)
+
+| File | For |
+|---|---|
+| `DEPLOYMENT.md` | Environment configuration, secrets, SQL order, Supabase settings, publishing, security, Free-plan limits |
+| `BACKUP-AND-RECOVERY.md` | Backup setup, opening a backup, recovering a record, a file or the whole project |
+| `ADMIN-GUIDE.md` | Owner and secondary admins |
+| `INSTRUCTOR-GUIDE.md` | Instructors |
+| `STUDENT-GUIDE.md` | Students |
+| `TEST-RESULTS.md` | Every automated test and its result |

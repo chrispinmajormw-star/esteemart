@@ -163,7 +163,9 @@ export const TrainingSection: React.FC = () => {
     setSending(false);
 
     if (err) {
-      setError('Could not submit booking right now. Please try WhatsApp or email below.');
+      setError(
+        /too many attempts/i.test(err.message) ? 'You have sent several messages in a short time. Please wait a few minutes and try again.' : 'Could not submit booking right now. Please try WhatsApp or email below.'
+      );
       return;
     }
 
@@ -480,10 +482,11 @@ export const TrainingSection: React.FC = () => {
                 className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xs space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="corp-program" className="block text-xs font-semibold text-slate-700 mb-1">
                     Program / Topic
                   </label>
                   <select
+                    id="corp-program"
                     value={selectedProgram}
                     onChange={(e) => setSelectedProgram(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"

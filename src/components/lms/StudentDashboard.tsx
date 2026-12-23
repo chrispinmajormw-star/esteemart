@@ -101,7 +101,7 @@ export const StudentDashboard: React.FC = () => {
 
       {open.length > 0 && (
         <div className="grid lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-7 space-y-5 min-w-0">
             {d.live.length > 0 && (
               <Card title="Upcoming live classes" icon={Video} tone="text-violet-600 bg-violet-50">
                 {d.live.map((l) => (
@@ -197,7 +197,7 @@ export const StudentDashboard: React.FC = () => {
             {nothingElse && <p className="rounded-2xl bg-emerald-50 border border-emerald-100 p-5 text-[14.5px] text-emerald-800">You are all caught up: no deadlines, classes or results waiting.</p>}
           </div>
 
-          <div className="lg:col-span-5 space-y-5">
+          <div className="lg:col-span-5 space-y-5 min-w-0">
             {d.announcements.length > 0 && (
               <Card title="Announcements" icon={Megaphone} tone="text-amber-700 bg-amber-50">
                 {d.announcements.map((a) => (

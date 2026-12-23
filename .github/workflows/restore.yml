@@ -1,0 +1,70 @@
+name: Restore a backup (manual)
+
+# Restores one of the nightly backups into the database in the RESTORE_DB_URL
+# secret. Point that secret at a NEW, EMPTY Supabase project (to test a restore,
+# or to replace a lost project). It is a separate secret on purpose, so the live
+# database can't be overwritten by accident.
+#
+# Secrets used: BACKUP_PASSPHRASE, RESTORE_DB_URL and, for the uploaded files,
+# RESTORE_SUPABASE_URL + RESTORE_SERVICE_ROLE_KEY (of the NEW project).
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Number of the backup run to restore (from the address of that run: .../actions/runs/NUMBER)'
+        required: true
+      confirm:
+        description: 'Type RESTORE to confirm'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      RESTORE_DB_URL: ${{ secrets.RESTORE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.RESTORE_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RESTORE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check
+        run: |
+          [ "${{ inputs.confirm }}" = "RESTORE" ] || { echo "::error::Type RESTORE to confirm."; exit 1; }
+          [ -n "$RESTORE_DB_URL" ] || { echo "::error::Add the RESTORE_DB_URL secret (session pooler string of the NEW project)."; exit 1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::Add the BACKUP_PASSPHRASE secret."; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: incoming
+          merge-multiple: true
+
+      - name: Install the PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+
+      - name: Decrypt
+        run: |
+          f=$(ls incoming/*.gpg | head -1)
+          [ -n "$f" ] || { echo "::error::No backup file found in run ${{ inputs.run_id }}."; exit 1; }
+          bash scripts/backup/unpack.sh "$f" restored
+
+      - name: Restore the database
+        run: bash scripts/backup/restore_db.sh restored "$RESTORE_DB_URL"
+
+      - name: Restore the uploaded files
+        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        run: |
+          if [ -f restored/storage/manifest.json ]; then python3 scripts/backup/storage.py restore restored/storage
+          else echo "This backup has no files."; fi
+
+      - name: Check the restored database
+        run: |
+          psql "$RESTORE_DB_URL" -At -c "select 'accounts', count(*) from auth.users union all select 'registrations', count(*) from public.enrollments union all select 'online courses', count(*) from public.lms_courses union all select 'certificates', count(*) from public.enrollments where certificate_no is not null"

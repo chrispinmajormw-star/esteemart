@@ -69,7 +69,9 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
       .insert({ name, email, phone, package: selectedPkg, brief: `${brief}${timelineNote}${agreementNote(settings)}` });
     setSending(false);
     if (err) {
-      setError('Sorry, your message could not be sent. Please try WhatsApp or email instead.');
+      setError(
+        /too many attempts/i.test(err.message) ? 'You have sent several messages in a short time. Please wait a few minutes and try again.' : 'Sorry, your message could not be sent. Please try WhatsApp or email instead.'
+      );
       return;
     }
     setSubmitted(true);
