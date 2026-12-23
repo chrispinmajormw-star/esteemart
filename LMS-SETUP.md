@@ -291,3 +291,90 @@ The existing course rooms (registration, class chat, private messages) stay belo
   - phone layout.
 
 The database tests are `tests/lms_db_test.py` and `tests/lms_db_test2.py`. Run them only against a local copy of the database.
+
+## 9. Phase 3: certificates, enrolment options, academy admin, audit log
+
+### Install
+
+1. Run `npm install` once. Phase 3 adds the `qrcode` package for the QR code on certificates.
+2. In the Supabase SQL Editor, run these files in this order:
+   1. `supabase/lms.sql` again. It is safe to re-run, and it now checks registration approval.
+   2. `supabase/lms-phase2.sql`, but only if you have not run it yet.
+   3. `supabase/lms-phase3.sql`. It is also safe to re-run.
+3. Existing paid registrations are marked as "payment confirmed", so nobody loses access.
+
+### Certificates
+
+- **Rules:** each course has rules under Course builder → Course details → Certificate rules. The defaults are:
+  - overall grade 70%;
+  - module quiz average 70%;
+  - each assignment 60%;
+  - final project 60%;
+  - weights: quizzes 15, assignments 35, project 40, exam 10.
+
+  Only the parts a course actually has are counted, and their weights are scaled to 100%. Every required step must also be finished. An optional "Also needs my sign-off" setting adds instructor sign-off as a requirement.
+- **Automatic issue:** when a student meets every rule, the certificate is issued automatically and the student is notified. You can turn this off for a course and issue certificates by hand instead.
+- **Issuing by hand:**
+  - Instructors can issue only to students who meet the rules (Course builder → Results).
+  - The admin can also issue to someone who has not met the rules, for example a person who finished in person. A written reason is required, and it is kept in the audit log. A certificate issued this way does not print an online grade the student never earned.
+- **Revoking:** only the owner can revoke a certificate, and a reason is required. The verification page then shows "REVOKED" with the date and the reason.
+- **The certificate itself:**
+  - It shows the academy name, the grade, the instructor, the signatory and a QR code that opens the verification page.
+  - It has a "Copy verification link" button and an "Add to LinkedIn" button.
+  - **PDF:** "Download PDF" opens the browser's print window. Choose "Save as PDF", landscape. This keeps the certificate sharp, and nothing heavy is added to the website.
+- **Old courses:** courses that are taught live without online lessons still use the old Course Registrations panel as before.
+
+### Registration options
+
+- **Free courses:** a course priced at 0 (or "Free") opens straight away.
+- **Coupons** (Admin → Academy → Coupons):
+  - a percentage or an amount off;
+  - limited to some courses or open to all;
+  - optional: also valid on bundles, a usage limit and an end date.
+- **Class groups (intakes):** set these up under Course builder → Class groups. When a group is open, students must choose one when they register, and a full group stops taking registrations.
+- **Bundles** (Admin → Academy → Bundles): several courses for one price. A bundle is paid once, and the price is split across the courses for your records. Bundles appear on the Training page.
+- **Group enrolment** (Admin → Academy → Group enrolment): for organisations paying for their staff.
+  - Paste the list of names, emails and phone numbers. Each person gets their own private link.
+  - Send each person their own link. They press "Save to my account" to start.
+  - The links are private by design. They are used instead of matching email addresses because "Confirm email" is off, so anyone could sign up with someone else's address.
+- **Approval:** turn on "Registrations need approval" in Course details for courses with entry requirements. Students cannot open lessons until you approve them, under Results or Academy → To do.
+
+### Payments and refunds (manual)
+
+1. The student pays by mobile money or bank. On their student page they press **"I have paid: report my payment"** and enter the amount and transaction reference.
+2. The payment appears in Admin → Academy → To do. Check it against your statement, then press **Confirm payment**. A bundle is confirmed in one step.
+3. **Cancelling and refunds:**
+   - Before paying, a student can cancel the registration themselves.
+   - After paying, they can request a refund within the refund window (14 days by default, set in Academy → Settings), as long as no certificate has been issued.
+   - Only the owner decides refunds: Refund and cancel, or Decline with a note.
+4. Students are notified at each step.
+
+### Academy admin (Admin → Academy)
+
+- **Overview:** published courses, paying students, active learners, certificates, confirmed income and refunds, a monthly chart, performance per course, and the hardest quizzes.
+- **To do:** payments to confirm, refund requests and registrations waiting for approval.
+- **Certificates:** who is ready, who is still studying (with each rule they have or have not met), and issued certificates with revoke.
+- **Settings:** the academy name and certificate signatory, the payment instructions shown to students, and the refund window. Certificates already issued keep their signatory.
+- **Audit log:** a record of who changed what and when, for registrations, payments, refunds, certificates, marks, course status, instructor assignments, accounts, coupons and course content. Entries cannot be edited or deleted from the website.
+- **Instructors:** Course builder → Results shows each student's marks per part, certificate status, approve/decline and sign-off, a CSV download, how far students get through the course, and quiz statistics.
+
+### Not included yet
+
+- **Email:** messages go to the in-app bell and to WhatsApp (when enabled). Email needs custom SMTP first.
+- **Online card or mobile-money payments:** payments are verified by hand, as agreed.
+
+### Tests run for this phase
+
+- **Database tests (local copy only):** `tests/lms_db_test3.py`, 50 of 50 passed. Run `tests/lms_db_test.py` first. Phase 1 (72/72) and Phase 2 (45/45) were re-run and still pass.
+- **Browser test:** 17 of 17 passed. It covered:
+  - the instructor adds a class group;
+  - the admin creates a coupon and a bundle, and the bundle shows on the Training page;
+  - a student registers with a class group and a coupon, then reports a payment;
+  - the admin confirms the payment;
+  - the student requests a refund, and the owner refunds it;
+  - a group enrolment gives each person a private link;
+  - the admin issues a certificate with a reason; the verification page shows the QR code; the owner revokes the certificate and the page shows it as revoked;
+  - the instructor's Results tab, the audit log and settings;
+  - phone layouts, with no page errors.
+
+  The Phase 2 browser test (17/17) still passes.

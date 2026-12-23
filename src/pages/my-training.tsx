@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Award, CalendarClock, Check, ExternalLink, Loader2, Lock, MessageCircle, Video } from 'lucide-react';
+import { Award, CalendarClock, Check, ExternalLink, Loader2, Lock, MessageCircle, RotateCcw, Video } from 'lucide-react';
+import { rpcError } from '../lib/auth';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -36,19 +37,135 @@ const Step: React.FC<{ done: boolean; current?: boolean; title: string; children
   </li>
 );
 
+const mwk = (n?: number | null) => (!n ? 'Free' : `MWK ${Math.round(n).toLocaleString('en-US')}`);
+const field = 'w-full px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14.5px] focus:outline-none focus:border-[#0690CF]';
+
+/** the student tells us they paid (Airtel Money, Mpamba, bank…); the admin checks and confirms */
+const ReportPayment: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e, onDone }) => {
+  const [open, setOpen] = useState(false);
+  const [method, setMethod] = useState('Airtel Money');
+  const [ref, setRef] = useState('');
+  const [amount, setAmount] = useState(String(e.amount_due ?? ''));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (e.payment_status === 'reported')
+    return (
+      <p className="rounded-xl bg-sky-50 p-4 text-[14px] text-[#0B3A6B]">
+        You reported paying {mwk(e.payment_amount)} by {e.payment_method} (reference <b>{e.payment_ref}</b>). We are checking it and will confirm it here.
+      </p>
+    );
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
+        I have paid: report my payment
+      </button>
+    );
+  return (
+    <form
+      className="rounded-2xl border border-[#D6E4F3] p-5 space-y-3"
+      onSubmit={async (ev) => {
+        ev.preventDefault();
+        setBusy(true);
+        setError('');
+        const { error: err } = await supabase!.rpc('lms_report_payment', { p_token: token, p_method: method, p_ref: ref, p_amount: Number(amount) });
+        setBusy(false);
+        if (err) return setError(rpcError(err.message));
+        onDone();
+      }}
+    >
+      <div className="grid sm:grid-cols-3 gap-3">
+        <label className="block">
+          <span className="block text-[13px] font-semibold text-[#071C41] mb-1">Paid with</span>
+          <select className={field} value={method} onChange={(x) => setMethod(x.target.value)}>
+            {['Airtel Money', 'TNM Mpamba', 'Bank transfer', 'Cash', 'Other'].map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="block text-[13px] font-semibold text-[#071C41] mb-1">Amount (MWK)</span>
+          <input className={field} type="number" min={1} value={amount} onChange={(x) => setAmount(x.target.value)} required />
+        </label>
+        <label className="block">
+          <span className="block text-[13px] font-semibold text-[#071C41] mb-1">Transaction reference</span>
+          <input className={field} value={ref} onChange={(x) => setRef(x.target.value)} placeholder="From your payment message" required />
+        </label>
+      </div>
+      {error && <p className="text-[14px] text-rose-600">{error}</p>}
+      <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
+        {busy ? 'Sending…' : 'Send to estemsol'}
+      </button>
+    </form>
+  );
+};
+
+/** cancel an unpaid registration, or ask for a refund within the refund window */
+const CancelOrRefund: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e, onDone }) => {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const paid = e.payment_status === 'verified';
+  if (e.refund_status === 'requested')
+    return <p className="text-[14px] text-amber-700">Your refund request is with estemsol. We will reply here and by message.</p>;
+  if (e.refund_status === 'rejected')
+    return <p className="text-[14px] text-slate-600">Your refund request was declined{e.refund_note ? `: ${e.refund_note}` : '.'}</p>;
+  if (e.certificate_no) return null;
+  return (
+    <div>
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">
+          <RotateCcw className="w-4 h-4" /> {paid ? 'Request a refund' : 'Cancel this registration'}
+        </button>
+      ) : (
+        <form
+          className="rounded-2xl border border-[#D6E4F3] p-5 space-y-3"
+          onSubmit={async (ev) => {
+            ev.preventDefault();
+            setBusy(true);
+            setError('');
+            const { error: err } = await supabase!.rpc('lms_cancel_or_refund', { p_token: token, p_reason: reason });
+            setBusy(false);
+            if (err) return setError(rpcError(err.message));
+            onDone();
+          }}
+        >
+          <p className="text-[14px] text-slate-600">
+            {paid
+              ? `Refunds can be requested within ${e.refund_window_days ?? 14} days of payment, before a certificate is issued. See the `
+              : 'Your registration will be cancelled. See the '}
+            <a href="refund.html" className="text-[#0690CF] underline">refund policy</a>.
+          </p>
+          <textarea className={field} rows={3} value={reason} onChange={(x) => setReason(x.target.value)} placeholder="Please tell us why" required />
+          {error && <p className="text-[14px] text-rose-600">{error}</p>}
+          <div className="flex gap-2">
+            <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
+              {busy ? 'Sending…' : paid ? 'Send refund request' : 'Cancel registration'}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-slate-600 cursor-pointer">
+              Keep it
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+};
+
 const StudentPage: React.FC = () => {
   const { settings } = useSiteContent().content;
   const [e, setE] = useState<EnrollmentView | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const reload = async () => {
+    if (supabase && token.length >= 20) {
+      const { data } = await supabase.rpc('enrollment_open', { p_token: token });
+      if (data) setE(data as EnrollmentView);
+    }
+    setLoading(false);
+  };
   useEffect(() => {
-    (async () => {
-      if (supabase && token.length >= 20) {
-        const { data } = await supabase.rpc('enrollment_open', { p_token: token });
-        if (data) setE(data as EnrollmentView);
-      }
-      setLoading(false);
-    })();
+    reload();
   }, []);
 
   if (loading) {
@@ -81,8 +198,9 @@ const StudentPage: React.FC = () => {
           <p className="text-[14px] text-slate-500">Welcome, {e.full_name}</p>
           <h2 className="mt-1 font-display font-bold text-[26px] sm:text-[30px] leading-tight text-[#071C41]">{e.course_title}</h2>
           <p className="mt-2 text-[14px] text-slate-600">
-            {[e.duration, e.format, e.course_price].filter(Boolean).join(', ')}. Registered on {prettyDate(e.created_at)}.
+            {[e.duration, e.format, e.cohort ? `${e.cohort.name}${e.cohort.starts_on ? ` (starts ${prettyDate(e.cohort.starts_on)})` : ''}` : ''].filter(Boolean).join(', ')}. Registered on {prettyDate(e.created_at)}.
           </p>
+          {e.bundle && <p className="mt-1 text-[13.5px] text-slate-500">Part of the bundle “{e.bundle.title}”: {e.bundle.courses.join(', ')}.</p>}
         </div>
         <span
           className={`px-3 py-1.5 rounded-full text-[13px] font-semibold ${
@@ -95,7 +213,9 @@ const StudentPage: React.FC = () => {
 
       {cancelled ? (
         <div className="mt-10 rounded-2xl bg-rose-50 p-6 text-rose-700">
-          This registration was cancelled. If you think this is a mistake, please contact us.
+          {e.refund_status === 'refunded'
+            ? `This registration was refunded and cancelled.${e.refund_note ? ` ${e.refund_note}` : ''}`
+            : 'This registration was cancelled. If you think this is a mistake, please contact us.'}
         </div>
       ) : (
         <ol className="mt-10">
@@ -105,9 +225,11 @@ const StudentPage: React.FC = () => {
             {!e.paid && (
               <div className="text-[14.5px] text-slate-600 space-y-3">
                 <p>
-                  Pay the course fee of <b className="text-[#071C41]">{e.course_price}</b>. Once we confirm it, your training link
-                  appears here.
+                  Pay <b className="text-[#071C41]">{e.amount_due != null ? mwk(e.amount_due) : e.course_price}</b>
+                  {e.discount ? ` (after your ${e.coupon_code} discount)` : ''}{e.bundle ? ' for the whole bundle' : ''}. Once we confirm it, the course opens here and in My courses.
                 </p>
+                {e.payment_instructions && <p>{e.payment_instructions}</p>}
+                <ReportPayment e={e} onDone={reload} />
                 {settings.paymentDetails && (
                   <div className="rounded-xl bg-[#F2F6FB] p-4">
                     <p className="text-[13px] font-semibold text-[#071C41]">How to pay</p>
@@ -118,6 +240,17 @@ const StudentPage: React.FC = () => {
               </div>
             )}
           </Step>
+
+          {e.approval === 'pending' && (
+            <Step done={false} current title="Waiting for approval">
+              <p className="text-[14.5px] text-slate-600">This course needs approval from estemsol or the instructor. We will let you know.</p>
+            </Step>
+          )}
+          {e.approval === 'rejected' && (
+            <Step done={false} current title="Registration not approved">
+              <p className="text-[14.5px] text-slate-600">Please contact us if you have questions.</p>
+            </Step>
+          )}
 
           <Step done={e.paid && !!e.training_link} current={e.paid && !e.training_link} title="Your online training">
             {e.paid ? (
@@ -171,6 +304,12 @@ const StudentPage: React.FC = () => {
             )}
           </Step>
         </ol>
+      )}
+
+      {!cancelled && (
+        <div className="mt-8">
+          <CancelOrRefund e={e} onDone={reload} />
+        </div>
       )}
 
       {!cancelled && (

@@ -254,7 +254,27 @@ export interface CourseSettings {
   completion_rules: string[];
   review_note: string;
   updated_at: string;
+  cert_rules?: CertRules;
+  enrol_approval?: boolean;
 }
+export interface CertRules {
+  auto_issue: boolean;
+  overall_pass: number;
+  quiz_avg_min: number;
+  assignment_min: number;
+  project_min: number;
+  weights: { quizzes: number; assignments: number; project: number; exam: number };
+  instructor_signoff: boolean;
+}
+export const DEFAULT_CERT_RULES: CertRules = {
+  auto_issue: true,
+  overall_pass: 70,
+  quiz_avg_min: 70,
+  assignment_min: 60,
+  project_min: 60,
+  weights: { quizzes: 15, assignments: 35, project: 40, exam: 10 },
+  instructor_signoff: false,
+};
 export interface BuilderData {
   course: { id: string; title: string; category: string; level: string; duration: string; summary: string };
   settings: CourseSettings;

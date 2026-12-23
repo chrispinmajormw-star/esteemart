@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Award, Building2, Laptop, Users } from 'lucide-react';
+import { ArrowRight, Award, Building2, Laptop, Package, Users } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { TermsNotice } from '../site/legal';
@@ -20,10 +21,16 @@ import { TrainingSection } from '../components/TrainingSection';
 const EduHome: React.FC = () => {
   const [courses, setCourses] = useState<Course[]>(DEFAULT_COURSES);
   const [ratings, setRatings] = useState<Record<string, RatingSummary>>({});
+  const [bundles, setBundles] = useState<{ id: string; title: string; description: string; course_ids: string[]; price: number }[]>([]);
 
   useEffect(() => {
     loadCourses().then(({ courses: c }) => setCourses(c));
     loadCourseRatings().then(setRatings);
+    supabase
+      ?.from('lms_bundles')
+      .select('id,title,description,course_ids,price')
+      .eq('active', true)
+      .then(({ data }) => setBundles((data as typeof bundles) || []));
   }, []);
 
   // the page is drawn after load, so jump to #courses / #corporate ourselves
@@ -134,6 +141,43 @@ const EduHome: React.FC = () => {
           </a>
         </div>
       </section>
+
+      {/* Bundles: several courses together at a lower price (set up in Admin → Academy) */}
+      {bundles.length > 0 && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-12">
+          <h2 className="font-display font-bold text-[24px] sm:text-[28px] tracking-[-0.02em] text-[#071C41]">Course bundles</h2>
+          <p className="mt-1 text-[15px] text-slate-600">Take related courses together and pay less than for each one on its own.</p>
+          <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {bundles.map((b) => {
+              const inc = courses.filter((c) => b.course_ids.includes(c.id));
+              const separate = inc.reduce((sum, c) => sum + (Number(c.price.replace(/[^0-9.]/g, '')) || 0), 0);
+              return (
+                <article key={b.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-5 flex flex-col">
+                  <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0690CF]">
+                    <Package className="w-4 h-4" /> {inc.length} courses
+                  </p>
+                  <h3 className="mt-1 font-display font-semibold text-[17px] text-[#071C41]">{b.title}</h3>
+                  {b.description && <p className="mt-1 text-[13.5px] text-slate-600">{b.description}</p>}
+                  <ul className="mt-3 space-y-1 text-[13.5px] text-[#1F2E4A]">
+                    {inc.map((c) => (
+                      <li key={c.id}>· {c.title}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto pt-4 flex items-end justify-between gap-3">
+                    <p>
+                      <span className="block font-display font-bold text-[20px] text-[#071C41]">MWK {Math.round(b.price).toLocaleString('en-US')}</span>
+                      {separate > b.price && <span className="text-[12.5px] text-slate-400 line-through">MWK {separate.toLocaleString('en-US')} separately</span>}
+                    </p>
+                    <a href={`register.html?bundle=${b.id}`} className="px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold">
+                      Register
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Catalogue */}
       <section id="courses" className="scroll-mt-[6.5rem] max-w-7xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pb-20">

@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Loader2, Printer, ShieldCheck } from 'lucide-react';
+import { Copy, Linkedin, Loader2, Printer, ShieldAlert, ShieldCheck } from 'lucide-react';
+import QRCode from 'qrcode';
 import { mountPage } from '../site/mount';
 import { supabase } from '../lib/supabase';
 import { DEFAULT_SETTINGS, mergeSettings, SiteSettings } from '../lib/content';
@@ -19,7 +20,15 @@ interface Cert {
   full_name: string;
   course_title: string;
   duration: string | null;
+  category?: string | null;
   issued_at: string;
+  grade?: string;
+  signatory?: string;
+  instructor?: string;
+  academy?: string;
+  revoked?: boolean;
+  revoked_at?: string | null;
+  revoke_reason?: string;
 }
 
 const W = 1123; // A4 landscape at 96 dpi
@@ -42,6 +51,8 @@ const CertificatePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [scale, setScale] = useState(1);
   const wrap = useRef<HTMLDivElement>(null);
+  const [qr, setQr] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -58,7 +69,12 @@ const CertificatePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (cert) document.title = `Certificate ${cert.certificate_no} - ${cert.full_name}`;
+    if (!cert) return;
+    document.title = `Certificate ${cert.certificate_no} - ${cert.full_name}`;
+    // QR code that opens this verification page
+    QRCode.toString(siteLink(certificateUrl(cert.certificate_no)), { type: 'svg', margin: 0, color: { dark: '#071C41', light: '#00000000' }, errorCorrectionLevel: 'M' })
+      .then(setQr)
+      .catch(() => setQr(''));
   }, [cert]);
 
   useLayoutEffect(() => {
@@ -99,27 +115,62 @@ const CertificatePage: React.FC = () => {
   }
 
   const brand = settings.brandName || 'estemsol';
-  const signer = settings.ownerName || '';
-  const signerRole = settings.ownerName ? settings.ownerRole || 'Director' : '';
+  const academy = cert.academy || 'Estemsol Academy';
+  // signatory saved on the certificate when it was issued ("Name, Title"); older ones use the site settings
+  const [signer, ...roleParts] = (cert.signatory || '').split(', ');
+  const signerName = signer || settings.ownerName || '';
+  const signerRole = cert.signatory ? roleParts.join(', ') : settings.ownerName ? `${settings.ownerRole || 'Director'}, ${brand}` : '';
+  const verifyFull = siteLink(certificateUrl(cert.certificate_no));
+  const issued = new Date(cert.issued_at);
+  const linkedIn = `https://www.linkedin.com/profile/add?${new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: cert.course_title,
+    organizationName: academy,
+    issueYear: String(issued.getFullYear()),
+    issueMonth: String(issued.getMonth() + 1),
+    certUrl: verifyFull,
+    certId: cert.certificate_no,
+  }).toString()}`;
   const verifyAt = siteLink(certificateUrl(cert.certificate_no)).replace(/^https?:\/\//, '');
 
   return (
     <div className="cert-page min-h-screen bg-[#EEF3F9] py-6 sm:py-10 px-3 sm:px-6">
       {/* toolbar (not printed) */}
       <div className="cert-toolbar max-w-[1123px] mx-auto mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="inline-flex items-center gap-2 text-[14px] text-emerald-700 font-medium">
-          <ShieldCheck className="w-4 h-4" /> Verified certificate from {brand}
-        </p>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
-        >
-          <Printer className="w-4 h-4" /> Download PDF / print
-        </button>
+        {cert.revoked ? (
+          <p className="inline-flex items-center gap-2 text-[14.5px] text-rose-700 font-semibold">
+            <ShieldAlert className="w-5 h-5" /> This certificate was revoked{cert.revoked_at ? ` on ${prettyDate(cert.revoked_at)}` : ''} and is no longer valid.
+          </p>
+        ) : (
+          <p className="inline-flex items-center gap-2 text-[14px] text-emerald-700 font-medium">
+            <ShieldCheck className="w-4 h-4" /> Verified: issued by {academy} to {cert.full_name} on {prettyDate(cert.issued_at)}
+          </p>
+        )}
+        {!cert.revoked && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(verifyFull).then(() => setCopied(true))}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] cursor-pointer"
+            >
+              <Copy className="w-4 h-4" /> {copied ? 'Link copied' : 'Copy verification link'}
+            </button>
+            <a href={linkedIn} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41]">
+              <Linkedin className="w-4 h-4 text-[#0A66C2]" /> Add to LinkedIn
+            </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" /> Download PDF
+            </button>
+          </div>
+        )}
       </div>
+      {cert.revoked && cert.revoke_reason && <p className="cert-toolbar max-w-[1123px] mx-auto -mt-2 mb-5 text-[13.5px] text-rose-700">Reason: {cert.revoke_reason}</p>}
       <p className="cert-toolbar max-w-[1123px] mx-auto -mt-3 mb-5 text-[12.5px] text-slate-500">
-        To save as PDF, choose “Save as PDF” as the printer, landscape.
+        Download PDF opens your browser's print window: choose “Save as PDF” as the printer, landscape.
       </p>
 
       <div ref={wrap} className="max-w-[1123px] mx-auto">
@@ -132,6 +183,11 @@ const CertificatePage: React.FC = () => {
             <div className="absolute inset-[22px] border-[1.5px] border-[#071C41]" />
             <div className="absolute inset-[30px] border border-[#0690CF]/40" />
 
+            {cert.revoked && (
+              <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                <span className="px-10 py-4 border-[6px] border-rose-600 text-rose-600 font-display font-bold text-[64px] tracking-[0.08em] -rotate-12 bg-white/70">REVOKED</span>
+              </div>
+            )}
             {/* corner ornaments from the logo */}
             <Orbit className="absolute -right-[170px] -top-[170px] w-[460px] h-[460px] opacity-90" />
 
@@ -147,6 +203,7 @@ const CertificatePage: React.FC = () => {
 
             <div className="relative h-full flex flex-col items-center text-center px-[110px] pt-[70px] pb-[58px]">
               <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt={brand} className="h-[54px] w-auto" />
+              <p className="mt-2 text-[13px] font-semibold text-[#071C41]/70">{academy}</p>
 
               <div className="my-auto flex flex-col items-center">
               <p className="text-[15px] tracking-[0.06em] text-[#0690CF] font-semibold">Certificate of Completion</p>
@@ -167,9 +224,12 @@ const CertificatePage: React.FC = () => {
               </p>
               {cert.duration && (
                 <p className="mt-[10px] text-[15px] text-slate-500">
-                  A {cert.duration.toLowerCase().replace(/(\d+)\s*(week|month|day)s?/, '$1-$2')} live, instructor-led programme
+                  A {cert.duration.toLowerCase().replace(/(\d+)\s*(week|month|day)s?/, '$1-$2')} instructor-led programme
+                  {cert.grade ? <> · final grade <b className="text-[#071C41]">{cert.grade}</b></> : null}
                 </p>
               )}
+              {!cert.duration && cert.grade && <p className="mt-[10px] text-[15px] text-slate-500">Final grade <b className="text-[#071C41]">{cert.grade}</b></p>}
+              {cert.instructor && <p className="mt-[6px] text-[14px] text-slate-500">Instructor: {cert.instructor}</p>}
               </div>
 
               <div className="w-full flex items-end justify-between text-left">
@@ -180,14 +240,17 @@ const CertificatePage: React.FC = () => {
 
                 <div className="text-center">
                   <div className="w-[240px] border-t border-[#071C41]" />
-                  <p className="mt-2 font-semibold text-[15px] text-[#071C41]">{signer || `For ${brand}`}</p>
-                  {signerRole && <p className="text-[12.5px] text-slate-500">{signerRole}, {brand}</p>}
+                  <p className="mt-2 font-semibold text-[15px] text-[#071C41]">{signerName || `For ${academy}`}</p>
+                  {signerRole && <p className="text-[12.5px] text-slate-500">{signerRole}</p>}
                 </div>
 
-                <div className="text-right">
-                  <p className="text-[12px] text-slate-500">Certificate no.</p>
-                  <p className="mt-1 font-mono font-medium text-[16px] text-[#071C41]">{cert.certificate_no}</p>
-                  <p className="mt-1 text-[11px] text-slate-400 max-w-[330px] break-words">Verify at {verifyAt}</p>
+                <div className="flex items-end gap-4 text-right">
+                  <div>
+                    <p className="text-[12px] text-slate-500">Certificate no.</p>
+                    <p className="mt-1 font-mono font-medium text-[16px] text-[#071C41]">{cert.certificate_no}</p>
+                    <p className="mt-1 text-[11px] text-slate-400 max-w-[250px] break-words">Verify at {verifyAt}</p>
+                  </div>
+                  {qr && <div className="w-[84px] h-[84px] shrink-0 [&>svg]:w-full [&>svg]:h-full" aria-label="QR code to verify this certificate" dangerouslySetInnerHTML={{ __html: qr }} />}
                 </div>
               </div>
             </div>

@@ -43,6 +43,7 @@ import { WorkPanel } from '../components/lms/WorkPanel';
 import { LiveView } from '../components/lms/LiveView';
 import { Announcements, Discussion } from '../components/lms/CourseCommunity';
 import { NotificationsBell } from '../components/lms/NotificationsBell';
+import { CertificateProgress } from '../components/lms/CertificateProgress';
 
 const SPECIAL = ['announcements', 'discussion'];
 
@@ -343,6 +344,11 @@ const CoursePlayer: React.FC = () => {
         <aside className="hidden lg:block">
           <div className="sticky top-[5.25rem] max-h-[calc(100vh-6.5rem)] overflow-y-auto pr-1 pb-6">
             <Progress outline={outline} />
+            {!preview && (
+              <div className="mt-3">
+                <CertificateProgress course={course} refreshKey={outline.progress.done} compact />
+              </div>
+            )}
             <div className="mt-4">
               <Sidebar outline={outline} current={current} onPick={pick} />
             </div>
@@ -484,9 +490,12 @@ const CoursePlayer: React.FC = () => {
           )}
 
           {p.total > 0 && p.done === p.total && !preview && (
-            <div className="mt-8 rounded-2xl bg-emerald-50 border border-emerald-100 p-6">
-              <h2 className="font-display font-bold text-[20px] text-emerald-900">You have completed every required part of this course</h2>
-              <p className="mt-1 text-[14.5px] text-emerald-900/80">Your instructor will confirm your final grade, and estemsol will issue your certificate.</p>
+            <div className="mt-8 space-y-3">
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-6">
+                <h2 className="font-display font-bold text-[20px] text-emerald-900">You have completed every required part of this course</h2>
+                <p className="mt-1 text-[14.5px] text-emerald-900/80">Your certificate is issued when every requirement below is met.</p>
+              </div>
+              <CertificateProgress course={course} refreshKey={p.done} />
             </div>
           )}
 

@@ -227,8 +227,10 @@ create trigger lms_courses_guard before insert or update on public.lms_courses
 -- ---------- Access checks ----------
 create or replace function public._lms_is_student(p_user uuid, p_course text)
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.enrollments
-                  where course_id = p_course and user_id = p_user and status in ('paid', 'completed'));
+  -- paid (or completed), and approved where the course needs approval (column added in lms-phase3.sql)
+  select exists (select 1 from public.enrollments e
+                  where e.course_id = p_course and e.user_id = p_user and e.status in ('paid', 'completed')
+                    and coalesce(to_jsonb(e) ->> 'approval', 'not_needed') in ('not_needed', 'approved'));
 $$;
 
 -- an item counts as done for this student

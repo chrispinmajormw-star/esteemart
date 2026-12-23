@@ -40,6 +40,7 @@ import { blankPost, PortfolioBadge, postFields, preparePostEdit, syncPostToPortf
 import { ReviewsPanel } from './ReviewsPanel';
 import { EnrolmentsPanel } from './EnrolmentsPanel';
 import { InstructorsPanel } from './InstructorsPanel';
+import { AcademyPanel } from './AcademyPanel';
 import { PeoplePanel } from './PeoplePanel';
 import { MarketplacePanel } from './MarketplacePanel';
 import { WhatsAppPanel } from './WhatsAppPanel';
@@ -58,6 +59,7 @@ type Tab =
   | 'inquiries'
   | 'enrolments'
   | 'instructors'
+  | 'academy'
   | 'courses'
   | 'documents'
   | 'reviews'
@@ -76,6 +78,7 @@ const OWNER_TABS: Tab[] = ['people', 'settings', 'instructors', 'whatsapp'];
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
+  { id: 'academy', label: 'Academy', icon: GraduationCap, hint: 'Analytics, payments to confirm, refunds, certificates, coupons, bundles, group enrolment, audit log' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
   { id: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Freelancer approvals, job posts, requests and quotes' },
   { id: 'partners', label: 'Partnerships', icon: Handshake, hint: 'Applications from the Partner with us page' },
@@ -950,6 +953,8 @@ export const AdminApp: React.FC = () => {
           {tab === 'marketplace' && <MarketplacePanel isOwner={isOwner} onCount={setPendingFreelancers} />}
 
           {tab === 'instructors' && isOwner && <InstructorsPanel onCount={setPendingInstructors} />}
+
+          {tab === 'academy' && <AcademyPanel isOwner={isOwner} />}
 
           {tab === 'courses' && (
             <a

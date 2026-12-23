@@ -47,6 +47,8 @@ import { BlocksEditor, Uploader } from '../components/lms/BlocksEditor';
 import { blankQuestion, QUESTION_TYPES, QuestionEditor, QuestionImage, questionProblem } from '../components/lms/QuestionEditor';
 import { MarkingPanel, StudentsPanel } from '../components/lms/MarkingPanel';
 import { Announcements, Discussion } from '../components/lms/CourseCommunity';
+import { CourseResults } from '../components/lms/CourseResults';
+import { CertRules, DEFAULT_CERT_RULES } from '../lib/lms';
 import { fmtWhen, LiveProvider, PROVIDER_LABEL } from '../lib/lms';
 
 // =====================================================================
@@ -438,9 +440,91 @@ const Versions: React.FC<{ item: DbItem; onRestore: (v: Version) => void }> = ({
 };
 
 // ---------------------------------------------------------------------
+// Class groups (cohorts): start dates students choose when registering
+// ---------------------------------------------------------------------
+interface CohortRow {
+  id: string;
+  course_id: string;
+  name: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  capacity: number | null;
+  enrol_open: boolean;
+}
+const CohortsEditor: React.FC<{ course: string }> = ({ course }) => {
+  const [rows, setRows] = useState<CohortRow[] | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(() => {
+    supabase!
+      .from('lms_cohorts')
+      .select('*')
+      .eq('course_id', course)
+      .order('starts_on', { ascending: true })
+      .then(({ data, error: e }) => (e ? setError(lmsError(e)) : setRows((data as CohortRow[]) || [])));
+  }, [course]);
+  useEffect(load, [load]);
+  const save = async (id: string, p: Partial<CohortRow>) => {
+    setRows((r) => r && r.map((x) => (x.id === id ? { ...x, ...p } : x)));
+    const { error: e } = await supabase!.from('lms_cohorts').update(p).eq('id', id);
+    if (e) setError(lmsError(e));
+  };
+  const add = async () => {
+    const { error: e } = await supabase!.from('lms_cohorts').insert({ course_id: course, name: `Intake ${(rows?.length || 0) + 1}` });
+    if (e) return setError(lmsError(e));
+    load();
+  };
+  const remove = async (id: string) => {
+    if (!window.confirm('Delete this class group? Students already in it keep their registration.')) return;
+    const { error: e } = await supabase!.from('lms_cohorts').delete().eq('id', id);
+    if (e) return setError(lmsError(e));
+    load();
+  };
+  if (!rows) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  return (
+    <div className="space-y-4">
+      <p className="text-[13.5px] text-slate-500">
+        Class groups are intakes with their own start date, for instructor-led courses. When at least one is open, students must choose one when they register, and a full group stops taking registrations.
+      </p>
+      {error && <p className="text-[14px] text-rose-600">{error}</p>}
+      {rows.map((h) => (
+        <div key={h.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4 grid sm:grid-cols-[1.4fr_1fr_1fr_6rem_auto] gap-3 items-end">
+          <label>
+            <span className={lbl}>Name</span>
+            <input className={input} value={h.name} onChange={(e) => setRows((r) => r && r.map((x) => (x.id === h.id ? { ...x, name: e.target.value } : x)))} onBlur={(e) => save(h.id, { name: e.target.value.trim() || 'Intake' })} />
+          </label>
+          <label>
+            <span className={lbl}>Starts</span>
+            <input type="date" className={input} value={h.starts_on || ''} onChange={(e) => save(h.id, { starts_on: e.target.value || null })} />
+          </label>
+          <label>
+            <span className={lbl}>Ends</span>
+            <input type="date" className={input} value={h.ends_on || ''} onChange={(e) => save(h.id, { ends_on: e.target.value || null })} />
+          </label>
+          <label>
+            <span className={lbl}>Places</span>
+            <input type="number" min={1} className={input} value={h.capacity ?? ''} placeholder="Any" onChange={(e) => save(h.id, { capacity: e.target.value ? Number(e.target.value) : null })} />
+          </label>
+          <div className="flex items-center gap-3 pb-2">
+            <label className="flex items-center gap-1.5 text-[13px] text-[#071C41]">
+              <input type="checkbox" checked={h.enrol_open} onChange={(e) => save(h.id, { enrol_open: e.target.checked })} className="accent-[#0690CF]" /> Open
+            </label>
+            <button type="button" onClick={() => remove(h.id)} aria-label="Delete class group" className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer">
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      ))}
+      <button type="button" onClick={add} className={`${btn} border border-dashed border-[#9CC9F0] text-[#0690CF] bg-white`}>
+        <Plus className="w-4 h-4" /> Add class group
+      </button>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
 // The builder for one course
 // ---------------------------------------------------------------------
-type Tab = 'content' | 'details' | 'bank' | 'live' | 'announcements' | 'discussion' | 'marking' | 'students';
+type Tab = 'content' | 'details' | 'bank' | 'live' | 'announcements' | 'discussion' | 'marking' | 'students' | 'results' | 'groups';
 
 const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
   const [data, setData] = useState<BuilderData | null>(null);
@@ -716,6 +800,8 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
     ['discussion', 'Discussion'],
     ['marking', `Marking${toMark ? ` (${toMark})` : ''}`],
     ['students', `Students (${data.students})`],
+    ['results', 'Results'],
+    ['groups', 'Class groups'],
   ];
 
   return (
@@ -1076,6 +1162,50 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
             onChange={(v) => patchCourse({ sequential: v })}
             hint="Recommended. Turn off only for reference courses that students can study in any order."
           />
+          <Check
+            label="Registrations need approval before the student can start"
+            checked={!!st.enrol_approval}
+            onChange={(v) => patchCourse({ enrol_approval: v })}
+            hint="For courses with entry requirements. Approve or decline in Results and certificates."
+          />
+          {(() => {
+            const r: CertRules = { ...DEFAULT_CERT_RULES, ...(st.cert_rules || {}), weights: { ...DEFAULT_CERT_RULES.weights, ...(st.cert_rules?.weights || {}) } };
+            const setR = (p: Partial<CertRules>) => patchCourse({ cert_rules: { ...r, ...p } });
+            const wsum = r.weights.quizzes + r.weights.assignments + r.weights.project + r.weights.exam;
+            return (
+              <div className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-4">
+                <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Certificate rules</h3>
+                <p className="text-[13px] text-slate-500">
+                  A student gets the certificate when they have finished every required step and reach these marks. Only parts this course has are counted, and their weights are scaled to 100%.
+                </p>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Num label="Overall grade at least" value={r.overall_pass} onChange={(n) => setR({ overall_pass: Math.min(100, n) })} max={100} suffix="%" />
+                  <Num label="Module quiz average at least" value={r.quiz_avg_min} onChange={(n) => setR({ quiz_avg_min: Math.min(100, n) })} max={100} suffix="%" />
+                  <Num label="Each assignment at least" value={r.assignment_min} onChange={(n) => setR({ assignment_min: Math.min(100, n) })} max={100} suffix="%" />
+                  <Num label="Final project at least" value={r.project_min} onChange={(n) => setR({ project_min: Math.min(100, n) })} max={100} suffix="%" />
+                </div>
+                <div>
+                  <p className="text-[13px] font-semibold text-[#071C41]">Weight of each part in the overall grade {wsum !== 100 && <span className="font-normal text-slate-500">(adds up to {wsum}; scaled to 100%)</span>}</p>
+                  <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {(
+                      [
+                        ['quizzes', 'Module quizzes'],
+                        ['assignments', 'Assignments'],
+                        ['project', 'Final project'],
+                        ['exam', 'Final exam'],
+                      ] as const
+                    ).map(([k, l]) => (
+                      <Num key={k} label={l} value={r.weights[k]} onChange={(n) => setR({ weights: { ...r.weights, [k]: Math.max(0, n) } })} suffix="%" />
+                    ))}
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Check label="Issue the certificate automatically when every rule is met" checked={r.auto_issue} onChange={(v) => setR({ auto_issue: v })} hint="Off: you issue each certificate yourself from Results and certificates." />
+                  <Check label="Also needs my sign-off" checked={r.instructor_signoff} onChange={(v) => setR({ instructor_signoff: v })} hint="For practical courses where you confirm competence yourself." />
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -1155,6 +1285,16 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
       {tab === 'marking' && (
         <div className="mt-6 max-w-4xl">
           <MarkingPanel course={courseId} onCount={setToMark} />
+        </div>
+      )}
+      {tab === 'results' && (
+        <div className="mt-6">
+          <CourseResults course={courseId} courseTitle={data.course.title} signoff={!!st.cert_rules?.instructor_signoff} />
+        </div>
+      )}
+      {tab === 'groups' && (
+        <div className="mt-6 max-w-4xl">
+          <CohortsEditor course={courseId} />
         </div>
       )}
       {tab === 'students' && (

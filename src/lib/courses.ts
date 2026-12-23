@@ -65,6 +65,22 @@ export interface EnrollmentView {
   certificate_no: string | null;
   certificate_issued_at: string | null;
   linked?: boolean;
+  // estemsol edu phase 3
+  amount_due?: number | null;
+  discount?: number | null;
+  coupon_code?: string | null;
+  payment_status?: 'unpaid' | 'reported' | 'verified' | 'free' | 'waived';
+  payment_method?: string;
+  payment_ref?: string;
+  payment_amount?: number | null;
+  approval?: 'not_needed' | 'pending' | 'approved' | 'rejected';
+  refund_status?: 'none' | 'requested' | 'refunded' | 'rejected';
+  refund_note?: string;
+  cancel_reason?: string;
+  cohort?: { name: string; starts_on: string | null } | null;
+  bundle?: { title: string; courses: string[] } | null;
+  payment_instructions?: string;
+  refund_window_days?: number;
 }
 
 export const STATUS_LABEL: Record<EnrollmentView['status'], string> = {
