@@ -952,6 +952,20 @@ export const AdminApp: React.FC = () => {
           {tab === 'instructors' && isOwner && <InstructorsPanel onCount={setPendingInstructors} />}
 
           {tab === 'courses' && (
+            <a
+              href="builder.html"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#BFE0F7] bg-[#EBF4FF] p-5 hover:border-[#0690CF] transition-colors"
+            >
+              <span>
+                <span className="block font-display font-semibold text-[16px] text-[#071C41]">Course content and approvals (estemsol edu)</span>
+                <span className="block text-[13.5px] text-slate-600">
+                  Lessons, videos, quizzes, assignments and marking for each course. Approve, publish, unpublish or archive courses here.
+                </span>
+              </span>
+              <span className="px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold">Open course builder</span>
+            </a>
+          )}
+          {tab === 'courses' && (
             <CollectionEditor
               table="courses"
               title="Online Courses (Individual)"

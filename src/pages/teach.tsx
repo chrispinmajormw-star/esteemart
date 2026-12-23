@@ -18,6 +18,7 @@ import {
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
+import { builderUrl } from '../lib/lms';
 import { supabase } from '../lib/supabase';
 import { fmtDate, Profile, rpcError, signOut, useAccount } from '../lib/auth';
 import { Course, loadCourses } from '../lib/courses';
@@ -511,6 +512,9 @@ const TeachPage: React.FC = () => {
         </h2>
       </div>
       <div className="flex flex-wrap gap-2">
+        <a href={builderUrl()} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+          Course builder
+        </a>
         {profile.is_admin && (
           <a href="admin.html" className={`${btn} border border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]`}>
             Admin dashboard
@@ -592,7 +596,12 @@ const TeachPage: React.FC = () => {
       <div className="rounded-3xl border border-[#D6E4F3] bg-white overflow-hidden">
         <div className="tech-surface relative isolate px-6 sm:px-8 py-6 text-white">
           <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-            <h3 className="font-display font-bold text-[22px] leading-snug">{course?.title}</h3>
+            <div>
+              <h3 className="font-display font-bold text-[22px] leading-snug">{course?.title}</h3>
+              <a href={builderUrl(courseId)} className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#5CD6FF] hover:text-white">
+                Build lessons, quizzes and marking for this course →
+              </a>
+            </div>
             <p className="text-[14px] text-[#B9CCE6]">
               {students.length} student{students.length === 1 ? '' : 's'} • {assignments.length} assignment{assignments.length === 1 ? '' : 's'}
             </p>

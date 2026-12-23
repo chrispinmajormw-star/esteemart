@@ -11,6 +11,7 @@ import {
   LogOut,
   MessageSquare,
   MessagesSquare,
+  PlayCircle,
   Plus,
   Video,
 } from 'lucide-react';
@@ -21,6 +22,15 @@ import { supabase } from '../lib/supabase';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { fmtDate, Profile, rpcError, signOut, useAccount } from '../lib/auth';
 import { certificateUrl } from '../lib/courses';
+import { courseUrl } from '../lib/lms';
+
+interface LmsProgress {
+  course_id: string;
+  open: boolean;
+  done: number;
+  total: number;
+  last_item: string | null;
+}
 import { RateBox } from '../components/Reviews';
 import { Chat } from '../components/classroom/Chat';
 import { Assignment, averagePercent, dueText, MyCourse, safeUrl, Submission } from '../components/classroom/types';
@@ -176,7 +186,7 @@ const CourseRating: React.FC<{ courseId: string; meId: string; done: boolean }> 
   );
 };
 
-const CourseRoom: React.FC<{ c: MyCourse; me: Profile }> = ({ c, me }) => {
+const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({ c, me, lms }) => {
   const { settings } = useSiteContent().content;
   const [tab, setTab] = useState<Tab>('overview');
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -222,6 +232,23 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile }> = ({ c, me }) => {
           </div>
           <span className={`px-3 py-1.5 rounded-full text-[13px] font-semibold ${cls}`}>{label}</span>
         </div>
+        {c.paid && lms?.open && (
+          <div className="relative z-10 mt-5 flex flex-wrap items-center gap-4">
+            <div className="flex-1 min-w-[12rem]">
+              <div className="flex justify-between text-[13px] text-[#B9CCE6]">
+                <span>{lms.last_item ? `Last: ${lms.last_item}` : 'Online lessons are ready'}</span>
+                <span>{lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%</span>
+              </div>
+              <div className="mt-1.5 h-2 rounded-full bg-white/15 overflow-hidden">
+                <div className="h-full bg-[#5CD6FF]" style={{ width: `${lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%` }} />
+              </div>
+            </div>
+            <a href={courseUrl(c.course_id || "")} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
+              <PlayCircle className="w-4 h-4 text-[#0690CF]" />
+              {lms.done ? 'Continue learning' : 'Start the course'}
+            </a>
+          </div>
+        )}
       </div>
 
       <div role="tablist" className="flex gap-1 overflow-x-auto px-3 sm:px-5 pt-3 border-b border-[#E1EAF5]">
@@ -415,8 +442,12 @@ const LearnPage: React.FC = () => {
   const [courses, setCourses] = useState<MyCourse[] | null>(null);
   const [current, setCurrent] = useState<string>('');
   const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null);
+  const [lms, setLms] = useState<Record<string, LmsProgress>>({});
 
   const load = useCallback(async () => {
+    supabase!
+      .rpc('lms_my_learning')
+      .then(({ data: l }) => setLms(Object.fromEntries(((l as LmsProgress[]) || []).map((x) => [x.course_id, x]))));
     const { data } = await supabase!.rpc('my_courses');
     const list = (data as MyCourse[]) || [];
     setCourses(list);
@@ -516,7 +547,7 @@ const LearnPage: React.FC = () => {
               <AddRegistration onAdded={load} />
             </div>
           </aside>
-          <div className="lg:col-span-8">{selected && <CourseRoom key={selected.enrollment_id} c={selected} me={profile} />}</div>
+          <div className="lg:col-span-8">{selected && <CourseRoom key={selected.enrollment_id} c={selected} me={profile} lms={lms[selected.course_id || ""]} />}</div>
         </div>
       )}
     </div>
