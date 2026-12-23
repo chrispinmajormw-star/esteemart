@@ -10,10 +10,12 @@ import {
   Images,
   Info,
   LayoutGrid,
+  LogOut,
   Mail,
   Megaphone,
   Menu,
   Search,
+  ShieldCheck,
   Tag,
   Users,
   X,
@@ -47,23 +49,30 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // "Sign in" for visitors; once signed in, route by role
-  const [account, setAccount] = useState<{ href: string; label: string }>({ href: 'account.html', label: 'Sign in' });
+  // "Sign in" for visitors; once signed in, show a compact Account menu and hide the center Marketplace dropdown
+  const [signedIn, setSignedIn] = useState(false);
+  const [account, setAccount] = useState<{ href: string; label: string; role: string }>({
+    href: 'account.html',
+    label: 'Sign in',
+    role: '',
+  });
   useEffect(() => {
     const syncAccount = async (uid?: string) => {
       if (!uid) {
-        setAccount({ href: 'account.html', label: 'Sign in' });
+        setSignedIn(false);
+        setAccount({ href: 'account.html', label: 'Sign in', role: '' });
         return;
       }
-      setAccount({ href: 'account.html', label: 'My account' });
+      setSignedIn(true);
+      setAccount({ href: 'account.html', label: 'My account', role: '' });
       const { data: p } = await supabase!.from('profiles').select('role').eq('id', uid).maybeSingle();
-      const role = (p as { role?: string } | null)?.role;
+      const role = (p as { role?: string } | null)?.role ?? '';
       if (role === 'admin' || role === 'owner') {
-        setAccount({ href: 'admin.html', label: 'Admin' });
+        setAccount({ href: 'admin.html', label: 'Admin dashboard', role });
       } else if (role === 'freelancer' || role === 'client') {
-        setAccount({ href: 'market.html', label: 'My marketplace' });
+        setAccount({ href: 'market.html', label: 'My marketplace', role });
       } else {
-        setAccount({ href: 'account.html', label: 'My classroom' });
+        setAccount({ href: 'account.html', label: 'My classroom', role });
       }
     };
     supabase?.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id));
@@ -73,8 +82,10 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
   const accountHref = account.href;
   const accountLabel = account.label;
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
   const navRef = useRef<HTMLElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef<string>('');
 
   useEffect(() => {
@@ -85,9 +96,15 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
 
   // Close dropdowns on Escape or a click outside
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenGroup(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenGroup(null);
+        setAccountMenuOpen(false);
+      }
+    };
     const onClick = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenGroup(null);
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) setAccountMenuOpen(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onClick);
@@ -97,12 +114,16 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
     };
   }, []);
 
-  // "Updates" only appears once you have posted something; empty groups disappear
-  const menu: NavItem[] = NAV_MENU.map((item) =>
+  // "Updates" only appears once you have posted something; empty groups disappear.
+  const fullMenu: NavItem[] = NAV_MENU.map((item) =>
     item.kind === 'group'
       ? { ...item, children: item.children.filter((c) => c.key !== 'updates' || content.posts.length > 0) }
       : item
   ).filter((item) => item.kind === 'link' || item.children.length > 0);
+  // On desktop, hide the center "Marketplace" dropdown when signed in so the top bar stays uncrowded.
+  const menu: NavItem[] = fullMenu.filter(
+    (item) => !(signedIn && item.kind === 'group' && item.label === 'Marketplace')
+  );
 
   const isActive = (key: PageKey) => key === active || (active === 'project' && key === 'portfolio');
   const groupActive = (children: NavChild[]) => children.some((c) => isActive(c.key));
@@ -117,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
   };
 
   const topLinkCls = (on: boolean) =>
-    `relative inline-flex items-center gap-1 text-sm font-medium transition-colors cursor-pointer ${
+    `relative inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
       scrolled
         ? on
           ? 'text-[#0690CF]'
@@ -133,9 +154,9 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
         scrolled ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/70 shadow-sm py-3' : 'bg-transparent py-5'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <a href="./" className="flex items-center group" aria-label={content.settings.brandName}>
+        <a href="./" className="flex items-center group shrink-0" aria-label={content.settings.brandName}>
           <img
             src={assetUrl(scrolled ? 'images/brand/logo-horizontal-color.png' : 'images/brand/logo-horizontal-white.png')}
             alt={`${content.settings.brandName} — Digital ideas. practical solutions`}
@@ -146,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
         </a>
 
         {/* Desktop menu */}
-        <nav ref={navRef} aria-label="Main" className="hidden lg:flex items-center gap-6 xl:gap-8">
+        <nav ref={navRef} aria-label="Main" className="hidden lg:flex items-center gap-5 xl:gap-7">
           {/* the logo links home, so desktop doesn't need a separate Home item (the phone menu keeps it) */}
           {menu.filter((item) => !(item.kind === 'link' && item.page.key === 'home')).map((item) =>
             item.kind === 'link' ? (
@@ -226,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
         </nav>
 
         {/* Right CTA */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0 ml-6">
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
           {onOpenSearch && (
             <button
               type="button"
@@ -242,19 +263,81 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
               <Search className="w-4.5 h-4.5" />
             </button>
           )}
-          <a
-            href={accountHref}
-            title={accountLabel}
-            className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${scrolled ? 'text-[#071C41] hover:text-[#0690CF]' : 'text-white/90 hover:text-white'}`}
-          >
-            {/* icon only on smaller laptops, where the menu needs the room */}
-            <CircleUserRound className="w-5 h-5 xl:hidden" aria-hidden="true" />
-            <span className="sr-only xl:not-sr-only">{accountLabel}</span>
-          </a>
+          {signedIn ? (
+            <div ref={accountRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={accountMenuOpen}
+                onClick={() => setAccountMenuOpen((o) => !o)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  scrolled
+                    ? 'text-[#071C41] hover:bg-slate-100'
+                    : 'text-white hover:bg-white/15'
+                }`}
+              >
+                <CircleUserRound className="w-4.5 h-4.5" aria-hidden="true" />
+                <span>Account</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {accountMenuOpen && (
+                <div className="absolute right-0 top-full pt-3">
+                  <div className="w-60 rounded-2xl bg-white shadow-float border border-slate-100 p-2">
+                    <a
+                      href={accountHref}
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#071C41] bg-[#EBF4FF] hover:bg-sky-100 transition-colors"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[#0690CF]" />
+                      <span>{accountLabel}</span>
+                    </a>
+                    <div className="my-1.5 border-t border-slate-100" />
+                    <a
+                      href="freelancers.html"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
+                    >
+                      <Users className="w-4 h-4 text-[#0690CF]" />
+                      <span>Find freelancers</span>
+                    </a>
+                    <a
+                      href="jobs.html"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
+                    >
+                      <Briefcase className="w-4 h-4 text-[#0690CF]" />
+                      <span>Joboard</span>
+                    </a>
+                    <div className="my-1.5 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setAccountMenuOpen(false);
+                        await supabase?.auth.signOut();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <a
+              href={accountHref}
+              title={accountLabel}
+              className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${scrolled ? 'text-[#071C41] hover:text-[#0690CF]' : 'text-white/90 hover:text-white'}`}
+            >
+              <CircleUserRound className="w-5 h-5 xl:hidden" aria-hidden="true" />
+              <span className="sr-only xl:not-sr-only">{accountLabel}</span>
+            </a>
+          )}
           <button
             type="button"
             onClick={() => onOpenInquiry()}
-            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               scrolled ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
@@ -294,7 +377,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
       {/* Mobile Drawer: same groups, with small headings */}
       {mobileOpen && (
         <div className="lg:hidden mx-4 mt-2 rounded-2xl bg-white shadow-float border border-slate-100 p-3 max-h-[80vh] overflow-y-auto">
-          {menu.map((item, i) =>
+          {fullMenu.map((item, i) =>
             item.kind === 'link' ? (
               <a
                 key={item.page.key}
@@ -344,6 +427,18 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSea
           <a href={accountHref} className="mt-2 block w-full py-2.5 rounded-xl border border-[#D6E4F3] text-center text-sm font-semibold text-[#071C41]">
             {accountLabel}
           </a>
+          {signedIn && (
+            <button
+              type="button"
+              onClick={async () => {
+                setMobileOpen(false);
+                await supabase?.auth.signOut();
+              }}
+              className="mt-2 w-full py-2.5 rounded-xl text-center text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+            >
+              Sign out
+            </button>
+          )}
         </div>
       )}
     </header>
