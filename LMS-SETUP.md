@@ -1,4 +1,6 @@
-# estemsol edu LMS — Phase 1
+# estemsol edu LMS
+
+Phase 1 (courses, lessons, quizzes, assignments, progression) is described in sections 1–6. Phase 2 (live classes, notifications, announcements, discussions, student dashboard) is in section 8.
 
 Phase 1 turns the training catalogue into real online courses: modules, lessons, videos, files, quizzes and examinations, assignments and final projects, strict step-by-step progression, a course builder, a marking centre and an approval workflow. All 42 courses from the Master Curriculum (v1.0, December 2026) are loaded as drafts.
 
@@ -163,13 +165,129 @@ The database tests are in `tests/lms_db_test.py`. They need a local copy of the 
 
 ## 7. Coming in the next phases
 
-- **Phase 2:**
-  - live classes (Google Meet or Brigether: link, date, time, duration, instructions, a Join button that opens at the right time, recordings and notes);
-  - course announcements and discussions;
-  - in-app notifications, plus WhatsApp and email alerts where already set up;
-  - a richer student dashboard (deadlines, upcoming classes, quiz results, feedback, history).
 - **Phase 3:**
   - certificates issued automatically from the completion rules, with QR code, PDF download and a verification page;
   - admin academy analytics, course performance and learning reports, audit log;
   - enrolment options: free courses, cohorts, group training, bundles and coupons, with manual payment verification and refunds.
 - **Phase 4:** a full regression across the whole site, and backup and recovery procedures.
+
+## 8. Phase 2: live classes, notifications, announcements, discussions, dashboard
+
+### Install
+
+```powershell
+Expand-Archive "$HOME\Downloads\lms-phase2.zip" -DestinationPath . -Force
+npm run build
+git add -A
+git commit -m "estemsol edu LMS phase 2"
+git push
+```
+
+Then, in the Supabase SQL Editor:
+
+1. Run `supabase/lms.sql` **again**. It now includes the live-class rules, and it is safe to re-run.
+2. Run `supabase/lms-phase2.sql`.
+
+No new npm packages are needed.
+
+### Live classes (Google Meet or Brigether)
+
+- **Add a class:** in the builder, use **Live classes → Schedule a live class**, or **Add to this module → Live class**. Set the platform, date and time, duration and meeting link.
+- **Meeting links are pasted in by hand.** Neither Google Meet nor Brigether is connected through an official API, so the site does not create meetings by itself.
+  - **Google Meet:** "Create a Google Meet link" opens meet.google.com/new. For a link that lasts until the day of the class, create the meeting in Google Calendar.
+  - **Brigether:** create the meeting there and paste its link.
+- **Joining:**
+  - Students see the class whatever their course progress.
+  - The **Join meeting** button opens 15 minutes before the start (you can change this). Only then does the database send the link to the student's browser.
+  - Joining records attendance. **Add to my calendar** downloads a calendar file with a 15-minute alert.
+- **Changes:** moving or cancelling a class notifies every student. Adding a recording link (an unlisted YouTube link plays inside the page) also notifies them. Add notes in the class's content blocks. For work after the class, add an Assignment right after it.
+- **Required or optional:** live classes are optional by default, so they never block a student's progress. Tick "Required" to make attendance count.
+
+### Notifications
+
+The bell in the estemsol edu header and in the course player shows:
+
+- course opened, new lessons, live classes scheduled, moved, cancelled or recorded;
+- reminders the day before and an hour before a class;
+- deadline reminders 48 hours before for students who haven't submitted;
+- quiz results (passed / not passed yet);
+- marks and feedback;
+- announcements and discussion replies;
+- certificate ready;
+- for instructors: new work and new questions.
+
+**Reminders:**
+
+- Reminders run automatically, at most every 10 minutes, whenever anyone opens their dashboard or the bell.
+- To send them even when nobody is online:
+  1. Enable **Database → Extensions → pg_cron** in Supabase.
+  2. Run once in the SQL Editor:
+
+     ```sql
+     select cron.schedule('lms-reminders', '*/15 * * * *', 'select public.lms_send_reminders()');
+     ```
+
+**WhatsApp:**
+
+- Four student templates were added, switched **off**: `student_live_reminder`, `student_result`, `student_feedback` and `student_announcement`.
+- To use them:
+  1. Submit each one in Meta (WhatsApp Manager → Message templates) with exactly the text shown in **Admin → WhatsApp alerts**.
+  2. When Meta approves a template, switch it on there.
+- Students receive them only if they have turned on WhatsApp alerts with their number.
+
+**Email:** email notifications need a custom SMTP sender in Supabase first, so they are not switched on. The in-app bell covers everything.
+
+### Announcements and discussions
+
+- **Announcements:** the builder's **Announcements** tab. Each new announcement notifies every enrolled student. Students read them under **Announcements** in the course player and on their dashboard.
+- **Discussion:** the button in the course player. Students ask questions, optionally about one lesson, and anyone on the course can reply.
+- **Instructor replies** carry an *Instructor* badge and mark the question answered.
+- **Moderation** in the builder's **Discussion** tab: pin, lock, hide, mark answered and delete. Students can delete their own posts.
+- **Posting limit:** at most 6 posts per person every 2 minutes.
+
+### Student dashboard (My learning)
+
+The top of `learn.html` shows:
+
+- **Continue learning** cards with real progress and the next step;
+- upcoming live classes with **Join now** when open;
+- assignments due (overdue / today / tomorrow) and work waiting for marking;
+- quizzes to review and retry;
+- quiz results and instructor feedback;
+- announcements, certificates and recent activity.
+
+The existing course rooms (registration, class chat, private messages) stay below it.
+
+### Tests run for Phase 2
+
+- **Database, 45 checks.** All pass, and the 72 Phase 1 checks still pass.
+  - Live classes:
+    - scheduling notifies students; the instructor doesn't get the student notification;
+    - live classes are open to students whatever their progress;
+    - the link is hidden before joining opens; the instructor always sees it;
+    - joining is refused 3 hours early and for people who haven't paid;
+    - moving the class notifies students; the link appears 15 minutes before; joining records attendance;
+    - cancelling notifies students and blocks joining; adding a recording notifies them.
+  - Reminders: the class reminder the day before and the 48-hour deadline reminder are sent, and not twice.
+  - Notifications for failed and passed quizzes, new work (to the instructor) and marks (to the student).
+  - Announcements:
+    - they notify students;
+    - students can read them; people not enrolled cannot;
+    - students cannot post them.
+  - Discussions:
+    - a question notifies the instructor; people not enrolled cannot post;
+    - an instructor reply marks it answered and notifies everyone in the thread;
+    - students cannot moderate; locked threads refuse student replies;
+    - hidden posts disappear for others but not for their author;
+    - posting is rate-limited.
+  - Dashboard: every section, mark all read, privacy of notifications, the instructor live schedule.
+- **Browser, 17 checks, all passing:**
+  - the instructor schedules a Google Meet class and posts an announcement;
+  - the student's dashboard shows progress, the class with **Join now** and the announcement;
+  - the bell lists both;
+  - **Join** opens the Meet link and records attendance;
+  - the student asks a question; the instructor answers from the builder; the student sees the answer with the badge and is notified;
+  - a cancelled class shows as cancelled with no Join button;
+  - phone layout.
+
+The database tests are `tests/lms_db_test.py` and `tests/lms_db_test2.py`. Run them only against a local copy of the database.

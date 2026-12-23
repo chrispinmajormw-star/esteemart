@@ -23,6 +23,7 @@ import { useSiteContent } from '../lib/SiteContentContext';
 import { fmtDate, Profile, rpcError, signOut, useAccount } from '../lib/auth';
 import { certificateUrl } from '../lib/courses';
 import { courseUrl } from '../lib/lms';
+import { StudentDashboard } from '../components/lms/StudentDashboard';
 
 interface LmsProgress {
   course_id: string;
@@ -508,6 +509,9 @@ const LearnPage: React.FC = () => {
           {banner.ok && <CheckCircle2 className="w-5 h-5 shrink-0" />} {banner.text}
         </p>
       )}
+
+      {courses.length > 0 && <StudentDashboard />}
+      {courses.length > 0 && <h3 className="mt-10 font-display font-bold text-[19px] text-[#071C41]">Course rooms: registration, class chat and messages</h3>}
 
       {courses.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-dashed border-[#C9D7E8] p-10 text-center">

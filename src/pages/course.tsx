@@ -11,7 +11,9 @@ import {
   FolderKanban,
   Loader2,
   Lock,
+  Megaphone,
   Menu,
+  MessagesSquare,
   PencilRuler,
   PlayCircle,
   Video,
@@ -38,6 +40,11 @@ import { BlockView, Prose } from '../components/lms/BlockView';
 import { QuizRunner } from '../components/lms/QuizRunner';
 import { QuestionImage } from '../components/lms/QuestionEditor';
 import { WorkPanel } from '../components/lms/WorkPanel';
+import { LiveView } from '../components/lms/LiveView';
+import { Announcements, Discussion } from '../components/lms/CourseCommunity';
+import { NotificationsBell } from '../components/lms/NotificationsBell';
+
+const SPECIAL = ['announcements', 'discussion'];
 
 // =====================================================================
 // course.html?c=<course>#<item>: the course player.
@@ -75,6 +82,27 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   return (
     <nav aria-label="Course contents" className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        {(
+          [
+            ['announcements', 'Announcements', Megaphone],
+            ['discussion', 'Discussion', MessagesSquare],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onPick(id)}
+            aria-current={current === id ? 'page' : undefined}
+            className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-[13px] font-semibold cursor-pointer ${
+              current === id ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#E3EBF5] text-[#071C41] hover:border-[#0690CF]'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+      </div>
       {outline.modules.map((m, mi) => {
         const done = m.items.filter((i) => i.mandatory && i.done).length;
         const total = m.items.filter((i) => i.mandatory).length;
@@ -177,7 +205,7 @@ const CoursePlayer: React.FC = () => {
       try {
         const o = await refresh();
         const fl = o.modules.flatMap((m) => m.items);
-        const wanted = fl.find((i) => i.id === current);
+        const wanted = SPECIAL.includes(current) ? { id: current } : fl.find((i) => i.id === current);
         const start = wanted?.id || o.progress.next || fl.find((i) => i.unlocked)?.id || fl[0]?.id || '';
         setCurrent(start);
       } catch (e) {
@@ -193,6 +221,13 @@ const CoursePlayer: React.FC = () => {
   useEffect(() => {
     if (!current || !outline) return;
     if (window.location.hash.slice(1) !== current) history.replaceState(null, '', `#${current}`);
+    if (SPECIAL.includes(current)) {
+      setItem(null);
+      setItemError('');
+      setItemLoading(false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     let alive = true;
     setItemLoading(true);
     setItemError('');
@@ -332,6 +367,19 @@ const CoursePlayer: React.FC = () => {
 
         {/* the item */}
         <main ref={mainRef} className="min-w-0">
+          {current === 'announcements' && (
+            <>
+              <h1 className="mb-6 font-display font-bold text-[28px] text-[#071C41]">Announcements</h1>
+              <Announcements course={course} teacher={preview} />
+            </>
+          )}
+          {current === 'discussion' && (
+            <>
+              <h1 className="mb-2 font-display font-bold text-[28px] text-[#071C41]">Discussion</h1>
+              <p className="mb-6 text-[14.5px] text-slate-600">Ask questions about the course. Your instructor and classmates can answer.</p>
+              <Discussion course={course} teacher={preview} items={flat.map((i) => ({ id: i.id, title: i.title }))} />
+            </>
+          )}
           {idx === 0 && outline.course.banner_url && (
             <QuestionImage src={`lms:${outline.course.banner_url}`} className="mb-6 w-full max-h-64 object-cover rounded-2xl" />
           )}
@@ -367,7 +415,9 @@ const CoursePlayer: React.FC = () => {
             <p className="rounded-2xl bg-rose-50 border border-rose-100 p-5 text-[14.5px] text-rose-700">{itemError}</p>
           ) : item ? (
             <>
-              {item.kind === 'lesson' || item.kind === 'live' ? (
+              {item.kind === 'live' ? (
+                <LiveView item={item} courseTitle={outline.course.title} onJoined={reloadItem} />
+              ) : item.kind === 'lesson' ? (
                 <>
                   {item.summary && <p className="mb-6 text-[15.5px] leading-relaxed text-[#1F2E4A]">{item.summary}</p>}
                   {item.blocks.length ? (
@@ -512,6 +562,7 @@ const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }
           {percent}% complete
         </span>
       )}
+      <NotificationsBell />
       <a href="learn.html" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-semibold text-[#071C41] hover:bg-[#F2F6FB]">
         <FileText className="w-4 h-4" />
         <span className="hidden sm:inline">My learning</span>

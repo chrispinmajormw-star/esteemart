@@ -28,6 +28,7 @@ import { MARKET_CATEGORIES } from '../lib/market';
 import { useAccount, signOut } from '../site/useAccount';
 import { SIDE_HOME } from '../site/side';
 import { SmartSearch } from './SmartSearch';
+import { NotificationsBell } from './lms/NotificationsBell';
 
 // =====================================================================
 // Header for the two sub-brands: estemsol edu (training) and estemsol
@@ -272,6 +273,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           </nav>
 
           <div className="hidden lg:flex items-center gap-3 shrink-0">
+            {account.signedIn && side === 'edu' && <NotificationsBell />}
             {account.signedIn ? (
               <div ref={accountRef} className="relative">
                 <button
@@ -325,6 +327,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           {/* Phone */}
           <div className="lg:hidden ml-auto flex items-center gap-1">
             <SmartSearch side={side} variant="button" />
+            {account.signedIn && side === 'edu' && <NotificationsBell />}
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}

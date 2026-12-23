@@ -399,3 +399,158 @@ export const STATUS_LABEL: Record<CourseStatus, [string, string]> = {
 export const courseUrl = (course: string, item?: string) =>
   `course.html?c=${encodeURIComponent(course)}${item ? `#${item}` : ''}`;
 export const builderUrl = (course?: string) => (course ? `builder.html?c=${encodeURIComponent(course)}` : 'builder.html');
+
+// =====================================================================
+// Phase 2: live classes, notifications, announcements, discussions,
+// student dashboard
+// =====================================================================
+
+export type LiveProvider = 'google_meet' | 'brigether' | 'other';
+export interface LiveWindow {
+  scheduled: boolean;
+  cancelled: boolean;
+  open: boolean;
+  over?: boolean;
+  opens_at?: string;
+  closes_at?: string;
+  ends_at?: string;
+}
+export const PROVIDER_LABEL: Record<LiveProvider, string> = {
+  google_meet: 'Google Meet',
+  brigether: 'Brigether',
+  other: 'Online meeting',
+};
+
+export const joinLive = (item: string) => rpc<{ url: string }>('lms_join_live', { p_item: item });
+
+/** a calendar file so students can add the class to their phone or computer calendar */
+export function downloadIcs(title: string, course: string, start: string, minutes: number, link: string) {
+  const s = new Date(start);
+  const e = new Date(s.getTime() + minutes * 60000);
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const esc = (t: string) => t.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//estemsol edu//live class//EN',
+    'BEGIN:VEVENT',
+    `UID:${f(s)}-${Math.random().toString(36).slice(2)}@estemsol`,
+    `DTSTAMP:${f(new Date())}`,
+    `DTSTART:${f(s)}`,
+    `DTEND:${f(e)}`,
+    `SUMMARY:${esc(title)}`,
+    `DESCRIPTION:${esc(`${course}. Join from your course page: ${link}`)}`,
+    `URL:${link}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT15M',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${esc(title)}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = `${title.replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') || 'live-class'}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+export const fmtWhen = (iso?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+
+export interface LmsNotification {
+  id: number;
+  course_id: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  link: string;
+  created_at: string;
+  read_at: string | null;
+}
+export const loadNotifications = (limit = 20) => rpc<{ unread: number; items: LmsNotification[] }>('lms_my_notifications', { p_limit: limit });
+export const markRead = (ids: number[] | null) => rpc<void>('lms_mark_read', { p_ids: ids });
+
+export interface Announcement {
+  id: string;
+  course_id: string;
+  author_name: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  created_at: string;
+  updated_at: string;
+}
+export interface Thread {
+  id: string;
+  course_id: string;
+  item_id: string | null;
+  user_id: string | null;
+  author_name: string;
+  author_role: 'student' | 'instructor';
+  title: string;
+  body: string;
+  pinned: boolean;
+  locked: boolean;
+  hidden: boolean;
+  answered: boolean;
+  post_count: number;
+  created_at: string;
+  last_post_at: string;
+}
+export interface Post {
+  id: string;
+  thread_id: string;
+  user_id: string | null;
+  author_name: string;
+  author_role: 'student' | 'instructor';
+  body: string;
+  hidden: boolean;
+  created_at: string;
+}
+
+export interface Dashboard {
+  courses: {
+    course_id: string;
+    title: string;
+    category: string;
+    open: boolean;
+    done: number;
+    total: number;
+    last_seen: string | null;
+    next: { id: string; title: string; kind: ItemKind } | null;
+  }[];
+  live: {
+    item_id: string;
+    course_id: string;
+    course_title: string;
+    title: string;
+    starts_at: string;
+    duration_min: number;
+    provider: LiveProvider;
+    cancelled: boolean;
+    join: LiveWindow;
+  }[];
+  deadlines: { item_id: string; course_id: string; course_title: string; title: string; kind: ItemKind; due_at: string; status: string | null; unlocked: boolean }[];
+  pending: { item_id: string; course_id: string; course_title: string; title: string; submitted_at: string }[];
+  results: { item_id: string; course_id: string; course_title: string; title: string; percent: number | null; passed: boolean | null; status: string; at: string }[];
+  to_review: { item_id: string; course_id: string; course_title: string; title: string; best: number | null; pass_mark: number }[];
+  feedback: { item_id: string; course_id: string; course_title: string; title: string; score: number | null; max: number | null; status: string; feedback: string; at: string }[];
+  certificates: { course_title: string; certificate_no: string; issued_at: string }[];
+  announcements: { id: string; course_id: string; course_title: string; title: string; author_name: string; created_at: string }[];
+  history: { at: string; what: string; title: string; course_id: string; item_id: string }[];
+  unread: number;
+}
+export const loadDashboard = () => rpc<Dashboard>('lms_dashboard');
+
+export const timeAgo = (iso: string) => {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};

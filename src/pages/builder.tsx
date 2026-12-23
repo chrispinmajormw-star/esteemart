@@ -46,6 +46,8 @@ import {
 import { BlocksEditor, Uploader } from '../components/lms/BlocksEditor';
 import { blankQuestion, QUESTION_TYPES, QuestionEditor, QuestionImage, questionProblem } from '../components/lms/QuestionEditor';
 import { MarkingPanel, StudentsPanel } from '../components/lms/MarkingPanel';
+import { Announcements, Discussion } from '../components/lms/CourseCommunity';
+import { fmtWhen, LiveProvider, PROVIDER_LABEL } from '../lib/lms';
 
 // =====================================================================
 // builder.html: the course builder for instructors and the admin.
@@ -314,6 +316,74 @@ const WorkSettings: React.FC<{ s: ItemSettings; set: (p: ItemSettings) => void; 
 };
 
 // ---------------------------------------------------------------------
+// Live class settings (Google Meet / Brigether: the link is pasted in;
+// no meeting service is connected, so nothing is created behind your back)
+// ---------------------------------------------------------------------
+const MEET_RE = /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?.*)?$/i;
+const LiveSettings: React.FC<{ s: ItemSettings; set: (p: ItemSettings) => void }> = ({ s, set }) => {
+  const provider = (s.provider as LiveProvider) || 'google_meet';
+  const url = (s.url as string) || '';
+  const bad = url && (provider === 'google_meet' ? !MEET_RE.test(url.trim()) : !/^https:\/\//i.test(url.trim()));
+  const cancelled = s.status === 'cancelled';
+  return (
+    <div className="space-y-4">
+      {cancelled && (
+        <p className="rounded-xl bg-rose-50 border border-rose-100 p-3 text-[14px] text-rose-700">
+          This class is cancelled. Students were told. <button type="button" onClick={() => set({ status: 'scheduled' })} className="font-semibold underline cursor-pointer">Restore it</button>
+        </p>
+      )}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <label>
+          <span className={lbl}>Platform</span>
+          <select className={input} value={provider} onChange={(e) => set({ provider: e.target.value })}>
+            {(Object.keys(PROVIDER_LABEL) as LiveProvider[]).map((k) => (
+              <option key={k} value={k}>{PROVIDER_LABEL[k]}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className={lbl}>Date and start time</span>
+          <input type="datetime-local" className={input} value={toLocal(s.starts_at as string)} onChange={(e) => set({ starts_at: e.target.value ? new Date(e.target.value).toISOString() : '' })} />
+        </label>
+        <Num label="Duration" value={(s.duration_min as number) ?? 60} onChange={(n) => set({ duration_min: Math.max(5, n) })} min={5} suffix="minutes" />
+      </div>
+      <label className="block">
+        <span className={lbl}>Meeting link</span>
+        <input className={input} value={url} onChange={(e) => set({ url: e.target.value.trim() })} placeholder={provider === 'google_meet' ? 'https://meet.google.com/abc-defg-hij' : 'https://…'} />
+        {bad && <span className="block mt-1 text-[12.5px] text-rose-600">{provider === 'google_meet' ? 'This does not look like a Google Meet link (https://meet.google.com/abc-defg-hij).' : 'The link must start with https://'}</span>}
+        <span className="block mt-1 text-[12.5px] text-slate-500">
+          {provider === 'google_meet' ? (
+            <>
+              <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0690CF]">Create a Google Meet link</a> in a new tab, copy the meeting link and paste it here. Use "Schedule in Google Calendar" there for a link that lasts until the class.
+            </>
+          ) : provider === 'brigether' ? (
+            'Create the meeting in Brigether and paste its link here.'
+          ) : (
+            'Paste the meeting link (Zoom, Teams, Jitsi…).'
+          )}{' '}
+          Students only receive the link when joining opens.
+        </span>
+      </label>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Num label="Students can join from" value={(s.join_opens_min as number) ?? 15} onChange={(n) => set({ join_opens_min: Math.min(120, Math.max(0, n)) })} max={120} suffix="minutes before the start" />
+        <label>
+          <span className={lbl}>Recording link (after the class)</span>
+          <input className={input} value={(s.recording_url as string) || ''} onChange={(e) => set({ recording_url: e.target.value.trim() })} placeholder="YouTube (unlisted) or another https link" />
+        </label>
+      </div>
+      {!cancelled && !!s.starts_at && (
+        <button type="button" onClick={() => window.confirm('Cancel this live class? Every student is notified.') && set({ status: 'cancelled' })} className="text-[13.5px] font-semibold text-rose-600 cursor-pointer">
+          Cancel this class
+        </button>
+      )}
+      <p className="text-[12.5px] text-slate-500">
+        Students are notified when you schedule, move or cancel the class and when a recording is added, and reminded the day before and an hour before. Joining records their attendance. For work after the class, add an Assignment right after it in this module.
+      </p>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
 // Earlier versions of an item
 // ---------------------------------------------------------------------
 interface Version {
@@ -370,7 +440,7 @@ const Versions: React.FC<{ item: DbItem; onRestore: (v: Version) => void }> = ({
 // ---------------------------------------------------------------------
 // The builder for one course
 // ---------------------------------------------------------------------
-type Tab = 'content' | 'details' | 'bank' | 'marking' | 'students';
+type Tab = 'content' | 'details' | 'bank' | 'live' | 'announcements' | 'discussion' | 'marking' | 'students';
 
 const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
   const [data, setData] = useState<BuilderData | null>(null);
@@ -452,11 +522,11 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
       quiz: { pass_mark: st.quiz_pass ?? 70, attempts: 0, time_limit_min: 0, shuffle_questions: true, shuffle_options: true, review: 'after_submit' },
       assignment: { max_points: 100, pass_mark: st.assignment_pass ?? 60, allow_resubmit: true, max_resubmits: 2, late: 'accept_flag', submission_types: ['file', 'text', 'link'], max_file_mb: 20, requires_approval: false },
       project: { max_points: 100, pass_mark: st.assignment_pass ?? 60, allow_resubmit: true, max_resubmits: 1, late: 'accept_flag', submission_types: ['file', 'text', 'link'], max_file_mb: 50, requires_approval: true },
-      live: {},
+      live: { provider: 'google_meet', duration_min: 60, join_opens_min: 15, status: 'scheduled' },
     };
     const { data: it, error: e } = await supabase!
       .from('lms_items')
-      .insert({ course_id: courseId, module_id: moduleId, kind, title: `New ${KIND_LABEL[kind].toLowerCase()}`, position: (list[list.length - 1]?.position || 0) + 1, settings: defaults[kind] })
+      .insert({ course_id: courseId, module_id: moduleId, kind, title: `New ${KIND_LABEL[kind].toLowerCase()}`, position: (list[list.length - 1]?.position || 0) + 1, settings: defaults[kind], mandatory: kind !== 'live' })
       .select()
       .single();
     if (e) return window.alert(lmsError(e));
@@ -641,6 +711,9 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
     ['content', 'Content'],
     ['details', 'Course details'],
     ['bank', `Question bank (${bank.length})`],
+    ['live', `Live classes (${data.items.filter((i) => i.kind === 'live').length})`],
+    ['announcements', 'Announcements'],
+    ['discussion', 'Discussion'],
     ['marking', `Marking${toMark ? ` (${toMark})` : ''}`],
     ['students', `Students (${data.students})`],
   ];
@@ -784,7 +857,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                   <ul className="pb-1.5">
                     {itemsOf(m.id).map((it) => {
                       const Icon = ICON[it.kind];
-                      const empty = it.kind === 'lesson' ? !it.blocks.length : it.kind === 'quiz' ? !quizQuestions(it.id).length : !it.blocks.length && !it.summary;
+                      const empty = it.kind === 'lesson' ? !it.blocks.length : it.kind === 'quiz' ? !quizQuestions(it.id).length : it.kind === 'live' ? !it.settings.url || !it.settings.starts_at : !it.blocks.length && !it.summary;
                       return (
                         <li
                           key={it.id}
@@ -837,7 +910,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                 <div className="rounded-2xl border border-[#E3EBF5] bg-white p-4">
                   <p className="text-[13.5px] font-semibold text-[#071C41]">Add to this module</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {(['lesson', 'quiz', 'assignment', 'project'] as ItemKind[]).map((k) => {
+                    {(['lesson', 'quiz', 'assignment', 'project', 'live'] as ItemKind[]).map((k) => {
                       const Icon = ICON[k];
                       return (
                         <button key={k} type="button" onClick={() => addItem(mod.id, k)} className={`${btn} border border-[#DCE6F2] bg-white text-[#071C41] hover:border-[#0690CF]`}>
@@ -846,7 +919,6 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-[12px] text-slate-500">Live classes (Google Meet / Brigether) come in the next update.</p>
                 </div>
               </div>
             )}
@@ -911,6 +983,18 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                         {quizQuestions(item.id).some((q) => questionProblem(q)) ? ', some unfinished' : ''})
                       </h3>
                       {questionList(quizQuestions(item.id), item.id)}
+                    </div>
+                  </>
+                )}
+                {item.kind === 'live' && (
+                  <>
+                    <div>
+                      <h3 className="font-display font-semibold text-[16px] text-[#071C41] mb-2">When and where</h3>
+                      <LiveSettings s={item.settings} set={(p) => patchSettings(item, p)} />
+                    </div>
+                    <div>
+                      <h3 className="font-display font-semibold text-[16px] text-[#071C41] mb-2">Instructions, then notes after the class</h3>
+                      <BlocksEditor blocks={item.blocks} folder={folder(item.id)} onChange={(blocks) => patchItem(item.id, { blocks })} allow={['text', 'file', 'link', 'callout']} />
                     </div>
                   </>
                 )}
@@ -1004,6 +1088,70 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
         </div>
       )}
 
+      {tab === 'live' && (
+        <div className="mt-6 max-w-4xl space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="flex-1 text-[13.5px] text-slate-500">Every live class of this course. Each one sits in a module, so students find it next to the lessons it belongs to.</p>
+            <select id="live-module" className="px-3 py-2 rounded-lg border border-[#DCE6F2] text-[13.5px] bg-white" aria-label="Module for the new class" defaultValue={modules[0]?.id}>
+              {modules.map((m, i) => (
+                <option key={m.id} value={m.id}>Module {i + 1}: {m.title.slice(0, 40)}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={async () => {
+                const m = (document.getElementById('live-module') as HTMLSelectElement | null)?.value || modules[0]?.id;
+                if (!m) return;
+                await addItem(m, 'live');
+                setTab('content');
+              }}
+              className={`${btn} bg-violet-600 text-white`}
+            >
+              <Video className="w-4 h-4" /> Schedule a live class
+            </button>
+          </div>
+          {data.items.filter((i) => i.kind === 'live').length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No live classes yet.</p>
+          ) : (
+            <ul className="rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+              {data.items
+                .filter((i) => i.kind === 'live')
+                .sort((a, b) => String(a.settings.starts_at || '9').localeCompare(String(b.settings.starts_at || '9')))
+                .map((i) => {
+                  const st2 = i.settings.starts_at ? new Date(i.settings.starts_at as string) : null;
+                  const past = st2 && st2.getTime() + ((i.settings.duration_min as number) || 60) * 60000 < Date.now();
+                  return (
+                    <li key={i.id}>
+                      <button type="button" onClick={() => { setSel(i.id); setTab('content'); }} className="w-full flex flex-wrap items-center gap-3 px-5 py-3.5 text-left hover:bg-[#F7FAFD] cursor-pointer">
+                        <Video className="w-5 h-5 text-violet-600" />
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-semibold text-[14.5px] text-[#071C41]">{i.title}</span>
+                          <span className="block text-[12.5px] text-slate-500">
+                            {st2 ? fmtWhen(i.settings.starts_at as string) : 'No date yet'} · {PROVIDER_LABEL[(i.settings.provider as LiveProvider) || 'other']}
+                            {!i.settings.url && ' · no link yet'}
+                          </span>
+                        </span>
+                        <span className={`px-2.5 py-1 rounded-full text-[12px] font-semibold ${i.settings.status === 'cancelled' ? 'bg-rose-50 text-rose-600' : past ? 'bg-slate-100 text-slate-600' : 'bg-violet-50 text-violet-700'}`}>
+                          {i.settings.status === 'cancelled' ? 'Cancelled' : past ? (i.settings.recording_url ? 'Done · recording added' : 'Done') : 'Upcoming'}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </div>
+      )}
+      {tab === 'announcements' && (
+        <div className="mt-6 max-w-3xl">
+          <Announcements course={courseId} teacher />
+        </div>
+      )}
+      {tab === 'discussion' && (
+        <div className="mt-6 max-w-3xl">
+          <Discussion course={courseId} teacher items={data.items.map((i) => ({ id: i.id, title: i.title }))} />
+        </div>
+      )}
       {tab === 'marking' && (
         <div className="mt-6 max-w-4xl">
           <MarkingPanel course={courseId} onCount={setToMark} />

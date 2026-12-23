@@ -275,6 +275,8 @@ begin
   select * into c from public.lms_courses where course_id = i.course_id;
   if not found or c.status <> 'published' then return false; end if;
   if not public._lms_is_student(p_user, i.course_id) then return false; end if;
+  -- live classes are open to every paid student, whatever their progress
+  if i.kind = 'live' then return true; end if;
   if not c.sequential then return true; end if;
   select x.id into blocker
     from public.lms_items x join public.lms_modules xm on xm.id = x.module_id
@@ -430,6 +432,25 @@ begin
 end;
 $$;
 
+-- ---------- Live classes: when joining is open ----------
+-- settings: provider (google_meet | brigether | other), url, starts_at, duration_min,
+--           join_opens_min (default 15), status (scheduled | cancelled), recording_url
+create or replace function public._lms_live_window(p_settings jsonb)
+returns jsonb language plpgsql stable as $$
+declare st timestamptz; dur int; opens timestamptz; closes timestamptz; cancelled boolean;
+begin
+  st := nullif(p_settings ->> 'starts_at', '')::timestamptz;
+  cancelled := coalesce(p_settings ->> 'status', 'scheduled') = 'cancelled';
+  if st is null then return jsonb_build_object('open', false, 'cancelled', cancelled, 'scheduled', false); end if;
+  dur := coalesce(nullif(p_settings ->> 'duration_min', '')::int, 60);
+  opens := st - make_interval(mins => coalesce(nullif(p_settings ->> 'join_opens_min', '')::int, 15));
+  closes := st + make_interval(mins => dur + 30);
+  return jsonb_build_object('scheduled', true, 'cancelled', cancelled, 'opens_at', opens, 'closes_at', closes,
+    'ends_at', st + make_interval(mins => dur),
+    'open', not cancelled and now() between opens and closes, 'over', now() > closes);
+end;
+$$;
+
 -- ---------- Open one item (lesson content / quiz info / assignment brief) ----------
 create or replace function public.lms_open_item(p_item uuid)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -452,6 +473,13 @@ begin
 
   -- settings students may see (no answer keys live here, but keep it explicit)
   pub := i.settings - 'notes_for_instructors';
+  if i.kind = 'live' then
+    pub := pub || jsonb_build_object('join', public._lms_live_window(i.settings));
+    -- students get the meeting link only while joining is open (they use lms_join_live)
+    if role = 'student' and not coalesce((public._lms_live_window(i.settings) ->> 'open')::boolean, false) then
+      pub := pub - 'url';
+    end if;
+  end if;
 
   if i.kind = 'quiz' then
     select count(*) into qcount from public.lms_questions where item_id = p_item;
