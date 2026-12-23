@@ -26,6 +26,17 @@ interface ConsultancyAreasProps {
   mode?: 'grid' | 'detail';
 }
 
+const PRICING_TAB_FOR: Record<string, string> = {
+  websites: 'websites',
+  mobile: 'mobile',
+  gis: 'gis',
+  management: 'systems',
+  dashboards: 'dashboards',
+  graphics: 'graphics',
+  training: 'training',
+  mentorship: 'training',
+};
+
 // typical price range per service (same order as the Service Rate Guide on the pricing page)
 const RATE_FOR: Record<string, string> = Object.fromEntries(
   ['websites', 'mobile', 'gis', 'management', 'dashboards', 'graphics', 'training', 'mentorship'].map((id, i) => [id, SERVICE_RATES[i]?.range ?? ''])
@@ -373,20 +384,31 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   {selectedArea.id === 'training' ? (
                     <a
                       href="training.html"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors"
                     >
                       See courses and workshops
                       <ArrowUpRight className="w-4 h-4" />
                     </a>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => onOpenInquiry(selectedArea.inquiryKey)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors cursor-pointer"
-                    >
-                      Request a quote
-                      <ArrowUpRight className="w-4 h-4" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {PRICING_TAB_FOR[selectedArea.id] && (
+                        <a
+                          href={`pricing.html?tab=${PRICING_TAB_FOR[selectedArea.id]}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#D6E4F3] text-[#071C41] text-xs font-semibold hover:border-[#0690CF] hover:text-[#0690CF] transition-colors"
+                        >
+                          See packages
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenInquiry(selectedArea.inquiryKey)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors cursor-pointer"
+                      >
+                        Request a quote
+                        <ArrowUpRight className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

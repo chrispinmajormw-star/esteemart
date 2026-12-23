@@ -3,9 +3,9 @@ import { Navbar } from '../components/Navbar';
 import { CtaBannerAndFooter } from '../components/CtaBannerAndFooter';
 import { ClientLogoStrip } from '../components/LogoMarquee';
 import { InquiryModal } from '../components/Modals';
+import { QuickSearch } from '../components/QuickSearch';
 import { SiteContentProvider, useSiteContent } from '../lib/SiteContentContext';
 import { PageKey } from './pages';
-import { assetUrl } from '../utils/assets';
 
 // Any component on any page can open the "Start a Project" pop-up with useInquiry()
 const InquiryContext = createContext<(pkg?: string) => void>(() => {});
@@ -21,8 +21,9 @@ interface LayoutProps {
 }
 
 const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
-  const { loading, content } = useSiteContent();
+  const { content } = useSiteContent();
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [presetPackage, setPresetPackage] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -31,37 +32,37 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, children }) => {
     document.title = title ? `${title} | ${brand}` : `${brand} | Tech, GIS, Design & AI Consultancy`;
   }, [page, title, content.settings.brandName]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const openInquiry = (pkg?: string) => {
     setPresetPackage(pkg);
     setInquiryOpen(true);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="flex flex-col items-center gap-3">
-          <div className="relative w-12 h-12 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full border-4 border-sky-100 border-t-[#0690CF] animate-spin" />
-            <img
-              src={assetUrl('images/brand/logo-mark-blue.png')}
-              alt="estemsol"
-              className="w-6 h-6 object-contain"
-            />
-          </div>
-          <span className="text-xs font-semibold text-[#071C41]/70 tracking-wide">estemsol</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <InquiryContext.Provider value={openInquiry}>
       <div className="min-h-screen bg-white text-[#071C41]">
-        <Navbar active={page} onOpenInquiry={openInquiry} />
-        <main>{children}</main>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#071C41] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <Navbar active={page} onOpenInquiry={openInquiry} onOpenSearch={() => setSearchOpen(true)} />
+        <main id="main-content">{children}</main>
         <ClientLogoStrip />
         <CtaBannerAndFooter onOpenInquiry={openInquiry} hideCta={hideCta} page={page} />
         <InquiryModal open={inquiryOpen} presetPackage={presetPackage} onClose={() => setInquiryOpen(false)} />
+        <QuickSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
     </InquiryContext.Provider>
   );

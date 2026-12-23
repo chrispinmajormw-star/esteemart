@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, ImageIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, ImageIcon, Share2 } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout, useInquiry } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -17,6 +17,7 @@ const ProjectPage = () => {
 
   const images = project ? [project.image, ...project.gallery].filter(Boolean) : [];
   const [copied, setCopied] = useState<string | null>(null);
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     if (project) document.title = `${project.title} | Portfolio`;
@@ -53,6 +54,12 @@ const ProjectPage = () => {
     setTimeout(() => setCopied(null), 1500);
   };
 
+  const shareProject = () => {
+    navigator.clipboard?.writeText(window.location.href);
+    setShared(true);
+    setTimeout(() => setShared(false), 1800);
+  };
+
   return (
     <>
       <PageHeader
@@ -60,8 +67,23 @@ const ProjectPage = () => {
         subtitle={project.tagline}
         parent={{ label: 'Portfolio', href: 'portfolio.html' }}
       >
-        <p className="mt-4 text-xs font-semibold text-white/85">
-          {[project.client, project.category, project.year].filter(Boolean).join(' • ')}
+        <p className="mt-4 text-xs font-semibold text-white/85 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {project.client && <span>{project.client}</span>}
+          {project.client && project.category && <span>&bull;</span>}
+          {project.category && (
+            <a
+              href={`portfolio.html?category=${encodeURIComponent(project.category)}`}
+              className="underline decoration-white/40 hover:decoration-white"
+            >
+              {project.category}
+            </a>
+          )}
+          {project.year && (
+            <>
+              <span>&bull;</span>
+              <span>{project.year}</span>
+            </>
+          )}
         </p>
       </PageHeader>
 
@@ -166,7 +188,7 @@ const ProjectPage = () => {
                 href={project.linkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors shadow-sm"
               >
                 {form?.linkButton ?? 'Visit Live Work'}
                 <ExternalLink className="w-4 h-4" />
@@ -176,10 +198,19 @@ const ProjectPage = () => {
             <button
               type="button"
               onClick={() => openInquiry(`Similar to ${project.title}`)}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
             >
               I want something similar
               <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={shareProject}
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-[#D6E4F3] text-[#071C41] text-xs font-semibold hover:border-[#0690CF] transition-colors cursor-pointer"
+            >
+              {shared ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-[#0690CF]" />}
+              {shared ? 'Project link copied' : 'Copy project link'}
             </button>
           </aside>
         </div>

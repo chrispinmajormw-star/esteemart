@@ -160,9 +160,20 @@ const JobDialog: React.FC<{ job: JobPost; onClose: () => void }> = ({ job, onClo
 // ---------------------------------------------------------------------
 const Board: React.FC = () => {
   const [jobs, setJobs] = useState<JobPost[] | null>(null);
-  const [cat, setCat] = useState(ALL);
-  const [q, setQ] = useState('');
+  const [cat, setCat] = useState(() => new URLSearchParams(window.location.search).get('category') || ALL);
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [open, setOpen] = useState<JobPost | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (cat !== ALL) params.set('category', cat);
+    else params.delete('category');
+    if (q.trim()) params.set('q', q.trim());
+    else params.delete('q');
+    const qs = params.toString();
+    const hash = window.location.hash || '';
+    history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}${hash}` : `${window.location.pathname}${hash}`);
+  }, [cat, q]);
 
   useEffect(() => {
     if (!supabase) return setJobs([]);
@@ -236,17 +247,49 @@ const Board: React.FC = () => {
           </label>
         </div>
 
+        {jobs !== null && jobs.length > 0 && (
+          <p className="mt-4 text-xs font-medium text-slate-500">
+            Showing {shown.length} of {jobs.length} open jobs
+          </p>
+        )}
+
         {jobs === null ? (
-          <div className="py-20 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
-          </div>
+          <ul className="mt-6 space-y-3" aria-label="Loading open jobs">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i} className="rounded-2xl border border-[#D6E4F3] bg-white p-5 animate-pulse space-y-3">
+                <div className="h-3 w-24 rounded bg-slate-100" />
+                <div className="h-5 w-2/3 rounded bg-slate-200" />
+                <div className="h-3 w-full rounded bg-slate-100" />
+                <div className="flex gap-4 pt-1">
+                  <div className="h-3 w-24 rounded bg-slate-100" />
+                  <div className="h-3 w-20 rounded bg-slate-100" />
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : shown.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-dashed border-[#C9D7E8] p-10 text-center">
             <p className="font-display font-semibold text-[18px] text-[#071C41]">{jobs.length === 0 ? 'No open jobs right now' : 'No job matches your search'}</p>
-            <p className="mt-2 text-[14.5px] text-slate-600">Need something done? Post a job and let reviewed freelancers apply.</p>
-            <a href="market.html#post-job" className={`${btnBlue} mt-5`}>
-              Post a job
-            </a>
+            <p className="mt-2 text-[14.5px] text-slate-600">
+              {jobs.length === 0 ? 'Need something done? Post a job and let reviewed freelancers apply.' : 'Try a different search keyword or reset your filters.'}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {jobs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCat(ALL);
+                    setQ('');
+                  }}
+                  className={btnLine}
+                >
+                  Reset filters
+                </button>
+              )}
+              <a href="market.html#post-job" className={btnBlue}>
+                Post a job
+              </a>
+            </div>
           </div>
         ) : (
           <ul className="mt-6 space-y-3">

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FileText, Loader2, MapPin, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { FileText, MapPin, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -10,15 +10,38 @@ import { Stars } from '../components/Stars';
 import { HowHiringWorks } from '../components/market/HowItWorks';
 
 const ALL = 'All categories';
+type SortKey = 'recommended' | 'rating' | 'reviews' | 'price';
+
+const parsePrice = (raw?: string): number => {
+  if (!raw) return Number.POSITIVE_INFINITY;
+  const digits = raw.replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : Number.POSITIVE_INFINITY;
+};
 
 const Directory: React.FC = () => {
   const [list, setList] = useState<Freelancer[] | null>(null);
-  const [cat, setCat] = useState(ALL);
-  const [q, setQ] = useState('');
+  const [cat, setCat] = useState(() => new URLSearchParams(window.location.search).get('category') || ALL);
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
+  const [sort, setSort] = useState<SortKey>(() => {
+    const s = new URLSearchParams(window.location.search).get('sort') as SortKey | null;
+    return s && ['recommended', 'rating', 'reviews', 'price'].includes(s) ? s : 'recommended';
+  });
 
   useEffect(() => {
     loadDirectory().then(setList);
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (cat !== ALL) params.set('category', cat);
+    else params.delete('category');
+    if (q.trim()) params.set('q', q.trim());
+    else params.delete('q');
+    if (sort !== 'recommended') params.set('sort', sort);
+    else params.delete('sort');
+    const qs = params.toString();
+    history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }, [cat, q, sort]);
 
   const cats = useMemo(() => {
     const used = new Set((list || []).map((f) => f.category).filter(Boolean));
@@ -27,12 +50,22 @@ const Directory: React.FC = () => {
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return (list || []).filter(
+    const filtered = (list || []).filter(
       (f) =>
         (cat === ALL || f.category === cat) &&
         (!t || `${f.display_name} ${f.headline} ${f.skills.join(' ')} ${f.services.map((s) => s.title).join(' ')} ${f.location}`.toLowerCase().includes(t))
     );
-  }, [list, cat, q]);
+    if (sort === 'rating') {
+      return [...filtered].sort((a, b) => Number(b.rating_avg || 0) - Number(a.rating_avg || 0) || (b.rating_count || 0) - (a.rating_count || 0));
+    }
+    if (sort === 'reviews') {
+      return [...filtered].sort((a, b) => (b.rating_count || 0) - (a.rating_count || 0) || Number(b.rating_avg || 0) - Number(a.rating_avg || 0));
+    }
+    if (sort === 'price') {
+      return [...filtered].sort((a, b) => parsePrice(a.services[0]?.price) - parsePrice(b.services[0]?.price));
+    }
+    return filtered;
+  }, [list, cat, q, sort]);
 
   return (
     <section className="bg-white py-12 sm:py-16">
@@ -75,22 +108,58 @@ const Directory: React.FC = () => {
               </button>
             ))}
           </div>
-          <label className="relative lg:ml-auto lg:w-72">
-            <span className="sr-only">Search freelancers</span>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search skills, services or names"
-              className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]"
-            />
-          </label>
+          <div className="flex flex-col sm:flex-row gap-2 lg:ml-auto">
+            <label className="relative sm:w-64">
+              <span className="sr-only">Search freelancers</span>
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search skills, services or names"
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]"
+              />
+            </label>
+            <label className="shrink-0">
+              <span className="sr-only">Sort freelancers</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="w-full sm:w-auto px-3 py-2.5 rounded-lg border border-[#D6E4F3] bg-white text-[13.5px] font-medium text-[#071C41] focus:outline-none focus:border-[#0690CF]"
+              >
+                <option value="recommended">Sort: Recommended</option>
+                <option value="rating">Highest rated</option>
+                <option value="reviews">Most reviews</option>
+                <option value="price">Lowest starting price</option>
+              </select>
+            </label>
+          </div>
         </div>
 
+        {list !== null && list.length > 0 && (
+          <p className="mt-4 text-xs font-medium text-slate-500">
+            Showing {shown.length} of {list.length} reviewed freelancers
+          </p>
+        )}
+
         {list === null ? (
-          <div className="py-20 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" aria-label="Loading freelancers">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="rounded-2xl border border-[#D6E4F3] bg-white p-5 animate-pulse space-y-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-2/3 rounded bg-slate-200" />
+                    <div className="h-3 w-full rounded bg-slate-100" />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-5 w-16 rounded bg-slate-100" />
+                  <div className="h-5 w-20 rounded bg-slate-100" />
+                </div>
+                <div className="h-3 w-1/2 rounded bg-slate-100 pt-2" />
+              </div>
+            ))}
           </div>
         ) : shown.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-dashed border-[#C9D7E8] p-10 text-center">
@@ -98,12 +167,24 @@ const Directory: React.FC = () => {
               {list.length === 0 ? 'Freelancers are joining now' : 'No freelancer matches your search'}
             </p>
             <p className="mt-2 text-[14.5px] text-slate-600">
-              {list.length === 0 ? 'Be among the first: create your profile and start getting requests.' : 'Try another word or category.'}
+              {list.length === 0 ? 'Be among the first: create your profile and start getting requests.' : 'Try another word, category, or reset your filters.'}
             </p>
-            {list.length === 0 && (
+            {list.length === 0 ? (
               <a href="account.html?as=freelancer" className="mt-5 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white font-semibold">
                 Join as a freelancer
               </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setCat(ALL);
+                  setQ('');
+                  setSort('recommended');
+                }}
+                className="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-xs font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+              >
+                Reset filters
+              </button>
             )}
           </div>
         ) : (

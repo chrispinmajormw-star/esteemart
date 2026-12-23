@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, ArrowUpRight } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { Tier } from '../lib/content';
@@ -385,7 +385,18 @@ interface PricingSectionProps {
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry }) => {
   const { content } = useSiteContent();
-  const [activeTab, setActiveTab] = useState<ServiceTabKey>('all');
+  const [activeTab, setActiveTab] = useState<ServiceTabKey>(() => {
+    const t = new URLSearchParams(window.location.search).get('tab') as ServiceTabKey | null;
+    return t && SERVICE_TABS.some((s) => s.key === t) ? t : 'all';
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (activeTab !== 'all') params.set('tab', activeTab);
+    else params.delete('tab');
+    const qs = params.toString();
+    history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }, [activeTab]);
   // "All Services": key packages on top, every other dashboard package under "More packages"
   const keyTiers = content.tiers.filter((t) => t.isKey);
   const tabLabelOf = (key: ServiceTabKey) => SERVICE_TABS.find((t) => t.key === key)?.label ?? '';
@@ -404,16 +415,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
         key={tier.id}
         className={`bg-white rounded-3xl p-7 flex flex-col justify-between transition-all ${
           tier.popular
-            ? 'border-2 border-[#60A5FA] shadow-float relative'
-            : 'border border-slate-200/90 shadow-card'
+            ? 'border-2 border-[#0690CF] shadow-float relative'
+            : 'border border-[#D6E4F3] shadow-card'
         }`}
       >
         <div>
-          {serviceTag && <p className="mb-1.5 text-[11px] font-semibold text-[#1E88E5]">{serviceTag}</p>}
+          {serviceTag && <p className="mb-1.5 text-[11px] font-semibold text-[#0690CF]">{serviceTag}</p>}
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display font-bold text-lg text-[#0B1220]">{tier.name}</h3>
+            <h3 className="font-display font-bold text-lg text-[#071C41]">{tier.name}</h3>
             {tier.popular && (
-              <span className="px-3 py-0.5 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-bold">
+              <span className="px-3 py-0.5 rounded-full bg-[#EBF4FF] text-[#0690CF] text-[11px] font-bold">
                 Popular
               </span>
             )}
@@ -421,10 +432,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
           <p className="mt-1 text-xs text-slate-500">{tier.subtitle}</p>
 
           <div className="mt-5 flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-display font-extrabold text-3xl sm:text-[32px] text-[#0B1220] tracking-tight">
+            <span className="font-display font-extrabold text-2xl sm:text-[28px] text-[#071C41] tracking-tight whitespace-nowrap">
               {price}
             </span>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-slate-400 font-medium whitespace-nowrap">
               {retainer && tier.retainerPrice ? '/ month' : '/ project'}
             </span>
           </div>
@@ -434,10 +445,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
             onClick={() =>
               onOpenInquiry(activeTab === 'all' ? tier.name : `${activeTabLabel} — ${tier.name}`)
             }
-            className={`mt-6 w-full py-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+            className={`mt-6 w-full py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               tier.popular
-                ? 'bg-[#0B1220] text-white hover:bg-[#1E88E5] shadow-sm'
-                : 'bg-white text-[#0B1220] border border-slate-200 hover:border-[#1E88E5] hover:text-[#1E88E5]'
+                ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm'
+                : 'bg-white text-[#071C41] border border-[#D6E4F3] hover:border-[#0690CF] hover:text-[#0690CF]'
             }`}
           >
             {tier.ctaLabel}
@@ -446,7 +457,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
           <ul className="mt-6 pt-5 border-t border-slate-100 space-y-3">
             {tier.features.map((feat) => (
               <li key={feat} className="flex items-start gap-2.5 text-xs text-slate-600">
-                <span className="w-4 h-4 rounded-full bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-4 h-4 rounded-full bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </span>
                 <span>{feat}</span>
@@ -468,10 +479,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
         {/* Header + Billing Toggle */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#0690CF] text-xs font-semibold border border-[#CDE3FE]">
               Consultancy Packages
             </span>
-            <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">
+            <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#071C41]">
               Pick your engagement model
             </h2>
           </div>
@@ -480,7 +491,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
           <div className="flex items-center gap-3 self-start sm:self-auto shrink-0 whitespace-nowrap">
             <span
               className={`text-xs font-semibold whitespace-nowrap ${
-                !retainer ? 'text-[#0B1220]' : 'text-slate-400'
+                !retainer ? 'text-[#071C41]' : 'text-slate-400'
               }`}
             >
               One-Time
@@ -490,7 +501,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
               role="switch"
               aria-checked={retainer}
               onClick={() => setRetainer((prev) => !prev)}
-              className="relative w-12 h-6 rounded-full bg-[#0B1220] transition-colors p-0.5 cursor-pointer shrink-0"
+              className="relative w-12 h-6 rounded-full bg-[#071C41] transition-colors p-0.5 cursor-pointer shrink-0"
             >
               <span
                 className={`block w-5 h-5 rounded-full bg-white transition-transform ${
@@ -500,12 +511,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
             </button>
             <span
               className={`text-xs font-semibold whitespace-nowrap ${
-                retainer ? 'text-[#0B1220]' : 'text-slate-400'
+                retainer ? 'text-[#071C41]' : 'text-slate-400'
               }`}
             >
               Retainer
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[10px] font-bold whitespace-nowrap">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EBF4FF] text-[#0690CF] text-[10px] font-bold whitespace-nowrap">
               20% OFF
             </span>
           </div>
@@ -513,16 +524,18 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
         </div>
 
         {/* Service Category Tabs */}
-        <div className="mt-8 flex flex-wrap gap-2">
+        <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Service packages">
           {SERVICE_TABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
+              role="tab"
+              aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.key
-                  ? 'bg-[#0B1220] text-white shadow-sm'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:border-[#1E88E5] hover:text-[#1E88E5]'
+                  ? 'bg-[#071C41] text-white shadow-sm'
+                  : 'bg-white text-slate-600 border border-[#D6E4F3] hover:border-[#0690CF] hover:text-[#0690CF]'
               }`}
             >
               {tab.label}
@@ -549,13 +562,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
         )}
 
         {/* Service-by-Service Consultancy Rate Guide */}
-        <div className="mt-14 bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8">
+        <div className="mt-14 bg-white rounded-3xl border border-[#D6E4F3] shadow-card p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-100">
             <div>
-              <span className="inline-block px-3 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-semibold">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#EBF4FF] text-[#0690CF] text-[11px] font-semibold">
                 Service Rate Guide
               </span>
-              <h3 className="mt-2 font-display font-extrabold text-xl sm:text-2xl text-[#0B1220]">
+              <h3 className="mt-2 font-display font-extrabold text-xl sm:text-2xl text-[#071C41]">
                 Typical Investment by Service Line
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-slate-500">
@@ -565,7 +578,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
             <button
               type="button"
               onClick={() => onOpenInquiry()}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#1E88E5] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-xs font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer shrink-0"
             >
               Request Custom Quote
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -579,15 +592,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenInquiry })
                 className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6"
               >
                 <div>
-                  <p className="font-display font-bold text-sm text-[#0B1220]">{item.service}</p>
+                  <p className="font-display font-bold text-sm text-[#071C41]">{item.service}</p>
                   <p className="text-xs text-slate-500 mt-0.5">{item.scope}</p>
                 </div>
                 <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                  <span className="font-display font-bold text-sm text-[#1E88E5]">{item.range}</span>
+                  <span className="font-display font-bold text-sm text-[#0690CF]">{item.range}</span>
                   <button
                     type="button"
                     onClick={() => onOpenInquiry(item.service)}
-                    className="text-xs font-semibold text-slate-600 hover:text-[#1E88E5] transition-colors cursor-pointer"
+                    className="text-xs font-semibold text-slate-600 hover:text-[#0690CF] transition-colors cursor-pointer"
                   >
                     Inquire →
                   </button>

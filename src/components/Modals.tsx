@@ -19,7 +19,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-device border border-sky-100 relative my-auto"
+        className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-device border border-[#D6E4F3] relative my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button

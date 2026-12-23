@@ -16,11 +16,11 @@ const Pricing = () => {
       <TermsNotice />
       <p className="py-10 text-center text-sm text-slate-500">
         Questions about payment or timelines?{' '}
-        <a href="faq.html" className="font-semibold text-[#1E88E5] hover:underline">
+        <a href="faq.html" className="font-semibold text-[#0690CF] hover:underline">
           Read the FAQ
         </a>{' '}
         or our{' '}
-        <a href="terms.html" className="font-semibold text-[#1E88E5] hover:underline">
+        <a href="terms.html" className="font-semibold text-[#0690CF] hover:underline">
           Terms of Service
         </a>
       </p>

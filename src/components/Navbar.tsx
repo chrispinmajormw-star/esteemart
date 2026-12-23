@@ -1,16 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Briefcase,
   CircleUserRound,
   ArrowUpRight,
   ChevronDown,
   CircleHelp,
   GraduationCap,
+  Handshake,
   Images,
   Info,
   LayoutGrid,
+  Mail,
   Megaphone,
   Menu,
+  Search,
   Tag,
+  Users,
   X,
 } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
@@ -21,6 +26,7 @@ import { assetUrl } from '../utils/assets';
 interface NavbarProps {
   active: PageKey;
   onOpenInquiry: (presetPackage?: string) => void;
+  onOpenSearch?: () => void;
 }
 
 const ICONS: Partial<Record<PageKey, React.ElementType>> = {
@@ -31,28 +37,38 @@ const ICONS: Partial<Record<PageKey, React.ElementType>> = {
   updates: Megaphone,
   about: Info,
   faq: CircleHelp,
+  partner: Handshake,
+  freelancers: Users,
+  jobs: Briefcase,
+  contact: Mail,
 };
 
-export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
+export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry, onOpenSearch }) => {
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // "Sign in" for visitors; once signed in, "My marketplace" for freelancers and
-  // clients, "My classroom" for students and instructors
+  // "Sign in" for visitors; once signed in, route by role
   const [account, setAccount] = useState<{ href: string; label: string }>({ href: 'account.html', label: 'Sign in' });
   useEffect(() => {
-    supabase?.auth.getSession().then(async ({ data }) => {
-      const uid = data.session?.user.id;
-      if (!uid) return;
+    const syncAccount = async (uid?: string) => {
+      if (!uid) {
+        setAccount({ href: 'account.html', label: 'Sign in' });
+        return;
+      }
       setAccount({ href: 'account.html', label: 'My account' });
       const { data: p } = await supabase!.from('profiles').select('role').eq('id', uid).maybeSingle();
       const role = (p as { role?: string } | null)?.role;
-      setAccount(
-        role === 'freelancer' || role === 'client'
-          ? { href: 'market.html', label: 'My marketplace' }
-          : { href: 'account.html', label: 'My classroom' }
-      );
-    });
+      if (role === 'admin' || role === 'owner') {
+        setAccount({ href: 'admin.html', label: 'Admin' });
+      } else if (role === 'freelancer' || role === 'client') {
+        setAccount({ href: 'market.html', label: 'My marketplace' });
+      } else {
+        setAccount({ href: 'account.html', label: 'My classroom' });
+      }
+    };
+    supabase?.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id));
+    const sub = supabase?.auth.onAuthStateChange((_event, session) => syncAccount(session?.user.id));
+    return () => sub?.data.subscription.unsubscribe();
   }, []);
   const accountHref = account.href;
   const accountLabel = account.label;
@@ -211,6 +227,21 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
 
         {/* Right CTA */}
         <div className="hidden lg:flex items-center gap-3 shrink-0 ml-6">
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Quick search (Ctrl+K)"
+              title="Search pages, services & projects (Ctrl+K)"
+              className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                scrolled
+                  ? 'text-slate-600 hover:text-[#071C41] hover:bg-slate-100'
+                  : 'text-white/85 hover:text-white hover:bg-white/15'
+              }`}
+            >
+              <Search className="w-4.5 h-4.5" />
+            </button>
+          )}
           <a
             href={accountHref}
             title={accountLabel}
@@ -223,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           <button
             type="button"
             onClick={() => onOpenInquiry()}
-            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
               scrolled ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
@@ -232,18 +263,32 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           </button>
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-          className={`lg:hidden p-2 rounded-xl transition-colors cursor-pointer ${
-            scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
-          }`}
-        >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        {/* Mobile Controls */}
+        <div className="lg:hidden flex items-center gap-1">
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Search site"
+              className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
+              }`}
+            >
+              <Search className="w-5 h-5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            className={`p-2 rounded-xl transition-colors cursor-pointer ${
+              scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
+            }`}
+          >
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer: same groups, with small headings */}
@@ -292,11 +337,11 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               setMobileOpen(false);
               onOpenInquiry();
             }}
-            className="mt-3 w-full py-2.5 rounded-full bg-[#071C41] text-white text-sm font-semibold cursor-pointer"
+            className="mt-3 w-full py-2.5 rounded-xl bg-[#071C41] text-white text-sm font-semibold cursor-pointer"
           >
             Start a Project
           </button>
-          <a href={accountHref} className="mt-2 block w-full py-2.5 rounded-full border border-slate-200 text-center text-sm font-semibold text-[#071C41]">
+          <a href={accountHref} className="mt-2 block w-full py-2.5 rounded-xl border border-[#D6E4F3] text-center text-sm font-semibold text-[#071C41]">
             {accountLabel}
           </a>
         </div>
