@@ -129,7 +129,7 @@ const Profile: React.FC = () => {
   }
 
   const isMe = session?.user.id === f.id;
-  const wa = f.whatsapp ? whatsappLink(f.whatsapp, `Hello ${f.display_name}, I found you on the estemsol market.`) : '';
+  const wa = f.whatsapp ? whatsappLink(f.whatsapp, `Hello ${f.display_name}, I found you on estemart.`) : '';
   const site = /^https?:\/\//i.test(f.website) ? f.website : f.website ? `https://${f.website}` : '';
 
   return (

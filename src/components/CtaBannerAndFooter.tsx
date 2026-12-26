@@ -44,7 +44,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
       ),
     },
     market: {
-      eyebrow: 'estemsol market',
+      eyebrow: 'estemart',
       title: 'Hire with protected payment, or get hired',
       text: 'Clients pay estemsol and the freelancer is paid when the work is approved. Freelancers get reviewed profiles and clients who have already paid.',
       actions: (

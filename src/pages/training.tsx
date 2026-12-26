@@ -103,7 +103,7 @@ const EduHome: React.FC = () => {
           </div>
 
           {/* Featured courses mosaic */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-5">
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-5 pb-6 lg:pb-0">
             {featured.map((c, i) => (
               <a
                 key={c.id}

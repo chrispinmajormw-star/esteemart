@@ -7,7 +7,7 @@ import { COURSE_CATEGORIES } from '../data/courses';
 import { useAccount } from '../site/useAccount';
 
 // =====================================================================
-// Footer for estemsol edu and estemsol market: only what people on that
+// Footer for estemsol edu and estemart: only what people on that
 // side need. The consultancy footer (with the logo strip and closing
 // banner) stays on the main website.
 // =====================================================================
@@ -82,10 +82,10 @@ export const SideFooter: React.FC<{ side: SubSide }> = ({ side }) => {
   const { content } = useSiteContent();
   const { settings } = content;
   const account = useAccount();
-  const name = `${settings.brandName} ${side}`;
+  const name = side === 'market' ? 'estemart' : `${settings.brandName} ${side}`;
   const wa = whatsappLink(
     settings.whatsapp,
-    side === 'edu' ? `Hello ${settings.brandName}, I have a question about a course.` : `Hello ${settings.brandName}, I have a question about the marketplace.`
+    side === 'edu' ? `Hello ${settings.brandName}, I have a question about a course.` : `Hello estemart, I have a question about the marketplace.`
   );
   const groups = GROUPS[side];
 
@@ -97,7 +97,7 @@ export const SideFooter: React.FC<{ side: SubSide }> = ({ side }) => {
           <div className="max-w-7xl mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div className="flex-1">
               <p className="font-display font-semibold text-[18px] text-white">
-                {side === 'edu' ? 'Start learning with estemsol edu' : 'Hire or get hired on estemsol market'}
+                {side === 'edu' ? 'Start learning with estemsol edu' : 'Hire or get hired on estemart'}
               </p>
               <p className="mt-1 text-[14px] text-slate-300">
                 {side === 'edu'
@@ -175,7 +175,7 @@ export const SideFooter: React.FC<{ side: SubSide }> = ({ side }) => {
             {settings.brandName} consultancy
           </a>
           <a href={side === 'edu' ? 'freelancers.html' : 'training.html'} className="hover:text-slate-200 transition-colors">
-            {settings.brandName} {side === 'edu' ? 'market' : 'edu'}
+            {side === 'edu' ? 'estemart' : `${settings.brandName} edu`}
           </a>
         </span>
       </div>

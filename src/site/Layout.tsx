@@ -33,7 +33,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, side: sideProp, ch
   useEffect(() => {
     if (page === 'project') return; // the project page sets its own title
     const brand = content.settings.brandName;
-    const site = side === 'main' ? brand : `${brand} ${side}`;
+    const site = side === 'main' ? brand : side === 'market' ? 'estemart' : `${brand} ${side}`;
     document.title = title ? `${title} | ${site}` : `${brand} | Tech, GIS, Design & AI Consultancy`;
   }, [page, title, side, content.settings.brandName]);
 
@@ -45,7 +45,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, side: sideProp, ch
   return (
     <SideContext.Provider value={side}>
     <InquiryContext.Provider value={openInquiry}>
-      <div className="min-h-screen bg-white text-[#071C41]">
+      <div className="min-h-screen bg-white text-[#071C41] overflow-x-clip">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#071C41] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"

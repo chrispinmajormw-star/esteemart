@@ -31,10 +31,9 @@ import { SmartSearch } from './SmartSearch';
 import { NotificationsBell } from './lms/NotificationsBell';
 
 // =====================================================================
-// Header for the two sub-brands: estemsol edu (training) and estemsol
-// market (freelancers + Joboard). Same estemsol colours, but a solid
-// white bar with a big search box, like a learning or hiring platform,
-// and a thin strip on top to switch between the three sides.
+// Header for the two sub-brands: estemsol edu (training) and estemart
+// (online marketplace for freelancers + Joboard). Same estemsol colours,
+// solid white bar with search, and a thin strip on top to switch sides.
 // =====================================================================
 
 type SubSide = 'edu' | 'market';
@@ -49,7 +48,7 @@ export const COURSE_CATEGORY_ICONS: Record<string, React.ElementType> = {
   'Professional Development': Sprout,
 };
 
-const MARKET_ICONS: Record<string, React.ElementType> = {
+export const MARKET_ICONS: Record<string, React.ElementType> = {
   Websites: Globe2,
   'Mobile Apps': Smartphone,
   'GIS & Maps': Map,
@@ -81,7 +80,7 @@ const CONFIG: Record<
     join: { label: 'Join for free', href: 'account.html?as=student' },
   },
   market: {
-    tag: 'market',
+    tag: 'estemart',
     tagClass: 'bg-[#0F9D76]',
     links: [
       { label: 'Joboard', href: 'jobs.html' },
@@ -93,8 +92,8 @@ const CONFIG: Record<
 
 const SWITCH: { side: 'main' | SubSide; label: string; href: string }[] = [
   { side: 'main', label: 'estemsol', href: './' },
-  { side: 'edu', label: 'edu', href: SIDE_HOME.edu.href },
-  { side: 'market', label: 'market', href: SIDE_HOME.market.href },
+  { side: 'edu', label: 'estemsol edu', href: SIDE_HOME.edu.href },
+  { side: 'market', label: 'estemart', href: SIDE_HOME.market.href },
 ];
 
 const courseCount = (cat: string) => DEFAULT_COURSES.filter((c) => c.category === cat).length;
@@ -171,9 +170,9 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
   return (
     <header className="fixed top-0 inset-x-0 z-40">
       {/* Side switcher strip */}
-      <div className="bg-[#071C41] text-[12.5px]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-9 flex items-center justify-between gap-4">
-          <nav aria-label="estemsol sites" className="flex items-center gap-1 h-full">
+      <div className="bg-[#071C41] text-[12px] sm:text-[12.5px]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between gap-3">
+          <nav aria-label="estemsol sites" className="flex items-center gap-1 h-full overflow-x-auto whitespace-nowrap">
             {SWITCH.map((s) => {
               const on = s.side === side;
               return (
@@ -181,11 +180,11 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   key={s.side}
                   href={s.href}
                   aria-current={on ? 'page' : undefined}
-                  className={`relative h-full inline-flex items-center px-2.5 font-semibold transition-colors ${
+                  className={`relative h-full inline-flex items-center px-2.5 font-semibold shrink-0 transition-colors ${
                     on ? 'text-white bg-white/10' : 'text-[#9FB6D6] hover:text-white'
                   }`}
                 >
-                  {s.side === 'main' ? 'estemsol' : `estemsol ${s.label}`}
+                  {s.label}
                 </a>
               );
             })}
@@ -193,7 +192,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           <button
             type="button"
             onClick={onOpenInquiry}
-            className="hidden sm:inline-flex items-center gap-1 text-[#9FB6D6] hover:text-white font-medium cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1 text-[#9FB6D6] hover:text-white font-medium shrink-0 cursor-pointer"
           >
             Need custom work? Start a project
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -203,10 +202,10 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
 
       {/* Main bar */}
       <div className={`bg-white border-b border-[#E3EBF5] transition-shadow ${scrolled ? 'shadow-[0_6px_20px_-12px_rgba(7,28,65,0.35)]' : ''}`}>
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center gap-4 lg:gap-5">
-          <a href={SIDE_HOME[side].href} className="flex items-center gap-2 shrink-0" aria-label={SIDE_HOME[side].label}>
-            <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt="estemsol" className="h-8 sm:h-9 w-auto" />
-            <span className={`${cfg.tagClass} text-white text-[13px] font-bold leading-none px-2 py-1.5 rounded-md`}>{cfg.tag}</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2.5 sm:gap-4 lg:gap-5">
+          <a href={SIDE_HOME[side].href} className="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label={SIDE_HOME[side].label}>
+            <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt="estemsol" className="h-7 sm:h-9 w-auto" />
+            <span className={`${cfg.tagClass} text-white text-[11px] sm:text-[13px] font-bold leading-none px-2 py-1 sm:py-1.5 rounded-md`}>{cfg.tag}</span>
           </a>
 
           {/* Explore */}
@@ -257,7 +256,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
 
           <SmartSearch side={side} variant="inline" hotkey className="hidden lg:block flex-1 max-w-[26rem]" />
 
-          <nav aria-label={side === 'edu' ? 'estemsol edu' : 'estemsol market'} className="hidden lg:flex items-center gap-5 ml-auto">
+          <nav aria-label={side === 'edu' ? 'estemsol edu' : 'estemart'} className="hidden lg:flex items-center gap-5 ml-auto">
             {cfg.links.map((l) => (
               <a
                 key={l.href}
@@ -293,7 +292,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                       {account.label}
                     </a>
                     <a href={side === 'edu' ? SIDE_HOME.market.href : SIDE_HOME.edu.href} className="mt-1 block px-3 py-2 rounded-xl text-[14px] text-slate-700 hover:bg-slate-50">
-                      Go to estemsol {side === 'edu' ? 'market' : 'edu'}
+                      {side === 'edu' ? 'Go to estemart' : 'Go to estemsol edu'}
                     </a>
                     <button
                       type="button"

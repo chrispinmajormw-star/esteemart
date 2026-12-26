@@ -100,7 +100,7 @@ const Highlight: React.FC<{ text: string; ws: string[] }> = ({ text, ws }) => {
 const PLACEHOLDER: Record<Side, string> = {
   main: 'Search services, courses, projects…',
   edu: 'What do you want to learn?',
-  market: 'Search freelancers, skills or jobs',
+  market: 'Search freelancers, skills or jobs on estemart',
 };
 
 interface SmartSearchProps {
@@ -244,7 +244,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
     if (side !== 'market')
       actions.push({ id: 'act-courses', group: 'Search', title: `Courses matching “${query.trim()}”`, subtitle: 'See every result on estemsol edu', href: `training.html?q=${enc}#courses`, icon: Search });
     if (side !== 'edu') {
-      actions.push({ id: 'act-free', group: 'Search', title: `Freelancers matching “${query.trim()}”`, subtitle: 'Search estemsol market', href: `freelancers.html?q=${enc}`, icon: Search });
+      actions.push({ id: 'act-free', group: 'Search', title: `Freelancers matching “${query.trim()}”`, subtitle: 'Search estemart', href: `freelancers.html?q=${enc}`, icon: Search });
       actions.push({ id: 'act-jobs', group: 'Search', title: `Jobs matching “${query.trim()}”`, subtitle: 'Search the Joboard', href: `jobs.html?q=${enc}`, icon: Search });
     }
     return [...limited, ...actions];
@@ -289,8 +289,8 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
     <div
       className={`z-50 bg-white rounded-2xl border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] overflow-hidden ${
         variant === 'button'
-          ? 'fixed left-3 right-3 top-[4.5rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[30rem]'
-          : 'absolute left-0 top-full mt-2 w-full min-w-[22rem] lg:w-[34rem]'
+          ? `fixed left-3 right-3 ${side === 'main' ? 'top-[4.5rem]' : 'top-[6.75rem]'} sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[30rem]`
+          : 'absolute left-0 top-full mt-2 w-full max-w-[calc(100vw-1.5rem)] lg:w-[34rem]'
       }`}
       role="dialog"
       aria-label="Search"

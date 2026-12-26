@@ -248,7 +248,11 @@ const AccountPage: React.FC = () => {
         <div className="rounded-3xl tech-surface relative isolate overflow-hidden p-7 text-white">
           <div className="relative z-10">
             <h2 className="font-display font-bold text-[22px] leading-snug">
-              {pageSide === 'edu' ? 'Join estemsol edu for free' : 'One account for everything you do with us'}
+              {pageSide === 'edu'
+                ? 'Join estemsol edu for free'
+                : pageSide === 'market'
+                  ? 'Join estemart for free'
+                  : 'One account for everything you do with us'}
             </h2>
             <ul className="mt-5 space-y-4 text-[14.5px] text-[#C9DAEE]">
               {(pageSide === 'edu'
@@ -436,9 +440,11 @@ const AccountPage: React.FC = () => {
 };
 
 mountPage(
-  <Layout page="account" side={pageSide} title={pageSide === 'edu' ? 'Join or log in' : 'Sign in'} hideCta>
+  <Layout page="account" side={pageSide} title={pageSide === 'edu' || pageSide === 'market' ? 'Join or log in' : 'Sign in'} hideCta>
     {pageSide === 'edu' ? (
       <PageHeader compact title="Your estemsol edu account" subtitle="Create a free account to start learning, or log in to continue your courses." />
+    ) : pageSide === 'market' ? (
+      <PageHeader compact title="Your estemart account" subtitle="Sign in, or create a free account to hire reviewed freelancers or sell your services on estemart." />
     ) : (
       <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
     )}
