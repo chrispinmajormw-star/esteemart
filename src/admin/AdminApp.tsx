@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
+  ArrowLeft,
   ArrowRight,
+  MailCheck,
+  Menu,
+  X,
   UserCheck,
   ShieldCheck,
   Store,
@@ -49,7 +53,9 @@ import { PartnersPanel } from './PartnersPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
-import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui';
+import { btnGhost, btnPrimary, Notice } from './ui';
+import { authError } from '../lib/auth';
+import { EmailField, PasswordField } from '../site/authFields';
 
 type Tab =
   | 'overview'
@@ -97,6 +103,16 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'settings', label: 'Site Settings', icon: Settings, hint: 'Live systems, training & copy' },
 ];
 
+/** the sidebar, grouped by area of the business */
+const NAV_GROUPS: { title: string; tabs: Tab[] }[] = [
+  { title: '', tabs: ['overview'] },
+  { title: 'Clients and projects', tabs: ['inquiries', 'documents', 'reviews', 'partners'] },
+  { title: 'estemsol edu', tabs: ['academy', 'enrolments', 'courses', 'instructors'] },
+  { title: 'estemart', tabs: ['marketplace', 'ratings'] },
+  { title: 'Website content', tabs: ['portfolio', 'posts', 'logos', 'pricing', 'faqs'] },
+  { title: 'System', tabs: ['people', 'whatsapp', 'settings'] },
+];
+
 const siteUrl = () => window.location.href.replace(/admin\.html.*$/, '');
 
 interface OverviewStats {
@@ -111,98 +127,202 @@ interface OverviewStats {
 // ---------------------------------------------------------------------
 // Login screen
 // ---------------------------------------------------------------------
+const loginInput =
+  'w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
+
 const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recovery, onRecovered }) => {
+  const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
-  const login = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    if (recovery) {
-      const { error } = await supabase!.auth.updateUser({ password });
+    try {
+      if (recovery) {
+        if (password.length < 8) throw new Error('Choose a password of at least 8 characters.');
+        if (password !== confirm) throw new Error('The two passwords do not match.');
+        const { error } = await supabase!.auth.updateUser({ password });
+        if (error) throw error;
+        onRecovered();
+        return;
+      }
+      if (mode === 'forgot') {
+        const { error } = await supabase!.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.href.split('#')[0].split('?')[0] });
+        if (error) throw error;
+        setSent(true);
+        return;
+      }
+      const { error } = await supabase!.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw error;
+    } catch (err) {
+      setMsg({ kind: 'error', text: authError((err as Error).message) });
+    } finally {
       setBusy(false);
-      if (error) setMsg({ kind: 'error', text: error.message });
-      else onRecovered();
-      return;
     }
-    const { error } = await supabase!.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) setMsg({ kind: 'error', text: error.message });
   };
 
-  const forgot = async () => {
-    if (!email) {
-      setMsg({ kind: 'error', text: 'Type your email first, then click “Forgot password”.' });
-      return;
-    }
-    const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('#')[0] });
-    setMsg(error ? { kind: 'error', text: error.message } : { kind: 'ok', text: 'Check your email for a reset link.' });
-  };
+  const heading = recovery ? 'Choose a new password' : mode === 'forgot' ? 'Reset your password' : 'Sign in to the admin console';
+  const lead = recovery
+    ? 'Use at least 8 characters. You will stay signed in afterwards.'
+    : mode === 'forgot'
+      ? 'Type your admin email and we will send a link to set a new password.'
+      : 'For estemsol staff with admin access.';
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0B1220] via-[#0F2447] to-[#1E88E5]">
-      <form
-        onSubmit={login}
-        className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/20 p-8 space-y-5"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 p-2 flex items-center justify-center shadow-sm">
-            <img
-              src={`${import.meta.env.BASE_URL}images/brand/logo-mark-blue.png`}
-              alt="estemsol"
-              className="w-full h-full object-contain"
-            />
+    <div className="min-h-screen grid lg:grid-cols-2 bg-white">
+      {/* Brand panel */}
+      <section className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-[#071C41] text-white p-12">
+        <div aria-hidden="true" className="absolute -right-32 -top-32 w-[30rem] h-[30rem] rounded-full border border-white/10" />
+        <div aria-hidden="true" className="absolute -right-12 -top-12 w-[20rem] h-[20rem] rounded-full border border-white/10" />
+        <div aria-hidden="true" className="absolute -left-40 bottom-[-10rem] w-[28rem] h-[28rem] rounded-full bg-[#0690CF]/20 blur-3xl" />
+        <div className="relative flex items-center gap-3">
+          <span className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 p-2 flex items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`} alt="" className="w-full h-full object-contain" />
+          </span>
+          <span>
+            <span className="block font-display font-bold text-[17px] leading-tight">estemsol</span>
+            <span className="block text-[12.5px] text-slate-300">Admin console</span>
+          </span>
+        </div>
+        <div className="relative max-w-md">
+          <h2 className="font-display font-bold text-[34px] leading-[1.15]">Run the consultancy, the academy and estemart from one place.</h2>
+          <ul className="mt-8 space-y-4 text-[15px] text-slate-200">
+            {[
+              [Inbox, 'Inquiries, bookings, quotes and invoices'],
+              [GraduationCap, 'Courses, registrations, payments and certificates'],
+              [Store, 'Freelancer approvals, jobs and protected payments'],
+              [Globe, 'Website content, portfolio and updates'],
+            ].map(([Icon, t]) => {
+              const I = Icon as React.ElementType;
+              return (
+                <li key={t as string} className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                    <I className="w-[18px] h-[18px] text-[#7DD3FC]" />
+                  </span>
+                  {t as string}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <p className="relative flex items-center gap-2 text-[13px] text-slate-400">
+          <ShieldCheck className="w-4 h-4" /> Every action here is checked by the database and recorded in the audit log.
+        </p>
+      </section>
+
+      {/* Form */}
+      <section className="flex flex-col justify-center px-5 py-10 sm:px-12 bg-slate-50 lg:bg-white">
+        <div className="w-full max-w-md mx-auto">
+          <div className="flex items-center gap-3 lg:hidden mb-8">
+            <span className="w-11 h-11 rounded-xl bg-[#071C41] p-2 flex items-center justify-center">
+              <img src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`} alt="" className="w-full h-full object-contain" />
+            </span>
+            <span>
+              <span className="block font-display font-bold text-[17px] leading-tight text-[#071C41]">estemsol</span>
+              <span className="block text-[12.5px] text-slate-500">Admin console</span>
+            </span>
           </div>
-          <div>
-            <h1 className="font-display font-extrabold text-2xl text-[#071C41]">
-              {recovery ? 'Set a new password' : 'estemsol Admin'}
-            </h1>
-            <p className="text-xs text-slate-500">
-              {recovery ? 'Choose a new password for your account.' : 'Sign in to manage systems, projects & bookings.'}
-            </p>
+
+          <div className="rounded-3xl bg-white border border-slate-200 lg:border-0 shadow-sm lg:shadow-none p-6 sm:p-8 lg:p-0">
+            {mode === 'forgot' && !recovery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setSent(false);
+                  setMsg(null);
+                }}
+                className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#1E88E5] hover:text-[#071C41] cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" /> Back to sign in
+              </button>
+            )}
+            <h1 className="font-display font-extrabold text-[26px] leading-tight text-[#071C41]">{heading}</h1>
+            <p className="mt-1.5 text-[14.5px] text-slate-500">{lead}</p>
+
+            {mode === 'forgot' && sent ? (
+              <div className="mt-6 rounded-2xl bg-sky-50 border border-sky-100 p-5" role="status">
+                <MailCheck className="w-8 h-8 text-[#1E88E5]" />
+                <p className="mt-3 font-semibold text-[#071C41]">Check your email</p>
+                <p className="mt-1 text-[14px] text-slate-600">
+                  If <b>{email.trim()}</b> belongs to an account, a reset link is on its way. Open it on this device to set a new password.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="mt-7 space-y-5">
+                {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+                {!recovery && (
+                  <div>
+                    <label htmlFor="admin-email" className="block text-[13.5px] font-semibold text-slate-700 mb-1.5">
+                      Email address
+                    </label>
+                    <EmailField id="admin-email" value={email} onChange={setEmail} className={loginInput} placeholder="you@estemsol.cc.cd" autoFocus />
+                  </div>
+                )}
+                {(recovery || mode === 'signin') && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label htmlFor="admin-password" className="block text-[13.5px] font-semibold text-slate-700">
+                        {recovery ? 'New password' : 'Password'}
+                      </label>
+                      {!recovery && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMode('forgot');
+                            setMsg(null);
+                          }}
+                          className="text-[13.5px] font-medium text-[#1E88E5] hover:underline cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <PasswordField
+                      id="admin-password"
+                      value={password}
+                      onChange={setPassword}
+                      className={loginInput}
+                      autoComplete={recovery ? 'new-password' : 'current-password'}
+                      minLength={recovery ? 8 : 1}
+                      placeholder={recovery ? 'At least 8 characters' : 'Your password'}
+                      showStrength={recovery}
+                      autoFocus={recovery}
+                    />
+                  </div>
+                )}
+                {recovery && (
+                  <div>
+                    <label htmlFor="admin-confirm" className="block text-[13.5px] font-semibold text-slate-700 mb-1.5">
+                      Type it again
+                    </label>
+                    <input id="admin-confirm" type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={loginInput} />
+                  </div>
+                )}
+                <button type="submit" className={btnPrimary + ' w-full py-3.5 text-[15px]'} disabled={busy}>
+                  {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {recovery ? 'Save new password' : mode === 'forgot' ? 'Send reset link' : 'Sign in'}
+                </button>
+              </form>
+            )}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-slate-500">
+            <a href={siteUrl()} className="inline-flex items-center gap-1.5 hover:text-[#071C41]">
+              <ArrowLeft className="w-4 h-4" /> Back to the website
+            </a>
+            <a href="account.html" className="hover:text-[#071C41]">
+              Student, instructor or estemart account? Sign in here
+            </a>
           </div>
         </div>
-        {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-        {!recovery && (
-          <Field label="Email address">
-            <input
-              className={inputCls}
-              type="email"
-              required
-              placeholder="admin@estemsol.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Field>
-        )}
-        <Field label={recovery ? 'New password' : 'Password'}>
-          <input
-            className={inputCls}
-            type="password"
-            required
-            minLength={6}
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </Field>
-        <button type="submit" className={btnPrimary + ' w-full py-3'} disabled={busy}>
-          {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-          {recovery ? 'Save password' : 'Sign in to Dashboard'}
-        </button>
-        {!recovery && (
-          <button
-            type="button"
-            onClick={forgot}
-            className="w-full text-xs font-medium text-slate-500 hover:text-[#1E88E5] transition-colors cursor-pointer"
-          >
-            Forgot password?
-          </button>
-        )}
-      </form>
+      </section>
     </div>
   );
 };
@@ -424,6 +544,7 @@ export const AdminApp: React.FC = () => {
   const [adminRole, setAdminRole] = useState<'owner' | 'admin'>('admin');
   const isOwner = adminRole === 'owner';
   const [recovery, setRecovery] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
   const [settingsGroup, setSettingsGroup] = useState<SettingsGroup>('general');
   const [openDocId, setOpenDocId] = useState<string | null>(null);
@@ -469,6 +590,19 @@ export const AdminApp: React.FC = () => {
       setIsAdmin(role === 'owner' || role === 'admin');
     })();
   }, [session]);
+
+  // phone menu: close with Escape, and stop the page behind it scrolling
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen]);
 
   // a secondary admin never lands on an owner-only tab
   useEffect(() => {
@@ -598,35 +732,93 @@ export const AdminApp: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
-        <div className="max-w-lg bg-white rounded-3xl border border-slate-200 p-7 space-y-3 shadow-sm">
-          <h1 className="font-display font-extrabold text-xl">Almost there</h1>
-          <p className="text-sm text-slate-600">
-            You are signed in as <b>{session.user.email}</b>, but this account is not an admin yet. Run this once in Supabase → SQL
-            Editor:
+      <div className="min-h-screen flex items-center justify-center p-5 bg-slate-50">
+        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-7 sm:p-8 shadow-sm">
+          <span className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <ShieldCheck className="w-6 h-6" />
+          </span>
+          <h1 className="mt-4 font-display font-extrabold text-[22px] text-[#071C41]">This account has no admin access</h1>
+          <p className="mt-2 text-[14.5px] text-slate-600">
+            You are signed in as <b>{session.user.email}</b>. If you are a student, instructor, client or freelancer, your dashboard is on your
+            account page. If you should have admin access, ask the owner to add you under People.
           </p>
-          <pre className="text-xs bg-slate-900 text-sky-200 rounded-xl p-3 overflow-x-auto">
-            {`insert into public.admins (user_id, email)\nvalues ('${session.user.id}', '${session.user.email}');`}
-          </pre>
-          <div className="flex gap-2 pt-2">
-            <button type="button" className={btnPrimary} onClick={() => window.location.reload()}>
-              I did it — reload
-            </button>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <a href="account.html" className={btnPrimary}>
+              Go to my account <ArrowRight className="w-4 h-4" />
+            </a>
             <button type="button" className={btnGhost} onClick={() => supabase!.auth.signOut()}>
-              Sign out
+              Sign in with another account
             </button>
           </div>
+          <details className="mt-6 rounded-xl border border-slate-200 p-4 text-[13.5px] text-slate-600">
+            <summary className="cursor-pointer font-semibold text-[#071C41]">Setting up the very first admin?</summary>
+            <p className="mt-2">Run this once in Supabase → SQL Editor, then reload this page:</p>
+            <pre className="mt-2 text-xs bg-slate-900 text-sky-200 rounded-xl p-3 overflow-x-auto">
+              {`insert into public.admins (user_id, email)\nvalues ('${session.user.id}', '${session.user.email}');`}
+            </pre>
+            <button type="button" className={btnGhost + ' mt-3'} onClick={() => window.location.reload()}>
+              Reload
+            </button>
+          </details>
         </div>
       </div>
     );
   }
 
   const activeMeta = TABS.find((t) => t.id === tab)!;
+  const visible = (id: Tab) => isOwner || !OWNER_TABS.includes(id);
+  const badge = (id: Tab) =>
+    ({ inquiries: newInquiries, enrolments: newEnrolments, instructors: pendingInstructors, marketplace: pendingFreelancers, partners: newPartners } as Partial<Record<Tab, number>>)[id] || 0;
+  const navList = (
+    <div className="space-y-5">
+      {NAV_GROUPS.map((g) => {
+        const tabs = g.tabs.filter(visible).map((id) => TABS.find((t) => t.id === id)!);
+        if (!tabs.length) return null;
+        return (
+          <div key={g.title || 'top'}>
+            {g.title && <p className="px-3.5 pb-1.5 text-[11.5px] font-semibold text-slate-400">{g.title}</p>}
+            <ul className="space-y-0.5">
+              {tabs.map((t) => {
+                const Icon = t.icon;
+                const active = tab === t.id;
+                const n = badge(t.id);
+                return (
+                  <li key={t.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate(t.id);
+                        setMenuOpen(false);
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                      title={t.hint}
+                      className={`w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-[13.5px] font-medium transition-colors cursor-pointer ${
+                        active ? 'bg-[#1E88E5] text-white shadow-lg shadow-sky-500/20' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate text-left">{t.label}</span>
+                      {n > 0 && (
+                        <span className={`ml-auto px-2 py-0.5 rounded-full text-[10.5px] font-bold ${active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'}`} aria-label={`${n} waiting`}>
+                          {n}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+  const waiting = NAV_GROUPS.flatMap((g) => g.tabs).filter(visible).reduce((a, id) => a + badge(id), 0);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
       {/* Sidebar */}
-      <aside className="md:w-64 md:min-h-screen bg-gradient-to-b from-[#071C41] via-[#0A224D] to-[#071C41] text-slate-300 flex md:flex-col shrink-0">
+      <aside className="hidden md:flex md:w-64 md:h-screen md:sticky md:top-0 bg-gradient-to-b from-[#071C41] via-[#0A224D] to-[#071C41] text-slate-300 flex-col shrink-0">
         <div className="hidden md:flex items-center gap-3 px-5 py-6 text-white border-b border-white/10">
           <span className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shadow-md">
             <img
@@ -641,47 +833,8 @@ export const AdminApp: React.FC = () => {
           </div>
         </div>
 
-        <nav className="flex md:flex-col overflow-x-auto md:overflow-visible px-2.5 md:px-3 py-3 gap-1 flex-1">
-          {TABS.filter((t) => isOwner || !OWNER_TABS.includes(t.id)).map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => navigate(t.id)}
-                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#1E88E5] text-white shadow-lg shadow-sky-500/20'
-                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{t.label}</span>
-                {((t.id === 'inquiries' && newInquiries > 0) ||
-                  (t.id === 'enrolments' && newEnrolments > 0) ||
-                  (t.id === 'instructors' && pendingInstructors > 0) ||
-                  (t.id === 'marketplace' && pendingFreelancers > 0) ||
-                  (t.id === 'partners' && newPartners > 0)) && (
-                  <span
-                    className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'
-                    }`}
-                  >
-                    {t.id === 'inquiries'
-                      ? newInquiries
-                      : t.id === 'enrolments'
-                        ? newEnrolments
-                        : t.id === 'marketplace'
-                          ? pendingFreelancers
-                          : t.id === 'partners'
-                            ? newPartners
-                          : pendingInstructors}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <nav aria-label="Admin sections" className="hidden md:block flex-1 overflow-y-auto px-3 py-3">
+          {navList}
         </nav>
 
         <div className="hidden md:flex flex-col gap-1 px-3 py-4 border-t border-white/10 text-sm">
@@ -707,11 +860,46 @@ export const AdminApp: React.FC = () => {
         </div>
       </aside>
 
+      {/* Phone menu */}
+      {menuOpen && (
+        <div className="md:hidden fixed inset-0 z-40" id="admin-mobile-menu" role="dialog" aria-modal="true" aria-label="Admin menu">
+          <button type="button" className="absolute inset-0 bg-slate-900/50 cursor-default" aria-label="Close the menu" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-y-0 left-0 w-[85%] max-w-xs bg-[#071C41] text-slate-300 flex flex-col shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
+              <span className="font-display font-bold text-white">estemsol admin</span>
+              <button type="button" onClick={() => setMenuOpen(false)} className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10 text-white cursor-pointer" aria-label="Close the menu">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-3 py-3">{navList}</div>
+            <div className="px-3 py-3 border-t border-white/10 text-[13.5px]">
+              <p className="px-3 pb-2 text-[12px] text-slate-400 truncate">
+                {session.user.email} · {isOwner ? 'Owner' : 'Admin'}
+              </p>
+              <button type="button" onClick={() => supabase!.auth.signOut()} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 hover:text-white cursor-pointer">
+                <LogOut className="w-4 h-4" /> Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
         <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="md:hidden relative -ml-1 w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-slate-200 text-[#071C41] cursor-pointer"
+            aria-label="Open the admin menu"
+            aria-expanded={menuOpen}
+            aria-controls="admin-mobile-menu"
+          >
+            <Menu className="w-5 h-5" />
+            {waiting > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">{waiting}</span>}
+          </button>
+          <div className="min-w-0 flex-1">
             <h1 className="font-display font-extrabold text-lg sm:text-xl text-[#0B1220] truncate">
               {activeMeta.label}
             </h1>

@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Briefcase, CheckCircle2, GraduationCap, Loader2, Presentation, Search, UserRoundCheck } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, ArrowLeft, ArrowRight, Briefcase, CheckCircle2, GraduationCap, Loader2, Lock, MailCheck, Presentation, Search, UserRoundCheck } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
@@ -8,6 +8,7 @@ import { authError, fetchProfile, homeFor, rpcError, signOut, useAccount } from 
 import { Course, loadCourses } from '../lib/courses';
 import { COURSE_CATEGORIES } from '../data/courses';
 import { TermsCheckbox } from '../site/legal';
+import { EmailField, PasswordField } from '../site/authFields';
 
 // =====================================================================
 // account.html: sign in, create a student or instructor account,
@@ -117,20 +118,40 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
 };
 
 // ---------------------------------------------------------------------
+// Account types shown on each side of estemsol
+// ---------------------------------------------------------------------
+const ROLE_INFO: Record<Role, { title: string; desc: string; icon: React.ElementType }> = {
+  student: { title: 'Student', desc: 'Take courses and earn certificates', icon: GraduationCap },
+  instructor: { title: 'Instructor', desc: 'Teach a course (reviewed first)', icon: Presentation },
+  client: { title: 'Client', desc: 'Hire reviewed freelancers', icon: Briefcase },
+  freelancer: { title: 'Freelancer', desc: 'Sell your services', icon: UserRoundCheck },
+};
+const SIDE_ROLES: Record<typeof pageSide, Role[]> = {
+  edu: ['student', 'instructor'],
+  market: ['client', 'freelancer'],
+  main: ['client', 'freelancer', 'student', 'instructor'],
+};
+
 const AccountPage: React.FC = () => {
   const { session, profile, loading } = useAccount();
   const [mode, setMode] = useState<Mode>(params.get('reset') ? 'reset' : claimToken || params.get('as') ? 'signup' : 'signin');
+  const [showAllRoles, setShowAllRoles] = useState(!SIDE_ROLES[pageSide].includes(startAs));
   const [role, setRole] = useState<Role>(startAs);
   const [courses, setCourses] = useState<Course[]>([]);
 
-  const [f, setF] = useState({ full_name: '', email: '', phone: '', password: '', bio: '' });
+  const [f, setF] = useState({ full_name: '', email: '', phone: '', password: '', confirm: '', bio: '' });
   const [picked, setPicked] = useState<string[]>([]);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [cooldown, setCooldown] = useState(0);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const setVal = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  const roles = showAllRoles ? SIDE_ROLES.main : SIDE_ROLES[pageSide];
 
   useEffect(() => {
     loadCourses().then(({ courses: c }) => setCourses(c));
@@ -141,10 +162,39 @@ const AccountPage: React.FC = () => {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // resend countdown for the reset link
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [cooldown]);
+
+  // move screen readers and the view to a new error
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
   // already signed in: go straight on (but not while setting a new password)
   useEffect(() => {
     if (!loading && session && profile && mode !== 'reset' && !(profile.is_admin && !claimToken && !nextUrl)) finish();
   }, [loading, session, profile, mode]);
+
+  const go = (m: Mode) => {
+    setMode(m);
+    setError('');
+    setNotice('');
+    setSentTo('');
+    setF((x) => ({ ...x, password: '', confirm: '' }));
+  };
+
+  const sendReset = async () => {
+    const { error: err } = await supabase!.auth.resetPasswordForEmail(f.email.trim(), {
+      redirectTo: window.location.href.split('?')[0] + '?reset=1',
+    });
+    if (err) throw err;
+    setSentTo(f.email.trim());
+    setCooldown(60);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,6 +214,7 @@ const AccountPage: React.FC = () => {
         if (f.password.length < 8) throw new Error('Choose a password of at least 8 characters.');
         if (role === 'instructor' && picked.length === 0) throw new Error('Choose at least one course you want to teach.');
         if (role === 'instructor' && f.bio.trim().length < 20) throw new Error('Tell us a little about your experience (a sentence or two).');
+        if (!agreed) throw new Error('Please agree to the terms to create your account.');
         const { data, error: err } = await supabase.auth.signUp({
           email: f.email.trim(),
           password: f.password,
@@ -177,20 +228,18 @@ const AccountPage: React.FC = () => {
           await finish();
           return;
         }
-        setNotice('Account created. We sent a confirmation link to your email: open it, then sign in here.');
         setMode('signin');
+        setF((x) => ({ ...x, password: '' }));
+        setNotice('Account created. We sent a confirmation link to your email: open it, then sign in here.');
         return;
       }
       if (mode === 'forgot') {
-        const { error: err } = await supabase.auth.resetPasswordForEmail(f.email.trim(), {
-          redirectTo: window.location.href.split('?')[0] + '?reset=1',
-        });
-        if (err) throw err;
-        setNotice('If an account exists for that email, we sent a link to set a new password.');
+        await sendReset();
         return;
       }
       if (mode === 'reset') {
         if (f.password.length < 8) throw new Error('Choose a password of at least 8 characters.');
+        if (f.password !== f.confirm) throw new Error('The two passwords do not match.');
         const { error: err } = await supabase.auth.updateUser({ password: f.password });
         if (err) throw err;
         await finish();
@@ -214,12 +263,15 @@ const AccountPage: React.FC = () => {
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
         <p className="text-[14px] text-slate-500">Signed in as {profile.email}</p>
         <h2 className="mt-1 font-display font-bold text-[28px] text-[#071C41]">Where would you like to go?</h2>
-        <ul className="mt-7 space-y-3">
+        <ul className="mt-7 grid sm:grid-cols-2 gap-3">
           {choices.map(([href, t, d]) => (
             <li key={href}>
-              <a href={href} className="block rounded-2xl border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF] hover:bg-sky-50/40 transition-colors">
-                <p className="font-display font-semibold text-[17px] text-[#071C41]">{t}</p>
-                <p className="mt-1 text-[14px] text-slate-600">{d}</p>
+              <a href={href} className="group flex h-full items-start gap-3 rounded-2xl border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF] hover:bg-sky-50/40 transition-colors">
+                <span className="flex-1">
+                  <span className="block font-display font-semibold text-[17px] text-[#071C41]">{t}</span>
+                  <span className="mt-1 block text-[14px] text-slate-600">{d}</span>
+                </span>
+                <ArrowRight className="w-5 h-5 mt-0.5 text-slate-300 group-hover:text-[#0690CF] transition-colors" />
               </a>
             </li>
           ))}
@@ -233,26 +285,261 @@ const AccountPage: React.FC = () => {
 
   if (loading || (session && profile && mode !== 'reset')) {
     return (
-      <div className="py-24 flex justify-center">
+      <div className="py-24 flex flex-col items-center gap-3 text-[14px] text-slate-500" role="status">
         <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        {session ? 'Opening your account…' : 'Loading…'}
       </div>
     );
   }
 
-  const title = { signin: 'Sign in', signup: 'Create your account', forgot: 'Reset your password', reset: 'Set a new password' }[mode];
+  const title = {
+    signin: 'Welcome back',
+    signup: pageSide === 'edu' ? 'Create your free learner account' : 'Create your free account',
+    forgot: 'Reset your password',
+    reset: 'Choose a new password',
+  }[mode];
+  const lead = {
+    signin: 'Sign in with the email and password you used to create your account.',
+    signup: 'It takes about a minute. You can add more details later.',
+    forgot: 'Type the email address of your account and we will send you a link to set a new password.',
+    reset: 'Use at least 8 characters. A short sentence of four or more words is easy to remember and hard to guess.',
+  }[mode];
+  const submitLabel = {
+    signin: 'Sign in',
+    signup: { instructor: 'Apply as instructor', student: 'Create student account', freelancer: 'Create freelancer account', client: 'Create client account' }[role],
+    forgot: 'Send reset link',
+    reset: 'Save new password',
+  }[mode];
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      {/* Form */}
+      <div className="lg:col-span-7 lg:order-2">
+        <div className="rounded-3xl border border-[#DCE6F2] bg-white shadow-[0_18px_50px_-30px_rgba(7,28,65,0.35)] p-6 sm:p-8">
+          {(mode === 'signin' || mode === 'signup') && (
+            <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F2F6FB]">
+              {(['signin', 'signup'] as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  id={`tab-${m}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === m}
+                  aria-controls="account-form"
+                  onClick={() => go(m)}
+                  className={`py-2.5 rounded-lg text-[14.5px] font-semibold cursor-pointer transition-colors ${mode === m ? 'bg-white text-[#071C41] shadow-sm' : 'text-slate-500 hover:text-[#071C41]'}`}
+                >
+                  {m === 'signin' ? 'Sign in' : 'Create account'}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {(mode === 'forgot' || mode === 'reset') && (
+            <button type="button" onClick={() => go('signin')} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0577AD] hover:text-[#071C41] cursor-pointer">
+              <ArrowLeft className="w-4 h-4" /> Back to sign in
+            </button>
+          )}
+
+          <h2 className="mt-6 font-display font-bold text-[26px] sm:text-[28px] leading-tight text-[#071C41]">{title}</h2>
+          <p className="mt-1.5 text-[14.5px] text-slate-600">{lead}</p>
+
+          {claimToken && (mode === 'signin' || mode === 'signup') && (
+            <p className="mt-4 flex gap-2 rounded-xl bg-sky-50 border border-sky-100 p-3.5 text-[14px] text-[#0B3A6B]">
+              <GraduationCap className="w-5 h-5 shrink-0 text-[#0690CF]" />
+              Your course registration will be saved to this account.
+            </p>
+          )}
+
+          {notice && (
+            <p className="mt-4 flex gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3.5 text-[14.5px] text-emerald-800" role="status">
+              <CheckCircle2 className="w-5 h-5 shrink-0" /> {notice}
+            </p>
+          )}
+
+          {mode === 'forgot' && sentTo ? (
+            <div className="mt-6 rounded-2xl bg-[#F7FAFD] border border-[#DCE6F2] p-5" role="status">
+              <MailCheck className="w-8 h-8 text-[#0690CF]" />
+              <p className="mt-3 font-semibold text-[16px] text-[#071C41]">Check your email</p>
+              <p className="mt-1 text-[14.5px] text-slate-600">
+                If an account exists for <b>{sentTo}</b>, a link to set a new password is on its way. It can take a few minutes; check your spam folder
+                too. The link works once.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled={cooldown > 0 || busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError('');
+                    try {
+                      await sendReset();
+                    } catch (err) {
+                      setError(authError((err as Error).message));
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] disabled:opacity-60 cursor-pointer"
+                >
+                  {cooldown > 0 ? `Send again in ${cooldown}s` : 'Send the link again'}
+                </button>
+                <button type="button" onClick={() => setSentTo('')} className="px-4 py-2.5 text-[14px] font-semibold text-[#0577AD] cursor-pointer">
+                  Use a different email
+                </button>
+              </div>
+              {error && (
+                <p ref={errorRef} tabIndex={-1} role="alert" className="mt-3 text-[14px] text-rose-600 font-medium outline-none">
+                  {error}
+                </p>
+              )}
+            </div>
+          ) : (
+            <form id="account-form" role={mode === 'signin' || mode === 'signup' ? 'tabpanel' : undefined} aria-labelledby={mode === 'signin' || mode === 'signup' ? `tab-${mode}` : undefined} onSubmit={submit} className="mt-6 space-y-5">
+              {mode === 'signup' && (
+                <fieldset>
+                  <legend className={label}>I am joining as</legend>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {roles.map((id) => {
+                      const { title: t, desc, icon: Icon } = ROLE_INFO[id];
+                      const on = role === id;
+                      return (
+                        <label
+                          key={id}
+                          className={`relative flex flex-col p-3.5 rounded-xl border-2 transition-colors cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-300 ${
+                            on ? 'border-[#0690CF] bg-sky-50/60' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'
+                          }`}
+                        >
+                          <input type="radio" name="role" value={id} checked={on} onChange={() => setRole(id)} className="sr-only" />
+                          <span className="flex items-center gap-2">
+                            <Icon className="w-5 h-5 text-[#0690CF] shrink-0" />
+                            <span className="font-semibold text-[15px] text-[#071C41]">{t}</span>
+                            {on && <CheckCircle2 className="ml-auto w-4 h-4 text-[#0690CF]" aria-hidden="true" />}
+                          </span>
+                          <span className="mt-1 text-[12.5px] leading-snug text-slate-500">{desc}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {!showAllRoles && (
+                    <button type="button" onClick={() => setShowAllRoles(true)} className="mt-2 text-[13px] font-medium text-[#0577AD] hover:underline cursor-pointer">
+                      {pageSide === 'edu' ? 'Want to hire or sell services instead?' : 'Want to learn or teach instead?'} Show all account types
+                    </button>
+                  )}
+                </fieldset>
+              )}
+
+              {mode === 'signup' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="full_name" className={label}>Full name</label>
+                    <input id="full_name" required autoComplete="name" value={f.full_name} onChange={set('full_name')} className={input} placeholder={role === 'student' ? 'As it should appear on your certificate' : 'Your full name'} />
+                  </div>
+                  <div>
+                    <label htmlFor="phone" className={label}>
+                      Phone / WhatsApp <span className="font-normal text-slate-500">(optional)</span>
+                    </label>
+                    <input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={f.phone} onChange={set('phone')} className={input} placeholder="+265 ..." />
+                  </div>
+                </div>
+              )}
+
+              {mode !== 'reset' && (
+                <div>
+                  <label htmlFor="email" className={label}>Email address</label>
+                  <EmailField id="email" value={f.email} onChange={setVal('email')} className={input} autoFocus={mode === 'forgot'} />
+                </div>
+              )}
+
+              {mode !== 'forgot' && (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="password" className={label}>{mode === 'reset' ? 'New password' : mode === 'signup' ? 'Create a password' : 'Password'}</label>
+                    {mode === 'signin' && (
+                      <button type="button" onClick={() => go('forgot')} className="mb-1.5 text-[13.5px] font-medium text-[#0577AD] hover:underline cursor-pointer">
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <PasswordField
+                    id="password"
+                    value={f.password}
+                    onChange={setVal('password')}
+                    className={input}
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    minLength={mode === 'signin' ? 1 : 8}
+                    placeholder={mode === 'signin' ? 'Your password' : 'At least 8 characters'}
+                    showStrength={mode === 'signup' || mode === 'reset'}
+                    autoFocus={mode === 'reset'}
+                  />
+                </div>
+              )}
+
+              {mode === 'reset' && (
+                <div>
+                  <label htmlFor="confirm" className={label}>Type the new password again</label>
+                  <input id="confirm" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} className={input} aria-invalid={!!f.confirm && f.confirm !== f.password} />
+                  {f.confirm && f.confirm !== f.password && <p className="mt-1.5 text-[13px] text-rose-600">The passwords do not match yet.</p>}
+                </div>
+              )}
+
+              {mode === 'signup' && role === 'instructor' && (
+                <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
+                  <div>
+                    <p className={label}>Which courses do you want to teach?</p>
+                    <CoursePicker courses={courses} value={picked} onChange={setPicked} />
+                  </div>
+                  <div className="flex flex-col">
+                    <label htmlFor="bio" className={label}>Your experience</label>
+                    <textarea id="bio" rows={4} value={f.bio} onChange={set('bio')} className={`${input} resize-none lg:flex-1 lg:min-h-0`} placeholder="Your qualifications, the tools you use and any teaching experience." />
+                    <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-800">Instructor accounts are reviewed before they open.</p>
+                  </div>
+                </div>
+              )}
+
+              {mode === 'signup' && <TermsCheckbox checked={agreed} onChange={setAgreed} variant={role === 'student' ? 'training' : 'project'} />}
+
+              {error && (
+                <p ref={errorRef} tabIndex={-1} role="alert" className="flex gap-2 rounded-xl bg-rose-50 border border-rose-100 p-3.5 text-[14px] text-rose-700 font-medium outline-none">
+                  <AlertCircle className="w-5 h-5 shrink-0" /> {error}
+                </p>
+              )}
+
+              <button type="submit" disabled={busy} className={primary}>
+                {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+                {submitLabel}
+              </button>
+
+              {mode === 'signin' && (
+                <p className="text-center text-[14px] text-slate-600">
+                  New here?{' '}
+                  <button type="button" onClick={() => go('signup')} className="font-semibold text-[#0577AD] hover:underline cursor-pointer">
+                    Create a free account
+                  </button>
+                </p>
+              )}
+              {mode === 'signup' && (
+                <p className="text-center text-[14px] text-slate-600">
+                  Already have an account?{' '}
+                  <button type="button" onClick={() => go('signin')} className="font-semibold text-[#0577AD] hover:underline cursor-pointer">
+                    Sign in
+                  </button>
+                </p>
+              )}
+            </form>
+          )}
+        </div>
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-slate-500">
+          <Lock className="w-3.5 h-3.5" /> Your connection is encrypted. estemsol never asks for your password by phone, SMS or WhatsApp.
+        </p>
+      </div>
+
       {/* Why an account */}
-      <aside className="lg:col-span-5 order-2 lg:order-1">
+      <aside className="lg:col-span-5 lg:order-1">
         <div className="rounded-3xl tech-surface relative isolate overflow-hidden p-7 text-white">
           <div className="relative z-10">
             <h2 className="font-display font-bold text-[22px] leading-snug">
-              {pageSide === 'edu'
-                ? 'Join estemsol edu for free'
-                : pageSide === 'market'
-                  ? 'Join estemart for free'
-                  : 'One account for everything you do with us'}
+              {pageSide === 'edu' ? 'Join estemsol edu for free' : pageSide === 'market' ? 'Join estemart for free' : 'One account for everything you do with us'}
             </h2>
             <ul className="mt-5 space-y-4 text-[14.5px] text-[#C9DAEE]">
               {(pageSide === 'edu'
@@ -262,179 +549,30 @@ const AccountPage: React.FC = () => {
                     ['Earn a certificate', 'Finish the course to get a certificate anyone can check by its QR code, and add it to LinkedIn.'],
                     ['Teach with us', 'Instructors build and run their courses from the same account once approved.'],
                   ]
-                : [
-                    ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
-                    ['Instructors', 'Teach the courses you are approved for: see your students, set assignments, grade work and chat with your class.'],
-                    ['Freelancers & clients', 'Sell your services with a reviewed profile and portfolio, or hire freelancers and post jobs, with payment held by estemsol until the work is approved.'],
-                  ]
+                : pageSide === 'market'
+                  ? [
+                      ['Hire with confidence', 'Every freelancer is reviewed. You agree a clear quote before anything is paid.'],
+                      ['Payment held safely', 'You pay estemsol, not the freelancer. The money is released only when you approve the work.'],
+                      ['Sell your services', 'Freelancers get a reviewed profile and portfolio, and apply to jobs on the Joboard.'],
+                    ]
+                  : [
+                      ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
+                      ['Instructors', 'Teach the courses you are approved for: see your students, set assignments, grade work and chat with your class.'],
+                      ['Freelancers & clients', 'Sell your services with a reviewed profile and portfolio, or hire freelancers and post jobs, with payment held by estemsol until the work is approved.'],
+                    ]
               ).map(([t, d]) => (
-                <li key={t}>
-                  <p className="font-semibold text-white">{t}</p>
-                  <p className="mt-1 leading-[1.6]">{d}</p>
+                <li key={t} className="flex gap-3">
+                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#38BDF8]" aria-hidden="true" />
+                  <span>
+                    <span className="block font-semibold text-white">{t}</span>
+                    <span className="mt-1 block leading-[1.6]">{d}</span>
+                  </span>
                 </li>
               ))}
             </ul>
-            {claimToken && (
-              <p className="mt-6 rounded-xl bg-white/10 p-4 text-[14px] text-white">
-                After you sign in or create your account, your course registration will be saved to it.
-              </p>
-            )}
           </div>
         </div>
       </aside>
-
-      {/* Form */}
-      <div className="lg:col-span-7 order-1 lg:order-2">
-        {(mode === 'signin' || mode === 'signup') && (
-          <div role="tablist" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F2F6FB] max-w-sm">
-            {(['signin', 'signup'] as Mode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="tab"
-                aria-selected={mode === m}
-                onClick={() => {
-                  setMode(m);
-                  setError('');
-                }}
-                className={`py-2.5 rounded-lg text-[14px] font-semibold cursor-pointer ${mode === m ? 'bg-white text-[#071C41] shadow-sm' : 'text-slate-500'}`}
-              >
-                {m === 'signin' ? 'Sign in' : 'Create account'}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <h2 className="mt-7 lg:mt-5 font-display font-bold text-[28px] lg:text-[24px] text-[#071C41]">{title}</h2>
-
-        {notice && (
-          <p className="mt-4 flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14.5px] text-emerald-800">
-            <CheckCircle2 className="w-5 h-5 shrink-0" /> {notice}
-          </p>
-        )}
-
-        <form onSubmit={submit} className="mt-6 lg:mt-4 space-y-5 lg:space-y-3 form-compact">
-          {mode === 'signup' && (
-            <div>
-              <p className={label}>I am joining as</p>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-2">
-                {(
-                  [
-                    ['client', 'Client', 'I want to hire freelancers', Briefcase],
-                    ['freelancer', 'Freelancer', 'I want to sell my services', UserRoundCheck],
-                    ['student', 'Student', 'I want to take courses', GraduationCap],
-                    ['instructor', 'Instructor', 'I want to teach a course', Presentation],
-                  ] as const
-                ).map(([id, t, d, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={role === id}
-                    onClick={() => setRole(id)}
-                    title={d}
-                    className={`text-left p-4 lg:px-3 lg:py-2.5 rounded-xl border-2 transition-colors cursor-pointer ${
-                      role === id ? 'border-[#0690CF] bg-sky-50/60' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'
-                    }`}
-                  >
-                    <span className="lg:flex lg:items-center lg:gap-2">
-                      <Icon className="w-5 h-5 text-[#0690CF] shrink-0" />
-                      <span className="block mt-2 lg:mt-0 font-semibold text-[15px] lg:text-[14px] text-[#071C41]">{t}</span>
-                    </span>
-                    <p className="text-[13px] text-slate-500 lg:hidden">{d}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {mode === 'signup' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-4">
-              <div>
-                <label htmlFor="full_name" className={label}>Full name</label>
-                <input id="full_name" required autoComplete="name" value={f.full_name} onChange={set('full_name')} className={input} placeholder="As on your certificate" />
-              </div>
-              <div>
-                <label htmlFor="phone" className={label}>Phone / WhatsApp</label>
-                <input id="phone" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} className={input} placeholder="+265 ..." />
-              </div>
-            </div>
-          )}
-
-          <div className={mode === 'signup' ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-4' : 'space-y-5 lg:space-y-3.5'}>
-          {mode !== 'reset' && (
-            <div>
-              <label htmlFor="email" className={label}>Email address</label>
-              <input id="email" type="email" required autoComplete="email" value={f.email} onChange={set('email')} className={input} placeholder="you@example.com" />
-            </div>
-          )}
-
-          {mode !== 'forgot' && (
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className={label}>{mode === 'reset' ? 'New password' : 'Password'}</label>
-                {mode === 'signin' && (
-                  <button type="button" onClick={() => { setMode('forgot'); setError(''); }} className="text-[13px] font-medium text-[#0690CF] hover:underline cursor-pointer">
-                    Forgot password?
-                  </button>
-                )}
-              </div>
-              <input
-                id="password"
-                type="password"
-                required
-                minLength={mode === 'signin' ? 1 : 8}
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                value={f.password}
-                onChange={set('password')}
-                className={input}
-                placeholder={mode === 'signin' ? '' : 'At least 8 characters'}
-              />
-            </div>
-          )}
-          </div>
-
-          {mode === 'signup' && role === 'instructor' && (
-            <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
-              <div>
-                <p className={label}>Which courses do you want to teach?</p>
-                <CoursePicker courses={courses} value={picked} onChange={setPicked} />
-              </div>
-              {/* desktop: beside the course list, same height */}
-              <div className="flex flex-col">
-                <label htmlFor="bio" className={label}>Your experience</label>
-                <textarea id="bio" rows={4} value={f.bio} onChange={set('bio')} className={`${input} resize-none lg:flex-1 lg:min-h-0`} placeholder="Your qualifications, the tools you use and any teaching experience." />
-                <p className="mt-3 lg:mt-2 rounded-xl bg-amber-50 p-4 lg:px-3 lg:py-2 text-[13.5px] lg:text-[12.5px] text-amber-800">
-                  Instructor accounts are reviewed before they open.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {error && (
-            <p role="alert" className="text-[14px] text-rose-600 font-medium">
-              {error}
-            </p>
-          )}
-
-          <div className={mode === 'signup' ? 'space-y-5 lg:space-y-0 lg:flex lg:items-center lg:gap-3' : ''}>
-            {mode === 'signup' && (
-              <div className="lg:flex-1 lg:min-w-0">
-                <TermsCheckbox checked={agreed} onChange={setAgreed} variant={role === 'student' ? 'training' : 'project'} />
-              </div>
-            )}
-            <button type="submit" disabled={busy} className={`${primary} ${mode === 'signup' ? 'lg:w-auto lg:shrink-0 lg:px-5' : ''}`}>
-            {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-            {{ signin: 'Sign in', signup: { instructor: 'Apply as instructor', student: 'Create student account', freelancer: 'Create freelancer account', client: 'Create client account' }[role], forgot: 'Send reset link', reset: 'Save new password' }[mode]}
-          </button>
-          </div>
-
-          {mode === 'forgot' && (
-            <button type="button" onClick={() => setMode('signin')} className="w-full text-[14px] font-medium text-[#0690CF] cursor-pointer">
-              Back to sign in
-            </button>
-          )}
-        </form>
-      </div>
     </div>
   );
 };
