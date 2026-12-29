@@ -71,12 +71,16 @@ create table if not exists public.gis_maps (
   id uuid primary key default gen_random_uuid(),
   owner uuid not null default auth.uid() references auth.users (id) on delete cascade,
   title text not null check (length(trim(title)) between 1 and 120),
-  state jsonb not null check (pg_column_size(state) < 20000),
+  state jsonb not null,
   is_public boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 create index if not exists gis_maps_owner_idx on public.gis_maps (owner, updated_at desc);
+-- saved maps can carry drawn layers: allow up to about 250 kB each
+alter table public.gis_maps drop constraint if exists gis_maps_state_check;
+alter table public.gis_maps drop constraint if exists gis_maps_state_size;
+alter table public.gis_maps add constraint gis_maps_state_size check (pg_column_size(state) < 250000);
 alter table public.gis_maps enable row level security;
 
 drop policy if exists "gis maps own read" on public.gis_maps;

@@ -18,6 +18,7 @@
 .gis-map .gis-pan, .gis-map .gis-pan canvas { cursor: grab; }
 .gis-map .gis-pan:active, .gis-map .gis-pan:active canvas { cursor: grabbing; }
 .gis-map .gis-draw canvas { cursor: crosshair; }
+.gis-map .gis-erase canvas { cursor: not-allowed; }
 .gis-map:focus { outline: 3px solid #5CD6FF; outline-offset: -3px; }
 .gis-explorer .w-4\.5 { width: 1.125rem; }
 .gis-explorer .h-4\.5 { height: 1.125rem; }

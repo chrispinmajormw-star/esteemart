@@ -119,7 +119,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           <button type="button" className="absolute inset-0 bg-black/40 cursor-default" aria-label="Close the menu" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 right-0 w-[86%] max-w-sm bg-white flex flex-col">
             <div className="flex items-center justify-between px-4 h-16 border-b border-[#DCE6F2]">
-              <GisWordmark sub={false} />
+              <GisWordmark />
               <button type="button" onClick={() => setOpen(false)} className="w-10 h-10 flex items-center justify-center cursor-pointer" aria-label="Close the menu">
                 <X className="w-5 h-5" />
               </button>

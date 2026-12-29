@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Eye, EyeOff, Info, Plus, Search, Trash2, Upload, Check, ExternalLink } from 'lucide-react';
-import type { MapEngine, LayerState } from './engine';
-import { LAYERS, CATEGORIES, WORLDCOVER_LEGEND, type LayerDef } from '../data/layers';
+import { AlertTriangle, Eye, EyeOff, GripVertical, Info, Loader2, PenLine, Plus, Search, Upload, Check, ExternalLink, ZoomIn } from 'lucide-react';
+import type { EditState, MapEngine, LayerState } from './engine';
+import { LAYERS, CATEGORIES, WORLDCOVER_LEGEND, type DrawType, type LayerDef } from '../data/layers';
 import { sourceById } from '../data/sources';
 import { CATALOGUE_LABEL, curatedDatasets, searchCmr, searchHdx, searchMasdap, type CatalogueSource, type Dataset, type SearchResult } from '../lib/connectors/catalogue';
-import { arcgisLayer, cogLayer, featuresFromUrl, importFile, wmsCapabilities, wmsDef, xyzDef, MAX_VECTOR_MB, type WmsLayerChoice } from './imports';
+import { arcgisLayer, cogLayer, featuresFromUrl, groupFiles, importFile, importShapefileParts, wmsCapabilities, wmsDef, xyzDef, MAX_VECTOR_MB, type Imported, type WmsLayerChoice } from './imports';
 import { netError } from '../lib/net';
-import { btn, btnPrimary, input, label, Msg, Nature, StatusText, Field } from './ui';
+import { btn, btnPrimary, input, label, Msg, Nature, Field } from './ui';
 
 // =====================================================================
 // Left-sidebar panels: Layers (what is on the map + the library),
@@ -29,71 +29,138 @@ export const Legend: React.FC<{ def: LayerDef }> = ({ def }) => {
 };
 
 // ---------------- Layers ----------------
-export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; onInfo: (d: LayerDef) => void; gibsDate: string; setGibsDate: (d: string) => void; lowland: number; setLowland: (m: number) => void }> = ({
-  engine, states, onInfo, gibsDate, setGibsDate, lowland, setLowland,
+export const DRAW_COLORS = ['#E11D48', '#0690CF', '#F59E0B', '#7C3AED', '#0F9D76', '#0B1220'];
+
+/** form for a new layer the person draws on */
+const NewDrawLayer: React.FC<{ engine: MapEngine; onCreated: (id: string) => void; onCancel: () => void }> = ({ engine, onCreated, onCancel }) => {
+  const [name, setName] = useState('');
+  const [type, setType] = useState<DrawType>('Point');
+  const [color, setColor] = useState(DRAW_COLORS[0]);
+  const create = (e: React.FormEvent) => {
+    e.preventDefault();
+    const id = engine.addDrawLayer(name.trim() || (type === 'Point' ? 'My points' : type === 'LineString' ? 'My lines' : 'My areas'), type, color);
+    engine.startEditing(id, 'add');
+    onCreated(id);
+  };
+  return (
+    <form onSubmit={create} className="bg-white border border-[#0690CF] p-3 space-y-2.5" aria-label="New drawing layer">
+      <div>
+        <label className={label} htmlFor="nl-name">Layer name</label>
+        <input id="nl-name" autoFocus className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Water points in Ndirande" maxLength={60} />
+      </div>
+      <fieldset>
+        <legend className={label}>What will you draw?</legend>
+        <div className="grid grid-cols-3 gap-1">
+          {([['Point', 'Points'], ['LineString', 'Lines'], ['Polygon', 'Polygons']] as [DrawType, string][]).map(([t, l]) => (
+            <label key={t} className={`text-center py-1.5 text-[12.5px] font-semibold border cursor-pointer ${type === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'border-[#D6E4F3] hover:border-[#0690CF]'}`}>
+              <input type="radio" name="nl-type" value={t} checked={type === t} onChange={() => setType(t)} className="sr-only" />
+              {l}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className={label}>Colour</legend>
+        <div className="flex gap-1.5">
+          {DRAW_COLORS.map((c) => (
+            <label key={c} className={`w-7 h-7 cursor-pointer border-2 ${color === c ? 'border-[#0B1220]' : 'border-transparent'}`} style={{ background: c }}>
+              <input type="radio" name="nl-color" value={c} checked={color === c} onChange={() => setColor(c)} className="sr-only" />
+              <span className="sr-only">{c}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="flex gap-2">
+        <button type="submit" className={btnPrimary}>Create and start drawing</button>
+        <button type="button" className={btn} onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+};
+
+// ---------------- Layers ----------------
+export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; editing: EditState | null; onProps: (id: string) => void; onAddData: () => void }> = ({
+  engine, states, editing, onProps, onAddData,
 }) => {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const [newLayer, setNewLayer] = useState(false);
+  const [drag, setDrag] = useState<string | null>(null);
+  const [over, setOver] = useState<{ id: string; after: boolean } | null>(null);
   const active = [...states].reverse(); // top of the map first
   const lib = LAYERS.filter((l) => (!cat || l.category === cat) && (!q || `${l.title} ${l.description} ${l.category}`.toLowerCase().includes(q.toLowerCase())));
   const cats = CATEGORIES.filter((c) => LAYERS.some((l) => l.category === c));
-  const hasGibs = states.some((s) => s.def.spec.kind === 'gibs');
-  const hasLow = states.some((s) => s.def.spec.kind === 'terrain' && s.def.spec.mode === 'lowland');
-  const maxDate = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
+
+  // drop: the list is shown top-first, the engine keeps bottom-first
+  const drop = (targetId: string, after: boolean) => {
+    if (!drag || drag === targetId) return;
+    const order = active.map((s) => s.def.id).filter((id) => id !== drag);
+    let pos = order.indexOf(targetId) + (after ? 1 : 0);
+    order.splice(pos, 0, drag);
+    pos = order.indexOf(drag);
+    engine.moveTo(drag, order.length - 1 - pos);
+  };
+
   return (
     <div>
       <section className="p-4 border-b border-[#E3EBF5]">
-        <h3 className="text-[13px] font-bold text-[#071C41] mb-2">On the map ({states.length})</h3>
-        {active.length === 0 && <p className="text-[12.5px] text-[#5A6B85]">No layers yet. Add some from the list below or the Catalogue.</p>}
-        <ul className="space-y-2">
-          {active.map((s, i) => (
-            <li key={s.def.id} className="bg-white border border-[#E3EBF5] p-2.5">
-              <div className="flex items-start gap-2">
-                <button type="button" onClick={() => engine.setVisible(s.def.id, !s.visible)} aria-label={s.visible ? `Hide ${s.def.title}` : `Show ${s.def.title}`} aria-pressed={s.visible} className="mt-0.5 text-[#071C41] hover:text-[#0690CF]">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <h3 className="text-[13px] font-bold text-[#071C41]">On the map ({states.length})</h3>
+          <div className="flex gap-1">
+            <button type="button" onClick={onAddData} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-[#0690CF]" title="Add shapefiles, GeoJSON, KML, CSV or a web service">
+              <Upload className="w-3.5 h-3.5" /> Add data
+            </button>
+            <button type="button" onClick={() => setNewLayer((v) => !v)} aria-expanded={newLayer} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-[#0690CF]" title="Make a new layer and draw points, lines or polygons on it">
+              <PenLine className="w-3.5 h-3.5" /> Draw layer
+            </button>
+          </div>
+        </div>
+        {newLayer && (
+          <div className="mb-3">
+            <NewDrawLayer engine={engine} onCancel={() => setNewLayer(false)} onCreated={(id) => { setNewLayer(false); onProps(id); }} />
+          </div>
+        )}
+        {active.length === 0 && <p className="text-[12.5px] text-[#5A6B85]">No layers yet. Add some from the library below, the Catalogue, or your own files.</p>}
+        <ul className="border border-[#E3EBF5] bg-white divide-y divide-[#E3EBF5]" aria-label="Layers on the map, top first. Drag to reorder.">
+          {active.map((s, i) => {
+            const isOver = over?.id === s.def.id;
+            const isEditing = editing?.layerId === s.def.id;
+            return (
+              <li
+                key={s.def.id}
+                draggable
+                onDragStart={(e) => { setDrag(s.def.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s.def.id); }}
+                onDragEnd={() => { setDrag(null); setOver(null); }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setOver({ id: s.def.id, after: e.clientY > r.top + r.height / 2 });
+                }}
+                onDrop={(e) => { e.preventDefault(); if (over) drop(over.id, over.after); setDrag(null); setOver(null); }}
+                className={`relative flex items-center gap-1.5 pl-1 pr-1.5 py-1.5 ${drag === s.def.id ? 'opacity-40' : ''} ${isEditing ? 'bg-[#EBF4FF]' : ''}`}
+              >
+                {isOver && drag && drag !== s.def.id && <span aria-hidden="true" className={`absolute left-0 right-0 h-0.5 bg-[#0690CF] ${over!.after ? '-bottom-px' : '-top-px'}`} />}
+                <span className="cursor-grab active:cursor-grabbing text-[#8A9AB3] px-0.5" title="Drag to move up or down" aria-hidden="true"><GripVertical className="w-4 h-4" /></span>
+                <button type="button" onClick={() => engine.setVisible(s.def.id, !s.visible)} aria-label={s.visible ? `Hide ${s.def.title}` : `Show ${s.def.title}`} aria-pressed={s.visible} className="p-1 text-[#071C41] hover:text-[#0690CF]">
                   {s.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 text-[#8A9AB3]" />}
                 </button>
-                <div className="flex-1 min-w-0">
-                  <div className={`text-[13px] font-semibold leading-tight ${s.visible ? '' : 'text-[#8A9AB3]'}`}>{s.def.title}</div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                    <StatusText s={s.status} />
-                    {s.count !== undefined && s.status !== 'zoom-in' && s.status !== 'loading' && <span className="text-[11.5px] text-[#5A6B85]">{s.count.toLocaleString()} features</span>}
-                  </div>
-                  {s.message && <p className={`text-[11.5px] mt-0.5 ${s.status === 'error' ? 'text-[#B42318]' : 'text-[#5A6B85]'}`}>{s.message}</p>}
-                </div>
-                <div className="flex items-center shrink-0">
-                  <button type="button" aria-label={`Details of ${s.def.title}`} onClick={() => onInfo(s.def)} className="p-1 text-[#5A6B85] hover:text-[#071C41]"><Info className="w-3.5 h-3.5" /></button>
-                  <button type="button" aria-label={`Move ${s.def.title} up`} disabled={i === 0} onClick={() => engine.move(s.def.id, 1)} className="p-1 text-[#5A6B85] hover:text-[#071C41] disabled:opacity-30"><ArrowUp className="w-3.5 h-3.5" /></button>
-                  <button type="button" aria-label={`Move ${s.def.title} down`} disabled={i === active.length - 1} onClick={() => engine.move(s.def.id, -1)} className="p-1 text-[#5A6B85] hover:text-[#071C41] disabled:opacity-30"><ArrowDown className="w-3.5 h-3.5" /></button>
-                  <button type="button" aria-label={`Remove ${s.def.title}`} onClick={() => engine.remove(s.def.id)} className="p-1 text-[#5A6B85] hover:text-[#B42318]"><Trash2 className="w-3.5 h-3.5" /></button>
-                </div>
-              </div>
-              <label className="flex items-center gap-2 mt-1.5 text-[11.5px] text-[#5A6B85]">
-                <span className="w-14">Opacity</span>
-                <input type="range" min="0" max="1" step="0.05" value={s.opacity} onChange={(e) => engine.setOpacity(s.def.id, +e.target.value)} className="flex-1 accent-[#0690CF]" aria-label={`Opacity of ${s.def.title}`} />
-                <span className="w-8 text-right font-mono">{Math.round(s.opacity * 100)}%</span>
-              </label>
-              {s.visible && <Legend def={s.def} />}
-            </li>
-          ))}
+                {s.def.draw && <span aria-hidden="true" className="w-2.5 h-2.5 shrink-0" style={{ background: s.def.draw.color }} />}
+                <button type="button" onClick={() => onProps(s.def.id)} className={`flex-1 min-w-0 text-left text-[13px] font-medium truncate ${s.visible ? 'text-[#0B1220]' : 'text-[#8A9AB3]'}`} title={s.def.title}>
+                  {s.def.title}
+                </button>
+                {s.status === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#5A6B85] shrink-0" aria-label="Loading" />}
+                {(s.status === 'error' || s.status === 'partial') && <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${s.status === 'error' ? 'text-[#B42318]' : 'text-[#9A6400]'}`} aria-label={s.message || 'Problem loading'} />}
+                {s.status === 'zoom-in' && <ZoomIn className="w-3.5 h-3.5 shrink-0 text-[#5A6B85]" aria-label="Zoom in to load" />}
+                {isEditing && <PenLine className="w-3.5 h-3.5 shrink-0 text-[#0690CF]" aria-label="Being edited" />}
+                <button type="button" onClick={() => onProps(s.def.id)} aria-label={`Properties of ${s.def.title}`} title="Layer properties" className="p-1 text-[#5A6B85] hover:text-[#071C41]">
+                  <Info className="w-4 h-4" />
+                </button>
+                <span className="sr-only">Position {i + 1} of {active.length}</span>
+              </li>
+            );
+          })}
         </ul>
-        {hasGibs && (
-          <div className="mt-3 bg-[#F2F6FB] border border-[#E3EBF5] p-2.5">
-            <label className={label} htmlFor="gibs-date">NASA imagery date</label>
-            <div className="flex gap-1">
-              <button type="button" className={btn} aria-label="Previous day" onClick={() => setGibsDate(new Date(Date.parse(gibsDate) - 86400_000).toISOString().slice(0, 10))}>‹</button>
-              <input id="gibs-date" type="date" value={gibsDate} max={maxDate} min="2000-03-01" onChange={(e) => e.target.value && setGibsDate(e.target.value)} className={input} />
-              <button type="button" className={btn} aria-label="Next day" disabled={gibsDate >= maxDate} onClick={() => setGibsDate(new Date(Date.parse(gibsDate) + 86400_000).toISOString().slice(0, 10))}>›</button>
-            </div>
-            <p className="text-[11.5px] text-[#5A6B85] mt-1">Daily images have gaps between satellite passes and clouds. The vegetation index is an 8-day composite.</p>
-          </div>
-        )}
-        {hasLow && (
-          <div className="mt-3 bg-[#FBF3E2] border border-[#E8C982] p-2.5">
-            <label className={label} htmlFor="low-m">Show land below: {lowland} m above sea level</label>
-            <input id="low-m" type="range" min="40" max="600" step="5" value={lowland} onChange={(e) => setLowland(+e.target.value)} className="w-full accent-[#0690CF]" />
-            <p className="text-[11.5px] text-[#6B4A06] mt-1">Screening only. Low land is not the same as flood risk: this ignores rivers, drainage, rainfall and defences, and has not been validated.</p>
-          </div>
-        )}
+        {active.length > 1 && <p className="mt-1.5 text-[11.5px] text-[#5A6B85]">Drag a layer up or down to change what draws on top.</p>}
       </section>
       <section className="p-4">
         <h3 className="text-[13px] font-bold text-[#071C41] mb-2">Layer library</h3>
@@ -111,21 +178,15 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; on
           {lib.map((l) => {
             const on = engine.has(l.id);
             return (
-              <li key={l.id} className="flex items-start gap-2 p-2.5">
-                <div className="flex-1 min-w-0">
-                  <div className="text-[13px] font-semibold leading-tight">{l.title}</div>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                    <Nature n={l.nature} />
-                    <span className="text-[11.5px] text-[#5A6B85]">{l.category} · {sourceById(l.source)?.owner || l.attribution}</span>
-                  </div>
-                </div>
-                <button type="button" aria-label={`Details of ${l.title}`} onClick={() => onInfo(l)} className="p-1.5 text-[#5A6B85] hover:text-[#071C41]"><Info className="w-4 h-4" /></button>
+              <li key={l.id} className="flex items-center gap-2 px-2.5 py-2">
+                <span className="flex-1 min-w-0 text-[13px] font-medium leading-tight">{l.title}</span>
+                <button type="button" aria-label={`Details of ${l.title}`} onClick={() => onProps(l.id)} className="p-1 text-[#5A6B85] hover:text-[#071C41]"><Info className="w-4 h-4" /></button>
                 <button
                   type="button"
                   onClick={() => (on ? engine.remove(l.id) : engine.add(l))}
                   aria-pressed={on}
                   aria-label={on ? `Remove ${l.title}` : `Add ${l.title}`}
-                  className={`p-1.5 border ${on ? 'bg-[#071C41] border-[#071C41] text-white' : 'border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]'}`}
+                  className={`p-1 border ${on ? 'bg-[#071C41] border-[#071C41] text-white' : 'border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]'}`}
                 >
                   {on ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 </button>
@@ -271,19 +332,29 @@ export const AddDataPanel: React.FC<{ engine: MapEngine; notify: (m: string, ton
     setErr('');
     setNote('');
     setBusy(true);
-    for (const f of Array.from(list)) {
+    const { shapefiles, singles } = groupFiles(Array.from(list));
+    const jobs: { name: string; run: () => Promise<Imported> }[] = [
+      ...shapefiles.map((parts) => ({ name: parts.find((p) => /\.shp$/i.test(p.name))!.name, run: () => importShapefileParts(parts) })),
+      ...singles.map((f) => ({ name: f.name, run: () => importFile(f) })),
+    ];
+    const errors: string[] = [];
+    const notes: string[] = [];
+    for (const { name, run } of jobs) {
+      const f = { name };
       try {
-        const r = await importFile(f);
+        const r = await run();
         engine.addCustom(r.def, r.layer, 'ok', r.count);
         const g = (r.layer as unknown as { getSource: () => { getExtent?: () => number[] } }).getSource();
         const ext = g.getExtent?.();
         if (ext && ext.every(Number.isFinite)) engine.map.getView().fit(ext, { padding: [60, 60, 60, 60], duration: 400, maxZoom: 16 });
         notify(`Added ${f.name}${r.count ? ` (${r.count.toLocaleString()} features)` : ''}`, 'ok');
-        if (r.note) setNote(r.note);
+        if (r.note) notes.push(r.note);
       } catch (e) {
-        setErr(`${f.name}: ${e instanceof Error ? e.message : String(e)}`);
+        errors.push(`${f.name}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
+    setErr(errors.join(' '));
+    setNote(notes.join(' '));
     setBusy(false);
   };
 
@@ -325,8 +396,8 @@ export const AddDataPanel: React.FC<{ engine: MapEngine; notify: (m: string, ton
         >
           <Upload className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
           <span className="text-[13px] font-semibold">{busy ? 'Reading…' : 'Choose files or drop them here'}</span>
-          <span className="text-[11.5px] text-[#5A6B85]">GeoJSON, KML, GPX, CSV with coordinates, zipped shapefile, GeoTIFF (vector up to {MAX_VECTOR_MB} MB)</span>
-          <input type="file" multiple className="sr-only" accept=".geojson,.json,.kml,.gpx,.csv,.txt,.zip,.tif,.tiff,.kmz,.gpkg" onChange={(e) => { files(e.target.files); e.target.value = ''; }} />
+          <span className="text-[11.5px] text-[#5A6B85]">Shapefile (.shp + .dbf + .prj, or a .zip), GeoJSON, KML, GPX, CSV, GeoTIFF. Up to {MAX_VECTOR_MB} MB</span>
+          <input type="file" multiple className="sr-only" accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.geojson,.json,.kml,.gpx,.csv,.txt,.tif,.tiff,.kmz,.gpkg" onChange={(e) => { files(e.target.files); e.target.value = ''; }} />
         </label>
         <p className="text-[11.5px] text-[#5A6B85] mt-1.5">Files are read in your browser and are not uploaded or stored by EstemGIS. CSV files need latitude and longitude columns in decimal degrees.</p>
       </section>

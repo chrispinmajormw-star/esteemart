@@ -50,7 +50,7 @@ check('Another student cannot see it', as_role('authenticated',STU2,"select coun
 check('Another student cannot delete it', (as_role('authenticated',STU2,"delete from public.gis_maps returning 1") or [])==[] and sql("select count(*) from gis_maps")==[(1,)])
 check('A map made public can be read by others', (as_role('authenticated',STU,"update public.gis_maps set is_public=true returning 1") or [])==[(1,)] and as_role('authenticated',STU2,"select count(*) from public.gis_maps")==[(1,)])
 check('Others still cannot change a public map', (as_role('authenticated',STU2,"update public.gis_maps set title='hacked' returning 1") or [])==[])
-check('A huge map state is refused', bool(err('authenticated',STU,"insert into public.gis_maps(owner,title,state) values (%s,'big',%s::jsonb)",STU,json.dumps({'x':'a'*30000}))))
+check('A huge map state is refused', bool(err('authenticated',STU,"insert into public.gis_maps(owner,title,state) values (%s,'big',%s::jsonb)",STU,json.dumps({'x':''.join(chr(65+(i*7919)%26) for i in range(300000))}))))
 check('A student can keep favourite datasets', err('authenticated',STU,"insert into public.gis_favorites(dataset_key,title,source) values ('masdap:geonode:roads','Roads','masdap')")=='' and as_role('authenticated',STU2,"select count(*) from public.gis_favorites")==[(0,)])
 
 # requests linked to the signed-in account

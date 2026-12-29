@@ -1,4 +1,5 @@
 declare module 'shpjs' {
-  const shp: (input: ArrayBuffer | string) => Promise<unknown>;
+  type Parts = { shp: ArrayBuffer; dbf?: ArrayBuffer; prj?: string; cpg?: string };
+  const shp: (input: ArrayBuffer | string | Parts) => Promise<unknown>;
   export default shp;
 }

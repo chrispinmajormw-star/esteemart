@@ -400,7 +400,7 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
   if (o.author) ctx.fillText(`Author: ${o.author}`, mm(pw - margin - 4), mm(margin + titleH / 2 - 0.3));
   ctx.font = sans(7);
   ctx.fillStyle = '#9FB6D6';
-  ctx.fillText(`${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · EstemGIS, an estemsol division`, mm(pw - margin - 4), mm(margin + titleH / 2 + 3.6));
+  ctx.fillText(`${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · EstemGIS`, mm(pw - margin - 4), mm(margin + titleH / 2 + 3.6));
   ctx.textAlign = 'left';
 
   // 3. map image and frame

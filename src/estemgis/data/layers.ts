@@ -36,7 +36,7 @@ export const CATEGORIES: Category[] = [
   'Natural resources', 'Urban development', 'Satellite imagery', 'Places',
 ];
 
-export type Nature = 'Administrative' | 'Reference' | 'Observed' | 'Community-mapped' | 'Model output' | 'Derived in your browser' | 'Published dataset';
+export type Nature = 'Administrative' | 'Reference' | 'Observed' | 'Community-mapped' | 'Model output' | 'Derived in your browser' | 'Published dataset' | 'Drawn by you';
 
 export interface VectorStyle {
   stroke?: string;
@@ -55,6 +55,8 @@ export type LayerSpec =
   | { kind: 'overpass'; query: string; minZoom: number; style: VectorStyle; nameField?: string }
   | { kind: 'terrain'; mode: 'elevation' | 'lowland' };
 
+export type DrawType = 'Point' | 'LineString' | 'Polygon';
+
 export interface LayerDef {
   id: string;
   title: string;
@@ -71,6 +73,8 @@ export interface LayerDef {
   legend?: { color: string; label: string; shape?: 'line' | 'fill' | 'point' }[];
   /** for layers added at runtime (MASDAP, files, services) */
   dynamic?: boolean;
+  /** a layer the person draws: its shape type and colour */
+  draw?: { type: DrawType; color: string };
   detailUrl?: string;
   bbox?: [number, number, number, number];
 }

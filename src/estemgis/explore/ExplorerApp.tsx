@@ -8,13 +8,14 @@ import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
 import { fromLonLat } from 'ol/proj';
 import type { Polygon, LineString } from 'ol/geom';
-import { MapEngine, BASEMAPS, FMT, type LayerState, type Tool } from './engine';
-import { LayersPanel, CataloguePanel, AddDataPanel, LayerDetails, DatasetDetails } from './panels';
+import { MapEngine, BASEMAPS, FMT, type EditState, type LayerState, type Tool } from './engine';
+import { LayersPanel, CataloguePanel, AddDataPanel, DatasetDetails } from './panels';
+import { LayerProperties, ShapeEditor } from './layerprops';
 import { ToolsPanel } from './Tools';
 import { ExportDialog } from './ExportDialog';
 import { localPlaces } from './gazetteer';
 import { decodeState, encodeState, PRESETS, type ViewState } from './state';
-import { layerById, type LayerDef } from '../data/layers';
+import { layerById } from '../data/layers';
 import type { Dataset } from '../lib/connectors/catalogue';
 import { elevationAt, searchPlaces, type Place } from '../lib/connectors/live';
 import { toUtm36S, toDms, fmtArea, fmtLength } from '../lib/analysis';
@@ -34,7 +35,8 @@ type LeftTab = 'layers' | 'catalogue' | 'add' | 'tools';
 type Right =
   | { kind: 'welcome' }
   | { kind: 'identify'; lonlat: [number, number]; features: { layerTitle: string; feature: Feature<Geometry> }[]; elevation: number | null | 'loading'; wms: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] | 'loading' }
-  | { kind: 'layer'; def: LayerDef }
+  | { kind: 'props'; id: string }
+  | { kind: 'shape'; layerId: string; feature: Feature<Geometry>; isNew: boolean }
   | { kind: 'dataset'; d: Dataset }
   | { kind: 'result'; r: Result };
 
@@ -77,6 +79,7 @@ export const ExplorerApp: React.FC = () => {
   const [lowland, setLowlandS] = useState(120);
   const [zoom, setZoom] = useState(6.6);
   const [tool, setTool] = useState<Tool>('select');
+  const [editing, setEditing] = useState<EditState | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [mapTitle, setMapTitle] = useState('Map of Malawi');
   const account = useAccount('gis');
@@ -104,9 +107,21 @@ export const ExplorerApp: React.FC = () => {
       },
       onDrawEnd: () => setVersion((v) => v + 1),
       onTool: setTool,
+      onEdit: setEditing,
+      onShape: ({ layerId, feature, isNew }) => {
+        setRight({ kind: 'shape', layerId, feature, isNew });
+        setRightOpen(true);
+      },
       onClick: ({ coordinate, lonlat, features }) => {
         const vec = features;
         const top = vec[0]?.feature ?? null;
+        // a shape in one of your drawn layers: open it for naming and notes
+        if (vec[0]?.layerId.startsWith('drawn:')) {
+          setSelected(top);
+          setRight({ kind: 'shape', layerId: vec[0].layerId, feature: vec[0].feature, isNew: false });
+          setRightOpen(true);
+          return;
+        }
         setSelected(top);
         e.setHighlight(top ? [top] : []);
         const hasWms = e.states().some((s) => s.def.spec.kind === 'wms' && s.def.spec.featureInfo && s.visible);
@@ -149,6 +164,13 @@ export const ExplorerApp: React.FC = () => {
     s.l?.forEach((x) => {
       const def = layerById(x.id);
       if (def) e.add(def, { opacity: x.o, visible: x.v });
+    });
+    s.u?.forEach((d) => {
+      try {
+        e.addDrawLayer(d.name, d.type, d.color, FMT.readFeatures(d.geojson) as Feature<Geometry>[]);
+      } catch {
+        /* a damaged drawn layer is skipped */
+      }
     });
     if (s.c && s.z !== undefined) {
       e.map.getView().setCenter(fromLonLat(s.c));
@@ -251,7 +273,11 @@ export const ExplorerApp: React.FC = () => {
   const save = async () => {
     if (!engine) return;
     const title = saveTitle.trim() || `Map ${new Date().toLocaleString()}`;
-    const state = stateOf(engine);
+    const state: ViewState = { ...stateOf(engine), u: engine.drawnLayers() };
+    if (JSON.stringify(state).length > 240_000) {
+      notify('Your drawn layers are too large to save with the map. Download them as GeoJSON from each layer’s properties.', 'error');
+      return;
+    }
     setSaveBusy(true);
     if (supabase && account.signedIn) {
       const { data: u } = await supabase.auth.getUser();
@@ -409,7 +435,7 @@ export const ExplorerApp: React.FC = () => {
                   <input value={saveTitle} onChange={(e) => setSaveTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={input} placeholder="Name, e.g. Chikwawa health access" aria-label="Map name" />
                   <button type="button" className={btnPrimary} onClick={save} disabled={saveBusy}>Save</button>
                 </div>
-                <p className="text-[11.5px] text-[#5A6B85]">{account.signedIn ? 'Saved to My EstemGIS (your estemsol account).' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap and EstemGIS layers.</p>
+                <p className="text-[11.5px] text-[#5A6B85]">{account.signedIn ? 'Saved to My EstemGIS (your estemsol account).' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap, EstemGIS layers and your drawn layers. Files you added are not saved.</p>
                 {saved.length > 0 && (
                   <ul className="border-t border-[#E3EBF5] pt-2 max-h-56 overflow-auto divide-y divide-[#EEF3F9]">
                     {saved.map((m) => (
@@ -482,15 +508,7 @@ export const ExplorerApp: React.FC = () => {
                     {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
                   </select>
                 </section>
-                <LayersPanel
-                  engine={engine}
-                  states={states}
-                  onInfo={(def) => openRight({ kind: 'layer', def })}
-                  gibsDate={gibsDate}
-                  setGibsDate={(d) => { setGibsDateS(d); engine.setGibsDate(d); }}
-                  lowland={lowland}
-                  setLowland={(m) => { setLowlandS(m); engine.setLowland(m); }}
-                />
+                <LayersPanel engine={engine} states={states} editing={editing} onProps={(id) => openRight({ kind: 'props', id })} onAddData={() => setLeft('add')} />
               </>
             )}
             {engine && left === 'catalogue' && <CataloguePanel engine={engine} onDataset={(d) => openRight({ kind: 'dataset', d })} initialQuery={catalogueQuery.current} />}
@@ -546,13 +564,26 @@ export const ExplorerApp: React.FC = () => {
         <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-l border-[#D6E4F3] absolute lg:relative inset-y-0 right-0 z-20 shadow-xl lg:shadow-none print:hidden`} aria-label="Details and results">
           <div className="flex items-center justify-between px-4 h-11 border-b border-[#D6E4F3] bg-white shrink-0">
             <h2 className="text-[14px] font-bold text-[#071C41] truncate">
-              {right.kind === 'identify' ? 'What is here' : right.kind === 'layer' ? right.def.title : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}
+              {right.kind === 'identify' ? 'What is here' : right.kind === 'props' ? (states.find((s) => s.def.id === right.id)?.def.title || layerById(right.id)?.title || 'Layer') : right.kind === 'shape' ? 'Shape' : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}
             </h2>
             <button type="button" onClick={() => setRightOpen(false)} className="p-1.5 text-[#5A6B85] hover:text-[#071C41]" aria-label="Close details"><X className="w-4 h-4" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
             {right.kind === 'welcome' && <Welcome />}
-            {right.kind === 'layer' && <LayerDetails def={right.def} />}
+            {right.kind === 'props' && engine && (
+              <LayerProperties
+                engine={engine}
+                id={right.id}
+                states={states}
+                editing={editing}
+                gibsDate={gibsDate}
+                setGibsDate={(d) => { setGibsDateS(d); engine.setGibsDate(d); }}
+                lowland={lowland}
+                setLowland={(m) => { setLowlandS(m); engine.setLowland(m); }}
+                onShape={(layerId, feature) => openRight({ kind: 'shape', layerId, feature, isNew: false })}
+              />
+            )}
+            {right.kind === 'shape' && engine && <ShapeEditor engine={engine} layerId={right.layerId} feature={right.feature} isNew={right.isNew} onDone={() => openRight({ kind: 'props', id: right.layerId })} />}
             {right.kind === 'dataset' && engine && (
               <>
                 <h3 className="font-display font-bold text-[16px] leading-snug mb-2">{right.d.title}</h3>

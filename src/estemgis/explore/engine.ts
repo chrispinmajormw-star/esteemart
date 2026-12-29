@@ -26,13 +26,15 @@ import { getArea, getLength } from 'ol/sphere';
 import { ScaleLine, Zoom, Rotate, Attribution, FullScreen } from 'ol/control';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import Draw from 'ol/interaction/Draw';
+import Modify from 'ol/interaction/Modify';
+import Snap from 'ol/interaction/Snap';
 import type { Geometry, LineString, Polygon, Point } from 'ol/geom';
 import type BaseLayer from 'ol/layer/Base';
 import type { Coordinate } from 'ol/coordinate';
 import type { Extent } from 'ol/extent';
 import { unByKey } from 'ol/Observable';
 import type { EventsKey } from 'ol/events';
-import type { LayerDef, VectorStyle } from '../data/layers';
+import type { DrawType, LayerDef, VectorStyle } from '../data/layers';
 import { MALAWI_EXTENT } from '../brand';
 import { overpass } from '../lib/connectors/live';
 import { fetchJson, netError } from '../lib/net';
@@ -103,6 +105,36 @@ function styleFor(s: VectorStyle, nameField?: string) {
   };
 }
 
+/** style of a drawn layer: one colour, names as labels */
+function drawStyleSpec(type: DrawType, color: string): VectorStyle {
+  return type === 'Point'
+    ? { stroke: color, point: { radius: 6, fill: color, stroke: '#FFFFFF' }, label: 'name' }
+    : type === 'LineString'
+      ? { stroke: color, width: 3, label: 'name' }
+      : { stroke: color, width: 2, fill: `${color}33`, label: 'name' };
+}
+function drawStyle(color: string) {
+  return (feature: FeatureLike) => {
+    const name = String(feature.get('name') || '');
+    const pointLike = feature.getGeometry()?.getType() === 'Point';
+    return new Style({
+      stroke: new Stroke({ color, width: pointLike ? 1 : 2.5 }),
+      fill: new Fill({ color: `${color}33` }),
+      image: new CircleStyle({ radius: 6, fill: new Fill({ color }), stroke: new Stroke({ color: '#FFFFFF', width: 2 }) }),
+      text: name
+        ? new Text({
+            text: name,
+            font: '600 12px "IBM Plex Sans", sans-serif',
+            fill: new Fill({ color: '#0B1220' }),
+            stroke: new Stroke({ color: 'rgba(255,255,255,0.95)', width: 3 }),
+            offsetY: pointLike ? -14 : 0,
+            overflow: true,
+          })
+        : undefined,
+    });
+  };
+}
+
 const sketchStyle = (feature: FeatureLike) => {
   const g = feature.getGeometry();
   const t = g?.getType();
@@ -163,12 +195,22 @@ interface Managed {
 /** select: click for details; pan: hand tool, only moves the map; the rest draw */
 export type Tool = 'select' | 'pan' | 'point' | 'line' | 'polygon';
 
+/** editing a drawn layer: add shapes, move vertices, or delete shapes */
+export type EditMode = 'add' | 'modify' | 'delete';
+export interface EditState {
+  layerId: string;
+  mode: EditMode;
+}
+
 export interface EngineEvents {
   onLayers?: (states: LayerState[]) => void;
   onPointer?: (lonlat: [number, number] | null) => void;
   onView?: () => void;
   onDrawEnd?: (f: Feature<Geometry>) => void;
   onTool?: (t: Tool) => void;
+  /** a shape was added to, or clicked in, a drawn layer */
+  onShape?: (info: { layerId: string; feature: Feature<Geometry>; isNew: boolean }) => void;
+  onEdit?: (e: EditState | null) => void;
   onClick?: (info: { coordinate: Coordinate; lonlat: [number, number]; features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] }) => void;
 }
 
@@ -190,6 +232,8 @@ export class MapEngine {
   private highlightLayer: VectorLayer<VectorSource>;
   private draw: Draw | null = null;
   tool: Tool = 'select';
+  editing: EditState | null = null;
+  private editInteractions: (Draw | Modify | Snap)[] = [];
   gibsDate = DATE();
   lowland = 120; // metres
   private events: EngineEvents;
@@ -230,6 +274,17 @@ export class MapEngine {
       }, 500);
     });
     this.map.on('singleclick', (e) => {
+      if (this.editing?.mode === 'delete') {
+        const m = this.get(this.editing.layerId);
+        const src = (m?.layer as VectorLayer<VectorSource> | undefined)?.getSource();
+        const hit = this.map.forEachFeatureAtPixel(e.pixel, (f, l) => (l === m?.layer ? (f as Feature<Geometry>) : undefined), { hitTolerance: 6 });
+        if (hit && src) {
+          src.removeFeature(hit);
+          this.refreshCount(m!);
+        }
+        return;
+      }
+      if (this.editing) return;
       if (this.tool !== 'select') return;
       const features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] = [];
       this.map.forEachFeatureAtPixel(
@@ -434,6 +489,7 @@ export class MapEngine {
   remove(id: string) {
     const i = this.managed.findIndex((m) => m.def.id === id);
     if (i < 0) return;
+    if (this.editing?.layerId === id) this.stopEditing();
     const m = this.managed[i];
     m.keys.forEach((k) => unByKey(k));
     this.map.removeLayer(m.layer);
@@ -538,6 +594,7 @@ export class MapEngine {
 
   // ---------------- drawing and measuring ----------------
   setTool(tool: Tool) {
+    if (this.editing) this.stopEditing();
     this.tool = tool;
     if (this.draw) {
       this.map.removeInteraction(this.draw);
@@ -563,6 +620,135 @@ export class MapEngine {
     });
     this.map.addInteraction(this.draw);
   }
+  // ---------------- drawn layers ----------------
+  /** a new empty layer the person draws on */
+  addDrawLayer(name: string, type: DrawType, color: string, features: Feature<Geometry>[] = []): string {
+    const id = `drawn:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const def: LayerDef = {
+      id,
+      title: name,
+      category: 'Places',
+      source: 'user',
+      description: `A ${type === 'Point' ? 'point' : type === 'LineString' ? 'line' : 'polygon'} layer drawn in the explorer.`,
+      nature: 'Drawn by you',
+      period: new Date().toISOString().slice(0, 10),
+      licence: 'Yours',
+      attribution: 'Drawn in EstemGIS',
+      limitations: 'Drawn by hand on screen: positions are only as accurate as the zoom level and imagery used.',
+      spec: { kind: 'geojson', url: '', style: drawStyleSpec(type, color), nameField: 'name' },
+      dynamic: true,
+      draw: { type, color },
+    };
+    const layer = new VectorLayer({ source: new VectorSource({ features }), style: drawStyle(color) });
+    this.addCustom(def, layer, 'ok', features.length);
+    return id;
+  }
+  updateDrawLayer(id: string, patch: { title?: string; color?: string }) {
+    const m = this.get(id);
+    if (!m?.def.draw) return;
+    if (patch.title !== undefined) {
+      m.def.title = patch.title || 'Untitled layer';
+      m.layer.set('title', m.def.title);
+    }
+    if (patch.color) {
+      m.def.draw.color = patch.color;
+      m.def.spec = { kind: 'geojson', url: '', style: drawStyleSpec(m.def.draw.type, patch.color), nameField: 'name' };
+      (m.layer as VectorLayer<VectorSource>).setStyle(drawStyle(patch.color));
+    }
+    this.emit();
+  }
+  /** the drawn layers as plain data, for saving */
+  drawnLayers(): { name: string; type: DrawType; color: string; geojson: object }[] {
+    return this.managed
+      .filter((m) => m.def.draw)
+      .map((m) => ({
+        name: m.def.title,
+        type: m.def.draw!.type,
+        color: m.def.draw!.color,
+        geojson: FMT.writeFeaturesObject((m.layer as VectorLayer<VectorSource>).getSource()!.getFeatures(), { decimals: 7 }),
+      }));
+  }
+  private refreshCount(m: Managed) {
+    m.count = ((m.layer as VectorLayer<VectorSource>).getSource()?.getFeatures().length) ?? 0;
+    this.emit();
+  }
+  startEditing(layerId: string, mode: EditMode) {
+    const m = this.get(layerId);
+    if (!m?.def.draw) return;
+    if (this.draw) {
+      this.map.removeInteraction(this.draw);
+      this.draw = null;
+    }
+    this.clearEditInteractions();
+    this.tool = 'select';
+    this.editing = { layerId, mode };
+    m.layer.setVisible(true);
+    const src = (m.layer as VectorLayer<VectorSource>).getSource()!;
+    if (mode === 'add') {
+      const d = new Draw({ source: src, type: m.def.draw.type });
+      d.on('drawend', (e) => {
+        const f = e.feature as Feature<Geometry>;
+        f.setId(`${layerId}-${Date.now().toString(36)}`);
+        f.set('name', '');
+        setTimeout(() => {
+          this.refreshCount(m);
+          this.events.onShape?.({ layerId, feature: f, isNew: true });
+        }, 0);
+      });
+      this.editInteractions.push(d);
+    } else if (mode === 'modify') {
+      this.editInteractions.push(new Modify({ source: src }));
+    }
+    if (mode !== 'delete') this.editInteractions.push(new Snap({ source: src }));
+    this.editInteractions.forEach((i) => this.map.addInteraction(i));
+    const vp = this.map.getViewport();
+    vp?.classList.remove('gis-pan');
+    vp?.classList.toggle('gis-draw', mode === 'add');
+    vp?.classList.toggle('gis-erase', mode === 'delete');
+    this.events.onTool?.('select');
+    this.events.onEdit?.(this.editing);
+  }
+  stopEditing() {
+    this.clearEditInteractions();
+    this.editing = null;
+    this.map.getViewport()?.classList.remove('gis-draw', 'gis-erase');
+    this.events.onEdit?.(null);
+  }
+  private clearEditInteractions() {
+    this.editInteractions.forEach((i) => this.map.removeInteraction(i));
+    this.editInteractions = [];
+  }
+  removeShape(layerId: string, f: Feature<Geometry>) {
+    const m = this.get(layerId);
+    const src = (m?.layer as VectorLayer<VectorSource> | undefined)?.getSource();
+    if (!m || !src) return;
+    if (src.hasFeature(f)) src.removeFeature(f);
+    this.highlight.clear();
+    this.refreshCount(m);
+  }
+  /** the extent of a layer, if it has one */
+  layerExtent(id: string): Extent | null {
+    const m = this.get(id);
+    if (!m) return null;
+    const src = (m.layer as VectorLayer<VectorSource>).getSource?.();
+    if (src instanceof VectorSource && src.getFeatures().length) return src.getExtent();
+    if (m.def.bbox) return transformExtent(m.def.bbox, 'EPSG:4326', 'EPSG:3857');
+    return null;
+  }
+  zoomToLayer(id: string) {
+    const e = this.layerExtent(id);
+    if (e && e.every(Number.isFinite)) this.map.getView().fit(e, { padding: [60, 60, 60, 60], duration: 400, maxZoom: 16 });
+  }
+  /** move a layer to a position in the drawing order (0 = bottom) */
+  moveTo(id: string, index: number) {
+    const i = this.managed.findIndex((m) => m.def.id === id);
+    if (i < 0) return;
+    const [m] = this.managed.splice(i, 1);
+    this.managed.splice(Math.max(0, Math.min(this.managed.length, index)), 0, m);
+    this.restack();
+    this.emit();
+  }
+
   measureFeature(f: Feature<Geometry>) {
     const g = f.getGeometry();
     if (!g) return;

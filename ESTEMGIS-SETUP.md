@@ -150,3 +150,30 @@ Explorer → **Export → Map layout…** makes a finished map sheet.
 - Layers from servers that block saving their images, such as some added WMS or ArcGIS services, stop the export with a clear message. Hide them, or use Print.
 
 New package: `jspdf` (run `npm install`).
+
+## 10. Layers, drawing and shapefiles
+
+- **Layer list:**
+  - Each layer shows only its name and a properties (i) button.
+  - Drag layers up or down to change what draws on top.
+- **Layer properties** (right panel):
+  - show or hide;
+  - opacity;
+  - drawing order;
+  - zoom to the layer;
+  - legend;
+  - date (NASA imagery) or height (low land);
+  - save as GeoJSON or KML;
+  - remove;
+  - source, licence and limitations.
+- **Drawn layers:** Layers → **Draw layer**.
+  - Name the layer, then choose points, lines or polygons and a colour.
+  - Add shapes, edit their corners, or delete them.
+  - Each shape can have a name (shown as a label) and notes.
+  - Drawn layers are kept when a map is saved, up to about 250 kB.
+  - They are not included in share links.
+- **Shapefiles:** choose the .shp, .dbf and .prj files together, or a .zip of them. Several shapefiles can be loaded at once.
+  - The .prj is used to reproject, so UTM 36S and other systems land in the right place.
+  - Without a .prj, coordinates are read as WGS 1984 longitude/latitude.
+
+**SQL:** run `supabase/estemgis.sql` again, then `lms-phase4.sql`. This raises the saved-map size limit for drawn layers.

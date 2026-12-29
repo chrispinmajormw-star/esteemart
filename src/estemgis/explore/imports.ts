@@ -106,13 +106,62 @@ export async function importFile(file: File): Promise<Imported> {
     const list = Array.isArray(geo) ? geo : [geo];
     features = list.flatMap((g) => FMT.readFeatures(g) as Feature<Geometry>[]);
     if (list.length > 1) note = `${list.length} shapefiles combined.`;
+  } else if (['shp', 'dbf', 'prj', 'shx'].includes(ext)) {
+    throw new Error('A shapefile is several files: choose the .shp, .dbf and .prj files together (hold Ctrl), or a .zip containing them.');
   } else if (ext === 'kmz') {
     throw new Error('KMZ is not supported yet. In Google Earth or QGIS, save it as KML and open that.');
   } else if (ext === 'gpkg') {
     throw new Error('GeoPackage is not supported in the browser yet. Export the layer to GeoJSON or a zipped shapefile in QGIS.');
-  } else throw new Error('Supported files: GeoJSON, KML, GPX, CSV with coordinates, zipped shapefile (.zip), GeoTIFF.');
+  } else throw new Error('Supported files: shapefiles (.shp with .dbf and .prj, or a .zip of them), GeoJSON, KML, GPX, CSV with coordinates, GeoTIFF.');
   if (!features.length) throw new Error('The file opened but contains no features with geometry.');
   return { def: userDef(id, name, 'Your file', `${features.length} features from ${name}. Read in your browser only.`), layer: vectorLayer(features), count: features.length, note };
+}
+
+/** a shapefile chosen as separate files (.shp with .dbf, .prj, .cpg; .shx is optional) */
+export async function importShapefileParts(parts: File[]): Promise<Imported> {
+  const by = (ext: string) => parts.find((f) => f.name.toLowerCase().endsWith(ext));
+  const shpFile = by('.shp');
+  if (!shpFile) throw new Error('Choose the .shp file together with its .dbf and .prj files.');
+  const base = shpFile.name.replace(/\.shp$/i, '');
+  const mb = parts.reduce((a, f) => a + f.size, 0) / 1048576;
+  if (mb > MAX_VECTOR_MB) throw new Error(`Shapefiles up to ${MAX_VECTOR_MB} MB can be opened in the browser. Simplify the data or split it.`);
+  const dbf = by('.dbf');
+  const prj = by('.prj');
+  const cpg = by('.cpg');
+  const shp = (await import('shpjs')).default;
+  let geo: unknown;
+  try {
+    geo = await shp({ shp: await shpFile.arrayBuffer(), dbf: dbf ? await dbf.arrayBuffer() : undefined, prj: prj ? await prj.text() : undefined, cpg: cpg ? await cpg.text() : undefined });
+  } catch {
+    throw new Error(`${shpFile.name} could not be read. Check that the .shp file is complete.`);
+  }
+  const features = FMT.readFeatures(geo) as Feature<Geometry>[];
+  if (!features.length) throw new Error(`${shpFile.name} has no features with geometry.`);
+  const missing = [!dbf && 'attributes (.dbf)', !prj && 'coordinate system (.prj)'].filter(Boolean);
+  const note = missing.length
+    ? `${base}: no ${missing.join(' or ')} file was chosen.${!prj ? ' Without the .prj the coordinates are read as longitude/latitude (WGS 1984); if the layer lands in the wrong place, add the .prj file too.' : ''}`
+    : '';
+  const id = `file:${slug(base)}-${Date.now().toString(36)}`;
+  return { def: userDef(id, base, 'Your shapefile', `${features.length} features from ${base}.shp. Read in your browser only.`), layer: vectorLayer(features), count: features.length, note };
+}
+
+/** split a set of chosen files into shapefile groups (by name) and single files */
+export function groupFiles(list: File[]): { shapefiles: File[][]; singles: File[] } {
+  const parts = new Map<string, File[]>();
+  const singles: File[] = [];
+  for (const f of list) {
+    const m = f.name.match(/^(.*)\.(shp|shx|dbf|prj|cpg|sbn|sbx|qix|xml|qmd)$/i);
+    if (m) {
+      const key = m[1].toLowerCase();
+      parts.set(key, [...(parts.get(key) || []), f]);
+    } else singles.push(f);
+  }
+  const shapefiles: File[][] = [];
+  for (const [, fs] of parts) {
+    if (fs.some((f) => /\.shp$/i.test(f.name))) shapefiles.push(fs);
+    else singles.push(...fs.filter((f) => /\.(dbf|prj)$/i.test(f.name))); // will report "choose the .shp"
+  }
+  return { shapefiles, singles };
 }
 
 // ---------------- services by address ----------------

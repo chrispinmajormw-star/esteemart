@@ -6,6 +6,8 @@ export interface ViewState {
   b?: string; // basemap
   l?: { id: string; o?: number; v?: boolean }[];
   d?: string; // NASA imagery date
+  /** drawn layers (saved maps only, never put in share links) */
+  u?: { name: string; type: 'Point' | 'LineString' | 'Polygon'; color: string; geojson: object }[];
 }
 
 export function encodeState(s: ViewState): string {

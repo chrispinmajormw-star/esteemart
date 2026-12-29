@@ -21,7 +21,7 @@ const Home: React.FC = () => (
     <section className="bg-[#071C41] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1fr_1.05fr] gap-10 items-center py-12 lg:py-16">
         <div>
-          <p className="text-[14px] font-semibold text-[#5CD6FF]">EstemGIS, an estemsol division · Blantyre, Malawi</p>
+          <p className="text-[14px] font-semibold text-[#5CD6FF]">EstemGIS · Blantyre, Malawi</p>
           <h1 className="mt-3 font-display font-extrabold text-[38px] sm:text-[52px] leading-[1.05]">Malawi, mapped and open to explore.</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-[#C9D7E8] max-w-xl">
             A Malawian geospatial explorer and GIS practice. Open boundaries, national and global data and simple analysis tools in one map, with every source, date and limit shown.
