@@ -15,6 +15,9 @@
 .gis-map .ol-attribution button { width: 1.4rem; height: 1.4rem; font-size: 0.8rem; margin: 2px; }
 .gis-map .ol-attribution ul { color: #33415C; }
 .gis-map .ol-attribution a { color: #071C41; text-decoration: underline; }
+.gis-map .gis-pan, .gis-map .gis-pan canvas { cursor: grab; }
+.gis-map .gis-pan:active, .gis-map .gis-pan:active canvas { cursor: grabbing; }
+.gis-map .gis-draw canvas { cursor: crosshair; }
 .gis-map:focus { outline: 3px solid #5CD6FF; outline-offset: -3px; }
 .gis-explorer .w-4\.5 { width: 1.125rem; }
 .gis-explorer .h-4\.5 { height: 1.125rem; }

@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, Library, Upload, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, User, X,
-  LocateFixed, Home, Printer, Image as ImageIcon, FileJson, MapPin, Loader2,
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2,
 } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
 import { fromLonLat } from 'ol/proj';
 import type { Polygon, LineString } from 'ol/geom';
-import { MapEngine, BASEMAPS, FMT, type LayerState } from './engine';
+import { MapEngine, BASEMAPS, FMT, type LayerState, type Tool } from './engine';
 import { LayersPanel, CataloguePanel, AddDataPanel, LayerDetails, DatasetDetails } from './panels';
 import { ToolsPanel } from './Tools';
+import { ExportDialog } from './ExportDialog';
 import { localPlaces } from './gazetteer';
 import { decodeState, encodeState, PRESETS, type ViewState } from './state';
 import { layerById, type LayerDef } from '../data/layers';
@@ -75,6 +76,9 @@ export const ExplorerApp: React.FC = () => {
   const [gibsDate, setGibsDateS] = useState('');
   const [lowland, setLowlandS] = useState(120);
   const [zoom, setZoom] = useState(6.6);
+  const [tool, setTool] = useState<Tool>('select');
+  const [exportOpen, setExportOpen] = useState(false);
+  const [mapTitle, setMapTitle] = useState('Map of Malawi');
   const account = useAccount('gis');
   const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
 
@@ -99,6 +103,7 @@ export const ExplorerApp: React.FC = () => {
         if (!restoring.current) history.replaceState(null, '', `${location.pathname}${location.search}#${encodeState(stateOf(e))}`);
       },
       onDrawEnd: () => setVersion((v) => v + 1),
+      onTool: setTool,
       onClick: ({ coordinate, lonlat, features }) => {
         const vec = features;
         const top = vec[0]?.feature ?? null;
@@ -154,6 +159,7 @@ export const ExplorerApp: React.FC = () => {
   const applyPreset = (e: MapEngine, id: string) => {
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return false;
+    setMapTitle(p.id === 'malawi' ? 'Map of Malawi' : p.title);
     e.states().forEach((x) => e.remove(x.def.id));
     e.setBasemap(p.basemap);
     setBasemap(p.basemap);
@@ -310,6 +316,12 @@ export const ExplorerApp: React.FC = () => {
         setSearchOpen(false);
         engine?.setTool('select');
       }
+      // H for the hand, V for select, when not typing
+      const typing = ev.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+      if (!typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        if (ev.key === 'h' || ev.key === 'H') engine?.setTool('pan');
+        if (ev.key === 'v' || ev.key === 'V') engine?.setTool('select');
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -339,7 +351,7 @@ export const ExplorerApp: React.FC = () => {
       {/* ---------- top toolbar ---------- */}
       <header className="h-14 shrink-0 bg-[#071C41] text-white flex items-center gap-2 px-2 sm:px-3 z-30 print:hidden">
         <a href="/estemgis/" className="flex items-center gap-2 pr-2 shrink-0" aria-label="EstemGIS home">
-          <span className="font-display font-bold text-[17px] leading-none">Estem<span className="text-[#5CD6FF]">GIS</span><span className="hidden md:block text-[11px] font-sans font-medium text-[#9FB6D6] mt-1">Malawi Explorer · estemsol</span></span>
+          <span className="font-display font-bold text-[20px] tracking-tight leading-none">Estem<span className="text-[#5CD6FF]">GIS</span></span>
         </a>
         <button type="button" onClick={() => setLeftOpen(!leftOpen)} className="p-2 hover:bg-white/10" aria-label={leftOpen ? 'Hide side panel' : 'Show side panel'} aria-expanded={leftOpen}>
           {leftOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
@@ -421,7 +433,11 @@ export const ExplorerApp: React.FC = () => {
             </button>
             {menu === 'export' && (
               <div role="menu" className="absolute right-0 top-full mt-1 w-64 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl py-1 z-40">
-                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-center gap-2" onClick={exportPng}><ImageIcon className="w-4 h-4" /> Map image (PNG)</button>
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-start gap-2" onClick={() => { setMenu(''); setExportOpen(true); }}>
+                  <FileImage className="w-4 h-4 mt-0.5" />
+                  <span><span className="block font-semibold">Map layout…</span><span className="block text-[11.5px] text-[#5A6B85]">Title, legend, north arrow, scale, grid. PDF, PNG or JPEG</span></span>
+                </button>
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-center gap-2" onClick={exportPng}><ImageIcon className="w-4 h-4" /> Map picture only (PNG)</button>
                 <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-center gap-2" onClick={() => { setMenu(''); window.print(); }}><Printer className="w-4 h-4" /> Print or save as PDF</button>
                 <button
                   role="menuitem"
@@ -436,8 +452,8 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
-          <a href={account.signedIn ? account.href : '/account.html?side=gis&next=/estemgis/explore/'} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-label={account.label}>
-            <User className="w-4.5 h-4.5" /><span className="hidden xl:inline">{account.label}</span>
+          <a href={account.signedIn ? account.href : '/account.html?side=gis&next=/estemgis/explore/'} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px] max-w-[220px]" aria-label={account.signedIn ? `${account.name || 'My EstemGIS'}: open My EstemGIS` : 'Sign in'} title={account.signedIn ? 'Open My EstemGIS' : undefined}>
+            <User className="w-4.5 h-4.5 shrink-0" /><span className="hidden lg:inline truncate font-semibold">{account.signedIn ? account.name || account.label : 'Sign in'}</span>
           </a>
           <button type="button" onClick={() => setRightOpen(!rightOpen)} className="p-2 hover:bg-white/10" aria-label={rightOpen ? 'Hide details panel' : 'Show details panel'} aria-expanded={rightOpen}>
             {rightOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
@@ -487,6 +503,14 @@ export const ExplorerApp: React.FC = () => {
         <main className="flex-1 relative min-w-0">
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
           <div className="absolute top-2 right-2 flex flex-col gap-1 z-10 print:hidden">
+            <div className="flex flex-col border border-[#D6E4F3] bg-white mb-1" role="radiogroup" aria-label="Map tool">
+              <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`w-8 h-8 flex items-center justify-center ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-[#F2F6FB]'}`} title="Hand: drag to move the map (H)" aria-label="Hand tool: move the map">
+                <Hand className="w-4 h-4" />
+              </button>
+              <button type="button" role="radio" aria-checked={tool === 'select'} onClick={() => engine?.setTool('select')} className={`w-8 h-8 flex items-center justify-center border-t border-[#D6E4F3] ${tool === 'select' ? 'bg-[#071C41] text-white' : 'hover:bg-[#F2F6FB]'}`} title="Select: click the map for details (V)" aria-label="Select tool: click for details">
+                <MousePointer2 className="w-4 h-4" />
+              </button>
+            </div>
             <button type="button" onClick={() => engine?.zoomToMalawi()} className="w-8 h-8 bg-white border border-[#D6E4F3] flex items-center justify-center hover:bg-[#F2F6FB]" title="Show all of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
             <button
               type="button"
@@ -550,6 +574,7 @@ export const ExplorerApp: React.FC = () => {
           </div>
         </aside>
       </div>
+      {exportOpen && engine && <ExportDialog engine={engine} author={account.name || ''} defaultTitle={mapTitle} onClose={() => setExportOpen(false)} />}
       {toast && (
         <div role="status" className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-[13px] font-semibold shadow-xl max-w-[92vw] ${toast.tone === 'ok' ? 'bg-[#071C41] text-white' : 'bg-[#B42318] text-white'}`}>
           {toast.m}

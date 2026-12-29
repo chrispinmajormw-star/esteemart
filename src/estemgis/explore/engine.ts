@@ -160,13 +160,15 @@ interface Managed {
   load?: () => void; // for area-dependent layers
 }
 
-export type Tool = 'select' | 'point' | 'line' | 'polygon';
+/** select: click for details; pan: hand tool, only moves the map; the rest draw */
+export type Tool = 'select' | 'pan' | 'point' | 'line' | 'polygon';
 
 export interface EngineEvents {
   onLayers?: (states: LayerState[]) => void;
   onPointer?: (lonlat: [number, number] | null) => void;
   onView?: () => void;
   onDrawEnd?: (f: Feature<Geometry>) => void;
+  onTool?: (t: Tool) => void;
   onClick?: (info: { coordinate: Coordinate; lonlat: [number, number]; features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] }) => void;
 }
 
@@ -518,12 +520,14 @@ export class MapEngine {
       mode === 'elevation'
         ? ['interpolate', ['linear'], elev, 0, [26, 152, 80, 1], 200, [26, 152, 80, 1], 500, [217, 239, 139, 1], 1000, [254, 224, 139, 1], 1800, [166, 97, 26, 1], 2500, [255, 255, 255, 1]]
         : ['case', ['<', elev, ['var', 'threshold']], [59, 111, 182, 1], [0, 0, 0, 0]];
-    return new WebGLTileLayer({
+    const layer = new WebGLTileLayer({
       source: src,
       zIndex: z,
       properties: props,
       style: { variables: { threshold: this.lowland }, color: color as never },
     });
+    layer.set('printColor', color); // the export redraws this layer with the same colours
+    return layer;
   }
   setLowland(m: number) {
     this.lowland = m;
@@ -539,7 +543,11 @@ export class MapEngine {
       this.map.removeInteraction(this.draw);
       this.draw = null;
     }
-    if (tool === 'select') return;
+    const vp = this.map.getViewport();
+    vp?.classList.toggle('gis-pan', tool === 'pan');
+    vp?.classList.toggle('gis-draw', tool !== 'pan' && tool !== 'select');
+    this.events.onTool?.(tool);
+    if (tool === 'select' || tool === 'pan') return;
     const type = tool === 'point' ? 'Point' : tool === 'line' ? 'LineString' : 'Polygon';
     this.draw = new Draw({ source: this.sketch, type, style: sketchStyle as never });
     this.draw.on('drawstart', (e) => {
@@ -621,7 +629,7 @@ export class MapEngine {
         if (m) {
           const v = m[1].split(',').map(Number) as [number, number, number, number, number, number];
           ctx.setTransform(...v);
-        } else ctx.setTransform(1, 0, 0, 1, 0, 0);
+        } else ctx.setTransform(parseFloat(c.style.width) / c.width || 1, 0, 0, parseFloat(c.style.height) / c.height || 1, 0, 0);
         ctx.drawImage(c, 0, 0);
       });
     ctx.globalAlpha = 1;
@@ -631,6 +639,19 @@ export class MapEngine {
     } catch {
       return null;
     }
+  }
+
+  /** what is visible, bottom to top, for the map layout export */
+  printables(): { def: LayerDef | null; layer: BaseLayer; title: string }[] {
+    const out: { def: LayerDef | null; layer: BaseLayer; title: string }[] = [];
+    if (this.base.getVisible() && this.base.getSource()) out.push({ def: null, layer: this.base, title: 'Basemap' });
+    for (const m of this.managed) if (m.layer.getVisible() && m.layer.getOpacity() > 0) out.push({ def: m.def, layer: m.layer, title: m.def.title });
+    if (this.sketch.getFeatures().length) out.push({ def: null, layer: this.sketchLayer, title: 'My drawings' });
+    if (this.results.getFeatures().length) out.push({ def: null, layer: this.resultLayer, title: 'Analysis results' });
+    return out;
+  }
+  basemapInfo() {
+    return BASEMAPS.find((b) => b.id === this.basemap) || null;
   }
 
   extent3857(): Extent {

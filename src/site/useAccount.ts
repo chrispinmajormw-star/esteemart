@@ -7,6 +7,8 @@ export interface AccountInfo {
   /** where "my area" lives for this role */
   href: string;
   label: string;
+  /** the name given when the account was made (empty if not known yet) */
+  name?: string;
 }
 
 /** the areas of estemsol: each has its own sign-in page and "my" area */
@@ -48,8 +50,9 @@ export const useAccount = (area: Area = 'main'): AccountInfo => {
     const sync = async (uid?: string) => {
       if (!uid) return alive && setInfo(signedOut(area));
       setInfo(forRole('', area));
-      const { data } = await supabase!.from('profiles').select('role').eq('id', uid).maybeSingle();
-      if (alive) setInfo(forRole((data as { role?: string } | null)?.role ?? '', area));
+      const { data } = await supabase!.from('profiles').select('role, full_name').eq('id', uid).maybeSingle();
+      const row = data as { role?: string; full_name?: string } | null;
+      if (alive) setInfo({ ...forRole(row?.role ?? '', area), name: (row?.full_name || '').trim() });
     };
     supabase?.auth.getSession().then(({ data }) => sync(data.session?.user.id));
     const sub = supabase?.auth.onAuthStateChange((_e, s) => sync(s?.user.id));

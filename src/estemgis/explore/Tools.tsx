@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Circle, Crosshair, Download, Hexagon, MousePointer2, Route, Trash2, ChevronDown } from 'lucide-react';
+import { Circle, Crosshair, Download, Hand, Hexagon, MousePointer2, Route, Trash2, ChevronDown } from 'lucide-react';
 import Feature from 'ol/Feature';
 import { Point as OlPoint } from 'ol/geom';
 import { fromLonLat } from 'ol/proj';
@@ -59,23 +59,27 @@ function targetPolygon(engine: MapEngine, selected: Feature<Geometry> | null): {
 }
 
 const MeasureDraw: React.FC<Props> = ({ engine, version }) => {
-  const [tool, setTool] = useState<Tool>(engine.tool);
+  // the engine holds the current tool (the map's own hand/select buttons change it too)
+  const [, redraw] = useState(0);
+  const tool: Tool = engine.tool;
   const set = (t: Tool) => {
     engine.setTool(t);
-    setTool(t);
+    redraw((x) => x + 1);
   };
-  useEffect(() => () => engine.setTool('select'), [engine]);
+  // stop drawing when the panel closes, but keep the hand tool if chosen
+  useEffect(() => () => { if (engine.tool !== 'pan') engine.setTool('select'); }, [engine]);
   const drawings = engine.sketch.getFeatures();
   void version;
   const tools: [Tool, string, React.ElementType][] = [
     ['select', 'Select', MousePointer2],
+    ['pan', 'Hand', Hand],
     ['point', 'Point', Circle],
     ['line', 'Distance', Route],
     ['polygon', 'Area', Hexagon],
   ];
   return (
     <>
-      <div className="grid grid-cols-4 gap-1" role="radiogroup" aria-label="Drawing tool">
+      <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label="Map tool">
         {tools.map(([t, l, Icon]) => (
           <button key={t} type="button" role="radio" aria-checked={tool === t} onClick={() => set(t)} className={`flex flex-col items-center gap-1 py-2 text-[12px] font-semibold border ${tool === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3] hover:border-[#0690CF]'}`}>
             <Icon className="w-4 h-4" aria-hidden="true" />
@@ -84,7 +88,7 @@ const MeasureDraw: React.FC<Props> = ({ engine, version }) => {
         ))}
       </div>
       <p className="text-[12.5px] text-[#5A6B85]">
-        {tool === 'select' ? 'Click a feature on the map to see its details.' : tool === 'point' ? 'Click to place a point.' : 'Click to add vertices; double-click to finish.'} Distances and areas are geodesic (measured on the curved earth).
+        {tool === 'select' ? 'Click a feature on the map to see its details.' : tool === 'pan' ? 'Drag to move around the map. Clicking does nothing, so you will not open details by accident.' : tool === 'point' ? 'Click to place a point.' : 'Click to add vertices; double-click to finish.'} Distances and areas are geodesic (measured on the curved earth).
       </p>
       {drawings.length > 0 && (
         <>

@@ -107,7 +107,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           </a>
           <a href={account.href} className="hidden xl:inline-flex items-center gap-1.5 px-2 text-[14px] font-semibold text-[#33415C] hover:text-[#071C41]">
             <CircleUserRound className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
-            {account.label}
+            <span className="max-w-[160px] truncate">{account.signedIn ? account.name || account.label : account.label}</span>
           </a>
           <button type="button" onClick={() => setOpen(true)} className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#DCE6F2] cursor-pointer" aria-label="Open the menu" aria-expanded={open}>
             <Menu className="w-5 h-5" />

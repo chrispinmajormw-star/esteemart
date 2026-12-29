@@ -126,3 +126,27 @@ There is one estemsol account, but each area has its own sign-in page and "my" a
 | EstemGIS | `account.html?side=gis` | **My EstemGIS** (`/estemgis/account/`): saved maps and project requests |
 
 Project requests sent while signed in are linked to the account by the database (column `user_id`), so they appear on My EstemGIS. Run `supabase/estemgis.sql` again, then `lms-phase4.sql` last, to add this.
+
+## 9. Map layout export
+
+Explorer → **Export → Map layout…** makes a finished map sheet.
+
+- **Sheet contents:**
+  - title bar with author and date;
+  - coordinate grid;
+  - legend;
+  - locator maps (Malawi and the district);
+  - About the map (coordinate system and sources);
+  - scale ratio and scale bar;
+  - north arrow.
+- **Format:** PDF, PNG or JPEG.
+- **Paper:** A4, A3, A2 or Letter, landscape or portrait.
+- **Resolution:** 96, 150, 200 or 300 dpi. Sheets over 36 megapixels are refused.
+- **Coordinate system:**
+  - WGS 1984 UTM Zone 36S (EPSG:32736): the map is really drawn in UTM, with a grid in metres.
+  - Web Mercator with a degree grid.
+- **Scale:** fit the current view, or a fixed scale from 1:2,500 to 1:3,000,000.
+- The north arrow points to true north. The UTM grid-north difference is printed in About the map.
+- Layers from servers that block saving their images, such as some added WMS or ArcGIS services, stop the export with a clear message. Hide them, or use Print.
+
+New package: `jspdf` (run `npm install`).
