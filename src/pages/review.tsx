@@ -343,14 +343,14 @@ const ReviewPage: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 to-white">
         <form
-          className="w-full max-w-sm bg-white rounded-3xl border border-slate-200 shadow-xl p-7 space-y-4 text-center"
+          className="w-full max-w-sm bg-white border border-slate-200 shadow-xl p-7 space-y-4 text-center"
           onSubmit={(e) => {
             e.preventDefault();
             open(pinInput.trim());
           }}
         >
           <div className="flex justify-center">{logo}</div>
-          <div className="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center" style={{ background: `${BLUE}15`, color: BLUE }}>
+          <div className="w-12 h-12 mx-auto flex items-center justify-center" style={{ background: `${BLUE}15`, color: BLUE }}>
             <Lock className="w-6 h-6" />
           </div>
           <div>
@@ -363,13 +363,13 @@ const ReviewPage: React.FC = () => {
           <input
             autoFocus
             inputMode="numeric"
-            className="w-full text-center tracking-[0.5em] font-mono text-2xl px-3 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0690CF]"
+            className="w-full text-center tracking-[0.5em] font-mono text-2xl px-3 py-3 border border-slate-200 focus:outline-none focus:border-[#0690CF]"
             value={pinInput}
             onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 8))}
           />
           <button
             type="submit"
-            className="w-full py-3 rounded-xl text-white text-sm font-semibold cursor-pointer"
+            className="w-full py-3 text-white text-sm font-semibold cursor-pointer"
             style={{ background: NAVY }}
           >
             Open review
@@ -401,11 +401,11 @@ const ReviewPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           {logo}
           <div className="flex items-center gap-3">
-            <span className={`px-3 py-1 rounded-full text-xs font-bold ${STATUS[project.status].cls}`}>{STATUS[project.status].label}</span>
+            <span className={`px-3 py-1 text-xs font-bold ${STATUS[project.status].cls}`}>{STATUS[project.status].label}</span>
             <button
               type="button"
               onClick={() => open(pin)}
-              className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-[#0690CF] cursor-pointer"
+              className="p-2 border border-slate-200 text-slate-500 hover:text-[#0690CF] cursor-pointer"
               title="Check for new replies"
             >
               <RefreshCcw className="w-4 h-4" />
@@ -426,13 +426,13 @@ const ReviewPage: React.FC = () => {
         </div>
 
         {project.decided_at && project.status === 'in_review' && (
-          <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-[#08466B]">
+          <div className="border border-sky-200 bg-sky-50 p-4 text-sm text-[#08466B]">
             <b>Updated after your change request.</b> New versions are ready below. Please have another look, then approve or ask for more changes.
           </div>
         )}
         {project.decided_at && (project.status === 'approved' || project.status === 'changes_requested') && (
           <div
-            className={`rounded-2xl border p-4 text-sm ${
+            className={` border p-4 text-sm ${
               project.status === 'approved'
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                 : 'bg-amber-50 border-amber-200 text-amber-800'
@@ -471,11 +471,11 @@ const ReviewPage: React.FC = () => {
                   setActive(it.id);
                   setSpot(null);
                 }}
-                className={`shrink-0 flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl border text-sm cursor-pointer ${
+                className={`shrink-0 flex items-center gap-2 pl-1.5 pr-3 py-1.5 border text-sm cursor-pointer ${
                   active === it.id ? 'bg-white border-[#0690CF] shadow-sm' : 'bg-white/60 border-slate-200 hover:border-slate-300'
                 }`}
               >
-                <span className="w-10 h-8 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
+                <span className="w-10 h-8 overflow-hidden bg-slate-100 flex items-center justify-center">
                   {it.kind === 'image' ? (
                     <img src={it.preview_url} alt="" className="w-full h-full object-cover pointer-events-none" draggable={false} />
                   ) : (
@@ -493,7 +493,7 @@ const ReviewPage: React.FC = () => {
               setActive(null);
               setSpot(null);
             }}
-            className={`shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl border text-sm cursor-pointer ${
+            className={`shrink-0 flex items-center gap-2 px-3 py-1.5 border text-sm cursor-pointer ${
               active === null ? 'bg-white border-[#0690CF] shadow-sm' : 'bg-white/60 border-slate-200'
             }`}
           >
@@ -505,13 +505,13 @@ const ReviewPage: React.FC = () => {
           {/* Viewer */}
           <div className="lg:col-span-8">
             {item?.kind === 'image' ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-3">
+              <div className="bg-white border border-slate-200 p-3">
                 <div className="relative mx-auto w-fit max-w-full">
                   <img
                     src={item.preview_url}
                     alt={item.title}
                     draggable={false}
-                    className="block max-w-full max-h-[75vh] w-auto h-auto rounded-lg pointer-events-none"
+                    className="block max-w-full max-h-[75vh] w-auto h-auto pointer-events-none"
                   />
                   {/* Transparent layer: blocks "save image" and captures clicks for pinned comments */}
                   <div
@@ -559,7 +559,7 @@ const ReviewPage: React.FC = () => {
                 </div>
               </div>
             ) : item?.kind === 'link' ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+              <div className="bg-white border border-slate-200 p-8 text-center">
                 <ExternalLink className="w-10 h-10 mx-auto" style={{ color: BLUE }} />
                 <h2 className="mt-3 font-display font-bold text-lg" style={{ color: NAVY }}>
                   {item.title}
@@ -569,7 +569,7 @@ const ReviewPage: React.FC = () => {
                   href={item.link_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-full text-white text-sm font-semibold"
+                  className="mt-5 inline-flex items-center gap-2 px-6 py-3 text-white text-sm font-semibold"
                   style={{ background: NAVY }}
                 >
                   Open live preview <ExternalLink className="w-4 h-4" />
@@ -577,14 +577,14 @@ const ReviewPage: React.FC = () => {
                 <p className="mt-3 text-xs text-slate-400">Opens in a new tab. Come back here to leave your comments.</p>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+              <div className="bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
                 Use this section for comments about the project as a whole.
               </div>
             )}
           </div>
 
           {/* Comments */}
-          <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 flex flex-col max-h-[85vh]">
+          <aside className="lg:col-span-4 bg-white border border-slate-200 p-4 flex flex-col max-h-[85vh]">
             <h2 className="font-display font-bold flex items-center gap-2" style={{ color: NAVY }}>
               <MessageSquare className="w-4 h-4" /> Comments
             </h2>
@@ -596,7 +596,7 @@ const ReviewPage: React.FC = () => {
                   <div
                     key={c.id}
                     onMouseEnter={() => setHighlight(c.id)}
-                    className={`rounded-xl p-3 text-sm ${c.from_client ? 'bg-slate-50' : 'bg-sky-50 border border-sky-100'} ${
+                    className={` p-3 text-sm ${c.from_client ? 'bg-slate-50' : 'bg-sky-50 border border-sky-100'} ${
                       c.resolved ? 'opacity-60' : ''
                     } ${highlight === c.id ? 'ring-2 ring-[#0690CF]/40' : ''}`}
                   >
@@ -623,7 +623,7 @@ const ReviewPage: React.FC = () => {
             {!locked && (
               <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
                 {spot && (
-                  <p className="flex items-center justify-between text-xs text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5">
+                  <p className="flex items-center justify-between text-xs text-amber-700 bg-amber-50 px-2.5 py-1.5">
                     Comment pinned to the spot you clicked
                     <button type="button" onClick={() => setSpot(null)} className="cursor-pointer">
                       <X className="w-3.5 h-3.5" />
@@ -631,14 +631,14 @@ const ReviewPage: React.FC = () => {
                   </p>
                 )}
                 <input
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
+                  className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
                   placeholder="Your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
                 <textarea
                   rows={3}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF] resize-none"
+                  className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF] resize-none"
                   placeholder={item?.kind === 'image' ? 'What would you like changed? Tip: click the image first to point at a spot.' : 'Write your comment…'}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
@@ -648,7 +648,7 @@ const ReviewPage: React.FC = () => {
                   type="button"
                   onClick={sendComment}
                   disabled={sending || !body.trim() || !name.trim()}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
                   style={{ background: BLUE }}
                 >
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Post comment
@@ -660,7 +660,7 @@ const ReviewPage: React.FC = () => {
 
         {/* Decision */}
         {!locked && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+          <div className="bg-white border border-slate-200 p-5 sm:p-6">
             <h2 className="font-display font-bold text-lg" style={{ color: NAVY }}>
               Finished reviewing?
             </h2>
@@ -669,7 +669,7 @@ const ReviewPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDecision('approved')}
-                className={`flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border-2 cursor-pointer ${
+                className={`flex-1 inline-flex items-center justify-center gap-2 py-3 text-sm font-semibold border-2 cursor-pointer ${
                   decision === 'approved' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
                 }`}
               >
@@ -678,7 +678,7 @@ const ReviewPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDecision('changes_requested')}
-                className={`flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border-2 cursor-pointer ${
+                className={`flex-1 inline-flex items-center justify-center gap-2 py-3 text-sm font-semibold border-2 cursor-pointer ${
                   decision === 'changes_requested' ? 'bg-amber-500 border-amber-500 text-white' : 'border-amber-200 text-amber-700 hover:bg-amber-50'
                 }`}
               >
@@ -689,14 +689,14 @@ const ReviewPage: React.FC = () => {
             {decision && (
               <div className="mt-4 space-y-3">
                 <input
-                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
+                  className="w-full px-3 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
                   placeholder="Your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
                 <textarea
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF] resize-none"
+                  className="w-full px-3 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF] resize-none"
                   placeholder={decision === 'approved' ? 'Anything else you would like to add? (optional)' : 'Summarise the changes you would like (your comments above are also included).'}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -719,7 +719,7 @@ const ReviewPage: React.FC = () => {
                   type="button"
                   onClick={decide}
                   disabled={sending || !name.trim() || (decision === 'approved' ? !agree : !note.trim() && !data.comments.some((c) => c.from_client && !c.resolved))}
-                  className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
                   style={{ background: decision === 'approved' ? '#059669' : '#f59e0b' }}
                 >
                   {sending ? 'Sending…' : decision === 'approved' ? 'Confirm approval' : 'Send change request'}
@@ -737,19 +737,19 @@ const ReviewPage: React.FC = () => {
           const receipts = docs.filter((d) => d.doc_type === 'receipt').length;
           return (
           <div
-            className={`rounded-2xl border p-5 sm:p-6 ${
+            className={` border p-5 sm:p-6 ${
               tab === 'files' && data.access?.unlocked ? 'bg-white border-emerald-200' : 'bg-white border-slate-200'
             }`}
           >
             {/* Tabs */}
-            <div role="tablist" aria-label="Your files" className="flex gap-1 p-1 mb-5 rounded-xl bg-slate-100 w-fit max-w-full overflow-x-auto">
+            <div role="tablist" aria-label="Your files" className="flex gap-1 p-1 mb-5 bg-slate-100 w-fit max-w-full overflow-x-auto">
               {hasFiles && (
                 <button
                   type="button"
                   role="tab"
                   aria-selected={tab === 'files'}
                   onClick={() => setDeliveryTab('files')}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     tab === 'files' ? 'bg-white shadow-sm text-[#071C41]' : 'text-slate-500 hover:text-[#071C41]'
                   }`}
                 >
@@ -762,13 +762,13 @@ const ReviewPage: React.FC = () => {
                   role="tab"
                   aria-selected={tab === 'docs'}
                   onClick={() => setDeliveryTab('docs')}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     tab === 'docs' ? 'bg-white shadow-sm text-[#071C41]' : 'text-slate-500 hover:text-[#071C41]'
                   }`}
                 >
                   <Receipt className="w-4 h-4" /> Receipts &amp; Invoices
                   {receipts > 0 && (
-                    <span className="px-1.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">{receipts}</span>
+                    <span className="px-1.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold">{receipts}</span>
                   )}
                 </button>
               )}
@@ -782,14 +782,14 @@ const ReviewPage: React.FC = () => {
                 <p className="mt-1 text-sm text-slate-500">
                   Open any document to view it, then use <b>Print / Save as PDF</b> to download it.
                 </p>
-                <div className="mt-4 divide-y divide-slate-100 border border-slate-100 rounded-xl">
+                <div className="mt-4 divide-y divide-slate-100 border border-slate-100">
                   {docs.map((d) => {
                     const amount = d.doc_type === 'receipt' ? d.amount_paid : d.total;
                     const balance = Math.max(d.total - d.amount_paid, 0);
                     return (
                       <div key={d.id} className="flex flex-wrap items-center gap-3 p-3">
                         <span
-                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide ${
+                          className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
                             d.doc_type === 'receipt'
                               ? 'bg-emerald-100 text-emerald-700'
                               : d.doc_type === 'invoice'
@@ -817,7 +817,7 @@ const ReviewPage: React.FC = () => {
                           href={`document.html?t=${encodeURIComponent(d.share_token)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
+                          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white"
                           style={{ background: d.doc_type === 'receipt' ? '#059669' : NAVY }}
                         >
                           <Download className="w-4 h-4" /> {d.doc_type === 'receipt' ? 'Receipt' : 'View'}
@@ -835,7 +835,7 @@ const ReviewPage: React.FC = () => {
                 Your final files
               </h2>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-bold ${
+                className={`px-3 py-1 text-xs font-bold ${
                   data.access.unlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
                 }`}
               >
@@ -877,7 +877,7 @@ const ReviewPage: React.FC = () => {
 
             {dlError && <p className="mt-3 text-sm text-red-600">{dlError}</p>}
 
-            <div className="mt-4 divide-y divide-slate-100 border border-slate-100 rounded-xl">
+            <div className="mt-4 divide-y divide-slate-100 border border-slate-100">
               {data.files!.map((f) => (
                 <div key={f.id} className="flex flex-wrap items-center gap-3 p-3">
                   <FileArchive className="w-5 h-5 text-slate-400 shrink-0" />
@@ -892,7 +892,7 @@ const ReviewPage: React.FC = () => {
                     type="button"
                     disabled={!data.access!.unlocked || downloading === f.id}
                     onClick={() => download(f)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer"
                     style={data.access!.unlocked ? { background: '#059669' } : undefined}
                   >
                     {downloading === f.id ? (

@@ -205,7 +205,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2.5 sm:gap-4 lg:gap-5">
           <a href={SIDE_HOME[side].href} className="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label={SIDE_HOME[side].label}>
             <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt="estemsol" className="h-7 sm:h-9 w-auto" />
-            <span className={`${cfg.tagClass} text-white text-[11px] sm:text-[13px] font-bold leading-none px-2 py-1 sm:py-1.5 rounded-md`}>{cfg.tag}</span>
+            <span className={`${cfg.tagClass} text-white text-[11px] sm:text-[13px] font-bold leading-none px-2 py-1 sm:py-1.5 `}>{cfg.tag}</span>
           </a>
 
           {/* Explore */}
@@ -215,7 +215,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
               aria-haspopup="true"
               aria-expanded={exploreOpen}
               onClick={() => setExploreOpen((o) => !o)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[14px] font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[14px] font-semibold transition-colors cursor-pointer ${
                 exploreOpen ? 'bg-[#071C41] text-white' : 'text-[#071C41] hover:bg-[#F2F6FB]'
               }`}
             >
@@ -223,7 +223,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
               <ChevronDown className={`w-4 h-4 transition-transform ${exploreOpen ? 'rotate-180' : ''}`} />
             </button>
             {exploreOpen && (
-              <div className="absolute left-0 top-full mt-3 w-[36rem] rounded-2xl bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] p-3">
+              <div className="absolute left-0 top-full mt-3 w-[36rem] bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] p-3">
                 <p className="px-3 pt-1 pb-2 text-[12px] font-semibold text-slate-400">
                   {side === 'edu' ? 'Course categories' : 'Hire by skill'}
                 </p>
@@ -231,8 +231,8 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   {explore.map((e) => {
                     const Icon = e.icon;
                     return (
-                      <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F6FB] group">
-                        <span className="w-9 h-9 rounded-lg bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0 group-hover:bg-[#0690CF] group-hover:text-white transition-colors">
+                      <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2.5 hover:bg-[#F2F6FB] group">
+                        <span className="w-9 h-9 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0 group-hover:bg-[#0690CF] group-hover:text-white transition-colors">
                           <Icon className="w-4.5 h-4.5" />
                         </span>
                         <span className="min-w-0">
@@ -245,7 +245,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 </div>
                 <div className="mt-2 pt-2 border-t border-[#E6EEF7] flex gap-2">
                   {exploreFooter.map((f) => (
-                    <a key={f.href} href={f.href} className="px-3 py-2 rounded-lg text-[13px] font-semibold text-[#0690CF] hover:bg-[#EBF4FF]">
+                    <a key={f.href} href={f.href} className="px-3 py-2 text-[13px] font-semibold text-[#0690CF] hover:bg-[#EBF4FF]">
                       {f.label}
                     </a>
                   ))}
@@ -280,18 +280,18 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   aria-haspopup="true"
                   aria-expanded={accountOpen}
                   onClick={() => setAccountOpen((o) => !o)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[14px] font-semibold text-[#071C41] hover:bg-[#F2F6FB] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:bg-[#F2F6FB] cursor-pointer"
                 >
                   <CircleUserRound className="w-5 h-5 text-[#0690CF]" />
                   {account.label}
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {accountOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] p-2">
-                    <a href={account.href} className="block px-3 py-2.5 rounded-xl text-[14px] font-semibold text-[#071C41] bg-[#EBF4FF]">
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] p-2">
+                    <a href={account.href} className="block px-3 py-2.5 text-[14px] font-semibold text-[#071C41] bg-[#EBF4FF]">
                       {account.label}
                     </a>
-                    <a href={side === 'edu' ? SIDE_HOME.market.href : SIDE_HOME.edu.href} className="mt-1 block px-3 py-2 rounded-xl text-[14px] text-slate-700 hover:bg-slate-50">
+                    <a href={side === 'edu' ? SIDE_HOME.market.href : SIDE_HOME.edu.href} className="mt-1 block px-3 py-2 text-[14px] text-slate-700 hover:bg-slate-50">
                       {side === 'edu' ? 'Go to estemart' : 'Go to estemsol edu'}
                     </a>
                     <button
@@ -300,7 +300,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                         setAccountOpen(false);
                         signOut();
                       }}
-                      className="mt-1 w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[14px] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      className="mt-1 w-full flex items-center gap-2 px-3 py-2 text-[14px] text-rose-600 hover:bg-rose-50 cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       Sign out
@@ -315,7 +315,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 </a>
                 <a
                   href={cfg.join.href}
-                  className="px-4 py-2.5 rounded-lg bg-[#0690CF] text-white text-[14px] font-semibold hover:bg-[#057bb1] transition-colors whitespace-nowrap"
+                  className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold hover:bg-[#057bb1] transition-colors whitespace-nowrap"
                 >
                   {cfg.join.label}
                 </a>
@@ -328,7 +328,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
             <SmartSearch side={side} variant="button" />
             {account.signedIn && side === 'edu' && <NotificationsBell />}
             {!account.signedIn && (
-              <a href={cfg.join.href} className="px-3 py-2 rounded-lg bg-[#0690CF] text-white text-[13.5px] font-semibold whitespace-nowrap">
+              <a href={cfg.join.href} className="px-3 py-2 bg-[#0690CF] text-white text-[13.5px] font-semibold whitespace-nowrap">
                 {side === 'edu' ? 'Join free' : 'Join'}
               </a>
             )}
@@ -337,7 +337,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
               onClick={() => setMobileOpen((o) => !o)}
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
-              className="p-2 rounded-xl text-[#071C41] hover:bg-slate-100 cursor-pointer"
+              className="p-2 text-[#071C41] hover:bg-slate-100 cursor-pointer"
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -346,12 +346,12 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden mx-3 mt-2 rounded-2xl bg-white shadow-float border border-slate-100 p-3 max-h-[75vh] overflow-y-auto">
+        <div className="lg:hidden mx-3 mt-2 bg-white shadow-float border border-slate-100 p-3 max-h-[75vh] overflow-y-auto">
           <p className="px-3 pb-1 text-[12px] font-semibold text-slate-400">{side === 'edu' ? 'Course categories' : 'Hire by skill'}</p>
           {explore.map((e) => {
             const Icon = e.icon;
             return (
-              <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2 rounded-xl text-[14px] text-slate-700 hover:bg-sky-50">
+              <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2 text-[14px] text-slate-700 hover:bg-sky-50">
                 <Icon className="w-4 h-4 text-[#0690CF]" />
                 {e.label}
               </a>
@@ -359,7 +359,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           })}
           <div className="mt-2 pt-2 border-t border-slate-100">
             {[...exploreFooter.slice(0, 1), ...cfg.links].map((l) => (
-              <a key={l.href} href={l.href} className="block px-3 py-2.5 rounded-xl text-[14px] font-semibold text-[#071C41] hover:bg-sky-50">
+              <a key={l.href} href={l.href} className="block px-3 py-2.5 text-[14px] font-semibold text-[#071C41] hover:bg-sky-50">
                 {l.label}
               </a>
             ))}
@@ -367,19 +367,19 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           <div className="mt-2 pt-3 border-t border-slate-100 grid gap-2">
             {account.signedIn ? (
               <>
-                <a href={account.href} className="block py-2.5 rounded-xl bg-[#071C41] text-white text-center text-[14px] font-semibold">
+                <a href={account.href} className="block py-2.5 bg-[#071C41] text-white text-center text-[14px] font-semibold">
                   {account.label}
                 </a>
-                <button type="button" onClick={() => signOut()} className="py-2.5 rounded-xl text-rose-600 text-[14px] font-semibold hover:bg-rose-50 cursor-pointer">
+                <button type="button" onClick={() => signOut()} className="py-2.5 text-rose-600 text-[14px] font-semibold hover:bg-rose-50 cursor-pointer">
                   Sign out
                 </button>
               </>
             ) : (
               <>
-                <a href={cfg.join.href} className="block py-2.5 rounded-xl bg-[#0690CF] text-white text-center text-[14px] font-semibold">
+                <a href={cfg.join.href} className="block py-2.5 bg-[#0690CF] text-white text-center text-[14px] font-semibold">
                   {cfg.join.label}
                 </a>
-                <a href={`account.html?side=${side}`} className="block py-2.5 rounded-xl border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
+                <a href={`account.html?side=${side}`} className="block py-2.5 border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
                   Log in
                 </a>
               </>
@@ -390,7 +390,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 setMobileOpen(false);
                 onOpenInquiry();
               }}
-              className="py-2.5 rounded-xl text-[14px] font-semibold text-[#0690CF] cursor-pointer"
+              className="py-2.5 text-[14px] font-semibold text-[#0690CF] cursor-pointer"
             >
               Need custom work? Start a project
             </button>

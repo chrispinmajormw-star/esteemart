@@ -125,7 +125,7 @@ export const YouTubePlayer: React.FC<Props> = ({ videoId, title, startAt = 0, wa
 
   return (
     <figure className="m-0">
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#071C41]">
+      <div className="relative w-full aspect-video overflow-hidden bg-[#071C41]">
         <div ref={host} className="absolute inset-0 [&>iframe]:w-full [&>iframe]:h-full" title={title || 'Lesson video'} />
         {failed && (
           <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-white/85 text-sm">
@@ -137,7 +137,7 @@ export const YouTubePlayer: React.FC<Props> = ({ videoId, title, startAt = 0, wa
         <span>{title}</span>
         {onProgress && (
           <span className="inline-flex items-center gap-2 shrink-0">
-            <span className="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+            <span className="w-24 h-1.5 bg-slate-200 overflow-hidden">
               <span className="block h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
             </span>
             {pct}% watched

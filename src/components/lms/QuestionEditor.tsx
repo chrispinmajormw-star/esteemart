@@ -63,7 +63,7 @@ export const questionProblem = (q: DbQuestion): string => {
   return '';
 };
 
-const input = 'w-full px-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
 
 export const QuestionImage: React.FC<{ src: string; className?: string }> = ({ src, className = '' }) => {
   const [url, setUrl] = useState(src.startsWith('lms:') ? '' : src);
@@ -180,10 +180,10 @@ export const QuestionEditor: React.FC<Props> = ({ q, index, count, folder, onCha
   }
 
   return (
-    <section className="rounded-2xl border border-[#DCE6F2] bg-white">
+    <section className="border border-[#DCE6F2] bg-white">
       <header className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-[#EEF3F9]">
         <span className="font-semibold text-[13.5px] text-[#071C41]">Question {index + 1}</span>
-        <select value={q.type} onChange={(e) => onChange({ ...q, ...blankQuestion(e.target.value as QuestionType), prompt: q.prompt, id: q.id })} className="px-2 py-1 rounded-md border border-[#D6E4F3] text-[12.5px] cursor-pointer" aria-label="Question type">
+        <select value={q.type} onChange={(e) => onChange({ ...q, ...blankQuestion(e.target.value as QuestionType), prompt: q.prompt, id: q.id })} className="px-2 py-1 border border-[#D6E4F3] text-[12.5px] cursor-pointer" aria-label="Question type">
           {QUESTION_TYPES.map((t) => (
             <option key={t.type} value={t.type}>
               {t.label}
@@ -192,17 +192,17 @@ export const QuestionEditor: React.FC<Props> = ({ q, index, count, folder, onCha
         </select>
         <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-600">
           Marks
-          <input type="number" min={0.5} step={0.5} value={q.points} onChange={(e) => set({ points: Math.max(0.5, Number(e.target.value) || 1) })} className="w-16 px-2 py-1 rounded-md border border-[#D6E4F3]" />
+          <input type="number" min={0.5} step={0.5} value={q.points} onChange={(e) => set({ points: Math.max(0.5, Number(e.target.value) || 1) })} className="w-16 px-2 py-1 border border-[#D6E4F3]" />
         </label>
         <span className="flex-1" />
         {problem && <span className="text-[12px] text-amber-700">{problem}</span>}
-        <button type="button" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move up" className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
+        <button type="button" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move up" className="p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
           <ArrowUp className="w-4 h-4" />
         </button>
-        <button type="button" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Move down" className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
+        <button type="button" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Move down" className="p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
           <ArrowDown className="w-4 h-4" />
         </button>
-        <button type="button" onClick={() => window.confirm('Delete this question?') && onDelete()} aria-label="Delete question" className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
+        <button type="button" onClick={() => window.confirm('Delete this question?') && onDelete()} aria-label="Delete question" className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
           <Trash2 className="w-4 h-4" />
         </button>
       </header>
@@ -211,7 +211,7 @@ export const QuestionEditor: React.FC<Props> = ({ q, index, count, folder, onCha
         <div className="flex flex-wrap items-center gap-3">
           {q.image_url ? (
             <div className="flex items-center gap-3">
-              <QuestionImage src={q.image_url} className="h-20 rounded-lg border border-[#DCE6F2]" />
+              <QuestionImage src={q.image_url} className="h-20 border border-[#DCE6F2]" />
               <button type="button" onClick={() => set({ image_url: '' })} className="text-[12.5px] text-rose-600 cursor-pointer">
                 Remove image
               </button>

@@ -184,7 +184,7 @@ const Row: React.FC<{
   const paid = e.status === 'paid' || e.status === 'completed';
 
   return (
-    <li className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+    <li className="bg-white border border-slate-200 overflow-hidden">
       <button type="button" onClick={onToggle} className="w-full text-left px-4 sm:px-5 py-4 flex items-center gap-3 hover:bg-slate-50/70 cursor-pointer">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-[#0B1220] truncate">{e.full_name}</p>
@@ -193,19 +193,19 @@ const Row: React.FC<{
           </p>
         </div>
         {e.user_id && (
-          <span title="Has a student account" className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+          <span title="Has a student account" className="hidden sm:inline-flex px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold">
             Account
           </span>
         )}
         {e.instructor_completed && !e.certificate_no && (
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap bg-violet-100 text-violet-700">Ready for certificate</span>
+          <span className="px-2.5 py-1 text-[11px] font-bold whitespace-nowrap bg-violet-100 text-violet-700">Ready for certificate</span>
         )}
         {paid && e.training_link && (
           <span title="Training link attached" className="hidden sm:inline-flex text-[#1E88E5]">
             <Link2 className="w-4 h-4" />
           </span>
         )}
-        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${BADGE[e.status]}`}>{LABEL[e.status]}</span>
+        <span className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${BADGE[e.status]}`}>{LABEL[e.status]}</span>
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -237,7 +237,7 @@ const Row: React.FC<{
           </dl>
 
           {/* 1. payment */}
-          <section className="rounded-xl bg-slate-50 p-4">
+          <section className="bg-slate-50 p-4">
             <p className="text-xs font-bold text-slate-700">1. Payment</p>
             {e.status === 'cancelled' ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -273,7 +273,7 @@ const Row: React.FC<{
           </section>
 
           {/* 2. training link */}
-          <section className="rounded-xl bg-slate-50 p-4 space-y-2.5">
+          <section className="bg-slate-50 p-4 space-y-2.5">
             <p className="text-xs font-bold text-slate-700">2. Online training link</p>
             <p className="text-[11px] text-slate-500">
               The student only sees this on their page once they are marked as paid.
@@ -291,7 +291,7 @@ const Row: React.FC<{
           </section>
 
           {/* 3. certificate */}
-          <section className="rounded-xl bg-slate-50 p-4">
+          <section className="bg-slate-50 p-4">
             <p className="text-xs font-bold text-slate-700">3. Certificate</p>
             {(e.final_grade || e.instructor_completed) && (
               <p className="mt-1 text-sm text-slate-600">
@@ -528,7 +528,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
               filter === f.id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#1E88E5]'
             }`}
           >
@@ -539,7 +539,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?
 
       {/* class link */}
       {course && (
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 sm:p-5 space-y-3">
+        <div className="border border-sky-200 bg-sky-50/60 p-4 sm:p-5 space-y-3">
           <div className="flex items-start gap-3">
             <Users className="w-5 h-5 text-[#1E88E5] mt-0.5 shrink-0" />
             <div>
@@ -560,7 +560,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?
 
       {/* list */}
       {shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+        <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
           {rows.length === 0
             ? 'No registrations yet. When someone registers for a course on the Training page, they appear here.'
             : 'No registrations match this filter.'}

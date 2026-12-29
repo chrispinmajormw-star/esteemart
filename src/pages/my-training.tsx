@@ -38,7 +38,7 @@ const Step: React.FC<{ done: boolean; current?: boolean; title: string; children
 );
 
 const mwk = (n?: number | null) => (!n ? 'Free' : `MWK ${Math.round(n).toLocaleString('en-US')}`);
-const field = 'w-full px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14.5px] focus:outline-none focus:border-[#0690CF]';
+const field = 'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] focus:outline-none focus:border-[#0690CF]';
 
 /** the student tells us they paid (Airtel Money, Mpamba, bank…); the admin checks and confirms */
 const ReportPayment: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e, onDone }) => {
@@ -50,19 +50,19 @@ const ReportPayment: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e,
   const [error, setError] = useState('');
   if (e.payment_status === 'reported')
     return (
-      <p className="rounded-xl bg-sky-50 p-4 text-[14px] text-[#0B3A6B]">
+      <p className="bg-sky-50 p-4 text-[14px] text-[#0B3A6B]">
         You reported paying {mwk(e.payment_amount)} by {e.payment_method} (reference <b>{e.payment_ref}</b>). We are checking it and will confirm it here.
       </p>
     );
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
         I have paid: report my payment
       </button>
     );
   return (
     <form
-      className="rounded-2xl border border-[#D6E4F3] p-5 space-y-3"
+      className="border border-[#D6E4F3] p-5 space-y-3"
       onSubmit={async (ev) => {
         ev.preventDefault();
         setBusy(true);
@@ -92,7 +92,7 @@ const ReportPayment: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e,
         </label>
       </div>
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
-      <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
+      <button type="submit" disabled={busy} className="px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
         {busy ? 'Sending…' : 'Send to estemsol'}
       </button>
     </form>
@@ -119,7 +119,7 @@ const CancelOrRefund: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e
         </button>
       ) : (
         <form
-          className="rounded-2xl border border-[#D6E4F3] p-5 space-y-3"
+          className="border border-[#D6E4F3] p-5 space-y-3"
           onSubmit={async (ev) => {
             ev.preventDefault();
             setBusy(true);
@@ -139,10 +139,10 @@ const CancelOrRefund: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e
           <textarea className={field} rows={3} value={reason} onChange={(x) => setReason(x.target.value)} placeholder="Please tell us why" required />
           {error && <p className="text-[14px] text-rose-600">{error}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
+            <button type="submit" disabled={busy} className="px-5 py-2.5 bg-rose-600 text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
               {busy ? 'Sending…' : paid ? 'Send refund request' : 'Cancel registration'}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-slate-600 cursor-pointer">
+            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2.5 text-[14px] font-semibold text-slate-600 cursor-pointer">
               Keep it
             </button>
           </div>
@@ -181,7 +181,7 @@ const StudentPage: React.FC = () => {
       <div className="max-w-xl mx-auto px-5 py-20 text-center">
         <h2 className="font-display font-bold text-[24px] text-[#071C41]">This student link isn't valid</h2>
         <p className="mt-3 text-slate-600">Check that you copied the whole link. If it still doesn't open, contact us and we'll send it again.</p>
-        <a href="training.html" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white font-semibold">
+        <a href="training.html" className="mt-6 inline-flex px-5 py-3 bg-[#0690CF] text-white font-semibold">
           See all courses
         </a>
       </div>
@@ -203,7 +203,7 @@ const StudentPage: React.FC = () => {
           {e.bundle && <p className="mt-1 text-[13.5px] text-slate-500">Part of the bundle “{e.bundle.title}”: {e.bundle.courses.join(', ')}.</p>}
         </div>
         <span
-          className={`px-3 py-1.5 rounded-full text-[13px] font-semibold ${
+          className={`px-3 py-1.5 text-[13px] font-semibold ${
             cancelled ? 'bg-rose-50 text-rose-600' : e.status === 'registered' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
           }`}
         >
@@ -212,7 +212,7 @@ const StudentPage: React.FC = () => {
       </div>
 
       {cancelled ? (
-        <div className="mt-10 rounded-2xl bg-rose-50 p-6 text-rose-700">
+        <div className="mt-10 bg-rose-50 p-6 text-rose-700">
           {e.refund_status === 'refunded'
             ? `This registration was refunded and cancelled.${e.refund_note ? ` ${e.refund_note}` : ''}`
             : 'This registration was cancelled. If you think this is a mistake, please contact us.'}
@@ -231,7 +231,7 @@ const StudentPage: React.FC = () => {
                 {e.payment_instructions && <p>{e.payment_instructions}</p>}
                 <ReportPayment e={e} onDone={reload} />
                 {settings.paymentDetails && (
-                  <div className="rounded-xl bg-[#F2F6FB] p-4">
+                  <div className="bg-[#F2F6FB] p-4">
                     <p className="text-[13px] font-semibold text-[#071C41]">How to pay</p>
                     <p className="mt-1 whitespace-pre-line">{settings.paymentDetails}</p>
                     <p className="mt-2 text-[13px] text-slate-500">Use your full name as the payment reference.</p>
@@ -255,7 +255,7 @@ const StudentPage: React.FC = () => {
           <Step done={e.paid && !!e.training_link} current={e.paid && !e.training_link} title="Your online training">
             {e.paid ? (
               e.training_link ? (
-                <div className="rounded-2xl border border-[#D6E4F3] p-5">
+                <div className="border border-[#D6E4F3] p-5">
                   {e.session_info && (
                     <p className="flex gap-2.5 text-[14.5px] text-[#1F2E4A] whitespace-pre-line">
                       <CalendarClock className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
@@ -266,7 +266,7 @@ const StudentPage: React.FC = () => {
                     href={e.training_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${e.session_info ? 'mt-4' : ''} inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors`}
+                    className={`${e.session_info ? 'mt-4' : ''} inline-flex items-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors`}
                   >
                     <Video className="w-4 h-4" /> Join the training <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                   </a>
@@ -291,7 +291,7 @@ const StudentPage: React.FC = () => {
                   href={certificateUrl(e.certificate_no)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#071C41] text-white text-[15px] font-semibold hover:bg-[#0690CF] transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-[#0690CF] transition-colors"
                 >
                   <Award className="w-4 h-4" /> View and download certificate
                 </a>
@@ -313,7 +313,7 @@ const StudentPage: React.FC = () => {
       )}
 
       {!cancelled && (
-        <div className="mt-12 rounded-2xl bg-sky-50 p-5">
+        <div className="mt-12 bg-sky-50 p-5">
           {e.linked ? (
             <p className="text-[14.5px] text-[#1F2E4A]">
               This course is saved to a student account.{' '}
@@ -328,7 +328,7 @@ const StudentPage: React.FC = () => {
               <p className="mt-1 text-[13.5px] text-slate-600">Submit assignments, see grades and chat with your instructor.</p>
               <a
                 href={`account.html?claim=${encodeURIComponent(token)}`}
-                className="mt-3 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
+                className="mt-3 inline-flex px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
               >
                 Save to my account
               </a>

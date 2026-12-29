@@ -23,7 +23,7 @@ export const ClientLogos: React.FC = () => {
               className="flex items-center gap-2 text-slate-700 opacity-85 hover:opacity-100 transition-opacity"
             >
               <span
-                className="w-6 h-6 rounded-lg flex items-center justify-center text-white font-display font-bold text-xs shadow-xs"
+                className="w-6 h-6 flex items-center justify-center text-white font-display font-bold text-xs shadow-xs"
                 style={{ backgroundColor: COLORS[i % COLORS.length] }}
               >
                 {name.trim()[0]?.toUpperCase()}

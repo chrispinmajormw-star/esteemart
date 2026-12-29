@@ -40,7 +40,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
               aria-selected={on}
               aria-controls="graphics-panel"
               onClick={() => onChange(s.id)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border transition-all cursor-pointer ${
                 on
                   ? 'bg-[#0690CF] text-white border-[#0690CF] shadow-sm'
                   : 'bg-[#F8FBFF] text-slate-600 border-sky-100 hover:border-sky-300 hover:text-[#071C41]'
@@ -50,7 +50,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
               {s.label}
               {counts[s.id]! > 0 && (
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-1.5 py-0.5 text-[10px] font-bold ${
                     on ? 'bg-white/25 text-white' : 'bg-white text-slate-500 border border-slate-200'
                   }`}
                 >
@@ -66,7 +66,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
       <div id="graphics-panel" role="tabpanel" aria-labelledby={`graphics-tab-${active.id}`} className="mt-5">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="flex items-start gap-3 max-w-2xl">
-            <div className="w-10 h-10 rounded-xl bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0">
               <active.icon className="w-5 h-5" />
             </div>
             <div>
@@ -77,7 +77,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
           <button
             type="button"
             onClick={() => onRequest(`Graphics Designing: ${active.label}`)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#071C41] text-white text-xs sm:text-sm font-semibold hover:bg-[#0690CF] transition-colors shrink-0 self-start cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-xs sm:text-sm font-semibold hover:bg-[#0690CF] transition-colors shrink-0 self-start cursor-pointer"
           >
             Request {active.label}
             <ArrowUpRight className="w-4 h-4" />
@@ -87,7 +87,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
         <h5 className="mt-6 text-xs font-bold text-slate-400 uppercase tracking-wider">What we do</h5>
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {active.examples.map((item) => (
-            <div key={item} className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#F8FBFF] border border-sky-100/80">
+            <div key={item} className="flex items-start gap-2.5 p-3.5 bg-[#F8FBFF] border border-sky-100/80">
               <CheckCircle2 className="w-4 h-4 text-[#0690CF] shrink-0 mt-0.5" />
               <span className="text-sm text-[#071C41] font-medium">{item}</span>
             </div>
@@ -108,7 +108,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
         </div>
 
         {work.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-sky-200 bg-[#F8FBFF] p-6 text-center">
+          <div className="mt-3 border border-dashed border-sky-200 bg-[#F8FBFF] p-6 text-center">
             <p className="text-sm font-semibold text-[#071C41]">New {active.label.toLowerCase()} samples coming soon.</p>
             <p className="mt-1 text-xs text-slate-500">
               Request a consultation and we&apos;ll share relevant samples during your briefing.
@@ -117,7 +117,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
         ) : (
           <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-4">
             {work.map((p) => (
-              <div key={p.id} className="group rounded-2xl border border-slate-200/80 bg-white overflow-hidden flex flex-col">
+              <div key={p.id} className="group border border-slate-200/80 bg-white overflow-hidden flex flex-col">
                 <a href={projectUrl(p.id)} className="relative block aspect-[4/3] bg-slate-100 overflow-hidden">
                   {active.id === 'videos' && (
                     <span className="absolute inset-0 z-10 flex items-center justify-center">

@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
         : on
           ? 'text-white'
           : 'text-white/80 hover:text-white'
-    } ${on ? "after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-current" : ''}`;
+    } ${on ? "after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:bg-current" : ''}`;
 
   return (
     <header
@@ -181,7 +181,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
 
                 {openGroup === item.label && (
                   <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4">
-                    <div className="w-80 rounded-2xl bg-white shadow-float border border-slate-100 p-2">
+                    <div className="w-80 bg-white shadow-float border border-slate-100 p-2">
                       {item.children.map((c) => {
                         const Icon = ICONS[c.key] ?? LayoutGrid;
                         const on = isActive(c.key);
@@ -191,12 +191,12 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                             href={c.href}
                             aria-current={on ? 'page' : undefined}
                             onClick={() => setOpenGroup(null)}
-                            className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
+                            className={`flex items-start gap-3 p-3 transition-colors ${
                               on ? 'bg-sky-50' : 'hover:bg-slate-50'
                             }`}
                           >
                             <span
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                              className={`w-9 h-9 flex items-center justify-center shrink-0 ${
                                 on ? 'bg-[#0690CF] text-white' : 'bg-[#EBF4FF] text-[#0690CF]'
                               }`}
                             >
@@ -229,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                 aria-haspopup="true"
                 aria-expanded={accountMenuOpen}
                 onClick={() => setAccountMenuOpen((o) => !o)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   scrolled
                     ? 'text-[#071C41] hover:bg-slate-100'
                     : 'text-white hover:bg-white/15'
@@ -241,11 +241,11 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               </button>
               {accountMenuOpen && (
                 <div className="absolute right-0 top-full pt-3">
-                  <div className="w-60 rounded-2xl bg-white shadow-float border border-slate-100 p-2">
+                  <div className="w-60 bg-white shadow-float border border-slate-100 p-2">
                     <a
                       href={accountHref}
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#071C41] bg-[#EBF4FF] hover:bg-sky-100 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#071C41] bg-[#EBF4FF] hover:bg-sky-100 transition-colors"
                     >
                       <ShieldCheck className="w-4 h-4 text-[#0690CF]" />
                       <span>{accountLabel}</span>
@@ -254,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                     <a
                       href="freelancers.html"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
+                      className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
                     >
                       <Users className="w-4 h-4 text-[#0690CF]" />
                       <span>Find freelancers</span>
@@ -262,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                     <a
                       href="jobs.html"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
+                      className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
                     >
                       <Briefcase className="w-4 h-4 text-[#0690CF]" />
                       <span>Joboard</span>
@@ -274,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                         setAccountMenuOpen(false);
                         await supabase?.auth.signOut();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Sign out</span>
@@ -296,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           <button
             type="button"
             onClick={() => onOpenInquiry()}
-            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               scrolled ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
@@ -313,7 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className={`p-2 rounded-xl transition-colors cursor-pointer ${
+            className={`p-2 transition-colors cursor-pointer ${
               scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
             }`}
           >
@@ -324,15 +324,15 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
 
       {/* Mobile Drawer: same groups, with small headings */}
       {mobileOpen && (
-        <div className="lg:hidden mx-4 mt-2 rounded-2xl bg-white shadow-float border border-slate-100 p-3 max-h-[80vh] overflow-y-auto">
+        <div className="lg:hidden mx-4 mt-2 bg-white shadow-float border border-slate-100 p-3 max-h-[80vh] overflow-y-auto">
           {fullMenu.map((item, i) =>
             item.kind === 'link' ? (
               <a
                 key={item.page.key}
                 href={item.page.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-sky-50 hover:text-[#0690CF] ${
-                  i > 0 ? 'mt-2 border-t border-slate-100 rounded-t-none pt-3' : ''
+                className={`block px-3 py-2.5 text-sm font-semibold hover:bg-sky-50 hover:text-[#0690CF] ${
+                  i > 0 ? 'mt-2 border-t border-slate-100 pt-3' : ''
                 } ${
                   isActive(item.page.key) ? 'bg-sky-50 text-[#0690CF]' : 'text-[#071C41]'
                 }`}
@@ -350,7 +350,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       key={c.key}
                       href={c.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sky-50 hover:text-[#0690CF] ${
+                      className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium hover:bg-sky-50 hover:text-[#0690CF] ${
                         on ? 'bg-sky-50 text-[#0690CF]' : 'text-slate-700'
                       }`}
                     >
@@ -368,11 +368,11 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               setMobileOpen(false);
               onOpenInquiry();
             }}
-            className="mt-3 w-full py-2.5 rounded-xl bg-[#071C41] text-white text-sm font-semibold cursor-pointer"
+            className="mt-3 w-full py-2.5 bg-[#071C41] text-white text-sm font-semibold cursor-pointer"
           >
             Start a Project
           </button>
-          <a href={accountHref} className="mt-2 block w-full py-2.5 rounded-xl border border-[#D6E4F3] text-center text-sm font-semibold text-[#071C41]">
+          <a href={accountHref} className="mt-2 block w-full py-2.5 border border-[#D6E4F3] text-center text-sm font-semibold text-[#071C41]">
             {accountLabel}
           </a>
           {signedIn && (
@@ -382,7 +382,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                 setMobileOpen(false);
                 await supabase?.auth.signOut();
               }}
-              className="mt-2 w-full py-2.5 rounded-xl text-center text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+              className="mt-2 w-full py-2.5 text-center text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
             >
               Sign out
             </button>

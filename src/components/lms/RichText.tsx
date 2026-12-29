@@ -43,7 +43,7 @@ const Btn: React.FC<{ on?: boolean; label: string; onClick: () => void; children
     disabled={disabled}
     onMouseDown={(e) => e.preventDefault()}
     onClick={onClick}
-    className={`p-1.5 rounded-md cursor-pointer disabled:opacity-40 ${on ? 'bg-[#071C41] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+    className={`p-1.5 cursor-pointer disabled:opacity-40 ${on ? 'bg-[#071C41] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
   >
     {children}
   </button>
@@ -109,8 +109,8 @@ export const RichText: React.FC<Props> = ({ value, onChange, placeholder = 'Writ
   };
 
   return (
-    <div className="lms-editor rounded-xl border border-[#D6E4F3] bg-white focus-within:border-[#0690CF] focus-within:ring-2 focus-within:ring-sky-100">
-      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-[#E6EEF7] bg-[#FBFDFF] rounded-t-xl" role="toolbar" aria-label="Formatting">
+    <div className="lms-editor border border-[#D6E4F3] bg-white focus-within:border-[#0690CF] focus-within:ring-2 focus-within:ring-sky-100">
+      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-[#E6EEF7] bg-[#FBFDFF]" role="toolbar" aria-label="Formatting">
         <Btn label="Heading" on={st.h2} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 className="w-4 h-4" /></Btn>
         <Btn label="Sub-heading" on={st.h3} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}><Heading3 className="w-4 h-4" /></Btn>
         <span className="w-px h-5 bg-slate-200 mx-1" />
@@ -131,14 +131,14 @@ export const RichText: React.FC<Props> = ({ value, onChange, placeholder = 'Writ
             <Btn label="Insert table" on={st.table} onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 className="w-4 h-4" /></Btn>
             {st.table && (
               <span className="inline-flex items-center gap-1 text-[12px]">
-                <button type="button" onClick={() => editor.chain().focus().addRowAfter().run()} className="px-1.5 py-1 rounded hover:bg-slate-100 cursor-pointer">+ row</button>
-                <button type="button" onClick={() => editor.chain().focus().addColumnAfter().run()} className="px-1.5 py-1 rounded hover:bg-slate-100 cursor-pointer">+ column</button>
-                <button type="button" onClick={() => editor.chain().focus().deleteRow().run()} className="px-1.5 py-1 rounded hover:bg-slate-100 cursor-pointer">− row</button>
-                <button type="button" onClick={() => editor.chain().focus().deleteColumn().run()} className="px-1.5 py-1 rounded hover:bg-slate-100 cursor-pointer">− column</button>
-                <button type="button" onClick={() => editor.chain().focus().deleteTable().run()} className="px-1.5 py-1 rounded text-rose-600 hover:bg-rose-50 cursor-pointer">delete table</button>
+                <button type="button" onClick={() => editor.chain().focus().addRowAfter().run()} className="px-1.5 py-1 hover:bg-slate-100 cursor-pointer">+ row</button>
+                <button type="button" onClick={() => editor.chain().focus().addColumnAfter().run()} className="px-1.5 py-1 hover:bg-slate-100 cursor-pointer">+ column</button>
+                <button type="button" onClick={() => editor.chain().focus().deleteRow().run()} className="px-1.5 py-1 hover:bg-slate-100 cursor-pointer">− row</button>
+                <button type="button" onClick={() => editor.chain().focus().deleteColumn().run()} className="px-1.5 py-1 hover:bg-slate-100 cursor-pointer">− column</button>
+                <button type="button" onClick={() => editor.chain().focus().deleteTable().run()} className="px-1.5 py-1 text-rose-600 hover:bg-rose-50 cursor-pointer">delete table</button>
               </span>
             )}
-            <button type="button" onClick={image} className="px-2 py-1 rounded-md text-[12px] text-slate-600 hover:bg-slate-100 cursor-pointer">Image link</button>
+            <button type="button" onClick={image} className="px-2 py-1 text-[12px] text-slate-600 hover:bg-slate-100 cursor-pointer">Image link</button>
           </>
         )}
         <span className="flex-1" />

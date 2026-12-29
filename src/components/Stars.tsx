@@ -61,7 +61,7 @@ export const StarPicker: React.FC<{ value: number; onChange: (n: number) => void
           <label key={n} className="cursor-pointer p-0.5" onMouseEnter={() => setHover(n)}>
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => onChange(n)} className="sr-only peer" aria-label={`${n} star${n === 1 ? '' : 's'}, ${WORDS[n]}`} />
             <Star
-              className="transition-transform peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#0690CF] rounded"
+              className="transition-transform peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#0690CF]"
               style={{ width: size, height: size, color: n <= shown ? GOLD : '#CBD5E1', fill: n <= shown ? GOLD : 'transparent' }}
             />
           </label>

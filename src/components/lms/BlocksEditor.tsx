@@ -57,7 +57,7 @@ const fresh = (type: BlockType): Block => {
   }
 };
 
-const input = 'w-full px-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
 
 export const Uploader: React.FC<{
@@ -70,7 +70,7 @@ export const Uploader: React.FC<{
   const [error, setError] = useState('');
   return (
     <div>
-      <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-dashed border-[#9CC9F0] text-[13.5px] font-semibold text-[#0690CF] cursor-pointer hover:bg-[#F7FBFF]">
+      <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-dashed border-[#9CC9F0] text-[13.5px] font-semibold text-[#0690CF] cursor-pointer hover:bg-[#F7FBFF]">
         {pct !== null ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
         {pct !== null ? `Uploading ${pct}%` : label}
         <input
@@ -96,7 +96,7 @@ export const Uploader: React.FC<{
       </label>
       <span className="ml-2 text-[12px] text-slate-500">Up to {MAX_FILE_MB} MB</span>
       {pct !== null && (
-        <div className="mt-2 h-1.5 w-60 rounded-full bg-slate-100 overflow-hidden">
+        <div className="mt-2 h-1.5 w-60 bg-slate-100 overflow-hidden">
           <div className="h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
         </div>
       )}
@@ -125,7 +125,7 @@ const BlockFields: React.FC<{ b: Block; folder: string; set: (b: Block) => void 
           </div>
           {b.url && !ok && <p className="text-[13px] text-rose-600">That is not a YouTube video link.</p>}
           {ok && (
-            <div className="aspect-video max-w-md rounded-xl overflow-hidden bg-black">
+            <div className="aspect-video max-w-md overflow-hidden bg-black">
               <iframe className="w-full h-full" src={`https://www.youtube-nocookie.com/embed/${youTubeId(b.url)}`} title="Preview" allowFullScreen />
             </div>
           )}
@@ -245,7 +245,7 @@ const BlockFields: React.FC<{ b: Block; folder: string; set: (b: Block) => void 
         <div className="space-y-3">
           <div className="flex gap-2">
             {(['info', 'tip', 'warning'] as const).map((t) => (
-              <button key={t} type="button" onClick={() => set({ ...b, tone: t })} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${b.tone === t ? 'bg-[#071C41] text-white' : 'bg-[#F2F6FB] text-slate-700'}`}>
+              <button key={t} type="button" onClick={() => set({ ...b, tone: t })} className={`px-3 py-1.5 text-[13px] font-medium cursor-pointer ${b.tone === t ? 'bg-[#071C41] text-white' : 'bg-[#F2F6FB] text-slate-700'}`}>
                 {t === 'info' ? 'Information' : t === 'tip' ? 'Tip' : 'Warning'}
               </button>
             ))}
@@ -277,22 +277,22 @@ export const BlocksEditor: React.FC<Props> = ({ blocks, onChange, folder, allow 
       {blocks.map((b, i) => {
         const meta = ADD.find((a) => a.type === b.type)!;
         return (
-          <section key={b.id} className="rounded-2xl border border-[#DCE6F2] bg-[#FBFDFF]">
+          <section key={b.id} className="border border-[#DCE6F2] bg-[#FBFDFF]">
             <header className="flex items-center gap-2 px-3.5 py-2 border-b border-[#E6EEF7]">
               <meta.icon className="w-4 h-4 text-[#0690CF]" />
               <span className="text-[13px] font-semibold text-[#071C41]">{meta.label}</span>
               <span className="flex-1" />
-              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up" className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
+              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up" className="p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
                 <ArrowUp className="w-4 h-4" />
               </button>
-              <button type="button" disabled={i === blocks.length - 1} onClick={() => move(i, 1)} aria-label="Move down" className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
+              <button type="button" disabled={i === blocks.length - 1} onClick={() => move(i, 1)} aria-label="Move down" className="p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
                 <ArrowDown className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => window.confirm('Remove this block?') && onChange(blocks.filter((x) => x.id !== b.id))}
                 aria-label="Remove block"
-                className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -309,7 +309,7 @@ export const BlocksEditor: React.FC<Props> = ({ blocks, onChange, folder, allow 
             key={a.type}
             type="button"
             onClick={() => onChange([...blocks, fresh(a.type)])}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCE6F2] bg-white text-[13px] font-medium text-[#071C41] hover:border-[#0690CF] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#DCE6F2] bg-white text-[13px] font-medium text-[#071C41] hover:border-[#0690CF] cursor-pointer"
           >
             <a.icon className="w-4 h-4 text-[#0690CF]" />+ {a.label}
           </button>

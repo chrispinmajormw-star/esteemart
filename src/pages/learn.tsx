@@ -49,9 +49,9 @@ const STATUS: Record<MyCourse['status'], [string, string]> = {
   cancelled: ['Cancelled', 'bg-slate-100 text-slate-500'],
 };
 
-const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
+const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
 const field =
-  'w-full px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 
 // ---------------------------------------------------------------------
 // One assignment, with the student's submission
@@ -79,7 +79,7 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
   };
 
   return (
-    <article className="rounded-2xl border border-[#D6E4F3] bg-white p-5">
+    <article className="border border-[#D6E4F3] bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h4 className="font-display font-semibold text-[16.5px] text-[#071C41]">{a.title}</h4>
@@ -88,13 +88,13 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
           </p>
         </div>
         {graded ? (
-          <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[13px] font-semibold">
+          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-[13px] font-semibold">
             {Number(sub!.grade)} / {Number(a.max_points)}
           </span>
         ) : sub ? (
-          <span className="px-3 py-1 rounded-full bg-sky-50 text-[#0690CF] text-[13px] font-semibold">Submitted</span>
+          <span className="px-3 py-1 bg-sky-50 text-[#0690CF] text-[13px] font-semibold">Submitted</span>
         ) : (
-          <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-[13px] font-semibold">To do</span>
+          <span className="px-3 py-1 bg-amber-50 text-amber-700 text-[13px] font-semibold">To do</span>
         )}
       </div>
 
@@ -106,7 +106,7 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
       )}
 
       {graded && (
-        <div className="mt-4 rounded-xl bg-emerald-50/70 p-4">
+        <div className="mt-4 bg-emerald-50/70 p-4">
           <p className="text-[13px] font-semibold text-emerald-800">Instructor feedback</p>
           <p className="mt-1 text-[14.5px] text-[#1F2E4A] whitespace-pre-line">{sub!.feedback || 'No written feedback.'}</p>
         </div>
@@ -222,7 +222,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
   ];
 
   return (
-    <div className="rounded-3xl border border-[#D6E4F3] bg-white overflow-hidden">
+    <div className="border border-[#D6E4F3] bg-white overflow-hidden">
       <div className="tech-surface relative isolate px-6 sm:px-8 py-7 text-white">
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
@@ -231,7 +231,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
               {[c.duration, c.format, c.instructors.length ? `Instructor: ${c.instructors.join(', ')}` : ''].filter(Boolean).join(' • ')}
             </p>
           </div>
-          <span className={`px-3 py-1.5 rounded-full text-[13px] font-semibold ${cls}`}>{label}</span>
+          <span className={`px-3 py-1.5 text-[13px] font-semibold ${cls}`}>{label}</span>
         </div>
         {c.paid && lms?.open && (
           <div className="relative z-10 mt-5 flex flex-wrap items-center gap-4">
@@ -240,11 +240,11 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                 <span>{lms.last_item ? `Last: ${lms.last_item}` : 'Online lessons are ready'}</span>
                 <span>{lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%</span>
               </div>
-              <div className="mt-1.5 h-2 rounded-full bg-white/15 overflow-hidden">
+              <div className="mt-1.5 h-2 bg-white/15 overflow-hidden">
                 <div className="h-full bg-[#5CD6FF]" style={{ width: `${lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%` }} />
               </div>
             </div>
-            <a href={courseUrl(c.course_id || "")} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
+            <a href={courseUrl(c.course_id || "")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
               <PlayCircle className="w-4 h-4 text-[#0690CF]" />
               {lms.done ? 'Continue learning' : 'Start the course'}
             </a>
@@ -283,7 +283,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
         ) : tab === 'overview' ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* training */}
-            <section className="rounded-2xl bg-[#F7FAFD] p-5">
+            <section className="bg-[#F7FAFD] p-5">
               <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Online training</h3>
               {!c.paid ? (
                 <div className="mt-2 text-[14.5px] text-slate-600 space-y-3">
@@ -292,7 +292,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                     we confirm it.
                   </p>
                   {settings.paymentDetails && (
-                    <p className="rounded-xl bg-white p-3.5 text-[14px] whitespace-pre-line border border-[#E1EAF5]">
+                    <p className="bg-white p-3.5 text-[14px] whitespace-pre-line border border-[#E1EAF5]">
                       <span className="block text-[12.5px] font-semibold text-[#071C41] mb-1">How to pay</span>
                       {settings.paymentDetails}
                     </p>
@@ -315,7 +315,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
             </section>
 
             {/* progress */}
-            <section className="rounded-2xl bg-[#F7FAFD] p-5">
+            <section className="bg-[#F7FAFD] p-5">
               <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Your progress</h3>
               {c.paid ? (
                 <dl className="mt-3 grid grid-cols-2 gap-4">
@@ -343,7 +343,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
             {c.paid && c.course_id && <CourseRating courseId={c.course_id} meId={me.id} done={c.status === 'completed' || c.instructor_completed} />}
 
             {/* certificate */}
-            <section className="lg:col-span-2 rounded-2xl border border-[#D6E4F3] p-5 flex flex-wrap items-center justify-between gap-4">
+            <section className="lg:col-span-2 border border-[#D6E4F3] p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <Award className={`w-6 h-6 shrink-0 ${c.certificate_no ? 'text-[#0690CF]' : 'text-slate-300'}`} />
                 <div>
@@ -419,7 +419,7 @@ const AddRegistration: React.FC<{ onAdded: () => void }> = ({ onAdded }) => {
     );
   }
   return (
-    <form onSubmit={add} className="rounded-2xl border border-[#D6E4F3] bg-white p-5 space-y-3">
+    <form onSubmit={add} className="border border-[#D6E4F3] bg-white p-5 space-y-3">
       <p className="text-[14px] text-slate-600">
         Paste the student page link you received when you registered (it contains <code className="text-[13px]">my-training.html?t=</code>).
       </p>
@@ -505,7 +505,7 @@ const LearnPage: React.FC = () => {
       </div>
 
       {banner && (
-        <p className={`mt-5 flex gap-2 rounded-xl p-4 text-[14.5px] ${banner.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700'}`}>
+        <p className={`mt-5 flex gap-2 p-4 text-[14.5px] ${banner.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700'}`}>
           {banner.ok && <CheckCircle2 className="w-5 h-5 shrink-0" />} {banner.text}
         </p>
       )}
@@ -514,7 +514,7 @@ const LearnPage: React.FC = () => {
       {courses.length > 0 && <h3 className="mt-10 font-display font-bold text-[19px] text-[#071C41]">Course rooms: registration, class chat and messages</h3>}
 
       {courses.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-dashed border-[#C9D7E8] p-10 text-center">
+        <div className="mt-8 border border-dashed border-[#C9D7E8] p-10 text-center">
           <BookOpen className="w-8 h-8 mx-auto text-[#0690CF]" />
           <h3 className="mt-3 font-display font-semibold text-[20px] text-[#071C41]">You have no courses yet</h3>
           <p className="mt-2 text-[14.5px] text-slate-600">Register for a course, or add one you registered for before you had an account.</p>
@@ -538,12 +538,12 @@ const LearnPage: React.FC = () => {
                   type="button"
                   onClick={() => setCurrent(c.enrollment_id)}
                   aria-current={on}
-                  className={`w-full text-left rounded-2xl border p-4 transition-colors cursor-pointer ${
+                  className={`w-full text-left border p-4 transition-colors cursor-pointer ${
                     on ? 'border-[#0690CF] bg-sky-50/50' : 'border-[#D6E4F3] bg-white hover:border-[#9CC9F0]'
                   }`}
                 >
                   <p className="font-semibold text-[15px] text-[#071C41] leading-snug">{c.course_title}</p>
-                  <span className={`mt-2 inline-block px-2.5 py-0.5 rounded-full text-[12px] font-semibold ${cls}`}>{label}</span>
+                  <span className={`mt-2 inline-block px-2.5 py-0.5 text-[12px] font-semibold ${cls}`}>{label}</span>
                 </button>
               );
             })}

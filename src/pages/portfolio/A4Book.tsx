@@ -55,7 +55,7 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
       <PageHeader label={p.category} />
       <div className="absolute inset-x-[14mm] top-[22mm] bottom-[18mm] flex flex-col">
         {/* Main picture */}
-        <div className="rounded-[4mm] overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center h-[118mm]">
+        <div className="overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center h-[118mm]">
           {p.image ? (
             <img src={p.image} alt={p.title} className="max-w-full max-h-full object-contain" />
           ) : (
@@ -65,7 +65,7 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
         {extra.length > 0 && (
           <div className="mt-[3mm] grid gap-[3mm]" style={{ gridTemplateColumns: `repeat(${extra.length}, 1fr)` }}>
             {extra.map((g) => (
-              <div key={g} className="h-[30mm] rounded-[3mm] overflow-hidden bg-slate-50 border border-slate-100">
+              <div key={g} className="h-[30mm] overflow-hidden bg-slate-50 border border-slate-100">
                 <img src={g} alt="" className="w-full h-full object-cover" />
               </div>
             ))}
@@ -101,13 +101,13 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
 
           <div className="col-span-5 space-y-[4mm] min-h-0 overflow-hidden">
             {p.metricValue && (
-              <div className="rounded-[3mm] px-[4mm] py-[3mm] text-white" style={{ background: `linear-gradient(135deg, ${NAVY}, ${BLUE})` }}>
+              <div className="px-[4mm] py-[3mm] text-white" style={{ background: `linear-gradient(135deg, ${NAVY}, ${BLUE})` }}>
                 <p className="font-display font-extrabold text-[16pt] leading-none">{p.metricValue}</p>
                 <p className="mt-[1mm] text-[8pt] opacity-90">{p.metricLabel}</p>
               </div>
             )}
             {details.length > 0 && (
-              <dl className="rounded-[3mm] border border-slate-200 divide-y divide-slate-100 text-[8.5pt]">
+              <dl className="border border-slate-200 divide-y divide-slate-100 text-[8.5pt]">
                 {details.map((d) => (
                   <div key={d.label} className="flex justify-between gap-[3mm] px-[3mm] py-[1.8mm]">
                     <dt className="text-slate-500">{d.label}</dt>
@@ -189,7 +189,7 @@ export const A4Book: React.FC<BookProps> = ({ settings, brand, chosen, cats, all
               <p className="mt-[6mm] max-w-[140mm] text-[13pt] leading-snug text-white/90">
                 {settings.heroSubtitle || settings.footerTagline}
               </p>
-              <div className="mt-[10mm] h-[1mm] w-[30mm] rounded-full bg-white/70" />
+              <div className="mt-[10mm] h-[1mm] w-[30mm] bg-white/70" />
               <p className="mt-[6mm] text-[10pt] text-white/80">
                 {chosen.length} selected project{chosen.length === 1 ? '' : 's'}
                 {cats && cats.length < allCats.length && ` · ${activeCats.join(', ')}`}
@@ -272,7 +272,7 @@ export const A4Book: React.FC<BookProps> = ({ settings, brand, chosen, cats, all
                   .filter((s) => s.value)
                   .slice(0, 3)
                   .map((s) => (
-                    <div key={s.label} className="rounded-[3mm] bg-slate-50 border border-slate-100 p-[4mm]">
+                    <div key={s.label} className="bg-slate-50 border border-slate-100 p-[4mm]">
                       <p className="font-display font-extrabold text-[20pt] leading-none" style={{ color: BLUE }}>
                         {s.value}
                       </p>
@@ -295,7 +295,7 @@ export const A4Book: React.FC<BookProps> = ({ settings, brand, chosen, cats, all
             </ul>
 
             {settings.ownerName && (
-              <div className="mt-auto flex items-center gap-[5mm] rounded-[4mm] bg-slate-50 border border-slate-100 p-[5mm]">
+              <div className="mt-auto flex items-center gap-[5mm] bg-slate-50 border border-slate-100 p-[5mm]">
                 {settings.ownerImage && (
                   <img src={settings.ownerImage} alt="" className="w-[24mm] h-[24mm] rounded-full object-cover object-top" />
                 )}

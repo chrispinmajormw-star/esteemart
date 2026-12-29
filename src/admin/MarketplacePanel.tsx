@@ -116,7 +116,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
           ['Open jobs', jobs.filter((j) => j.status === 'open').length],
           ['Projects needing you', needsYou.length],
         ].map(([l, n]) => (
-          <div key={l} className="rounded-2xl bg-white border border-slate-200 p-4">
+          <div key={l} className="bg-white border border-slate-200 p-4">
             <p className="text-2xl font-extrabold text-[#0B1220]">{n}</p>
             <p className="text-xs text-slate-500">{l}</p>
           </div>
@@ -131,7 +131,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
             ['requests', `Projects & requests (${reqs.length})`],
           ] as [View, string][]
         ).map(([id, l]) => (
-          <button key={id} type="button" onClick={() => setView(id)} className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${view === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+          <button key={id} type="button" onClick={() => setView(id)} className={`px-4 py-2 text-sm font-semibold cursor-pointer ${view === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
             {l}
           </button>
         ))}
@@ -145,20 +145,20 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
                 key={s}
                 type="button"
                 onClick={() => setFilter(s)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${filter === s ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+                className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${filter === s ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
               >
                 {s === 'pending' ? 'Waiting for review' : s[0]!.toUpperCase() + s.slice(1)} <span className="opacity-60">{s === 'all' ? fl.length : fl.filter((f) => f.status === s).length}</span>
               </button>
             ))}
           </div>
           {shownF.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Nothing here.</div>
+            <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Nothing here.</div>
           ) : (
             <ul className="space-y-3">
               {shownF.map((f) => (
-                <li key={f.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+                <li key={f.id} className="bg-white border border-slate-200 p-5 space-y-3">
                   <div className="flex flex-wrap items-start gap-4">
-                    {f.photo_url ? <img src={f.photo_url} alt="" className="w-14 h-14 rounded-xl object-cover object-top" /> : <div className="w-14 h-14 rounded-xl bg-slate-100" />}
+                    {f.photo_url ? <img src={f.photo_url} alt="" className="w-14 h-14 object-cover object-top" /> : <div className="w-14 h-14 bg-slate-100" />}
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-[#0B1220]">{f.display_name}</p>
                       <p className="text-xs text-slate-500">
@@ -168,7 +168,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
                         {[f.phone, f.email, f.whatsapp && `WhatsApp ${f.whatsapp}`].filter(Boolean).join(' • ')}
                       </p>
                     </div>
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${F_STYLE[f.status]}`}>{f.status}</span>
+                    <span className={`px-2.5 py-1 text-[11px] font-bold ${F_STYLE[f.status]}`}>{f.status}</span>
                   </div>
                   <p className="text-sm text-slate-600 whitespace-pre-line">{f.bio}</p>
                   <ul className="text-sm text-slate-600 list-disc pl-5">
@@ -227,18 +227,18 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
 
       {view === 'jobs' &&
         (jobs.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No job posts yet.</div>
+          <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No job posts yet.</div>
         ) : (
           <ul className="space-y-2.5">
             {jobs.map((j) => (
-              <li key={j.id} className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center gap-3">
+              <li key={j.id} className="bg-white border border-slate-200 p-4 flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#0B1220]">{j.title}</p>
                   <p className="text-xs text-slate-500">
                     {j.client_name} • {j.category} • {j.budget || 'no budget'} • {date(j.created_at)}
                   </p>
                 </div>
-                <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${j.status === 'open' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{j.status}</span>
+                <span className={`px-2.5 py-1 text-[11px] font-bold ${j.status === 'open' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{j.status}</span>
                 <button type="button" className={btnGhost} onClick={() => jobAction(j, false)}>
                   {j.status === 'open' ? 'Close' : 'Reopen'}
                 </button>
@@ -260,7 +260,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
                 ['all', `Everything ${reqs.length}`],
               ] as const
             ).map(([id, l]) => (
-              <button key={id} type="button" onClick={() => setReqFilter(id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${reqFilter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+              <button key={id} type="button" onClick={() => setReqFilter(id)} className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${reqFilter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
                 {l}
               </button>
             ))}
@@ -269,7 +269,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
             const shown = reqFilter === 'action' ? needsYou : reqFilter === 'projects' ? reqs.filter((r) => r.stage) : reqs;
             if (shown.length === 0) {
               return (
-                <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+                <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
                   {reqFilter === 'action' ? 'Nothing needs you right now.' : 'Nothing here yet.'}
                 </div>
               );
@@ -283,7 +283,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
                   const [bl, bc] = requestBadge(r);
                   const isOpen = openReq === r.id;
                   return (
-                    <li key={r.id} className={`bg-white border rounded-2xl p-4 ${r.issue && r.stage !== 'completed' ? 'border-rose-300' : acc ? 'border-emerald-300' : 'border-slate-200'}`}>
+                    <li key={r.id} className={`bg-white border p-4 ${r.issue && r.stage !== 'completed' ? 'border-rose-300' : acc ? 'border-emerald-300' : 'border-slate-200'}`}>
                       <button type="button" disabled={!r.stage} onClick={() => setOpenReq(isOpen ? null : r.id)} className="w-full text-left flex flex-wrap items-center gap-3 enabled:cursor-pointer">
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-[#0B1220]">{r.title}</p>
@@ -291,7 +291,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
                             {r.client_name} → {names[r.freelancer_id] || 'Freelancer'} • {date(r.created_at)}
                           </p>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${bc}`}>{bl}</span>
+                        <span className={`px-2.5 py-1 text-[11px] font-bold ${bc}`}>{bl}</span>
                       </button>
                       {latest && !isOpen && (
                         <p className="mt-2 text-sm text-slate-600">

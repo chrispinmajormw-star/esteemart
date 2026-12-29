@@ -13,9 +13,9 @@ interface CtaBannerAndFooterProps {
 }
 
 const btnMain =
-  'inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors cursor-pointer';
+  'inline-flex items-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors cursor-pointer';
 const btnGhostDark =
-  'inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors';
+  'inline-flex items-center gap-2 px-6 py-3.5 border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors';
 
 export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenInquiry, hideCta, page }) => {
   const { content } = useSiteContent();
@@ -83,7 +83,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
               <button
                 type="button"
                 onClick={() => onOpenInquiry()}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors cursor-pointer"
               >
                 Start a project
                 <ArrowRight className="w-4 h-4" />
@@ -93,7 +93,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
                   href={wa}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Chat on WhatsApp
@@ -101,7 +101,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
               ) : (
                 <a
                   href="portfolio.html"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
                 >
                   See our work
                 </a>

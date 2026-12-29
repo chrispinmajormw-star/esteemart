@@ -298,7 +298,7 @@ export const OrbitHub: React.FC<{ nodes: OrbitNode[]; compact?: boolean; classNa
                 ref={(el) => {
                   labelRefs.current[i] = el;
                 }}
-                className="absolute left-0 top-0 whitespace-nowrap px-2.5 py-1 rounded-md text-[12.5px] font-medium text-white/90 bg-[#071C41]/85 border border-white/10 backdrop-blur group-hover:border-[#5CD6FF]/70 group-hover:text-white group-focus-visible:ring-2 group-focus-visible:ring-[#5CD6FF] transition-colors"
+                className="absolute left-0 top-0 whitespace-nowrap px-2.5 py-1 text-[12.5px] font-medium text-white/90 bg-[#071C41]/85 border border-white/10 backdrop-blur group-hover:border-[#5CD6FF]/70 group-hover:text-white group-focus-visible:ring-2 group-focus-visible:ring-[#5CD6FF] transition-colors"
                 style={{ transform: labelTransform(n.angle) }}
               >
                 {n.label}

@@ -45,9 +45,9 @@ interface Student {
 
 type Tab = 'students' | 'assignments' | 'class' | 'private';
 
-const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
+const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
 const field =
-  'w-full px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 const lbl = 'block text-[13px] font-semibold text-[#071C41] mb-1.5';
 
 // ---------------------------------------------------------------------
@@ -80,7 +80,7 @@ const StudentRow: React.FC<{
   };
 
   return (
-    <li className="rounded-2xl border border-[#D6E4F3] bg-white overflow-hidden">
+    <li className="border border-[#D6E4F3] bg-white overflow-hidden">
       <button type="button" onClick={() => setOpen(!open)} className="w-full text-left px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-1 hover:bg-slate-50/60 cursor-pointer">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-[15px] text-[#071C41]">{s.full_name}</p>
@@ -93,18 +93,18 @@ const StudentRow: React.FC<{
           {mine.length}/{assignments.length} done{avg !== null ? ` • ${avg}%` : ''}
         </span>
         {s.certificate_no ? (
-          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold">Certified</span>
+          <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[12px] font-semibold">Certified</span>
         ) : s.instructor_completed ? (
-          <span className="px-2.5 py-1 rounded-full bg-sky-50 text-[#0690CF] text-[12px] font-semibold">Completed</span>
+          <span className="px-2.5 py-1 bg-sky-50 text-[#0690CF] text-[12px] font-semibold">Completed</span>
         ) : null}
-        {s.final_grade && <span className="px-2.5 py-1 rounded-full bg-slate-100 text-[#071C41] text-[12px] font-semibold">{s.final_grade}</span>}
+        {s.final_grade && <span className="px-2.5 py-1 bg-slate-100 text-[#071C41] text-[12px] font-semibold">{s.final_grade}</span>}
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
         <div className="px-5 pb-5 pt-1 border-t border-[#E1EAF5] space-y-4">
           {!s.user_id && (
-            <p className="mt-3 rounded-xl bg-amber-50 p-3 text-[13.5px] text-amber-800">
+            <p className="mt-3 bg-amber-50 p-3 text-[13.5px] text-amber-800">
               This student hasn't created an account yet, so they can't submit assignments or chat. Ask them to sign in with
               their student link.
             </p>
@@ -128,7 +128,7 @@ const StudentRow: React.FC<{
             </div>
           )}
 
-          <form onSubmit={save} className="rounded-xl bg-[#F7FAFD] p-4 space-y-3">
+          <form onSubmit={save} className="bg-[#F7FAFD] p-4 space-y-3">
             <p className="text-[13px] font-semibold text-[#071C41]">Final course grade</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input value={grade} onChange={(e) => setGrade(e.target.value)} className={field} placeholder="e.g. A, 86%, Distinction" aria-label="Final grade" />
@@ -201,7 +201,7 @@ const AssignmentForm: React.FC<{ courseId: string; me: string; edit?: Assignment
   };
 
   return (
-    <form onSubmit={save} className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
+    <form onSubmit={save} className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
       <p className="font-display font-semibold text-[16px] text-[#071C41]">{edit ? 'Edit assignment' : 'New assignment'}</p>
       <div>
         <label className={lbl} htmlFor="a-title">Title</label>
@@ -262,7 +262,7 @@ const GradeForm: React.FC<{ sub: Submission; max: number; onSaved: () => void }>
   };
 
   return (
-    <li className="rounded-xl border border-[#E1EAF5] p-4">
+    <li className="border border-[#E1EAF5] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-[14.5px] text-[#071C41]">{sub.student_name || 'Student'}</p>
         <p className="text-[12.5px] text-slate-500">Submitted {fmtDate(sub.submitted_at, true)}</p>
@@ -325,7 +325,7 @@ const AssignmentsTab: React.FC<{
         editing === a.id ? (
           <AssignmentForm key={a.id} courseId={courseId} me={me} edit={a} onDone={() => { setEditing(null); reload(); }} />
         ) : (
-          <article key={a.id} className="rounded-2xl border border-[#D6E4F3] bg-white">
+          <article key={a.id} className="border border-[#D6E4F3] bg-white">
             {(() => {
               const list = subs.filter((s) => s.assignment_id === a.id);
               const toGrade = list.filter((s) => s.grade === null).length;
@@ -342,10 +342,10 @@ const AssignmentsTab: React.FC<{
                       </p>
                     </div>
                     <div className="flex gap-1.5">
-                      <button type="button" onClick={() => setEditing(a.id)} aria-label="Edit" className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer">
+                      <button type="button" onClick={() => setEditing(a.id)} aria-label="Edit" className="p-2 text-slate-500 hover:bg-slate-100 cursor-pointer">
                         <Pencil className="w-4 h-4" />
                       </button>
-                      <button type="button" onClick={() => remove(a)} aria-label="Delete" className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer">
+                      <button type="button" onClick={() => remove(a)} aria-label="Delete" className="p-2 text-rose-500 hover:bg-rose-50 cursor-pointer">
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
@@ -533,7 +533,7 @@ const TeachPage: React.FC = () => {
     return (
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
         {header}
-        <div className={`rounded-3xl p-7 ${rejected ? 'bg-rose-50' : 'bg-amber-50'}`}>
+        <div className={` p-7 ${rejected ? 'bg-rose-50' : 'bg-amber-50'}`}>
           <h3 className={`font-display font-semibold text-[20px] ${rejected ? 'text-rose-700' : 'text-amber-800'}`}>
             {rejected ? 'Your instructor application was not approved' : 'Your instructor account is waiting for approval'}
           </h3>
@@ -550,7 +550,7 @@ const TeachPage: React.FC = () => {
             <p className="text-[14px] font-semibold text-[#071C41]">Courses you asked to teach</p>
             <ul className="mt-3 space-y-2">
               {profile.courses.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#D6E4F3] bg-white px-4 py-3">
+                <li key={c.id} className="flex items-center justify-between gap-3 border border-[#D6E4F3] bg-white px-4 py-3">
                   <span className="text-[14.5px] text-[#1F2E4A]">{c.title}</span>
                   <span className={`text-[12.5px] font-semibold ${c.status === 'approved' ? 'text-emerald-700' : 'text-amber-700'}`}>
                     {c.status === 'approved' ? 'Approved' : 'Waiting'}
@@ -593,7 +593,7 @@ const TeachPage: React.FC = () => {
         {busy && <Loader2 className="w-4 h-4 animate-spin text-[#0690CF]" />}
       </div>
 
-      <div className="rounded-3xl border border-[#D6E4F3] bg-white overflow-hidden">
+      <div className="border border-[#D6E4F3] bg-white overflow-hidden">
         <div className="tech-surface relative isolate px-6 sm:px-8 py-6 text-white">
           <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -661,7 +661,7 @@ const TeachPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setChatWith(s.user_id!)}
-                        className={`w-full text-left px-4 py-3 rounded-xl text-[14.5px] cursor-pointer ${
+                        className={`w-full text-left px-4 py-3 text-[14.5px] cursor-pointer ${
                           chatWith === s.user_id ? 'bg-[#071C41] text-white' : 'bg-[#F2F6FB] text-[#071C41] hover:bg-[#E3EEF9]'
                         }`}
                       >
@@ -674,7 +674,7 @@ const TeachPage: React.FC = () => {
                   {chatWith ? (
                     <Chat key={chatWith} courseId={courseId} studentId={chatWith} meId={profile.id} emptyText="Only you and this student can see these messages." />
                   ) : (
-                    <p className="h-full min-h-[200px] flex items-center justify-center rounded-2xl border border-dashed border-[#C9D7E8] text-[14px] text-slate-500">
+                    <p className="h-full min-h-[200px] flex items-center justify-center border border-dashed border-[#C9D7E8] text-[14px] text-slate-500">
                       Choose a student to message.
                     </p>
                   )}
@@ -685,11 +685,11 @@ const TeachPage: React.FC = () => {
       </div>
 
       {!profile.is_admin && (
-      <div className="rounded-2xl border border-[#D6E4F3] bg-white p-5 space-y-3">
+      <div className="border border-[#D6E4F3] bg-white p-5 space-y-3">
         <p className="text-[14px] font-semibold text-[#071C41]">Your courses</p>
         <ul className="flex flex-wrap gap-2">
           {profile.courses.map((c) => (
-            <li key={c.id} className={`px-3 py-1.5 rounded-full text-[13px] ${c.status === 'approved' ? 'bg-sky-50 text-[#0690CF]' : 'bg-amber-50 text-amber-700'}`}>
+            <li key={c.id} className={`px-3 py-1.5 text-[13px] ${c.status === 'approved' ? 'bg-sky-50 text-[#0690CF]' : 'bg-amber-50 text-amber-700'}`}>
               {c.title}
               {c.status === 'pending' ? ' (waiting)' : ''}
             </li>

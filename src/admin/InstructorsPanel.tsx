@@ -127,7 +127,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
         approve them <i>and</i> their courses here. You can also turn any student account into an instructor.
       </Notice>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">
         <p className="text-sm text-slate-600 flex-1">
           <b>Invite an instructor:</b> send them this link to create their account, then approve them here.
         </p>
@@ -160,7 +160,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
               key={id}
               type="button"
               onClick={() => setFilter(id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                 filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#1E88E5]'
               }`}
             >
@@ -175,7 +175,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+        <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
           {filter === 'pending' ? 'No instructor applications waiting.' : filter === 'instructors' ? 'No instructors yet.' : 'No student accounts yet.'}
         </div>
       ) : (
@@ -184,7 +184,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
             const mine = links.filter((l) => l.instructor_id === a.id);
             const isBusy = busy.startsWith(`p-${a.id}`);
             return (
-              <li key={a.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+              <li key={a.id} className="bg-white border border-slate-200 p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold text-[#0B1220]">{a.full_name || '(no name)'}</p>
@@ -195,7 +195,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                   </div>
                   {a.role === 'instructor' && (
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                      className={`px-2.5 py-1 text-[11px] font-bold ${
                         a.instructor_status === 'approved'
                           ? 'bg-emerald-100 text-emerald-700'
                           : a.instructor_status === 'rejected'
@@ -209,7 +209,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                 </div>
 
                 {a.role === 'instructor' && a.bio && (
-                  <p className="text-sm text-slate-600 whitespace-pre-line rounded-xl bg-slate-50 p-3">{a.bio}</p>
+                  <p className="text-sm text-slate-600 whitespace-pre-line bg-slate-50 p-3">{a.bio}</p>
                 )}
 
                 {a.role === 'instructor' && (
@@ -227,7 +227,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                               <Check className="w-4 h-4" /> Approve course
                             </button>
                           )}
-                          <button type="button" aria-label="Remove course" className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" disabled={!!busy} onClick={() => setLink(a, l.course_id, null)}>
+                          <button type="button" aria-label="Remove course" className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" disabled={!!busy} onClick={() => setLink(a, l.course_id, null)}>
                             <X className="w-4 h-4" />
                           </button>
                         </li>

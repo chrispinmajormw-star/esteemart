@@ -109,14 +109,14 @@ export const PartnersPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
             ['all', `All ${rows.length}`],
           ] as const
         ).map(([id, l]) => (
-          <button key={id} type="button" onClick={() => setFilter(id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+          <button key={id} type="button" onClick={() => setFilter(id)} className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
             {l}
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+        <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
           {rows.length ? 'Nothing in this list.' : 'No applications yet. Share partner.html with universities, NGOs and companies you would like to work with.'}
         </div>
       ) : (
@@ -126,7 +126,7 @@ export const PartnersPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
             const [sl, sc] = STATUS[r.status];
             const wa = whatsappLink(r.phone, `Hello ${r.contact_name.split(' ')[0]}, thank you for applying to partner with estemsol.`);
             return (
-              <li key={r.id} className={`bg-white border rounded-2xl ${r.status === 'new' ? 'border-sky-300' : 'border-slate-200'}`}>
+              <li key={r.id} className={`bg-white border ${r.status === 'new' ? 'border-sky-300' : 'border-slate-200'}`}>
                 <button type="button" onClick={() => setOpenId(open ? null : r.id)} className="w-full text-left p-4 flex flex-wrap items-center gap-3 cursor-pointer" aria-expanded={open}>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-[#0B1220]">{r.organisation}</p>
@@ -135,7 +135,7 @@ export const PartnersPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
                       {r.contact_role ? `, ${r.contact_role}` : ''} • {r.partnership_types.join(', ') || 'Partnership'} • {when(r.created_at)}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${sc}`}>{sl}</span>
+                  <span className={`px-2.5 py-1 text-[11px] font-bold ${sc}`}>{sl}</span>
                 </button>
                 {open && (
                   <div className="px-4 pb-4 space-y-4 border-t border-slate-100 pt-4 text-sm">
@@ -157,7 +157,7 @@ export const PartnersPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
                         </p>
                       )}
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-4">
+                    <div className="bg-slate-50 p-4">
                       <p className="text-xs font-semibold text-slate-500">What they would like to do together</p>
                       <p className="mt-1.5 text-[#0B1220] whitespace-pre-line leading-relaxed">{r.proposal}</p>
                     </div>

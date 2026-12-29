@@ -61,7 +61,7 @@ const BRINGS = [
 const ORG_TYPES = ['University, college or school', 'NGO or development programme', 'Government or public body', 'Company or business', 'Hub, association or community group', 'Media', 'Individual or consultant', 'Other'];
 
 const field =
-  'w-full px-3.5 py-3 rounded-xl border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 
 const Label: React.FC<{ htmlFor: string; optional?: boolean; children: React.ReactNode }> = ({ htmlFor, optional, children }) => (
   <label htmlFor={htmlFor} className="block mb-1.5 text-[14px] font-semibold text-[#071C41]">
@@ -109,14 +109,14 @@ const ApplyForm: React.FC = () => {
 
   if (done) {
     return (
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 sm:p-10 text-center" role="status">
+      <div className="border border-emerald-200 bg-emerald-50/70 p-8 sm:p-10 text-center" role="status">
         <CheckCircle2 className="mx-auto w-12 h-12 text-emerald-600" />
         <h3 className="mt-4 font-display font-bold text-[24px] text-[#071C41]">Thank you, we have your application</h3>
         <p className="mt-2 max-w-md mx-auto text-[15.5px] text-slate-600 leading-[1.65]">
           We read every application and reply within 3 working days, usually to arrange a short call.
         </p>
         {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-emerald-300 bg-white text-emerald-800 text-[15px] font-semibold hover:bg-emerald-50">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 px-5 py-3 border border-emerald-300 bg-white text-emerald-800 text-[15px] font-semibold hover:bg-emerald-50">
             <MessageCircle className="w-4 h-4" /> Say hello on WhatsApp
           </a>
         )}
@@ -142,7 +142,7 @@ const ApplyForm: React.FC = () => {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggle(t.id)}
-                  className={`px-4 py-2.5 lg:px-3 lg:py-1.5 rounded-full text-[14px] lg:text-[13.5px] font-semibold border transition-colors cursor-pointer ${
+                  className={`px-4 py-2.5 lg:px-3 lg:py-1.5 text-[14px] lg:text-[13.5px] font-semibold border transition-colors cursor-pointer ${
                     on ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#D6E4F3] text-[#1F2E4A] hover:border-[#0690CF]'
                   }`}
                 >
@@ -222,7 +222,7 @@ const ApplyForm: React.FC = () => {
             <input id="p-loc" className={field} value={f.location} onChange={set('location')} placeholder="e.g. Lilongwe, Malawi" />
           </div>
         </div>
-        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+        <label className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 cursor-pointer">
           <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#0690CF] shrink-0 cursor-pointer" />
           <span className="text-[13px] text-slate-600 leading-relaxed">
             estemsol may contact me about this application, as described in the{' '}
@@ -242,7 +242,7 @@ const ApplyForm: React.FC = () => {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors disabled:opacity-60 cursor-pointer"
         >
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send application
         </button>
@@ -274,12 +274,12 @@ const Partner: React.FC = () => (
               </li>
             ))}
           </ul>
-          <a href="#apply" className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#071C41] text-white text-[15px] font-semibold hover:bg-[#0690CF] transition-colors">
+          <a href="#apply" className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-[#0690CF] transition-colors">
             Apply to partner
           </a>
         </div>
         <aside className="lg:col-span-5">
-          <div className="rounded-3xl bg-[#F2F6FB] border border-[#E3ECF6] p-7">
+          <div className="bg-[#F2F6FB] border border-[#E3ECF6] p-7">
             <p className="font-display font-semibold text-[18px] text-[#071C41]">How it works</p>
             <ol className="mt-5 space-y-6">
               {[
@@ -310,8 +310,8 @@ const Partner: React.FC = () => (
           {TYPES.map((t) => {
             const Icon = t.icon;
             return (
-              <article key={t.id} className="rounded-2xl bg-white border border-[#E3ECF6] p-6">
-                <span className="w-11 h-11 rounded-xl bg-sky-50 text-[#0690CF] grid place-items-center">
+              <article key={t.id} className="bg-white border border-[#E3ECF6] p-6">
+                <span className="w-11 h-11 bg-sky-50 text-[#0690CF] grid place-items-center">
                   <Icon className="w-5 h-5" />
                 </span>
                 <h3 className="mt-4 font-display font-semibold text-[17px] text-[#071C41]">{t.id}</h3>

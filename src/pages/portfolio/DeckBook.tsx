@@ -56,7 +56,7 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
       <div className="absolute left-[96px] right-[96px] top-[140px] bottom-[100px] flex gap-[64px]">
         {/* Pictures */}
         <div className="w-[1060px] shrink-0 flex flex-col gap-[20px]">
-          <div className="flex-1 min-h-0 rounded-[28px] overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center">
+          <div className="flex-1 min-h-0 overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center">
             {p.image ? (
               <img src={p.image} alt={p.title} className="max-w-full max-h-full object-contain" />
             ) : (
@@ -66,7 +66,7 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
           {extra.length > 0 && (
             <div className="h-[170px] grid gap-[20px]" style={{ gridTemplateColumns: `repeat(${extra.length}, 1fr)` }}>
               {extra.map((g) => (
-                <div key={g} className="rounded-[20px] overflow-hidden bg-slate-50 border border-slate-100">
+                <div key={g} className="overflow-hidden bg-slate-50 border border-slate-100">
                   <img src={g} alt="" className="w-full h-full object-cover" />
                 </div>
               ))}
@@ -91,7 +91,7 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
 
           {p.metricValue && (
             <div
-              className="mt-[24px] self-start rounded-[18px] px-[26px] py-[16px] text-white"
+              className="mt-[24px] self-start px-[26px] py-[16px] text-white"
               style={{ background: `linear-gradient(135deg, ${NAVY}, ${BLUE})` }}
             >
               <p className="font-display font-extrabold text-[36px] leading-none">{p.metricValue}</p>
@@ -100,7 +100,7 @@ const ProjectSheet: React.FC<{ p: Project; page: number; brand: string }> = ({ p
           )}
 
           {details.length > 0 && (
-            <dl className="mt-[24px] rounded-[18px] border border-slate-200 divide-y divide-slate-100 text-[18px]">
+            <dl className="mt-[24px] border border-slate-200 divide-y divide-slate-100 text-[18px]">
               {details.map((d) => (
                 <div key={d.label} className="flex justify-between gap-[16px] px-[20px] py-[10px]">
                   <dt className="text-slate-500">{d.label}</dt>
@@ -196,7 +196,7 @@ export const DeckBook: React.FC<BookProps> = ({ settings, brand, chosen, cats, a
               </div>
               <div className="max-w-[640px] pb-[24px]">
                 <p className="text-[28px] leading-snug text-white/90">{settings.heroSubtitle || settings.footerTagline}</p>
-                <div className="mt-[28px] h-[5px] w-[120px] rounded-full bg-white/70" />
+                <div className="mt-[28px] h-[5px] w-[120px] bg-white/70" />
                 <p className="mt-[24px] text-[22px] text-white/80">
                   {chosen.length} selected project{chosen.length === 1 ? '' : 's'}
                   {cats && cats.length < allCats.length && ` · ${activeCats.join(', ')}`}
@@ -290,7 +290,7 @@ export const DeckBook: React.FC<BookProps> = ({ settings, brand, chosen, cats, a
                     .filter((s) => s.value)
                     .slice(0, 3)
                     .map((s) => (
-                      <div key={s.label} className="rounded-[20px] bg-slate-50 border border-slate-100 p-[24px]">
+                      <div key={s.label} className="bg-slate-50 border border-slate-100 p-[24px]">
                         <p className="font-display font-extrabold text-[52px] leading-none" style={{ color: BLUE }}>
                           {s.value}
                         </p>
@@ -316,7 +316,7 @@ export const DeckBook: React.FC<BookProps> = ({ settings, brand, chosen, cats, a
                   ))}
               </ul>
               {settings.ownerName && (
-                <div className="mt-auto flex items-center gap-[24px] rounded-[24px] bg-slate-50 border border-slate-100 p-[24px]">
+                <div className="mt-auto flex items-center gap-[24px] bg-slate-50 border border-slate-100 p-[24px]">
                   {settings.ownerImage && (
                     <img src={settings.ownerImage} alt="" className="w-[110px] h-[110px] rounded-full object-cover object-top" />
                   )}
@@ -349,7 +349,7 @@ export const DeckBook: React.FC<BookProps> = ({ settings, brand, chosen, cats, a
               <h2 className="mt-[60px] font-display font-extrabold text-[96px] leading-[1]">Let&apos;s work together</h2>
               <p className="mt-[28px] max-w-[760px] text-[26px] leading-snug text-white/80">{settings.ctaText}</p>
             </div>
-            <div className="w-[560px] shrink-0 rounded-[32px] bg-white/10 border border-white/20 p-[48px] space-y-[18px] text-[26px]">
+            <div className="w-[560px] shrink-0 bg-white/10 border border-white/20 p-[48px] space-y-[18px] text-[26px]">
               {settings.email && <p>{settings.email}</p>}
               {settings.phone && <p>{settings.phone}</p>}
               {settings.whatsapp && settings.whatsapp !== settings.phone && <p>WhatsApp: {settings.whatsapp}</p>}

@@ -29,7 +29,7 @@ export const CertificateProgress: React.FC<{ course: string; refreshKey?: unknow
 
   if (c.certificate_no && !c.revoked)
     return (
-      <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4">
+      <div className="bg-emerald-50 border border-emerald-100 p-4">
         <p className="flex items-center gap-2 font-display font-semibold text-[15px] text-emerald-900">
           <Award className="w-5 h-5" /> Certificate issued
         </p>
@@ -37,7 +37,7 @@ export const CertificateProgress: React.FC<{ course: string; refreshKey?: unknow
           No. {c.certificate_no}
           {c.scores.overall != null ? ` · final grade ${c.scores.overall}%` : ''}
         </p>
-        <a href={certificateUrl(c.certificate_no)} className="mt-3 inline-flex px-4 py-2 rounded-lg bg-emerald-600 text-white text-[13.5px] font-semibold">
+        <a href={certificateUrl(c.certificate_no)} className="mt-3 inline-flex px-4 py-2 bg-emerald-600 text-white text-[13.5px] font-semibold">
           View and download
         </a>
       </div>
@@ -45,7 +45,7 @@ export const CertificateProgress: React.FC<{ course: string; refreshKey?: unknow
 
   const done = c.checks.filter((x) => x.ok).length;
   return (
-    <details className="rounded-2xl bg-white border border-[#E3EBF5] group" open={!compact}>
+    <details className="bg-white border border-[#E3EBF5] group" open={!compact}>
       <summary className="list-none cursor-pointer px-4 py-3 flex items-center gap-2">
         <Award className="w-5 h-5 text-[#0690CF]" />
         <span className="flex-1">

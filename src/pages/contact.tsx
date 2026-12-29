@@ -38,7 +38,7 @@ const Contact = () => {
               {items.map(({ icon: Icon, label, value, href }) => {
                 const inner = (
                   <>
-                    <span className="w-10 h-10 rounded-xl bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </span>
                     <span className="min-w-0">
@@ -48,7 +48,7 @@ const Contact = () => {
                   </>
                 );
                 const cls =
-                  'flex items-center gap-3 bg-white rounded-2xl border border-slate-200 p-4 hover:border-sky-300 transition-colors';
+                  'flex items-center gap-3 bg-white border border-slate-200 p-4 hover:border-sky-300 transition-colors';
                 return href ? (
                   <a
                     key={label}
@@ -69,7 +69,7 @@ const Contact = () => {
             {/* not a project? send people to the right place */}
             <div className="pt-5">
               <p className="text-sm font-semibold text-[#0B1220]">Looking for something else?</p>
-              <ul className="mt-2 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+              <ul className="mt-2 divide-y divide-slate-200 border border-slate-200 bg-white">
                 {[
                   ['Register for a course', 'training.html'],
                   ['Hire a freelancer', 'freelancers.html'],
@@ -86,7 +86,7 @@ const Contact = () => {
               </ul>
             </div>
           </div>
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-sky-100 shadow-card p-6 sm:p-8">
+          <div className="lg:col-span-7 bg-white border border-sky-100 shadow-card p-6 sm:p-8">
             <InquiryForm presetPackage={presetPackage} />
           </div>
         </div>

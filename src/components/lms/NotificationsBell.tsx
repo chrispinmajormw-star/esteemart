@@ -75,7 +75,7 @@ export const NotificationsBell: React.FC<{ tone?: 'light' | 'dark' }> = ({ tone 
         }}
         aria-label={`Notifications${data.unread ? ` (${data.unread} new)` : ''}`}
         aria-expanded={open}
-        className={`relative p-2 rounded-xl cursor-pointer ${tone === 'light' ? 'text-white/85 hover:bg-white/15' : 'text-slate-600 hover:text-[#071C41] hover:bg-slate-100'}`}
+        className={`relative p-2 cursor-pointer ${tone === 'light' ? 'text-white/85 hover:bg-white/15' : 'text-slate-600 hover:text-[#071C41] hover:bg-slate-100'}`}
       >
         <Bell className="w-5 h-5" />
         {data.unread > 0 && (
@@ -85,7 +85,7 @@ export const NotificationsBell: React.FC<{ tone?: 'light' | 'dark' }> = ({ tone 
         )}
       </button>
       {open && (
-        <div className="fixed left-3 right-3 top-[4.5rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[24rem] z-50 rounded-2xl bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] overflow-hidden">
+        <div className="fixed left-3 right-3 top-[4.5rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[24rem] z-50 bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-[#EEF3F9]">
             <p className="font-display font-semibold text-[15px] text-[#071C41]">Notifications</p>
             {data.unread > 0 && (
@@ -105,7 +105,7 @@ export const NotificationsBell: React.FC<{ tone?: 'light' | 'dark' }> = ({ tone 
               return (
                 <li key={n.id}>
                   <button type="button" onClick={() => openItem(n)} className={`w-full flex items-start gap-3 px-4 py-3 text-left cursor-pointer hover:bg-[#F7FAFD] ${n.read_at ? '' : 'bg-[#F5FAFF]'}`}>
-                    <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${cls}`}>
+                    <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${cls}`}>
                       <Icon className="w-4 h-4" />
                     </span>
                     <span className="min-w-0 flex-1">

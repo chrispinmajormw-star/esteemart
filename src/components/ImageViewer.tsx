@@ -226,7 +226,7 @@ export const Lightbox: React.FC<{ images: string[]; start: number; title: string
               }}
               aria-label={`Picture ${n + 1}`}
               aria-current={n === i}
-              className={`shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 cursor-pointer ${n === i ? 'border-[#5CD6FF]' : 'border-transparent opacity-50 hover:opacity-90'}`}
+              className={`shrink-0 w-16 h-12 overflow-hidden border-2 cursor-pointer ${n === i ? 'border-[#5CD6FF]' : 'border-transparent opacity-50 hover:opacity-90'}`}
             >
               <img src={src} alt="" className="w-full h-full object-cover" draggable={false} />
             </button>
@@ -266,7 +266,7 @@ export const Gallery: React.FC<{ images: string[]; title: string }> = ({ images,
   return (
     <div>
       <div
-        className="group relative rounded-3xl overflow-hidden bg-slate-50 border border-slate-200 aspect-[4/3]"
+        className="group relative overflow-hidden bg-slate-50 border border-slate-200 aspect-[4/3]"
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           const s = touch.current;
@@ -280,7 +280,7 @@ export const Gallery: React.FC<{ images: string[]; title: string }> = ({ images,
           <img src={images[i]} alt={`${title}, picture ${i + 1}`} className="w-full h-full object-contain" />
         </button>
 
-        <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071C41]/75 text-white text-[12px] font-semibold opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+        <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#071C41]/75 text-white text-[12px] font-semibold opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <Maximize2 className="w-3.5 h-3.5" /> Click to zoom
         </span>
 
@@ -288,7 +288,7 @@ export const Gallery: React.FC<{ images: string[]; title: string }> = ({ images,
           <>
             <ArrowBtn dir="prev" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2" />
             <ArrowBtn dir="next" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2" />
-            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 px-3 py-1 rounded-full bg-[#071C41]/75 text-white text-[12px] font-semibold tabular-nums">
+            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 px-3 py-1 bg-[#071C41]/75 text-white text-[12px] font-semibold tabular-nums">
               {i + 1} / {images.length}
             </span>
           </>
@@ -304,7 +304,7 @@ export const Gallery: React.FC<{ images: string[]; title: string }> = ({ images,
               onClick={() => setI(n)}
               aria-label={`Show picture ${n + 1}`}
               aria-current={n === i}
-              className={`shrink-0 w-24 h-20 rounded-xl overflow-hidden border-2 cursor-pointer ${n === i ? 'border-[#1E88E5]' : 'border-transparent opacity-70 hover:opacity-100'}`}
+              className={`shrink-0 w-24 h-20 overflow-hidden border-2 cursor-pointer ${n === i ? 'border-[#1E88E5]' : 'border-transparent opacity-70 hover:opacity-100'}`}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />
             </button>

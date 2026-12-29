@@ -70,11 +70,11 @@ const EduHome: React.FC = () => {
               instructor, do real assignments, and finish with a certificate.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#courses" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors">
+              <a href="#courses" className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors">
                 Explore courses
                 <ArrowRight className="w-4 h-4" />
               </a>
-              <a href="#corporate" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-[#071C41]/20 bg-white text-[#071C41] text-[15px] font-semibold hover:border-[#071C41] transition-colors">
+              <a href="#corporate" className="inline-flex items-center gap-2 px-6 py-3.5 border border-[#071C41]/20 bg-white text-[#071C41] text-[15px] font-semibold hover:border-[#071C41] transition-colors">
                 <Building2 className="w-4 h-4" />
                 Train your team
               </a>
@@ -108,7 +108,7 @@ const EduHome: React.FC = () => {
               <a
                 key={c.id}
                 href={`#course-${encodeURIComponent(c.id)}`}
-                className={`group rounded-2xl bg-white overflow-hidden shadow-[0_18px_40px_-24px_rgba(7,28,65,0.55)] hover:-translate-y-0.5 transition-transform ${i % 2 === 1 ? 'translate-y-6' : ''}`}
+                className={`group bg-white overflow-hidden shadow-[0_18px_40px_-24px_rgba(7,28,65,0.55)] hover:-translate-y-0.5 transition-transform ${i % 2 === 1 ? 'translate-y-6' : ''}`}
               >
                 <CourseCover id={c.id} category={c.category} className="aspect-[16/10]" />
                 <div className="p-3.5">
@@ -133,9 +133,9 @@ const EduHome: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => showCategory(cat)}
-                className="group flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3.5 text-left p-3.5 sm:p-4 rounded-2xl border border-[#DCE6F2] bg-white hover:border-transparent hover:shadow-[0_14px_34px_-20px_rgba(7,28,65,0.5)] transition-[box-shadow,border-color] cursor-pointer"
+                className="group flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3.5 text-left p-3.5 sm:p-4 border border-[#DCE6F2] bg-white hover:border-transparent hover:shadow-[0_14px_34px_-20px_rgba(7,28,65,0.5)] transition-[box-shadow,border-color] cursor-pointer"
               >
-                <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: colorFor(cat) }}>
+                <span className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center text-white shrink-0" style={{ backgroundColor: colorFor(cat) }}>
                   <Icon className="w-5 h-5" />
                 </span>
                 <span className="min-w-0">
@@ -145,8 +145,8 @@ const EduHome: React.FC = () => {
               </button>
             );
           })}
-          <a href="#corporate" className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#071C41] text-white hover:bg-[#0B2A5C] transition-colors">
-            <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+          <a href="#corporate" className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3.5 p-3.5 sm:p-4 bg-[#071C41] text-white hover:bg-[#0B2A5C] transition-colors">
+            <span className="w-9 h-9 sm:w-11 sm:h-11 bg-white/10 flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
             </span>
             <span className="min-w-0">
@@ -167,7 +167,7 @@ const EduHome: React.FC = () => {
               const inc = courses.filter((c) => b.course_ids.includes(c.id));
               const separate = inc.reduce((sum, c) => sum + (Number(c.price.replace(/[^0-9.]/g, '')) || 0), 0);
               return (
-                <article key={b.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-5 flex flex-col">
+                <article key={b.id} className="border border-[#DCE6F2] bg-white p-5 flex flex-col">
                   <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0690CF]">
                     <Package className="w-4 h-4" /> {inc.length} courses
                   </p>
@@ -183,7 +183,7 @@ const EduHome: React.FC = () => {
                       <span className="block font-display font-bold text-[20px] text-[#071C41]">MWK {Math.round(b.price).toLocaleString('en-US')}</span>
                       {separate > b.price && <span className="text-[12.5px] text-slate-400 line-through">MWK {separate.toLocaleString('en-US')} separately</span>}
                     </p>
-                    <a href={`register.html?bundle=${b.id}`} className="px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold">
+                    <a href={`register.html?bundle=${b.id}`} className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold">
                       Register
                     </a>
                   </div>

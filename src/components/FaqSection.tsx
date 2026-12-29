@@ -12,7 +12,7 @@ export const FaqSection: React.FC = () => {
     <section id="faq" className="py-16 sm:py-24 bg-white">
       <div className="max-w-3xl mx-auto px-5 sm:px-8">
         <div className="text-center">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+          <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
             FAQ
           </span>
           <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">
@@ -29,7 +29,7 @@ export const FaqSection: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                className={` border transition-all duration-200 overflow-hidden ${
                   isOpen
                     ? 'bg-gradient-to-r from-[#87C5FA] to-[#B7DDFC] border-[#78BDF8] shadow-card'
                     : 'bg-white border-slate-200 hover:border-sky-200'

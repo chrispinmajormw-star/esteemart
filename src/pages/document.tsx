@@ -113,7 +113,7 @@ const DocumentPage: React.FC = () => {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] cursor-pointer"
         >
           <Printer className="w-4 h-4" /> Print / Save as PDF
         </button>
@@ -126,7 +126,7 @@ const DocumentPage: React.FC = () => {
 
         {paidStamp && (
           <div
-            className="absolute top-[300px] right-14 rotate-[-14deg] border-4 rounded-lg px-5 py-1.5 font-display font-extrabold text-3xl tracking-widest opacity-80 pointer-events-none"
+            className="absolute top-[300px] right-14 rotate-[-14deg] border-4 px-5 py-1.5 font-display font-extrabold text-3xl tracking-widest opacity-80 pointer-events-none"
             style={{ color: '#059669', borderColor: '#059669' }}
           >
             PAID
@@ -134,7 +134,7 @@ const DocumentPage: React.FC = () => {
         )}
         {isQuote && doc.status === 'accepted' && (
           <div
-            className="absolute top-[300px] right-14 rotate-[-14deg] border-4 rounded-lg px-4 py-1 font-display font-extrabold text-2xl tracking-widest opacity-80 pointer-events-none"
+            className="absolute top-[300px] right-14 rotate-[-14deg] border-4 px-4 py-1 font-display font-extrabold text-2xl tracking-widest opacity-80 pointer-events-none"
             style={{ color: '#059669', borderColor: '#059669' }}
           >
             ACCEPTED
@@ -181,7 +181,7 @@ const DocumentPage: React.FC = () => {
 
         {/* Bill to */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="rounded-xl bg-slate-50 p-4">
+          <div className="bg-slate-50 p-4">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               {isReceipt ? 'Received from' : isQuote ? 'Prepared for' : 'Bill to'}
             </p>
@@ -194,7 +194,7 @@ const DocumentPage: React.FC = () => {
             {doc.client_phone && <p>{doc.client_phone}</p>}
           </div>
           {doc.title && (
-            <div className="rounded-xl p-4 border border-slate-100">
+            <div className="p-4 border border-slate-100">
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Project</p>
               <p className="mt-1 font-semibold" style={{ color: NAVY }}>
                 {doc.title}
@@ -206,7 +206,7 @@ const DocumentPage: React.FC = () => {
         {/* Receipt summary */}
         {isReceipt ? (
           <div className="mt-8">
-            <div className="rounded-2xl p-6 text-white" style={{ background: `linear-gradient(135deg, ${NAVY}, ${BLUE})` }}>
+            <div className="p-6 text-white" style={{ background: `linear-gradient(135deg, ${NAVY}, ${BLUE})` }}>
               <p className="text-xs uppercase tracking-widest opacity-80">Amount received</p>
               <p className="mt-1 font-display font-extrabold text-3xl">{money(doc.amount_paid, doc.currency)}</p>
               <p className="mt-2 text-xs opacity-90">
@@ -245,10 +245,10 @@ const DocumentPage: React.FC = () => {
             <table className="mt-8 w-full">
               <thead>
                 <tr className="text-white text-[11px] uppercase tracking-wider" style={{ background: NAVY }}>
-                  <th className="text-left py-2.5 px-3 font-semibold rounded-l-lg">Description</th>
+                  <th className="text-left py-2.5 px-3 font-semibold">Description</th>
                   <th className="text-right py-2.5 px-3 font-semibold w-14">Qty</th>
                   <th className="text-right py-2.5 px-3 font-semibold w-32">Unit price</th>
-                  <th className="text-right py-2.5 px-3 font-semibold w-36 rounded-r-lg">Amount</th>
+                  <th className="text-right py-2.5 px-3 font-semibold w-36">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -285,7 +285,7 @@ const DocumentPage: React.FC = () => {
                   </div>
                 )}
                 <div
-                  className="flex justify-between items-center rounded-lg px-3 py-2 text-white font-bold text-[15px]"
+                  className="flex justify-between items-center px-3 py-2 text-white font-bold text-[15px]"
                   style={{ background: BLUE }}
                 >
                   <dt>Total</dt>
@@ -308,7 +308,7 @@ const DocumentPage: React.FC = () => {
 
             {/* Payment details */}
             {settings.paymentDetails && !(isInvoice && t.balance <= 0) && (
-              <div className="mt-8 rounded-xl border p-4" style={{ borderColor: `${BLUE}55`, background: `${BLUE}0D` }}>
+              <div className="mt-8 border p-4" style={{ borderColor: `${BLUE}55`, background: `${BLUE}0D` }}>
                 <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: BLUE }}>
                   How to pay
                 </p>
@@ -357,7 +357,7 @@ const DocumentPage: React.FC = () => {
       {isQuote && token && (
         <div className="max-w-[210mm] mx-auto mt-5 print:hidden">
           {canAccept && !expired ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+            <div className="bg-white border border-slate-200 p-5 sm:p-6">
               <h2 className="font-display font-bold text-lg" style={{ color: NAVY }}>
                 Accept this quotation
               </h2>
@@ -367,7 +367,7 @@ const DocumentPage: React.FC = () => {
               {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
               <div className="mt-4 flex flex-col sm:flex-row gap-3">
                 <input
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
+                  className="flex-1 px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
                   placeholder="Your full name"
                   value={acceptName}
                   onChange={(e) => setAcceptName(e.target.value)}
@@ -376,7 +376,7 @@ const DocumentPage: React.FC = () => {
                   type="button"
                   disabled={accepting || !agree || acceptName.trim().length < 3}
                   onClick={accept}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] disabled:opacity-50 cursor-pointer"
                 >
                   {accepting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   Accept quotation
@@ -398,11 +398,11 @@ const DocumentPage: React.FC = () => {
               </label>
             </div>
           ) : doc.status === 'accepted' ? (
-            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800">
+            <div className="bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800">
               ✔ Thank you! This quotation has been accepted. We&apos;ll be in touch with your invoice.
             </div>
           ) : expired ? (
-            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
+            <div className="bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
               This quotation has expired. Please contact us for an updated quote.
             </div>
           ) : null}

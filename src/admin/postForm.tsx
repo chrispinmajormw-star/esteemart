@@ -194,7 +194,7 @@ export const PortfolioBadge: React.FC<{ projectId?: string | null }> = ({ projec
       href={`project.html?id=${encodeURIComponent(projectId)}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100"
+      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100"
     >
       In Portfolio
     </a>

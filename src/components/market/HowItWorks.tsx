@@ -22,14 +22,14 @@ export const HowHiringWorks: React.FC = () => (
           </h2>
           <p className="mt-1 text-[14px] text-slate-600">Built-in escrow protection on every order and custom quote.</p>
         </div>
-        <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ECF7F4] border border-[#CDE6DE] text-[13px] font-semibold text-[#0B6E53]">
+        <p className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#ECF7F4] border border-[#CDE6DE] text-[13px] font-semibold text-[#0B6E53]">
           <ShieldCheck className="w-4 h-4 text-[#0F9D76]" /> Payment protected by estemart
         </p>
       </div>
       <ol className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {STEPS.map(([t, d], i) => (
-          <li key={t} className="rounded-2xl border border-[#DCE6F2] bg-white p-5">
-            <span className="w-9 h-9 rounded-xl bg-[#071C41] text-white grid place-items-center font-display font-bold text-[15px]">
+          <li key={t} className="border border-[#DCE6F2] bg-white p-5">
+            <span className="w-9 h-9 bg-[#071C41] text-white grid place-items-center font-display font-bold text-[15px]">
               {i + 1}
             </span>
             <p className="mt-3.5 font-display font-semibold text-[16px] text-[#071C41]">{t}</p>

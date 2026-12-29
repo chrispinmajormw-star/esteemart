@@ -56,9 +56,9 @@ export const LiveView: React.FC<{ item: OpenItem; courseTitle: string; onJoined:
   const provider = PROVIDER_LABEL[(s.provider as LiveProvider) || 'other'];
   return (
     <div className="space-y-6">
-      <div className={`rounded-2xl border p-6 ${w.cancelled ? 'bg-rose-50 border-rose-100' : 'bg-white border-[#DCE6F2]'}`}>
+      <div className={` border p-6 ${w.cancelled ? 'bg-rose-50 border-rose-100' : 'bg-white border-[#DCE6F2]'}`}>
         <div className="flex flex-wrap items-start gap-4">
-          <span className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${w.cancelled ? 'bg-rose-100 text-rose-600' : 'bg-violet-50 text-violet-600'}`}>
+          <span className={`w-12 h-12 flex items-center justify-center shrink-0 ${w.cancelled ? 'bg-rose-100 text-rose-600' : 'bg-violet-50 text-violet-600'}`}>
             {w.cancelled ? <XCircle className="w-6 h-6" /> : <Video className="w-6 h-6" />}
           </span>
           <div className="min-w-0 flex-1">
@@ -76,7 +76,7 @@ export const LiveView: React.FC<{ item: OpenItem; courseTitle: string; onJoined:
               type="button"
               onClick={join}
               disabled={busy || (!openNow && !teacher)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600 text-white text-[15px] font-semibold hover:bg-violet-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white text-[15px] font-semibold hover:bg-violet-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Video className="w-4 h-4" />}
               {teacher && !openNow ? 'Open meeting (instructor)' : 'Join meeting'}
@@ -85,7 +85,7 @@ export const LiveView: React.FC<{ item: OpenItem; courseTitle: string; onJoined:
               <button
                 type="button"
                 onClick={() => downloadIcs(item.title, courseTitle, s.starts_at!, s.duration_min || 60, window.location.href)}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-[#DCE6F2] text-[14px] font-semibold text-[#071C41] cursor-pointer hover:border-[#0690CF]"
+                className="inline-flex items-center gap-2 px-4 py-3 border border-[#DCE6F2] text-[14px] font-semibold text-[#071C41] cursor-pointer hover:border-[#0690CF]"
               >
                 <CalendarPlus className="w-4 h-4" /> Add to my calendar
               </button>

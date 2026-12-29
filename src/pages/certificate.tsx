@@ -95,7 +95,7 @@ const CertificatePage: React.FC = () => {
   if (!cert) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#EEF3F9] p-6">
-        <div className="max-w-md bg-white rounded-3xl p-8 text-center border border-[#D6E4F3]">
+        <div className="max-w-md bg-white p-8 text-center border border-[#D6E4F3]">
           <h1 className="font-display font-bold text-[22px] text-[#071C41]">{no ? 'Certificate not found' : 'Check a certificate'}</h1>
           <p className="mt-3 text-slate-600">
             {no ? (
@@ -108,8 +108,8 @@ const CertificatePage: React.FC = () => {
           </p>
           <form action="certificate.html" method="get" className="mt-5 flex gap-2 text-left">
             <label htmlFor="cert-no" className="sr-only">Certificate number</label>
-            <input id="cert-no" name="no" required defaultValue={no} placeholder="EST-2026-0001" className="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-[#D6E4F3] text-[15px] uppercase focus:outline-none focus:border-[#0690CF]" />
-            <button type="submit" className="px-5 py-3 rounded-xl bg-[#071C41] text-white font-semibold cursor-pointer">Check</button>
+            <input id="cert-no" name="no" required defaultValue={no} placeholder="EST-2026-0001" className="flex-1 min-w-0 px-3.5 py-3 border border-[#D6E4F3] text-[15px] uppercase focus:outline-none focus:border-[#0690CF]" />
+            <button type="submit" className="px-5 py-3 bg-[#071C41] text-white font-semibold cursor-pointer">Check</button>
           </form>
           <a href="training.html" className="mt-5 inline-flex text-[14px] font-semibold text-[#0690CF]">
             Browse estemsol edu courses
@@ -156,17 +156,17 @@ const CertificatePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(verifyFull).then(() => setCopied(true))}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] cursor-pointer"
             >
               <Copy className="w-4 h-4" /> {copied ? 'Link copied' : 'Copy verification link'}
             </button>
-            <a href={linkedIn} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41]">
+            <a href={linkedIn} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41]">
               <Linkedin className="w-4 h-4 text-[#0A66C2]" /> Add to LinkedIn
             </a>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
             >
               <Printer className="w-4 h-4" /> Download PDF
             </button>
@@ -219,7 +219,7 @@ const CertificatePage: React.FC = () => {
               >
                 {cert.full_name}
               </h1>
-              <div className="mt-[18px] w-[120px] h-[3px] rounded-full bg-[#0690CF]" />
+              <div className="mt-[18px] w-[120px] h-[3px] bg-[#0690CF]" />
               <p className="mt-[22px] text-[17px] text-slate-600">has successfully completed the online course</p>
               <p
                 className="mt-[12px] font-display font-semibold text-[#071C41] leading-snug max-w-[820px]"

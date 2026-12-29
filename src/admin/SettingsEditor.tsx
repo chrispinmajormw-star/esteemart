@@ -27,7 +27,7 @@ const LEGAL_DOCS: { key: 'termsText' | 'privacyText' | 'refundText'; label: stri
 ];
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+  <div className="bg-white border border-slate-200/80 shadow-xs p-5 sm:p-6">
     <h3 className="font-display font-bold text-base text-[#0B1220] mb-4">{title}</h3>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
   </div>
@@ -113,14 +113,14 @@ export const SettingsEditor: React.FC<{
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 p-4 shadow-xs">
         <div className="flex flex-wrap gap-2">
           {GROUPS.map((g) => (
             <button
               key={g.id}
               type="button"
               onClick={() => selectGroup(g.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 group === g.id
                   ? 'bg-[#0B1220] text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-[#1E88E5]'
@@ -216,7 +216,7 @@ export const SettingsEditor: React.FC<{
             Showcase websites, mobile apps, GIS maps, management systems, or dashboards you created that are currently running. Leave empty to hide the section.
           </p>
           {(s.liveSystems || []).map((sys, i) => (
-            <div key={i} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
+            <div key={i} className="border border-slate-200 p-4 space-y-3 bg-slate-50/60">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-700">System #{i + 1}</span>
                 <button
@@ -321,7 +321,7 @@ export const SettingsEditor: React.FC<{
             courses are managed in the Online Courses tab.
           </p>
           {(s.trainingPrograms || []).map((prog, i) => (
-            <div key={i} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
+            <div key={i} className="border border-slate-200 p-4 space-y-3 bg-slate-50/60">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-700">Program #{i + 1}</span>
                 <button
@@ -511,7 +511,7 @@ export const SettingsEditor: React.FC<{
               set('team', next);
             };
             return (
-              <div key={i} className="rounded-2xl border border-slate-200 p-4 space-y-3">
+              <div key={i} className="border border-slate-200 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-700">{m.name || `Team member ${i + 1}`}</p>
                   <div className="flex gap-1">

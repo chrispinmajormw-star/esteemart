@@ -15,7 +15,7 @@ export const ReviewList: React.FC<{ reviews: PublicReview[]; empty?: string; sho
     <div>
       <ul className="space-y-3">
         {shown.map((r, i) => (
-          <li key={i} className="rounded-xl bg-[#F7FAFD] border border-[#E3ECF6] p-4">
+          <li key={i} className="bg-[#F7FAFD] border border-[#E3ECF6] p-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Stars value={r.rating} showNumber={false} size={13} />
               <span className="text-[13.5px] font-semibold text-[#071C41]">{r.author}</span>
@@ -70,7 +70,7 @@ export const RateBox: React.FC<{
 
   if (!editing && existing) {
     return (
-      <div className="rounded-2xl border border-[#D6E4F3] p-5">
+      <div className="border border-[#D6E4F3] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[14px] font-semibold text-[#071C41]">{saved ? 'Thank you for your review' : 'Your review'}</p>
@@ -90,7 +90,7 @@ export const RateBox: React.FC<{
   }
 
   return (
-    <div className="rounded-2xl border border-[#F2A900]/40 bg-[#FFFBF0] p-5 space-y-3">
+    <div className="border border-[#F2A900]/40 bg-[#FFFBF0] p-5 space-y-3">
       <div>
         <p className="font-display font-semibold text-[16px] text-[#071C41]">{title}</p>
         <p className="text-[13.5px] text-slate-600">{hint}</p>
@@ -107,7 +107,7 @@ export const RateBox: React.FC<{
         aria-label="Your review (optional)"
         rows={3}
         maxLength={1000}
-        className="w-full rounded-xl border border-[#D6E4F3] bg-white px-3.5 py-2.5 text-[14.5px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/20 resize-y"
+        className="w-full border border-[#D6E4F3] bg-white px-3.5 py-2.5 text-[14.5px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/20 resize-y"
         placeholder={placeholder}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
@@ -118,7 +118,7 @@ export const RateBox: React.FC<{
           type="button"
           onClick={save}
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors disabled:opacity-60 cursor-pointer"
         >
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {existing ? 'Save review' : 'Post review'}
         </button>

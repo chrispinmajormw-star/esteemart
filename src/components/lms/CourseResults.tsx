@@ -89,22 +89,22 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="flex-1 font-display font-semibold text-[17px] text-[#071C41]">Students and certificates ({rows.length})</h3>
           {cohorts.length > 0 && (
-            <select value={cohort} onChange={(e) => setCohort(e.target.value)} className="px-3 py-2 rounded-lg border border-[#DCE6F2] text-[13.5px] bg-white" aria-label="Class group">
+            <select value={cohort} onChange={(e) => setCohort(e.target.value)} className="px-3 py-2 border border-[#DCE6F2] text-[13.5px] bg-white" aria-label="Class group">
               <option value="">All class groups</option>
               {cohorts.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           )}
-          <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DCE6F2] bg-white text-[13.5px] font-semibold text-[#071C41] cursor-pointer">
+          <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#DCE6F2] bg-white text-[13.5px] font-semibold text-[#071C41] cursor-pointer">
             <Download className="w-4 h-4" /> Download CSV
           </button>
         </div>
         {msg && <p className="mt-2 text-[14px] text-[#0690CF]">{msg}</p>}
         {!rows.length ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No registrations yet.</p>
+          <p className="mt-3 border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No registrations yet.</p>
         ) : (
-          <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+          <div className="mt-3 border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
             <table className="w-full text-[13.5px] min-w-[52rem]">
               <thead className="bg-[#F7FAFD] text-left text-slate-500">
                 <tr>
@@ -150,7 +150,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
                         ) : !x.cert.lms ? (
                           <span className="text-slate-400">—</span>
                         ) : x.cert.eligible ? (
-                          <button type="button" disabled={!!busy} onClick={() => act(x.enrollment_id, () => rpc('lms_issue_certificate', { p_enrollment: x.enrollment_id, p_override: '' }), `Certificate issued to ${x.name}.`)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[12.5px] font-semibold cursor-pointer">
+                          <button type="button" disabled={!!busy} onClick={() => act(x.enrollment_id, () => rpc('lms_issue_certificate', { p_enrollment: x.enrollment_id, p_override: '' }), `Certificate issued to ${x.name}.`)} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white text-[12.5px] font-semibold cursor-pointer">
                             <CheckCircle2 className="w-4 h-4" /> Issue certificate
                           </button>
                         ) : (
@@ -197,7 +197,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
       <section>
         <h3 className="font-display font-semibold text-[17px] text-[#071C41]">How far students get</h3>
         <p className="text-[13px] text-slate-500">Paid students who have finished each step ({r.students} in total). A sharp drop shows where students get stuck.</p>
-        <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white p-4 space-y-1.5 max-h-[28rem] overflow-y-auto" tabIndex={0} aria-label="How far students get, step by step">
+        <ul className="mt-3 border border-[#DCE6F2] bg-white p-4 space-y-1.5 max-h-[28rem] overflow-y-auto" tabIndex={0} aria-label="How far students get, step by step">
           {r.funnel.map((f) => {
             const pct = r.students ? Math.round((f.done / r.students) * 100) : 0;
             return (
@@ -206,7 +206,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
                   <span className="text-slate-400">{KIND_LABEL[f.kind]} · </span>
                   {f.title}
                 </span>
-                <span className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <span className="h-2 bg-slate-100 overflow-hidden">
                   <span className="block h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
                 </span>
                 <span className="text-right text-slate-600">{pct}%</span>
@@ -218,7 +218,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
 
       <section>
         <h3 className="font-display font-semibold text-[17px] text-[#071C41]">Quizzes</h3>
-        <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+        <div className="mt-3 border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[36rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>

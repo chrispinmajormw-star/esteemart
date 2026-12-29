@@ -20,7 +20,7 @@ import {
 // =====================================================================
 
 type Answers = Record<string, unknown>;
-const btn = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-[14.5px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
+const btn = 'inline-flex items-center justify-center gap-2 px-5 py-3 text-[14.5px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
 
 const TYPE_HINT: Record<string, string> = {
   single: 'Choose one answer',
@@ -38,7 +38,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
     return (
       <div className="space-y-2" role="radiogroup">
         {opts.map((o) => (
-          <label key={o.id} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${value === o.id ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
+          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${value === o.id ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
             <input type="radio" name={q.id} checked={value === o.id} onChange={() => onChange(o.id)} className="mt-1 accent-[#0690CF]" />
             <span className="text-[14.5px] text-[#1F2E4A]">{o.text}</span>
           </label>
@@ -50,7 +50,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
     return (
       <div className="space-y-2">
         {opts.map((o) => (
-          <label key={o.id} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${set.has(o.id) ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
+          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${set.has(o.id) ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
             <input
               type="checkbox"
               checked={set.has(o.id)}
@@ -77,7 +77,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
             type="button"
             onClick={() => onChange(v)}
             aria-pressed={value === v}
-            className={`flex-1 py-3 rounded-xl border text-[14.5px] font-semibold cursor-pointer ${value === v ? 'border-[#0690CF] bg-[#EBF4FF] text-[#0690CF]' : 'border-[#DCE6F2] text-[#1F2E4A] hover:border-[#9CC9F0]'}`}
+            className={`flex-1 py-3 border text-[14.5px] font-semibold cursor-pointer ${value === v ? 'border-[#0690CF] bg-[#EBF4FF] text-[#0690CF]' : 'border-[#DCE6F2] text-[#1F2E4A] hover:border-[#9CC9F0]'}`}
           >
             {v ? 'True' : 'False'}
           </button>
@@ -94,7 +94,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
             <select
               value={pairs[l.id] || ''}
               onChange={(e) => onChange({ ...pairs, [l.id]: e.target.value })}
-              className="w-full px-3 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] cursor-pointer"
+              className="w-full px-3 py-2.5 border border-[#D6E4F3] bg-white text-[14px] cursor-pointer"
               aria-label={`Match for ${l.text}`}
             >
               <option value="">Choose…</option>
@@ -114,7 +114,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
       <input
         value={(value as string) || ''}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
+        className="w-full sm:w-80 px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
         aria-label="Your answer"
       />
     );
@@ -123,7 +123,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
       value={(value as string) || ''}
       onChange={(e) => onChange(e.target.value)}
       rows={q.type === 'essay' ? 8 : 3}
-      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
+      className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
       aria-label="Your answer"
     />
   );
@@ -264,7 +264,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
     const canRetry = !result.passed && !pending && (result.attempts_allowed === 0 || result.attempts_used < result.attempts_allowed);
     return (
       <div className="space-y-6">
-        <div className={`rounded-2xl p-6 border ${pending ? 'bg-amber-50 border-amber-100' : result.passed ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`}>
+        <div className={` p-6 border ${pending ? 'bg-amber-50 border-amber-100' : result.passed ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`}>
           <div className="flex items-start gap-3">
             {pending ? <Clock className="w-7 h-7 text-amber-600 shrink-0" /> : result.passed ? <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0" /> : <XCircle className="w-7 h-7 text-rose-600 shrink-0" />}
             <div>
@@ -305,7 +305,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
           <div className="space-y-3">
             <h4 className="font-display font-semibold text-[16px] text-[#071C41]">Your answers</h4>
             {result.review.map((r, i) => (
-              <div key={r.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+              <div key={r.id} className="border border-[#DCE6F2] bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[14.5px] text-[#071C41] font-medium">
                     {i + 1}. {r.prompt}
@@ -339,7 +339,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
             {done} of {total} answered {saved && <span className="text-slate-400">· {saved}</span>}
           </span>
           {left !== null && (
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[14px] font-semibold tabular-nums ${left < 120 ? 'bg-rose-50 text-rose-700' : 'bg-white text-[#071C41] border border-[#DCE6F2]'}`} aria-live="polite">
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[14px] font-semibold tabular-nums ${left < 120 ? 'bg-rose-50 text-rose-700' : 'bg-white text-[#071C41] border border-[#DCE6F2]'}`} aria-live="polite">
               <Clock className="w-4 h-4" />
               {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
             </span>
@@ -348,12 +348,12 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
         {session.resumed && <p className="mt-4 text-[13.5px] text-[#0690CF]">Welcome back: your saved answers are below.</p>}
         <ol className="mt-5 space-y-5">
           {session.questions.map((q, i) => (
-            <li key={q.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-5">
+            <li key={q.id} className="border border-[#DCE6F2] bg-white p-5">
               <p className="text-[12.5px] text-slate-500">
                 Question {i + 1} · {q.points} mark{q.points === 1 ? '' : 's'} · {TYPE_HINT[q.type]}
               </p>
               <p className="mt-1.5 text-[15.5px] text-[#071C41] font-medium whitespace-pre-line">{q.prompt}</p>
-              {q.image_url && <QuestionImage src={q.image_url} className="mt-3 max-h-80 rounded-xl border border-[#DCE6F2]" />}
+              {q.image_url && <QuestionImage src={q.image_url} className="mt-3 max-h-80 border border-[#DCE6F2]" />}
               <div className="mt-4">
                 <QuestionInput q={q} value={answers[q.id]} onChange={(v) => setAnswer(q.id, v)} />
               </div>
@@ -392,7 +392,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
           ['Time limit', s.time_limit_min ? `${s.time_limit_min} minutes` : 'None'],
           ['Attempts', allowed ? `${used} of ${allowed} used` : `${used} used · no limit`],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-white border border-[#DCE6F2] p-3">
+          <div key={k} className="bg-white border border-[#DCE6F2] p-3">
             <dt className="text-[12px] text-slate-500">{k}</dt>
             <dd className="mt-0.5 font-semibold text-[14.5px] text-[#071C41]">{v}</dd>
           </div>

@@ -141,7 +141,7 @@ export const FinalFilesCard: React.FC<{
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+    <div className="bg-white border border-slate-200 p-5 space-y-4">
       <input ref={ref} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-display font-bold flex items-center gap-2">
@@ -167,7 +167,7 @@ export const FinalFilesCard: React.FC<{
       {/* Unlock conditions */}
       {access && (
         <div
-          className={`rounded-xl border p-4 ${access.unlocked ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60'}`}
+          className={` border p-4 ${access.unlocked ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60'}`}
         >
           <p className="font-semibold text-sm flex items-center gap-2">
             {access.unlocked ? (
@@ -241,11 +241,11 @@ export const FinalFilesCard: React.FC<{
 
       {/* Files */}
       {files.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-slate-200 p-6 text-center text-sm text-slate-400">
+        <div className="border-2 border-dashed border-slate-200 p-6 text-center text-sm text-slate-400">
           No final files yet.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+        <div className="divide-y divide-slate-100 border border-slate-200">
           {files.map((f) => (
             <div key={f.id} className="flex flex-wrap items-center gap-3 p-3">
               <FileArchive className="w-5 h-5 text-slate-400" />

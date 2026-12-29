@@ -51,7 +51,7 @@ export const AppShowcase: React.FC = () => {
       rel="noopener noreferrer"
       tabIndex={hidden ? -1 : undefined}
       title={app.tagline ? `${app.name}: ${app.tagline}` : `Open ${app.name}`}
-      className="group mx-3 flex flex-col items-center justify-center gap-2 rounded-2xl bg-white border border-slate-200/80 px-6 py-4 shadow-card hover:shadow-float hover:border-sky-300 hover:-translate-y-0.5 transition-all"
+      className="group mx-3 flex flex-col items-center justify-center gap-2 bg-white border border-slate-200/80 px-6 py-4 shadow-card hover:shadow-float hover:border-sky-300 hover:-translate-y-0.5 transition-all"
     >
       <span className={`${BOX} flex items-center justify-center`}>
         <img src={app.logo} alt={hidden ? '' : `${app.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
@@ -66,7 +66,7 @@ export const AppShowcase: React.FC = () => {
   return (
     <section className="py-12 sm:py-14 bg-white">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 text-center">
-        <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#0690CF] text-xs font-semibold border border-[#CDE3FE]">
+        <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#0690CF] text-xs font-semibold border border-[#CDE3FE]">
           Built by us
         </span>
         <h2 className="mt-3 font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-[#071C41]">
@@ -120,7 +120,7 @@ export const ClientLogoStrip: React.FC = () => {
               : (items as string[]).map((name, i) => (
                   <span
                     key={`${name}-${i}`}
-                    className="mx-3 px-5 py-2.5 rounded-full bg-[#F8FBFF] border border-sky-100 font-display font-bold text-sm text-[#071C41] whitespace-nowrap"
+                    className="mx-3 px-5 py-2.5 bg-[#F8FBFF] border border-sky-100 font-display font-bold text-sm text-[#071C41] whitespace-nowrap"
                   >
                     {name}
                   </span>

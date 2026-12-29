@@ -386,7 +386,7 @@ const ProjectEditor: React.FC<{
           <div>
             <h2 className="font-display font-extrabold text-2xl flex items-center gap-2">
               {p.title}
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${REVIEW_STATUS[p.status].cls}`}>
+              <span className={`px-2.5 py-0.5 text-[10px] font-bold uppercase ${REVIEW_STATUS[p.status].cls}`}>
                 {REVIEW_STATUS[p.status].label}
               </span>
             </h2>
@@ -410,7 +410,7 @@ const ProjectEditor: React.FC<{
 
       {p.decided_at && (
         <div
-          className={`rounded-2xl border p-4 text-sm ${
+          className={` border p-4 text-sm ${
             p.status === 'approved' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
           }`}
         >
@@ -421,7 +421,7 @@ const ProjectEditor: React.FC<{
       )}
 
       {/* Share */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+      <div className="bg-white border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-slate-500 mr-1">Send to client:</span>
           <button
@@ -464,7 +464,7 @@ const ProjectEditor: React.FC<{
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Settings */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 h-fit">
+        <div className="bg-white border border-slate-200 p-5 space-y-3 h-fit">
           <h3 className="font-display font-bold">Review room</h3>
           <Field label="Project title">
             <input className={inputCls} value={p.title} onChange={(e) => set('title', e.target.value)} />
@@ -511,7 +511,7 @@ const ProjectEditor: React.FC<{
 
         {/* Items */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="bg-white border border-slate-200 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-display font-bold">Work to review</h3>
               <div className="flex flex-wrap items-center gap-2">
@@ -537,15 +537,15 @@ const ProjectEditor: React.FC<{
             )}
 
             {items.length === 0 && (
-              <div className="rounded-xl border-2 border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
+              <div className="border-2 border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
                 No work added yet. Upload images (logos, designs, screenshots, map exports) or add a live demo link.
               </div>
             )}
 
             <div className="space-y-3">
               {items.map((it, i) => (
-                <div key={it.id} className="flex flex-wrap gap-3 p-3 rounded-xl border border-slate-200">
-                  <div className="w-28 h-20 rounded-lg bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center">
+                <div key={it.id} className="flex flex-wrap gap-3 p-3 border border-slate-200">
+                  <div className="w-28 h-20 bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center">
                     {it.kind === 'image' ? (
                       <img src={it.preview_url} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -615,7 +615,7 @@ const ProjectEditor: React.FC<{
           <RoomDocumentsCard project={p} settings={settings} onOpenDoc={onOpenDoc} />
 
           {/* Comments */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
+          <div className="bg-white border border-slate-200 p-5 space-y-5">
             <h3 className="font-display font-bold flex items-center gap-2">
               <MessageSquare className="w-4 h-4" /> Comments
             </h3>
@@ -634,7 +634,7 @@ const ProjectEditor: React.FC<{
                       return (
                         <div
                           key={c.id}
-                          className={`rounded-xl p-3 text-sm ${c.from_client ? 'bg-slate-50' : 'bg-sky-50 ml-6'} ${c.resolved ? 'opacity-50' : ''}`}
+                          className={` p-3 text-sm ${c.from_client ? 'bg-slate-50' : 'bg-sky-50 ml-6'} ${c.resolved ? 'opacity-50' : ''}`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-xs">
@@ -766,7 +766,7 @@ export const ReviewsPanel: React.FC<{
         </button>
       </div>
       {err && <Notice kind="error">{err}</Notice>}
-      <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+      <div className="bg-white border border-slate-200 divide-y divide-slate-100">
         {loading && (
           <div className="p-6 text-sm text-slate-400 flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading…
@@ -790,11 +790,11 @@ export const ReviewsPanel: React.FC<{
               </span>
             </span>
             {r.open_comments > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-bold">
                 <MessageSquare className="w-3.5 h-3.5" /> {r.open_comments}
               </span>
             )}
-            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${REVIEW_STATUS[r.status].cls}`}>
+            <span className={`px-2.5 py-0.5 text-[10px] font-bold uppercase ${REVIEW_STATUS[r.status].cls}`}>
               {REVIEW_STATUS[r.status].label}
             </span>
           </button>

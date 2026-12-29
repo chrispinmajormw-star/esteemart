@@ -73,7 +73,7 @@ export function portfolioFormNote(row: Row): React.ReactNode {
   if (!svc) return null;
   const Icon = svc.icon;
   return (
-    <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-sky-50 border border-sky-100 px-3.5 py-2.5 text-xs text-slate-600">
+    <div className="mb-4 flex items-start gap-2.5 bg-sky-50 border border-sky-100 px-3.5 py-2.5 text-xs text-slate-600">
       <Icon className="w-4 h-4 text-[#0690CF] shrink-0 mt-0.5" />
       <span>
         This form is set up for <b>{svc.label}</b>. It shows on the Services page under Graphics Designing →{' '}

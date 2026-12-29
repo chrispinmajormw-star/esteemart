@@ -43,14 +43,14 @@ export const WaysToWork: React.FC = () => (
       <h2 id="ways-title" className="font-display font-bold text-[24px] sm:text-[32px] tracking-[-0.02em] text-[#071C41]">
         Four ways to work with estemsol
       </h2>
-      <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px rounded-3xl overflow-hidden bg-[#E3ECF6] border border-[#E3ECF6]">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden bg-[#E3ECF6] border border-[#E3ECF6]">
         {WAYS.map(({ icon: Icon, title, text, cta, href }) => (
           <a
             key={title}
             href={href}
             className="group bg-white px-5 py-4 sm:p-7 flex items-center gap-4 sm:flex-col sm:items-start sm:gap-0 hover:bg-[#F7FAFD] transition-colors focus-visible:outline-2 focus-visible:outline-[#0690CF] focus-visible:-outline-offset-2"
           >
-            <span className="w-11 h-11 shrink-0 rounded-xl bg-[#071C41] text-[#5CD6FF] grid place-items-center">
+            <span className="w-11 h-11 shrink-0 bg-[#071C41] text-[#5CD6FF] grid place-items-center">
               <Icon className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1 sm:flex sm:flex-col sm:w-full">

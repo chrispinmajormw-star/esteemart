@@ -164,7 +164,7 @@ const PortfolioBook: React.FC = () => {
           <select
             value={year}
             onChange={(e) => setYear(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 text-sm"
+            className="px-3 py-2 border border-slate-200 text-sm"
             aria-label="Year"
           >
             <option value="all">All years</option>
@@ -177,7 +177,7 @@ const PortfolioBook: React.FC = () => {
           <select
             value={format}
             onChange={(e) => setFormat(e.target.value as Format)}
-            className="px-3 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-[#071C41]"
+            className="px-3 py-2 border border-slate-200 text-sm font-semibold text-[#071C41]"
             aria-label="Page size"
           >
             {(Object.keys(FORMATS) as Format[]).map((f) => (
@@ -194,7 +194,7 @@ const PortfolioBook: React.FC = () => {
             type="button"
             onClick={download}
             disabled={preparing || chosen.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
             style={{ background: NAVY }}
           >
             {preparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -208,7 +208,7 @@ const PortfolioBook: React.FC = () => {
               key={c}
               type="button"
               onClick={() => toggleCat(c)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+              className={`px-3 py-1 text-xs font-semibold border cursor-pointer ${
                 activeCats.includes(c) ? 'bg-[#0690CF] border-[#0690CF] text-white' : 'bg-white border-slate-200 text-slate-500'
               }`}
             >
@@ -261,7 +261,7 @@ const AdminOnly: React.FC = () => {
   }
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 p-6">
-      <div className="max-w-md bg-white rounded-3xl p-8 text-center border border-slate-200">
+      <div className="max-w-md bg-white p-8 text-center border border-slate-200">
         <h1 className="font-display font-bold text-[22px]" style={{ color: NAVY }}>
           Portfolio PDF
         </h1>
@@ -269,10 +269,10 @@ const AdminOnly: React.FC = () => {
           The downloadable portfolio is available from the admin dashboard. To see our work, visit the portfolio page.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <a href="portfolio.html" className="px-5 py-3 rounded-xl text-white font-semibold" style={{ background: BLUE }}>
+          <a href="portfolio.html" className="px-5 py-3 text-white font-semibold" style={{ background: BLUE }}>
             View portfolio
           </a>
-          <a href="admin.html" className="px-5 py-3 rounded-xl border border-slate-200 font-semibold" style={{ color: NAVY }}>
+          <a href="admin.html" className="px-5 py-3 border border-slate-200 font-semibold" style={{ color: NAVY }}>
             Admin sign in
           </a>
         </div>

@@ -79,7 +79,7 @@ export const Chat: React.FC<{
   };
 
   return (
-    <div className="flex flex-col rounded-2xl border border-[#D6E4F3] bg-white overflow-hidden">
+    <div className="flex flex-col border border-[#D6E4F3] bg-white overflow-hidden">
       <div
         ref={box}
         onScroll={(e) => {
@@ -102,7 +102,7 @@ export const Chat: React.FC<{
             const mine = m.sender_id === meId;
             return (
               <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 ${mine ? 'bg-[#0690CF] text-white rounded-br-md' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] rounded-bl-md'}`}>
+                <div className={`max-w-[82%] px-3.5 py-2.5 ${mine ? 'bg-[#0690CF] text-white ' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] '}`}>
                   {!mine && (
                     <p className="text-[12px] font-semibold text-[#071C41] mb-0.5">
                       {m.sender_name || 'Member'}
@@ -133,13 +133,13 @@ export const Chat: React.FC<{
             }
           }}
           placeholder="Write a message"
-          className="flex-1 resize-none max-h-32 px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
+          className="flex-1 resize-none max-h-32 px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
         />
         <button
           type="submit"
           disabled={sending || !text.trim()}
           aria-label="Send"
-          className="shrink-0 w-11 h-11 rounded-xl bg-[#0690CF] text-white flex items-center justify-center hover:bg-[#057bb1] disabled:opacity-50 cursor-pointer"
+          className="shrink-0 w-11 h-11 bg-[#0690CF] text-white flex items-center justify-center hover:bg-[#057bb1] disabled:opacity-50 cursor-pointer"
         >
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>

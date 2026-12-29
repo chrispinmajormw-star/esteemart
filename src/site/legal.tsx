@@ -144,9 +144,9 @@ export const TermsNotice: React.FC<{ variant?: 'project' | 'training' }> = ({ va
   return (
     <section className="py-10 sm:py-14">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold">
               <FileText className="w-3.5 h-3.5" />
               Before you {variant === 'training' ? 'book' : 'request a service'}
             </span>
@@ -171,9 +171,9 @@ export const TermsNotice: React.FC<{ variant?: 'project' | 'training' }> = ({ va
               <a
                 key={href}
                 href={href}
-                className="group flex items-center gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3.5 hover:border-[#1E88E5] transition-colors"
+                className="group flex items-center gap-3 bg-white border border-slate-200 px-4 py-3.5 hover:border-[#1E88E5] transition-colors"
               >
-                <span className="w-9 h-9 rounded-xl bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0">
                   <Icon className="w-4.5 h-4.5" />
                 </span>
                 <span className="flex-1 text-sm font-semibold text-[#0B1220]">{label}</span>
@@ -195,7 +195,7 @@ export const TermsCheckbox: React.FC<{
   onChange: (v: boolean) => void;
   variant?: 'project' | 'training';
 }> = ({ checked, onChange, variant = 'project' }) => (
-  <label className="flex items-start gap-2.5 p-3 lg:px-3 lg:py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+  <label className="flex items-start gap-2.5 p-3 lg:px-3 lg:py-2 bg-slate-50 border border-slate-200 cursor-pointer">
     <input
       type="checkbox"
       required

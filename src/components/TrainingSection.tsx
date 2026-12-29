@@ -209,7 +209,7 @@ export const TrainingSection: React.FC = () => {
                       key={track}
                       type="button"
                       onClick={() => setActiveTrack(track)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                         activeTrack === track
                           ? 'bg-[#0B1220] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-[#1E88E5]'
@@ -228,7 +228,7 @@ export const TrainingSection: React.FC = () => {
                 return (
                   <div
                     key={prog.title}
-                    className={`rounded-3xl p-6 border transition-all flex flex-col justify-between ${
+                    className={` p-6 border transition-all flex flex-col justify-between ${
                       isSelected
                         ? 'border-[#1E88E5] bg-[#F8FBFF] shadow-float'
                         : 'border-slate-200/90 bg-white shadow-card hover:shadow-float'
@@ -236,7 +236,7 @@ export const TrainingSection: React.FC = () => {
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="px-3 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-bold">
+                        <span className="px-3 py-1 bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-bold">
                           {prog.track}
                         </span>
                         <span className="text-xs font-bold text-[#0B1220]">{prog.price}</span>
@@ -275,7 +275,7 @@ export const TrainingSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => selectProgramAndScroll(prog.title)}
-                        className={`px-5 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        className={`px-5 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-[#1E88E5] text-white'
                             : 'bg-[#0B1220] text-white hover:bg-[#1E88E5]'
@@ -294,10 +294,10 @@ export const TrainingSection: React.FC = () => {
         {/* Interactive Booking Calendar + Form */}
         <div
           id="booking-calendar"
-          className="mt-16 rounded-3xl bg-[#F8FBFF] border border-sky-100 p-6 sm:p-10 shadow-card"
+          className="mt-16 bg-[#F8FBFF] border border-sky-100 p-6 sm:p-10 shadow-card"
         >
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-white text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
               <GraduationCap className="w-3.5 h-3.5" />
               Interactive Booking Calendar
             </span>
@@ -310,8 +310,8 @@ export const TrainingSection: React.FC = () => {
           </div>
 
           {submitted ? (
-            <div className="mt-8 bg-white rounded-3xl p-8 sm:p-10 text-center border border-slate-200 max-w-xl mx-auto">
-              <div className="w-14 h-14 rounded-2xl bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center mx-auto">
+            <div className="mt-8 bg-white p-8 sm:p-10 text-center border border-slate-200 max-w-xl mx-auto">
+              <div className="w-14 h-14 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="mt-4 font-display font-extrabold text-2xl text-[#0B1220]">
@@ -326,7 +326,7 @@ export const TrainingSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
-                className="mt-6 px-6 py-2.5 rounded-full bg-[#0B1220] text-white text-xs font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer"
+                className="mt-6 px-6 py-2.5 bg-[#0B1220] text-white text-xs font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer"
               >
                 Book another session
               </button>
@@ -335,7 +335,7 @@ export const TrainingSection: React.FC = () => {
             <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left: Calendar + Time Slots + Format */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs">
+                <div className="bg-white p-5 sm:p-6 border border-slate-200/90 shadow-xs">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-display font-bold text-base text-[#0B1220]">
                       {viewMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
@@ -382,7 +382,7 @@ export const TrainingSection: React.FC = () => {
                           type="button"
                           disabled={disabled}
                           onClick={() => setSelectedDate(key)}
-                          className={`h-10 rounded-xl text-xs font-semibold transition-all ${
+                          className={`h-10 text-xs font-semibold transition-all ${
                             isSelected
                               ? 'bg-[#1E88E5] text-white shadow-sm'
                               : disabled
@@ -401,7 +401,7 @@ export const TrainingSection: React.FC = () => {
                 </div>
 
                 {/* Time Slots */}
-                <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-5">
+                <div className="bg-white p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-5">
                   <div>
                     <label className="block text-xs font-bold text-[#0B1220] mb-2.5">
                       Preferred Time Slot (CAT)
@@ -412,7 +412,7 @@ export const TrainingSection: React.FC = () => {
                           key={slot}
                           type="button"
                           onClick={() => setSelectedSlot(slot)}
-                          className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                          className={`px-3 py-2.5 text-xs font-semibold border transition-all cursor-pointer ${
                             selectedSlot === slot
                               ? 'bg-[#0B1220] text-white border-[#0B1220]'
                               : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E88E5]'
@@ -434,7 +434,7 @@ export const TrainingSection: React.FC = () => {
                           key={opt}
                           type="button"
                           onClick={() => setFormat(opt)}
-                          className={`px-3 py-2.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                          className={`px-3 py-2.5 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                             format === opt
                               ? 'bg-[#EBF4FF] text-[#1E88E5] border-[#1E88E5]'
                               : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E88E5]'
@@ -461,7 +461,7 @@ export const TrainingSection: React.FC = () => {
                           key={sz}
                           type="button"
                           onClick={() => setGroupSize(sz)}
-                          className={`px-2.5 py-2 rounded-xl text-[11px] font-semibold border flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                          className={`px-2.5 py-2 text-[11px] font-semibold border flex items-center justify-center gap-1 transition-all cursor-pointer ${
                             groupSize === sz
                               ? 'bg-[#EBF4FF] text-[#1E88E5] border-[#1E88E5]'
                               : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E88E5]'
@@ -479,7 +479,7 @@ export const TrainingSection: React.FC = () => {
               {/* Right: Booking Details Form */}
               <form
                 onSubmit={handleBook}
-                className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xs space-y-4"
+                className="lg:col-span-6 bg-white p-6 sm:p-7 border border-slate-200/90 shadow-xs space-y-4"
               >
                 <div>
                   <label htmlFor="corp-program" className="block text-xs font-semibold text-slate-700 mb-1">
@@ -489,7 +489,7 @@ export const TrainingSection: React.FC = () => {
                     id="corp-program"
                     value={selectedProgram}
                     onChange={(e) => setSelectedProgram(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                   >
                     {programs.map((p) => (
                       <option key={p.title} value={p.title}>
@@ -511,7 +511,7 @@ export const TrainingSection: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                     />
                   </div>
                   <div>
@@ -524,7 +524,7 @@ export const TrainingSection: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@organisation.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                     />
                   </div>
                 </div>
@@ -539,7 +539,7 @@ export const TrainingSection: React.FC = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+265 ..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                     />
                   </div>
                   <div>
@@ -552,7 +552,7 @@ export const TrainingSection: React.FC = () => {
                       onChange={(e) => setOrganisation(e.target.value)}
                       placeholder="e.g. NGO, company, ministry, university"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
                     />
                   </div>
                 </div>
@@ -566,7 +566,7 @@ export const TrainingSection: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Share your skill level, team goals, or specific tools (e.g., AI workflows, QGIS, React, Dashboards)..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100 resize-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100 resize-none"
                   />
                 </div>
 
@@ -578,7 +578,7 @@ export const TrainingSection: React.FC = () => {
                   <button
                     type="submit"
                     disabled={sending || !agreed}
-                    className="w-full py-3 rounded-full bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full py-3 bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {sending ? 'Submitting Booking…' : 'Confirm Booking Request'}
                   </button>
@@ -588,7 +588,7 @@ export const TrainingSection: React.FC = () => {
                       href={waQuickLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-2 hover:bg-emerald-100 transition-colors"
+                      className="w-full py-2.5 border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-2 hover:bg-emerald-100 transition-colors"
                     >
                       <MessageCircle className="w-4 h-4" />
                       Or Book via WhatsApp

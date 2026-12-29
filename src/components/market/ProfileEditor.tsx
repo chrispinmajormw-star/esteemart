@@ -113,7 +113,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
   return (
     <form onSubmit={save} className="space-y-8 lg:space-y-5 form-compact">
       {me ? (
-        <div className={`rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 ${STATUS[me.status][1]}`}>
+        <div className={` p-5 flex flex-wrap items-center justify-between gap-3 ${STATUS[me.status][1]}`}>
           <div>
             <p className="font-semibold text-[15px]">{STATUS[me.status][0]}</p>
             <p className="text-[13.5px] opacity-90">
@@ -134,7 +134,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
           )}
         </div>
       ) : (
-        <div className="rounded-2xl bg-sky-50 p-5">
+        <div className="bg-sky-50 p-5">
           <p className="font-display font-semibold text-[18px] text-[#071C41]">Become a freelancer on estemsol</p>
           <p className="mt-1 text-[14.5px] text-slate-600">
             Show your services, background and portfolio. Once our team approves your profile, clients can find you, send you
@@ -150,7 +150,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
       <section className="grid grid-cols-1 sm:grid-cols-12 gap-5 lg:gap-x-4 lg:gap-y-3">
         <div className="sm:col-span-3 lg:col-span-4">
           <p className={label}>Photo</p>
-          <button type="button" onClick={() => photoRef.current?.click()} className="relative w-32 h-32 lg:w-[6.5rem] lg:h-[6.5rem] rounded-3xl overflow-hidden group cursor-pointer" aria-label="Upload photo">
+          <button type="button" onClick={() => photoRef.current?.click()} className="relative w-32 h-32 lg:w-[6.5rem] lg:h-[6.5rem] overflow-hidden group cursor-pointer" aria-label="Upload photo">
             {v.photo_url ? <img src={v.photo_url} alt="" className="w-full h-full object-cover object-top" /> : <Initials name={v.display_name || '?'} className="w-full h-full text-[34px]" />}
             <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
               {busy === 'photo' ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImagePlus className="w-6 h-6" />}
@@ -200,7 +200,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
         <p className={label}>Services you offer</p>
         <div className="space-y-3">
           {services.map((s, i) => (
-            <div key={i} className="rounded-2xl border border-[#D6E4F3] p-4 lg:p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-3 lg:gap-2 items-start">
+            <div key={i} className="border border-[#D6E4F3] p-4 lg:p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-3 lg:gap-2 items-start">
               <input
                 className={`${field} sm:col-span-4 lg:col-span-7`}
                 aria-label="Service"
@@ -227,7 +227,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
                 aria-label="Remove service"
                 disabled={services.length === 1}
                 onClick={() => setServices((l) => l.filter((_, j) => j !== i))}
-                className="sm:col-span-1 justify-self-end p-2.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
+                className="sm:col-span-1 justify-self-end p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -244,7 +244,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
       {/* portfolio */}
       <section>
         <p className={label}>Portfolio (PDF, up to 10 MB)</p>
-        <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-5 lg:px-4 lg:py-3 flex flex-wrap items-center gap-4 lg:gap-3">
+        <div className="border border-dashed border-[#C9D7E8] p-5 lg:px-4 lg:py-3 flex flex-wrap items-center gap-4 lg:gap-3">
           <FileText className={`w-8 h-8 ${v.portfolio_url ? 'text-[#0690CF]' : 'text-slate-300'}`} />
           <div className="flex-1 min-w-[12rem]">
             {v.portfolio_url ? (
@@ -279,12 +279,12 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
 
       {error && <p role="alert" className="text-[14px] text-rose-600 font-medium">{error}</p>}
       {saved && (
-        <p className="flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14.5px] text-emerald-800">
+        <p className="flex gap-2 bg-emerald-50 p-4 text-[14.5px] text-emerald-800">
           <CheckCircle2 className="w-5 h-5 shrink-0" /> {saved}
         </p>
       )}
       {/* desktop: the save bar stays at the bottom of the screen */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6 lg:sticky lg:bottom-0 lg:z-10 lg:px-4 lg:py-3 lg:rounded-t-2xl lg:bg-white/95 lg:backdrop-blur lg:border lg:border-b-0 lg:border-[#D6E4F3] lg:shadow-[0_-10px_24px_-16px_rgba(7,28,65,0.35)]">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6 lg:sticky lg:bottom-0 lg:z-10 lg:px-4 lg:py-3 lg:bg-white/95 lg:backdrop-blur lg:border lg:border-b-0 lg:border-[#D6E4F3] lg:shadow-[0_-10px_24px_-16px_rgba(7,28,65,0.35)]">
       <p className="text-[13px] text-slate-500 lg:flex-1">
         By {me ? 'saving' : 'sending'} your profile you agree to the{' '}
         <a href="terms.html#14-rules-for-freelancers" target="_blank" rel="noopener" className="font-semibold text-[#0690CF] hover:underline">

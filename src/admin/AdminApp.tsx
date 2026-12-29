@@ -128,7 +128,7 @@ interface OverviewStats {
 // Login screen
 // ---------------------------------------------------------------------
 const loginInput =
-  'w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
 
 const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recovery, onRecovered }) => {
   const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
@@ -182,7 +182,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
         <div aria-hidden="true" className="absolute -right-12 -top-12 w-[20rem] h-[20rem] rounded-full border border-white/10" />
         <div aria-hidden="true" className="absolute -left-40 bottom-[-10rem] w-[28rem] h-[28rem] rounded-full bg-[#0690CF]/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
-          <span className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 p-2 flex items-center justify-center">
+          <span className="w-11 h-11 bg-white/10 border border-white/15 p-2 flex items-center justify-center">
             <img src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`} alt="" className="w-full h-full object-contain" />
           </span>
           <span>
@@ -202,7 +202,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
               const I = Icon as React.ElementType;
               return (
                 <li key={t as string} className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 bg-white/10 flex items-center justify-center shrink-0">
                     <I className="w-[18px] h-[18px] text-[#7DD3FC]" />
                   </span>
                   {t as string}
@@ -220,7 +220,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
       <section className="flex flex-col justify-center px-5 py-10 sm:px-12 bg-slate-50 lg:bg-white">
         <div className="w-full max-w-md mx-auto">
           <div className="flex items-center gap-3 lg:hidden mb-8">
-            <span className="w-11 h-11 rounded-xl bg-[#071C41] p-2 flex items-center justify-center">
+            <span className="w-11 h-11 bg-[#071C41] p-2 flex items-center justify-center">
               <img src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`} alt="" className="w-full h-full object-contain" />
             </span>
             <span>
@@ -229,7 +229,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
             </span>
           </div>
 
-          <div className="rounded-3xl bg-white border border-slate-200 lg:border-0 shadow-sm lg:shadow-none p-6 sm:p-8 lg:p-0">
+          <div className="bg-white border border-slate-200 lg:border-0 shadow-sm lg:shadow-none p-6 sm:p-8 lg:p-0">
             {mode === 'forgot' && !recovery && (
               <button
                 type="button"
@@ -247,7 +247,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
             <p className="mt-1.5 text-[14.5px] text-slate-500">{lead}</p>
 
             {mode === 'forgot' && sent ? (
-              <div className="mt-6 rounded-2xl bg-sky-50 border border-sky-100 p-5" role="status">
+              <div className="mt-6 bg-sky-50 border border-sky-100 p-5" role="status">
                 <MailCheck className="w-8 h-8 text-[#1E88E5]" />
                 <p className="mt-3 font-semibold text-[#071C41]">Check your email</p>
                 <p className="mt-1 text-[14px] text-slate-600">
@@ -401,10 +401,10 @@ const OverviewPanel: React.FC<{
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#071C41] via-[#0B2D63] to-[#0690CF] p-6 sm:p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#071C41] via-[#0B2D63] to-[#0690CF] p-6 sm:p-8 text-white shadow-lg">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/15 backdrop-blur text-[11px] font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               estemsol Control Center
             </span>
@@ -419,7 +419,7 @@ const OverviewPanel: React.FC<{
             href={siteUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0B1220] text-xs font-bold hover:bg-sky-50 transition-colors shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#0B1220] text-xs font-bold hover:bg-sky-50 transition-colors shrink-0 self-start sm:self-auto"
           >
             Open Live Website
             <ExternalLink className="w-3.5 h-3.5" />
@@ -436,10 +436,10 @@ const OverviewPanel: React.FC<{
               key={m.label}
               type="button"
               onClick={m.onClick}
-              className="text-left bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-[#1E88E5]/50 transition-all cursor-pointer group"
+              className="text-left bg-white border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-[#1E88E5]/50 transition-all cursor-pointer group"
             >
               <div className="flex items-center justify-between">
-                <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${m.accent}`}>
+                <span className={`w-10 h-10 flex items-center justify-center ${m.accent}`}>
                   <Icon className="w-5 h-5" />
                 </span>
                 <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1E88E5] group-hover:translate-x-0.5 transition-all" />
@@ -454,7 +454,7 @@ const OverviewPanel: React.FC<{
 
       {/* Quick Actions + Recent Inquiries */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+        <div className="lg:col-span-7 bg-white border border-slate-200/80 p-6 shadow-xs">
           <h3 className="font-display font-bold text-base text-[#0B1220]">Quick Actions</h3>
           <p className="text-xs text-slate-500 mt-0.5">Jump straight to common updates.</p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -465,9 +465,9 @@ const OverviewPanel: React.FC<{
                   key={qa.title}
                   type="button"
                   onClick={() => onNavigate(qa.tab, qa.group)}
-                  className="text-left rounded-2xl border border-slate-200/80 p-4 hover:border-[#1E88E5] hover:bg-sky-50/40 transition-all cursor-pointer group"
+                  className="text-left border border-slate-200/80 p-4 hover:border-[#1E88E5] hover:bg-sky-50/40 transition-all cursor-pointer group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center group-hover:bg-[#1E88E5] group-hover:text-white transition-colors">
+                  <div className="w-9 h-9 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center group-hover:bg-[#1E88E5] group-hover:text-white transition-colors">
                     <Icon className="w-4 h-4" />
                   </div>
                   <p className="mt-3 font-display font-bold text-sm text-[#0B1220]">{qa.title}</p>
@@ -478,7 +478,7 @@ const OverviewPanel: React.FC<{
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <h3 className="font-display font-bold text-base text-[#0B1220]">Recent Inquiries &amp; Bookings</h3>
@@ -493,7 +493,7 @@ const OverviewPanel: React.FC<{
             <div className="mt-4 space-y-2.5">
               {!stats && <p className="text-xs text-slate-400">Loading recent activity…</p>}
               {stats && stats.recentInquiries.length === 0 && (
-                <p className="text-xs text-slate-400 py-6 text-center bg-slate-50 rounded-xl">
+                <p className="text-xs text-slate-400 py-6 text-center bg-slate-50">
                   No inquiries or bookings yet.
                 </p>
               )}
@@ -502,12 +502,12 @@ const OverviewPanel: React.FC<{
                   key={inq.id}
                   type="button"
                   onClick={() => onNavigate('inquiries')}
-                  className="w-full text-left p-3 rounded-xl border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition-all cursor-pointer"
+                  className="w-full text-left p-3 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition-all cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-xs text-[#0B1220] truncate">{inq.name}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2 py-0.5 text-[10px] font-bold ${
                         inq.status === 'new'
                           ? 'bg-sky-100 text-[#1E88E5]'
                           : inq.status === 'done'
@@ -733,8 +733,8 @@ export const AdminApp: React.FC = () => {
   if (!isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center p-5 bg-slate-50">
-        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-7 sm:p-8 shadow-sm">
-          <span className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div className="w-full max-w-lg bg-white border border-slate-200 p-7 sm:p-8 shadow-sm">
+          <span className="w-12 h-12 bg-amber-50 text-amber-600 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </span>
           <h1 className="mt-4 font-display font-extrabold text-[22px] text-[#071C41]">This account has no admin access</h1>
@@ -750,10 +750,10 @@ export const AdminApp: React.FC = () => {
               Sign in with another account
             </button>
           </div>
-          <details className="mt-6 rounded-xl border border-slate-200 p-4 text-[13.5px] text-slate-600">
+          <details className="mt-6 border border-slate-200 p-4 text-[13.5px] text-slate-600">
             <summary className="cursor-pointer font-semibold text-[#071C41]">Setting up the very first admin?</summary>
             <p className="mt-2">Run this once in Supabase → SQL Editor, then reload this page:</p>
-            <pre className="mt-2 text-xs bg-slate-900 text-sky-200 rounded-xl p-3 overflow-x-auto">
+            <pre className="mt-2 text-xs bg-slate-900 text-sky-200 p-3 overflow-x-auto">
               {`insert into public.admins (user_id, email)\nvalues ('${session.user.id}', '${session.user.email}');`}
             </pre>
             <button type="button" className={btnGhost + ' mt-3'} onClick={() => window.location.reload()}>
@@ -792,14 +792,14 @@ export const AdminApp: React.FC = () => {
                       }}
                       aria-current={active ? 'page' : undefined}
                       title={t.hint}
-                      className={`w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-[13.5px] font-medium transition-colors cursor-pointer ${
+                      className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer ${
                         active ? 'bg-[#1E88E5] text-white shadow-lg shadow-sky-500/20' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
                       <span className="truncate text-left">{t.label}</span>
                       {n > 0 && (
-                        <span className={`ml-auto px-2 py-0.5 rounded-full text-[10.5px] font-bold ${active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'}`} aria-label={`${n} waiting`}>
+                        <span className={`ml-auto px-2 py-0.5 text-[10.5px] font-bold ${active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'}`} aria-label={`${n} waiting`}>
                           {n}
                         </span>
                       )}
@@ -820,7 +820,7 @@ export const AdminApp: React.FC = () => {
       {/* Sidebar */}
       <aside className="hidden md:flex md:w-64 md:h-screen md:sticky md:top-0 bg-gradient-to-b from-[#071C41] via-[#0A224D] to-[#071C41] text-slate-300 flex-col shrink-0">
         <div className="hidden md:flex items-center gap-3 px-5 py-6 text-white border-b border-white/10">
-          <span className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shadow-md">
+          <span className="w-9 h-9 bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shadow-md">
             <img
               src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`}
               alt="estemsol"
@@ -842,14 +842,14 @@ export const AdminApp: React.FC = () => {
             href={siteUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+            className="flex items-center gap-2 px-3 py-2 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
           >
             <ExternalLink className="w-4 h-4" /> View website
           </a>
           <button
             type="button"
             onClick={() => supabase!.auth.signOut()}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer text-left"
+            className="flex items-center gap-2 px-3 py-2 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer text-left"
           >
             <LogOut className="w-4 h-4" /> Sign out
           </button>
@@ -867,7 +867,7 @@ export const AdminApp: React.FC = () => {
           <div className="absolute inset-y-0 left-0 w-[85%] max-w-xs bg-[#071C41] text-slate-300 flex flex-col shadow-2xl">
             <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
               <span className="font-display font-bold text-white">estemsol admin</span>
-              <button type="button" onClick={() => setMenuOpen(false)} className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10 text-white cursor-pointer" aria-label="Close the menu">
+              <button type="button" onClick={() => setMenuOpen(false)} className="w-10 h-10 flex items-center justify-center hover:bg-white/10 text-white cursor-pointer" aria-label="Close the menu">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -876,7 +876,7 @@ export const AdminApp: React.FC = () => {
               <p className="px-3 pb-2 text-[12px] text-slate-400 truncate">
                 {session.user.email} · {isOwner ? 'Owner' : 'Admin'}
               </p>
-              <button type="button" onClick={() => supabase!.auth.signOut()} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => supabase!.auth.signOut()} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/10 hover:text-white cursor-pointer">
                 <LogOut className="w-4 h-4" /> Sign out
               </button>
             </div>
@@ -891,7 +891,7 @@ export const AdminApp: React.FC = () => {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="md:hidden relative -ml-1 w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-slate-200 text-[#071C41] cursor-pointer"
+            className="md:hidden relative -ml-1 w-10 h-10 shrink-0 flex items-center justify-center border border-slate-200 text-[#071C41] cursor-pointer"
             aria-label="Open the admin menu"
             aria-expanded={menuOpen}
             aria-controls="admin-mobile-menu"
@@ -927,7 +927,7 @@ export const AdminApp: React.FC = () => {
 
           {tab === 'portfolio' && (
             <>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-4">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-sky-200 bg-sky-50/70 p-4">
               <p className="text-sm text-slate-700">
                 <b>PDF portfolio:</b> a branded A4 book of all your work, dated today. Choose the year and categories on the
                 next page, then click <b>Download PDF</b>.
@@ -936,7 +936,7 @@ export const AdminApp: React.FC = () => {
                 href="portfolio-book.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF]"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF]"
               >
                 <FileDown className="w-4 h-4" /> Download portfolio PDF
               </a>
@@ -975,7 +975,7 @@ export const AdminApp: React.FC = () => {
                     href={r.link_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0690CF] text-xs font-semibold hover:bg-sky-100 transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 text-[#0690CF] text-xs font-semibold hover:bg-sky-100 transition-colors"
                     title={r.link_url}
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Live link
@@ -1034,7 +1034,7 @@ export const AdminApp: React.FC = () => {
                       href={`https://www.facebook.com/${r.facebook_post_id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1877F2]/10 text-[#1877F2] text-xs font-semibold"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#1877F2]/10 text-[#1877F2] text-xs font-semibold"
                     >
                       <Facebook className="w-3.5 h-3.5" /> On Facebook
                     </a>
@@ -1043,7 +1043,7 @@ export const AdminApp: React.FC = () => {
                       type="button"
                       disabled={fbBusy === r.id}
                       onClick={() => sendToFacebook(r, reload)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#1877F2]/30 text-[#1877F2] text-xs font-semibold hover:bg-[#1877F2]/10 cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#1877F2]/30 text-[#1877F2] text-xs font-semibold hover:bg-[#1877F2]/10 cursor-pointer disabled:opacity-60"
                     >
                       {fbBusy === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}
                       Post to Facebook
@@ -1147,7 +1147,7 @@ export const AdminApp: React.FC = () => {
           {tab === 'courses' && (
             <a
               href="builder.html"
-              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#BFE0F7] bg-[#EBF4FF] p-5 hover:border-[#0690CF] transition-colors"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#BFE0F7] bg-[#EBF4FF] p-5 hover:border-[#0690CF] transition-colors"
             >
               <span>
                 <span className="block font-display font-semibold text-[16px] text-[#071C41]">Course content and approvals (estemsol edu)</span>
@@ -1155,7 +1155,7 @@ export const AdminApp: React.FC = () => {
                   Lessons, videos, quizzes, assignments and marking for each course. Approve, publish, unpublish or archive courses here.
                 </span>
               </span>
-              <span className="px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold">Open course builder</span>
+              <span className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold">Open course builder</span>
             </a>
           )}
           {tab === 'courses' && (

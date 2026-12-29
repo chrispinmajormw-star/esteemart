@@ -49,7 +49,7 @@ const Stepper: React.FC<{ p: MarketProject }> = ({ p }) => {
           <li
             key={s}
             aria-current={now ? 'step' : undefined}
-            className={`rounded-xl px-3 py-2.5 text-[13px] font-semibold flex items-center gap-2 ${
+            className={` px-3 py-2.5 text-[13px] font-semibold flex items-center gap-2 ${
               done ? 'bg-emerald-50 text-emerald-700' : now ? 'bg-[#071C41] text-white' : 'bg-[#F2F6FB] text-slate-500'
             }`}
           >
@@ -76,7 +76,7 @@ const Box: React.FC<{ tone?: 'info' | 'ok' | 'warn' | 'bad'; icon?: React.Elemen
     bad: 'bg-rose-50 text-rose-800',
   }[tone];
   return (
-    <div className={`flex gap-2.5 rounded-xl p-4 text-[14px] leading-[1.6] ${cls}`}>
+    <div className={`flex gap-2.5 p-4 text-[14px] leading-[1.6] ${cls}`}>
       {Icon && <Icon className="w-5 h-5 shrink-0 mt-0.5" />}
       <div className="min-w-0">{children}</div>
     </div>
@@ -105,7 +105,7 @@ const PayBox: React.FC<{ requestId: string; p: MarketProject; onDone: () => void
   };
 
   return (
-    <div className="rounded-2xl border border-[#D6E4F3] p-5 space-y-4">
+    <div className="border border-[#D6E4F3] p-5 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] text-slate-500">Amount to pay estemsol</p>
@@ -119,7 +119,7 @@ const PayBox: React.FC<{ requestId: string; p: MarketProject; onDone: () => void
         )}
       </div>
       {content.settings.paymentDetails ? (
-        <div className="rounded-xl bg-[#F2F6FB] p-4">
+        <div className="bg-[#F2F6FB] p-4">
           <p className="text-[13px] font-semibold text-[#071C41]">Pay to</p>
           <p className="mt-1 text-[14.5px] text-[#1F2E4A] whitespace-pre-line">{content.settings.paymentDetails}</p>
           <p className="mt-2 text-[13px] text-slate-500">Use {p.invoice_number} as the payment reference.</p>
@@ -190,7 +190,7 @@ const IssueForm: React.FC<{ requestId: string; onDone: () => void }> = ({ reques
     onDone();
   };
   return (
-    <div className="rounded-xl border border-rose-200 p-4 space-y-3">
+    <div className="border border-rose-200 p-4 space-y-3">
       <p className="text-[14px] text-[#1F2E4A]">Tell us what went wrong. The payment stays with estemsol until we've sorted it out with both of you.</p>
       <textarea aria-label="Describe the problem" rows={3} className={`${field} resize-y`} value={note} onChange={(e) => setNote(e.target.value)} />
       {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
@@ -403,13 +403,13 @@ const WorkRoom: React.FC<{ p: MarketProject; meId: string; onChanged: () => void
         </div>
         <input ref={verRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { newVersion(e.target.files); e.target.value = ''; }} />
         {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#C9D7E8] p-5 text-center text-[14px] text-slate-500">No previews yet. Add images of your work for the client to comment on and approve.</p>
+          <p className="border border-dashed border-[#C9D7E8] p-5 text-center text-[14px] text-slate-500">No previews yet. Add images of your work for the client to comment on and approve.</p>
         ) : (
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {items.map((it) => {
               const n = comments.filter((c) => c.item_id === it.id && c.from_client && !c.resolved).length;
               return (
-                <li key={it.id} className="rounded-xl border border-[#D6E4F3] overflow-hidden bg-white">
+                <li key={it.id} className="border border-[#D6E4F3] overflow-hidden bg-white">
                   <div className="aspect-[4/3] bg-[#F2F6FB]">
                     <img src={it.preview_url} alt={it.title} className="w-full h-full object-contain" loading="lazy" />
                   </div>
@@ -443,14 +443,14 @@ const WorkRoom: React.FC<{ p: MarketProject; meId: string; onChanged: () => void
       {/* comments */}
       <section className="space-y-3">
         <p className="text-[14.5px] font-semibold text-[#071C41]">
-          Client comments {open > 0 && <span className="ml-1 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px]">{open} open</span>}
+          Client comments {open > 0 && <span className="ml-1 px-2 py-0.5 bg-rose-500 text-white text-[11px]">{open} open</span>}
         </p>
         {comments.length === 0 ? (
           <p className="text-[14px] text-slate-500">No comments yet. The client comments directly on the previews.</p>
         ) : (
           <ul className="space-y-2 max-h-80 overflow-y-auto pr-1">
             {comments.map((c) => (
-              <li key={c.id} className={`rounded-xl p-3 text-[14px] ${c.from_client ? 'bg-[#F2F6FB]' : 'bg-sky-50 ml-8'} ${c.resolved ? 'opacity-60' : ''}`}>
+              <li key={c.id} className={` p-3 text-[14px] ${c.from_client ? 'bg-[#F2F6FB]' : 'bg-sky-50 ml-8'} ${c.resolved ? 'opacity-60' : ''}`}>
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] text-slate-500">
@@ -499,7 +499,7 @@ const WorkRoom: React.FC<{ p: MarketProject; meId: string; onChanged: () => void
           )}
         </div>
         {files.length > 0 && (
-          <ul className="divide-y divide-[#EEF3F9] rounded-xl border border-[#D6E4F3]">
+          <ul className="divide-y divide-[#EEF3F9] border border-[#D6E4F3]">
             {files.map((f) => (
               <li key={f.id} className="px-4 py-2.5 flex items-center gap-3 text-[14px]">
                 <FileText className="w-4 h-4 text-slate-400 shrink-0" />
@@ -606,7 +606,7 @@ export const ProjectPanel: React.FC<{ requestId: string; side: 'client' | 'freel
   const live = p.stage === 'awaiting_payment' || p.stage === 'in_progress';
 
   return (
-    <div className="rounded-2xl border border-[#0690CF]/30 bg-white p-4 sm:p-5 space-y-5">
+    <div className="border border-[#0690CF]/30 bg-white p-4 sm:p-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display font-semibold text-[17px] text-[#071C41] flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-[#0690CF]" /> Protected project • {mwk(p.total)}

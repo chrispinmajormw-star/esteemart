@@ -95,7 +95,7 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
             type="button"
             onClick={() => onPick(id)}
             aria-current={current === id ? 'page' : undefined}
-            className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-[13px] font-semibold cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 px-3 py-2.5 border text-[13px] font-semibold cursor-pointer ${
               current === id ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#E3EBF5] text-[#071C41] hover:border-[#0690CF]'
             }`}
           >
@@ -109,7 +109,7 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
         const total = m.items.filter((i) => i.mandatory).length;
         const isOpen = !closed[m.id];
         return (
-          <section key={m.id} className="rounded-2xl bg-white border border-[#E3EBF5] overflow-hidden">
+          <section key={m.id} className="bg-white border border-[#E3EBF5] overflow-hidden">
             <button
               type="button"
               onClick={() => setClosed((c) => ({ ...c, [m.id]: isOpen }))}
@@ -302,7 +302,7 @@ const CoursePlayer: React.FC = () => {
     return shell(
       <div className="text-center max-w-md">
         <h1 className="font-display font-bold text-[24px] text-[#071C41]">Sign in to continue learning</h1>
-        <a href={`account.html?next=${encodeURIComponent(`course.html?c=${course}`)}`} className="mt-5 inline-flex px-6 py-3 rounded-xl bg-[#0690CF] text-white font-semibold">
+        <a href={`account.html?next=${encodeURIComponent(`course.html?c=${course}`)}`} className="mt-5 inline-flex px-6 py-3 bg-[#0690CF] text-white font-semibold">
           Sign in
         </a>
       </div>
@@ -313,8 +313,8 @@ const CoursePlayer: React.FC = () => {
         <h1 className="font-display font-bold text-[22px] text-[#071C41]">This course is not available</h1>
         <p className="mt-2 text-[15px] text-slate-600">{error}</p>
         <div className="mt-5 flex justify-center gap-3">
-          <a href="learn.html" className="px-5 py-3 rounded-xl bg-[#071C41] text-white font-semibold text-[14px]">My learning</a>
-          <a href="training.html#courses" className="px-5 py-3 rounded-xl border border-[#D6E4F3] font-semibold text-[14px] text-[#071C41]">Browse courses</a>
+          <a href="learn.html" className="px-5 py-3 bg-[#071C41] text-white font-semibold text-[14px]">My learning</a>
+          <a href="training.html#courses" className="px-5 py-3 border border-[#D6E4F3] font-semibold text-[14px] text-[#071C41]">Browse courses</a>
         </div>
       </div>
     );
@@ -359,7 +359,7 @@ const CoursePlayer: React.FC = () => {
             <div className="absolute inset-y-0 left-0 w-[88%] max-w-sm bg-[#F7FAFD] p-4 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-3">
                 <p className="font-display font-semibold text-[#071C41]">Course contents</p>
-                <button type="button" onClick={() => setDrawer(false)} aria-label="Close" className="p-2 rounded-lg hover:bg-white cursor-pointer">
+                <button type="button" onClick={() => setDrawer(false)} aria-label="Close" className="p-2 hover:bg-white cursor-pointer">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -387,7 +387,7 @@ const CoursePlayer: React.FC = () => {
             </>
           )}
           {idx === 0 && outline.course.banner_url && (
-            <QuestionImage src={`lms:${outline.course.banner_url}`} className="mb-6 w-full max-h-64 object-cover rounded-2xl" />
+            <QuestionImage src={`lms:${outline.course.banner_url}`} className="mb-6 w-full max-h-64 object-cover" />
           )}
           {cur && (
             <header className="mb-6">
@@ -404,21 +404,21 @@ const CoursePlayer: React.FC = () => {
               <Loader2 className="w-7 h-7 animate-spin text-[#0690CF]" aria-label="Loading" />
             </div>
           ) : itemError === 'locked' ? (
-            <div className="rounded-2xl bg-white border border-[#DCE6F2] p-8 text-center">
+            <div className="bg-white border border-[#DCE6F2] p-8 text-center">
               <Lock className="w-8 h-8 mx-auto text-slate-400" />
               <h2 className="mt-3 font-display font-semibold text-[19px] text-[#071C41]">This part is locked</h2>
               <p className="mt-1.5 text-[14.5px] text-slate-600">
                 {blocker ? <>Finish <strong>{blocker.title}</strong> first. Each required step opens the next one.</> : 'Finish the earlier required steps first.'}
               </p>
               {blocker && (
-                <button type="button" onClick={() => pick(blocker.id)} className="mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
+                <button type="button" onClick={() => pick(blocker.id)} className="mt-5 inline-flex items-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
                   Go to {KIND_LABEL[blocker.kind].toLowerCase()}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               )}
             </div>
           ) : itemError ? (
-            <p className="rounded-2xl bg-rose-50 border border-rose-100 p-5 text-[14.5px] text-rose-700">{itemError}</p>
+            <p className="bg-rose-50 border border-rose-100 p-5 text-[14.5px] text-rose-700">{itemError}</p>
           ) : item ? (
             <>
               {item.kind === 'live' ? (
@@ -429,7 +429,7 @@ const CoursePlayer: React.FC = () => {
                   {item.blocks.length ? (
                     <BlockView blocks={item.blocks} watch={item.watch} onWatch={onWatch} />
                   ) : (
-                    <p className="rounded-2xl bg-white border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-500">
+                    <p className="bg-white border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-500">
                       This lesson's content is being prepared.
                     </p>
                   )}
@@ -439,7 +439,7 @@ const CoursePlayer: React.FC = () => {
                         <CheckCircle2 className="w-5 h-5" /> Completed
                       </span>
                     ) : (
-                      <button type="button" onClick={markDone} disabled={busy} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
+                      <button type="button" onClick={markDone} disabled={busy} className="inline-flex items-center gap-2 px-6 py-3 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                         Mark as complete
                       </button>
@@ -477,7 +477,7 @@ const CoursePlayer: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => pick(next.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[14px] font-semibold cursor-pointer min-w-0 ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold cursor-pointer min-w-0 ${
                     next.unlocked ? 'bg-[#071C41] text-white hover:bg-[#0B2A5C]' : 'bg-white border border-[#DCE6F2] text-slate-500'
                   }`}
                 >
@@ -491,7 +491,7 @@ const CoursePlayer: React.FC = () => {
 
           {p.total > 0 && p.done === p.total && !preview && (
             <div className="mt-8 space-y-3">
-              <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-6">
+              <div className="bg-emerald-50 border border-emerald-100 p-6">
                 <h2 className="font-display font-bold text-[20px] text-emerald-900">You have completed every required part of this course</h2>
                 <p className="mt-1 text-[14.5px] text-emerald-900/80">Your certificate is issued when every requirement below is met.</p>
               </div>
@@ -501,7 +501,7 @@ const CoursePlayer: React.FC = () => {
 
           {/* about this course: shown on the first item */}
           {idx === 0 && (outline.course.objectives.length > 0 || outline.course.description) && (
-            <section className="mt-10 rounded-2xl bg-white border border-[#E3EBF5] p-6">
+            <section className="mt-10 bg-white border border-[#E3EBF5] p-6">
               <h2 className="font-display font-semibold text-[17px] text-[#071C41]">About this course</h2>
               {outline.course.description && <Prose html={`<p>${outline.course.description.replace(/</g, '&lt;')}</p>}`} className="mt-2" />}
               {outline.course.objectives.length > 0 && (
@@ -538,11 +538,11 @@ const CoursePlayer: React.FC = () => {
 const Progress: React.FC<{ outline: Outline }> = ({ outline }) => {
   const p = outline.progress;
   return (
-    <div className="rounded-2xl bg-[#071C41] text-white p-4">
+    <div className="bg-[#071C41] text-white p-4">
       <p className="text-[12.5px] text-white/70">Your progress</p>
       <p className="mt-0.5 font-display font-bold text-[22px]">{p.percent}%</p>
-      <div className="mt-2 h-2 rounded-full bg-white/15 overflow-hidden">
-        <div className="h-full bg-[#5CD6FF] rounded-full" style={{ width: `${p.percent}%` }} />
+      <div className="mt-2 h-2 bg-white/15 overflow-hidden">
+        <div className="h-full bg-[#5CD6FF]" style={{ width: `${p.percent}%` }} />
       </div>
       <p className="mt-2 text-[12.5px] text-white/70">
         {p.done} of {p.total} required steps done
@@ -555,13 +555,13 @@ const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }
   <header className="sticky top-0 z-40 bg-white border-b border-[#E3EBF5]">
     <div className="max-w-[90rem] mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
       {onMenu && (
-        <button type="button" onClick={onMenu} aria-label="Course contents" className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100 cursor-pointer">
+        <button type="button" onClick={onMenu} aria-label="Course contents" className="lg:hidden p-2 -ml-2 hover:bg-slate-100 cursor-pointer">
           <Menu className="w-5 h-5" />
         </button>
       )}
       <a href="training.html" className="flex items-center gap-2 shrink-0" aria-label="estemsol edu">
         <img src={assetUrl('images/brand/logo-mark-blue.png')} alt="" className="w-8 h-8" />
-        <span className="hidden sm:inline bg-[#0690CF] text-white text-[12px] font-bold leading-none px-1.5 py-1 rounded">edu</span>
+        <span className="hidden sm:inline bg-[#0690CF] text-white text-[12px] font-bold leading-none px-1.5 py-1">edu</span>
       </a>
       {title && <p className="min-w-0 flex-1 truncate font-display font-semibold text-[15px] text-[#071C41]">{title}</p>}
       {!title && <span className="flex-1" />}
@@ -572,7 +572,7 @@ const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }
         </span>
       )}
       <NotificationsBell />
-      <a href="learn.html" aria-label="My learning" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-semibold text-[#071C41] hover:bg-[#F2F6FB]">
+      <a href="learn.html" aria-label="My learning" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-semibold text-[#071C41] hover:bg-[#F2F6FB]">
         <FileText className="w-4 h-4" />
         <span className="hidden sm:inline">My learning</span>
       </a>

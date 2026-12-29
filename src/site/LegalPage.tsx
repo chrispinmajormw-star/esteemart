@@ -41,7 +41,7 @@ export const LegalPage: React.FC<{ doc: LegalKey }> = ({ doc }) => {
                     key={p.key}
                     href={p.href}
                     aria-current={p.key === doc ? 'page' : undefined}
-                    className={`px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
+                    className={`px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors ${
                       p.key === doc
                         ? 'bg-[#1E88E5] text-white'
                         : 'bg-slate-50 text-slate-600 hover:bg-sky-50 hover:text-[#1E88E5]'
@@ -73,7 +73,7 @@ export const LegalPage: React.FC<{ doc: LegalKey }> = ({ doc }) => {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Print / save as PDF
@@ -85,7 +85,7 @@ export const LegalPage: React.FC<{ doc: LegalKey }> = ({ doc }) => {
           <article className="lg:col-span-8 max-w-3xl">
             <LegalText text={text} />
 
-            <div className="mt-12 p-5 rounded-2xl bg-[#F8FBFF] border border-sky-100 text-sm text-slate-600 print:hidden">
+            <div className="mt-12 p-5 bg-[#F8FBFF] border border-sky-100 text-sm text-slate-600 print:hidden">
               Have a question about this page? <a href="contact.html" className="font-semibold text-[#1E88E5] hover:underline">Contact us</a> before you start. We&apos;re happy to explain anything.
             </div>
           </article>

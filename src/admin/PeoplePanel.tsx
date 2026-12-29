@@ -182,7 +182,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
           ['Instructors', counts.instructor],
           ['Deactivated', counts.inactive],
         ].map(([label, n]) => (
-          <div key={label} className="rounded-2xl bg-white border border-slate-200 p-4">
+          <div key={label} className="bg-white border border-slate-200 p-4">
             <p className="text-2xl font-extrabold text-[#0B1220]">{n}</p>
             <p className="text-xs text-slate-500">{label}</p>
           </div>
@@ -195,7 +195,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
           e.preventDefault();
           if (adminEmail.trim()) act('add-admin', 'owner_set_admin', { p_email: adminEmail.trim(), p_admin: true }).then(() => setAdminEmail(''));
         }}
-        className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 sm:p-5 space-y-3"
+        className="border border-violet-200 bg-violet-50/50 p-4 sm:p-5 space-y-3"
       >
         <div className="flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-violet-600 mt-0.5 shrink-0" />
@@ -231,7 +231,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
               key={id}
               type="button"
               onClick={() => setFilter(id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                 filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#1E88E5]'
               }`}
             >
@@ -246,7 +246,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No one matches.</div>
+        <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No one matches.</div>
       ) : (
         <ul className="space-y-2.5">
           {shown.map((p) => {
@@ -254,7 +254,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
             const isOpen = open === p.id;
             const b = busy.startsWith(p.id);
             return (
-              <li key={p.id} className={`bg-white border rounded-2xl overflow-hidden ${p.active ? 'border-slate-200' : 'border-rose-200'}`}>
+              <li key={p.id} className={`bg-white border overflow-hidden ${p.active ? 'border-slate-200' : 'border-rose-200'}`}>
                 <button type="button" onClick={() => setOpen(isOpen ? null : p.id)} className="w-full text-left px-4 sm:px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 hover:bg-slate-50/70 cursor-pointer">
                   <div className="min-w-0 flex-1 basis-56">
                     <p className="font-semibold text-[#0B1220] truncate">
@@ -269,11 +269,11 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
                   <span className="text-xs text-slate-500 whitespace-nowrap" title={p.last_sign_in_at ? exact(p.last_sign_in_at) : ''}>
                     Last login: <b className="text-slate-700 font-semibold">{ago(p.last_sign_in_at)}</b>
                   </span>
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${ROLE_STYLE[p.role]}`}>
+                  <span className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${ROLE_STYLE[p.role]}`}>
                     {ROLE_LABEL[p.role]}
                     {p.role === 'instructor' && p.instructor_status && p.instructor_status !== 'approved' ? ` (${p.instructor_status})` : ''}
                   </span>
-                  {!p.active && <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-600">Deactivated</span>}
+                  {!p.active && <span className="px-2.5 py-1 text-[11px] font-bold bg-rose-100 text-rose-600">Deactivated</span>}
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
 
@@ -298,7 +298,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
                       </div>
                     </dl>
 
-                    <div className="rounded-xl bg-slate-50 p-4">
+                    <div className="bg-slate-50 p-4">
                       <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-2">
                         <History className="w-3.5 h-3.5" /> Sign-in history
                       </p>

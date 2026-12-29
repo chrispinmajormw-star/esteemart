@@ -35,7 +35,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="inline-block px-3.5 py-1 rounded-full bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
               Latest Updates
             </span>
             <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">
@@ -47,7 +47,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
               href={settings.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1877F2] text-white text-xs font-semibold hover:bg-[#145FC4] transition-colors self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1877F2] text-white text-xs font-semibold hover:bg-[#145FC4] transition-colors self-start sm:self-auto"
             >
               <Facebook className="w-4 h-4" />
               More on Facebook
@@ -60,7 +60,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
             <article
               key={post.id}
               id={`post-${post.id}`}
-              className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-card flex flex-col"
+              className="bg-white overflow-hidden border border-slate-200/80 shadow-card flex flex-col"
             >
               {post.image && (
                 <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
@@ -108,7 +108,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
           <div className="mt-8 text-center">
             <a
               href="updates.html"
-              className="inline-block px-6 py-2.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5]"
+              className="inline-block px-6 py-2.5 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5]"
             >
               See all {posts.length} updates
             </a>
@@ -120,7 +120,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              className="px-6 py-2.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
+              className="px-6 py-2.5 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
             >
               {showAll ? 'Show fewer' : `Show all ${posts.length} updates`}
             </button>

@@ -39,10 +39,10 @@ const pageSide: 'main' | 'edu' | 'market' =
       : 'main';
 
 const input =
-  'w-full px-3.5 py-3 rounded-xl border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 const label = 'block text-[13.5px] font-semibold text-[#071C41] mb-1.5';
 const primary =
-  'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer';
+  'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer';
 
 /** after signing in: save the registration (if any), then go to the right dashboard.
  *  Runs once, even if both the form and the sign-in listener call it. */
@@ -88,10 +88,10 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : value.length >= 5 ? value : [...value, id]);
 
   return (
-    <div className="rounded-xl border border-[#D6E4F3]">
+    <div className="border border-[#D6E4F3]">
       <div className="p-2.5 lg:p-2 border-b border-[#D6E4F3] relative">
         <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#F2F6FB] text-[14px] focus:outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" className="w-full pl-8 pr-3 py-2 bg-[#F2F6FB] text-[14px] focus:outline-none" />
       </div>
       <div className="max-h-64 lg:max-h-32 overflow-y-auto p-2">
         {groups.map((g) => (
@@ -100,7 +100,7 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
             {g.items.map((c) => {
               const on = value.includes(c.id);
               return (
-                <label key={c.id} className={`flex items-start gap-2.5 px-2 py-1.5 rounded-lg cursor-pointer ${on ? 'bg-sky-50' : 'hover:bg-slate-50'}`}>
+                <label key={c.id} className={`flex items-start gap-2.5 px-2 py-1.5 cursor-pointer ${on ? 'bg-sky-50' : 'hover:bg-slate-50'}`}>
                   <input type="checkbox" checked={on} onChange={() => toggle(c.id)} className="mt-1 accent-[#0690CF]" />
                   <span className="text-[14px] text-[#1F2E4A]">{c.title}</span>
                 </label>
@@ -266,7 +266,7 @@ const AccountPage: React.FC = () => {
         <ul className="mt-7 grid sm:grid-cols-2 gap-3">
           {choices.map(([href, t, d]) => (
             <li key={href}>
-              <a href={href} className="group flex h-full items-start gap-3 rounded-2xl border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF] hover:bg-sky-50/40 transition-colors">
+              <a href={href} className="group flex h-full items-start gap-3 border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF] hover:bg-sky-50/40 transition-colors">
                 <span className="flex-1">
                   <span className="block font-display font-semibold text-[17px] text-[#071C41]">{t}</span>
                   <span className="mt-1 block text-[14px] text-slate-600">{d}</span>
@@ -315,9 +315,9 @@ const AccountPage: React.FC = () => {
     <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       {/* Form */}
       <div className="lg:col-span-7 lg:order-2">
-        <div className="rounded-3xl border border-[#DCE6F2] bg-white shadow-[0_18px_50px_-30px_rgba(7,28,65,0.35)] p-6 sm:p-8">
+        <div className="border border-[#DCE6F2] bg-white shadow-[0_18px_50px_-30px_rgba(7,28,65,0.35)] p-6 sm:p-8">
           {(mode === 'signin' || mode === 'signup') && (
-            <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F2F6FB]">
+            <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 gap-1 p-1 bg-[#F2F6FB]">
               {(['signin', 'signup'] as Mode[]).map((m) => (
                 <button
                   key={m}
@@ -327,7 +327,7 @@ const AccountPage: React.FC = () => {
                   aria-selected={mode === m}
                   aria-controls="account-form"
                   onClick={() => go(m)}
-                  className={`py-2.5 rounded-lg text-[14.5px] font-semibold cursor-pointer transition-colors ${mode === m ? 'bg-white text-[#071C41] shadow-sm' : 'text-slate-500 hover:text-[#071C41]'}`}
+                  className={`py-2.5 text-[14.5px] font-semibold cursor-pointer transition-colors ${mode === m ? 'bg-white text-[#071C41] shadow-sm' : 'text-slate-500 hover:text-[#071C41]'}`}
                 >
                   {m === 'signin' ? 'Sign in' : 'Create account'}
                 </button>
@@ -345,20 +345,20 @@ const AccountPage: React.FC = () => {
           <p className="mt-1.5 text-[14.5px] text-slate-600">{lead}</p>
 
           {claimToken && (mode === 'signin' || mode === 'signup') && (
-            <p className="mt-4 flex gap-2 rounded-xl bg-sky-50 border border-sky-100 p-3.5 text-[14px] text-[#0B3A6B]">
+            <p className="mt-4 flex gap-2 bg-sky-50 border border-sky-100 p-3.5 text-[14px] text-[#0B3A6B]">
               <GraduationCap className="w-5 h-5 shrink-0 text-[#0690CF]" />
               Your course registration will be saved to this account.
             </p>
           )}
 
           {notice && (
-            <p className="mt-4 flex gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3.5 text-[14.5px] text-emerald-800" role="status">
+            <p className="mt-4 flex gap-2 bg-emerald-50 border border-emerald-100 p-3.5 text-[14.5px] text-emerald-800" role="status">
               <CheckCircle2 className="w-5 h-5 shrink-0" /> {notice}
             </p>
           )}
 
           {mode === 'forgot' && sentTo ? (
-            <div className="mt-6 rounded-2xl bg-[#F7FAFD] border border-[#DCE6F2] p-5" role="status">
+            <div className="mt-6 bg-[#F7FAFD] border border-[#DCE6F2] p-5" role="status">
               <MailCheck className="w-8 h-8 text-[#0690CF]" />
               <p className="mt-3 font-semibold text-[16px] text-[#071C41]">Check your email</p>
               <p className="mt-1 text-[14.5px] text-slate-600">
@@ -380,7 +380,7 @@ const AccountPage: React.FC = () => {
                       setBusy(false);
                     }
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2.5 border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] disabled:opacity-60 cursor-pointer"
                 >
                   {cooldown > 0 ? `Send again in ${cooldown}s` : 'Send the link again'}
                 </button>
@@ -406,7 +406,7 @@ const AccountPage: React.FC = () => {
                       return (
                         <label
                           key={id}
-                          className={`relative flex flex-col p-3.5 rounded-xl border-2 transition-colors cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-300 ${
+                          className={`relative flex flex-col p-3.5 border-2 transition-colors cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-300 ${
                             on ? 'border-[#0690CF] bg-sky-50/60' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'
                           }`}
                         >
@@ -492,7 +492,7 @@ const AccountPage: React.FC = () => {
                   <div className="flex flex-col">
                     <label htmlFor="bio" className={label}>Your experience</label>
                     <textarea id="bio" rows={4} value={f.bio} onChange={set('bio')} className={`${input} resize-none lg:flex-1 lg:min-h-0`} placeholder="Your qualifications, the tools you use and any teaching experience." />
-                    <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-800">Instructor accounts are reviewed before they open.</p>
+                    <p className="mt-2 bg-amber-50 px-3 py-2 text-[13px] text-amber-800">Instructor accounts are reviewed before they open.</p>
                   </div>
                 </div>
               )}
@@ -500,7 +500,7 @@ const AccountPage: React.FC = () => {
               {mode === 'signup' && <TermsCheckbox checked={agreed} onChange={setAgreed} variant={role === 'student' ? 'training' : 'project'} />}
 
               {error && (
-                <p ref={errorRef} tabIndex={-1} role="alert" className="flex gap-2 rounded-xl bg-rose-50 border border-rose-100 p-3.5 text-[14px] text-rose-700 font-medium outline-none">
+                <p ref={errorRef} tabIndex={-1} role="alert" className="flex gap-2 bg-rose-50 border border-rose-100 p-3.5 text-[14px] text-rose-700 font-medium outline-none">
                   <AlertCircle className="w-5 h-5 shrink-0" /> {error}
                 </p>
               )}
@@ -536,7 +536,7 @@ const AccountPage: React.FC = () => {
 
       {/* Why an account */}
       <aside className="lg:col-span-5 lg:order-1">
-        <div className="rounded-3xl tech-surface relative isolate overflow-hidden p-7 text-white">
+        <div className="tech-surface relative isolate overflow-hidden p-7 text-white">
           <div className="relative z-10">
             <h2 className="font-display font-bold text-[22px] leading-snug">
               {pageSide === 'edu' ? 'Join estemsol edu for free' : pageSide === 'market' ? 'Join estemart for free' : 'One account for everything you do with us'}

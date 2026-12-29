@@ -38,7 +38,7 @@ const JobForm: React.FC<{ onDone: () => void; onCancel: () => void }> = ({ onDon
   };
 
   return (
-    <form onSubmit={save} id="post-job" className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
+    <form onSubmit={save} id="post-job" className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
       <p className="font-display font-semibold text-[17px] text-[#071C41]">Post a job</p>
       <div>
         <label className={label} htmlFor="j-title">Title</label>
@@ -164,7 +164,7 @@ export const MyJobs: React.FC<{ meId: string; directory: Freelancer[]; startPost
       )}
       {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
       {jobs.length === 0 && !posting && (
-        <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">
+        <div className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">
           You haven't posted a job yet. Post what you need, and reviewed freelancers will apply.
         </div>
       )}
@@ -173,7 +173,7 @@ export const MyJobs: React.FC<{ meId: string; directory: Freelancer[]; startPost
           const list = apps.filter((a) => a.job_id === j.id);
           const isOpen = open === j.id;
           return (
-            <li key={j.id} className="rounded-2xl border border-[#D6E4F3] bg-white overflow-hidden">
+            <li key={j.id} className="border border-[#D6E4F3] bg-white overflow-hidden">
               <button type="button" onClick={() => setOpen(isOpen ? null : j.id)} className="w-full text-left px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-1 hover:bg-slate-50/60 cursor-pointer">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[15.5px] text-[#071C41]">{j.title}</p>
@@ -181,7 +181,7 @@ export const MyJobs: React.FC<{ meId: string; directory: Freelancer[]; startPost
                     {j.category} • posted {fmtDate(j.created_at)} • {list.length} application{list.length === 1 ? '' : 's'}
                   </p>
                 </div>
-                <span className={`px-2.5 py-1 rounded-full text-[12px] font-semibold ${j.status === 'open' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`px-2.5 py-1 text-[12px] font-semibold ${j.status === 'open' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                   {j.status === 'open' ? 'Open' : 'Closed'}
                 </span>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -208,12 +208,12 @@ export const MyJobs: React.FC<{ meId: string; directory: Freelancer[]; startPost
                       {list.map((a) => {
                         const f = directory.find((x) => x.id === a.freelancer_id);
                         return (
-                          <li key={a.id} className="rounded-xl border border-[#E1EAF5] p-4">
+                          <li key={a.id} className="border border-[#E1EAF5] p-4">
                             <div className="flex flex-wrap items-center gap-3">
                               {f?.photo_url ? (
-                                <img src={f.photo_url} alt="" className="w-11 h-11 rounded-xl object-cover object-top" />
+                                <img src={f.photo_url} alt="" className="w-11 h-11 object-cover object-top" />
                               ) : (
-                                <Initials name={f?.display_name || '?'} className="w-11 h-11 rounded-xl text-[14px]" />
+                                <Initials name={f?.display_name || '?'} className="w-11 h-11 text-[14px]" />
                               )}
                               <div className="min-w-0 flex-1">
                                 <p className="font-semibold text-[15px] text-[#071C41]">{f?.display_name || 'Freelancer (no longer listed)'}</p>
@@ -295,7 +295,7 @@ export const MyApplications: React.FC<{ meId: string }> = ({ meId }) => {
   }
   if (apps.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">
+      <div className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">
         You haven't applied to any jobs yet.{' '}
         <a href="jobs.html" className="font-semibold text-[#0690CF] hover:underline">
           Browse the Joboard
@@ -307,7 +307,7 @@ export const MyApplications: React.FC<{ meId: string }> = ({ meId }) => {
   return (
     <ul className="space-y-3">
       {apps.map((a) => (
-        <li key={a.id} className="rounded-2xl border border-[#D6E4F3] bg-white p-5">
+        <li key={a.id} className="border border-[#D6E4F3] bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-semibold text-[15.5px] text-[#071C41]">{a.job?.title || 'Job (closed)'}</p>
             <span className="text-[12.5px] font-semibold text-slate-500">

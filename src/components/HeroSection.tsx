@@ -29,14 +29,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
             <button
               type="button"
               onClick={() => onOpenInquiry()}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CD6FF] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CD6FF] transition-colors cursor-pointer"
             >
               Start a project
               <ArrowRight className="w-4 h-4" />
             </button>
             <a
               href="portfolio.html"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/20 text-white text-[15px] font-semibold hover:border-[#5CD6FF]/70 hover:bg-white/5 transition-colors"
             >
               See our work
             </a>
@@ -77,7 +77,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
                 <a
                   key={n.id}
                   href={n.href}
-                  className="px-3 py-1.5 rounded-md text-[13px] text-white/90 bg-white/5 border border-white/10"
+                  className="px-3 py-1.5 text-[13px] text-white/90 bg-white/5 border border-white/10"
                 >
                   {n.label}
                 </a>

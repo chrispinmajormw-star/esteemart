@@ -166,12 +166,12 @@ const Market: React.FC = () => {
                       type="button"
                       onClick={() => choose(t.id)}
                       aria-current={tab === t.id}
-                      className={`shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[14px] font-semibold text-left cursor-pointer ${
+                      className={`shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 text-[14px] font-semibold text-left cursor-pointer ${
                         tab === t.id ? 'bg-[#071C41] text-white' : 'text-[#1F2E4A] hover:bg-[#F2F6FB]'
                       }`}
                     >
                       <Icon className="w-4 h-4" /> {t.label}
-                      {!!t.badge && <span className={`ml-auto px-2 py-0.5 rounded-full text-[11px] ${tab === t.id ? 'bg-white text-[#071C41]' : 'bg-rose-500 text-white'}`}>{t.badge}</span>}
+                      {!!t.badge && <span className={`ml-auto px-2 py-0.5 text-[11px] ${tab === t.id ? 'bg-white text-[#071C41]' : 'bg-rose-500 text-white'}`}>{t.badge}</span>}
                     </button>
                   );
                 })}

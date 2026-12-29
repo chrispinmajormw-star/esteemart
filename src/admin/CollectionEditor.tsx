@@ -262,7 +262,7 @@ export const CollectionEditor: React.FC<Props> = ({
 
       {/* Edit form */}
       {editing && (
-        <div key={editing.id ?? 'new'} className="bg-white rounded-2xl border border-sky-200 shadow-sm p-5 sm:p-6">
+        <div key={editing.id ?? 'new'} className="bg-white border border-sky-200 shadow-sm p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display font-bold text-lg">{editing.id ? 'Edit' : 'Add new'}</h3>
             <button type="button" className="text-slate-400 hover:text-slate-700 cursor-pointer" onClick={() => setEditing(null)}>
@@ -312,7 +312,7 @@ export const CollectionEditor: React.FC<Props> = ({
       )}
 
       {/* List */}
-      <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+      <div className="bg-white border border-slate-200 divide-y divide-slate-100">
         {loading && (
           <div className="p-6 text-sm text-slate-400 flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading…
@@ -324,7 +324,7 @@ export const CollectionEditor: React.FC<Props> = ({
         {rows.map((r, i) => (
           <div key={r.id} className={`p-4 flex flex-wrap items-center gap-4 ${r.published === false ? 'opacity-60' : ''}`}>
             {rowImage && (
-              <div className="w-16 h-12 rounded-lg bg-slate-100 overflow-hidden shrink-0">
+              <div className="w-16 h-12 bg-slate-100 overflow-hidden shrink-0">
                 {rowImage(r) && <img src={rowImage(r)} alt="" className="w-full h-full object-cover" />}
               </div>
             )}
@@ -332,12 +332,12 @@ export const CollectionEditor: React.FC<Props> = ({
               <p className="font-semibold text-sm">
                 {rowTitle(r) || '(untitled)'}
                 {r.published === false && (
-                  <span className="ml-2 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold">
+                  <span className="ml-2 px-2 py-0.5 bg-slate-100 text-slate-500 text-[10px] font-semibold">
                     Hidden
                   </span>
                 )}
                 {r.featured && (
-                  <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[10px] font-semibold">
+                  <span className="ml-2 px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-semibold">
                     Featured
                   </span>
                 )}

@@ -42,7 +42,7 @@ const RequestForm: React.FC<{ f: Freelancer; onClose: () => void }> = ({ f, onCl
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-[#D6E4F3] bg-white p-6">
+      <div className="border border-[#D6E4F3] bg-white p-6">
         <CheckCircle2 className="w-8 h-8 text-emerald-600" />
         <h3 className="mt-3 font-display font-bold text-[20px] text-[#071C41]">Request sent</h3>
         <p className="mt-1 text-[14.5px] text-slate-600">
@@ -56,7 +56,7 @@ const RequestForm: React.FC<{ f: Freelancer; onClose: () => void }> = ({ f, onCl
   }
 
   return (
-    <form onSubmit={send} className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
+    <form onSubmit={send} className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
       <p className="font-display font-semibold text-[17px] text-[#071C41]">Request {f.display_name.split(' ')[0]}</p>
       <div>
         <label className={label} htmlFor="r-title">What do you need?</label>
@@ -138,9 +138,9 @@ const Profile: React.FC = () => {
       <div className="lg:col-span-8 space-y-8">
         <div className="flex flex-col sm:flex-row gap-5 sm:items-center">
           {f.photo_url ? (
-            <img src={f.photo_url} alt={f.display_name} className="w-28 h-28 rounded-3xl object-cover object-top shrink-0" />
+            <img src={f.photo_url} alt={f.display_name} className="w-28 h-28 object-cover object-top shrink-0" />
           ) : (
-            <Initials name={f.display_name} className="w-28 h-28 rounded-3xl text-[34px] shrink-0" />
+            <Initials name={f.display_name} className="w-28 h-28 text-[34px] shrink-0" />
           )}
           <div>
             <h2 className="font-display font-bold text-[28px] sm:text-[32px] leading-tight text-[#071C41]">{f.display_name}</h2>
@@ -173,7 +173,7 @@ const Profile: React.FC = () => {
           {f.skills.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {f.skills.map((s) => (
-                <span key={s} className="px-2.5 py-1 rounded-lg bg-[#F2F6FB] text-[13px] text-[#1F2E4A]">
+                <span key={s} className="px-2.5 py-1 bg-[#F2F6FB] text-[13px] text-[#1F2E4A]">
                   {s}
                 </span>
               ))}
@@ -185,7 +185,7 @@ const Profile: React.FC = () => {
           <h3 className="font-display font-semibold text-[18px] text-[#071C41]">Services</h3>
           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {f.services.map((s, i) => (
-              <div key={i} className="rounded-2xl border border-[#D6E4F3] p-5">
+              <div key={i} className="border border-[#D6E4F3] p-5">
                 <p className="font-semibold text-[15.5px] text-[#071C41]">{s.title}</p>
                 {s.description && <p className="mt-1.5 text-[14px] leading-[1.6] text-slate-600">{s.description}</p>}
                 {s.price && <p className="mt-3 font-display font-bold text-[16px] text-[#071C41]">{s.price}</p>}
@@ -215,10 +215,10 @@ const Profile: React.FC = () => {
                 </a>
               </div>
             </div>
-            <object data={`${f.portfolio_url}#view=FitH`} type="application/pdf" className="mt-4 w-full h-[640px] rounded-2xl border border-[#D6E4F3] bg-[#F7FAFD] hidden md:block">
+            <object data={`${f.portfolio_url}#view=FitH`} type="application/pdf" className="mt-4 w-full h-[640px] border border-[#D6E4F3] bg-[#F7FAFD] hidden md:block">
               <p className="p-6 text-sm text-slate-600">Your browser can't show the PDF here. Use Open or Download above.</p>
             </object>
-            <a href={f.portfolio_url} target="_blank" rel="noopener noreferrer" className="md:hidden mt-3 flex items-center gap-3 rounded-2xl border border-[#D6E4F3] p-4">
+            <a href={f.portfolio_url} target="_blank" rel="noopener noreferrer" className="md:hidden mt-3 flex items-center gap-3 border border-[#D6E4F3] p-4">
               <FileText className="w-6 h-6 text-[#0690CF]" />
               <span className="text-[14.5px] font-semibold text-[#071C41]">View portfolio (PDF)</span>
             </a>
@@ -229,7 +229,7 @@ const Profile: React.FC = () => {
       {/* side: hire + contacts */}
       <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
         {isMe ? (
-          <div className="rounded-2xl bg-sky-50 p-5 text-[14.5px] text-[#1F2E4A]">
+          <div className="bg-sky-50 p-5 text-[14.5px] text-[#1F2E4A]">
             This is your public profile.{' '}
             <a href="market.html#profile" className="font-semibold text-[#0690CF] hover:underline">
               Edit it in My marketplace
@@ -239,7 +239,7 @@ const Profile: React.FC = () => {
         ) : requesting ? (
           <RequestForm f={f} onClose={() => setRequesting(false)} />
         ) : (
-          <div className="rounded-2xl border border-[#D6E4F3] bg-white p-5">
+          <div className="border border-[#D6E4F3] bg-white p-5">
             <p className="font-display font-semibold text-[17px] text-[#071C41]">Hire {f.display_name.split(' ')[0]}</p>
             <p className="mt-1 text-[14px] text-slate-600">Describe your project and get a quote. Payment is held by estemsol until you approve the work.</p>
             {session ? (
@@ -254,7 +254,7 @@ const Profile: React.FC = () => {
           </div>
         )}
 
-        <div className="rounded-2xl border border-[#D6E4F3] bg-white p-5">
+        <div className="border border-[#D6E4F3] bg-white p-5">
           <p className="font-display font-semibold text-[16px] text-[#071C41]">Contacts</p>
           {f.contacts_visible ? (
             <ul className="mt-3 space-y-2.5 text-[14.5px]">

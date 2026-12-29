@@ -39,7 +39,7 @@ interface QueueAttempt {
   questions: { id: string; type: string; prompt: string; points: number; answer: Record<string, unknown>; explanation: string }[];
 }
 
-const input = 'w-full px-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
 const STATUS: Record<QueueSub['status'], [string, string]> = {
   submitted: ['To mark', 'bg-sky-50 text-[#0690CF]'],
   revision: ['Revision requested', 'bg-amber-50 text-amber-700'],
@@ -81,7 +81,7 @@ const SubmissionCard: React.FC<{ s: QueueSub; onDone: () => void }> = ({ s, onDo
   };
 
   return (
-    <article className="rounded-2xl border border-[#DCE6F2] bg-white">
+    <article className="border border-[#DCE6F2] bg-white">
       <button type="button" onClick={() => setOpen((o) => !o)} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3.5 text-left cursor-pointer">
         <span className="font-semibold text-[14.5px] text-[#071C41]">{s.student}</span>
         <span className="text-[13.5px] text-slate-600">{s.item_title}</span>
@@ -90,11 +90,11 @@ const SubmissionCard: React.FC<{ s: QueueSub; onDone: () => void }> = ({ s, onDo
           {s.late ? ' · late' : ''}
         </span>
         <span className="flex-1" />
-        <span className={`px-2.5 py-1 rounded-full text-[12px] font-semibold ${STATUS[s.status][1]}`}>{STATUS[s.status][0]}</span>
+        <span className={`px-2.5 py-1 text-[12px] font-semibold ${STATUS[s.status][1]}`}>{STATUS[s.status][0]}</span>
       </button>
       {open && (
         <div className="px-5 pb-5 space-y-4 border-t border-[#EEF3F9] pt-4">
-          {s.body && <p className="text-[14px] text-[#1F2E4A] whitespace-pre-line rounded-xl bg-[#F7FAFD] p-3.5">{s.body}</p>}
+          {s.body && <p className="text-[14px] text-[#1F2E4A] whitespace-pre-line bg-[#F7FAFD] p-3.5">{s.body}</p>}
           {s.link_url && (
             <a href={s.link_url} target="_blank" rel="noopener noreferrer" className="text-[13.5px] text-[#0690CF] break-all">
               {s.link_url}
@@ -130,7 +130,7 @@ const SubmissionCard: React.FC<{ s: QueueSub; onDone: () => void }> = ({ s, onDo
                         step={0.5}
                         value={rub[r.criterion] ?? ''}
                         onChange={(e) => setRub({ ...rub, [r.criterion]: Math.min(r.weight, Math.max(0, Number(e.target.value))) })}
-                        className="w-20 px-2 py-1.5 rounded-lg border border-[#D6E4F3]"
+                        className="w-20 px-2 py-1.5 border border-[#D6E4F3]"
                         aria-label={`${r.criterion} mark`}
                       />{' '}
                       <span className="text-slate-400">/ {r.weight}</span>
@@ -160,14 +160,14 @@ const SubmissionCard: React.FC<{ s: QueueSub; onDone: () => void }> = ({ s, onDo
           </div>
           {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => decide('approve')} disabled={!!busy} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-[13.5px] font-semibold cursor-pointer disabled:opacity-60">
+            <button type="button" onClick={() => decide('approve')} disabled={!!busy} className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 text-white text-[13.5px] font-semibold cursor-pointer disabled:opacity-60">
               {busy === 'approve' ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               Approve
             </button>
-            <button type="button" onClick={() => decide('grade')} disabled={!!busy || effective === ''} className="px-4 py-2.5 rounded-xl bg-[#071C41] text-white text-[13.5px] font-semibold cursor-pointer disabled:opacity-60">
+            <button type="button" onClick={() => decide('grade')} disabled={!!busy || effective === ''} className="px-4 py-2.5 bg-[#071C41] text-white text-[13.5px] font-semibold cursor-pointer disabled:opacity-60">
               {busy === 'grade' ? 'Saving…' : 'Save mark'}
             </button>
-            <button type="button" onClick={() => decide('revision')} disabled={!!busy} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-300 text-amber-800 text-[13.5px] font-semibold cursor-pointer disabled:opacity-60">
+            <button type="button" onClick={() => decide('revision')} disabled={!!busy} className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-amber-300 text-amber-800 text-[13.5px] font-semibold cursor-pointer disabled:opacity-60">
               <RotateCcw className="w-4 h-4" />
               Ask for a revision
             </button>
@@ -204,27 +204,27 @@ const AttemptCard: React.FC<{ a: QueueAttempt; onDone: () => void }> = ({ a, onD
     }
   };
   return (
-    <article className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-4">
+    <article className="border border-[#DCE6F2] bg-white p-5 space-y-4">
       <p className="flex flex-wrap gap-x-3 text-[14px]">
         <span className="font-semibold text-[#071C41]">{a.student}</span>
         <span className="text-slate-600">{a.item_title}</span>
         <span className="text-slate-400 text-[12.5px]">{fmtDate(a.submitted_at, true)}</span>
       </p>
       {manual.map((q) => (
-        <div key={q.id} className="rounded-xl bg-[#F7FAFD] p-4">
+        <div key={q.id} className="bg-[#F7FAFD] p-4">
           <p className="text-[14px] font-medium text-[#071C41]">{q.prompt}</p>
           <p className="mt-2 text-[14px] text-[#1F2E4A] whitespace-pre-line">{String(a.answers[q.id] ?? '') || <em className="text-slate-400">No answer</em>}</p>
           {q.explanation && <p className="mt-2 text-[12.5px] text-slate-500">Model answer / notes: {q.explanation}</p>}
           <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-slate-600">
             Marks
-            <input type="number" min={0} max={q.points} step={0.5} value={pts[q.id] ?? ''} onChange={(e) => setPts({ ...pts, [q.id]: e.target.value })} className="w-20 px-2 py-1.5 rounded-lg border border-[#D6E4F3]" />
+            <input type="number" min={0} max={q.points} step={0.5} value={pts[q.id] ?? ''} onChange={(e) => setPts({ ...pts, [q.id]: e.target.value })} className="w-20 px-2 py-1.5 border border-[#D6E4F3]" />
             of {q.points}
           </label>
         </div>
       ))}
       <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Feedback for the student (optional)" className={input} />
       {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
-      <button type="button" onClick={save} disabled={busy || manual.some((q) => (pts[q.id] ?? '') === '')} className="px-4 py-2.5 rounded-xl bg-[#071C41] text-white text-[13.5px] font-semibold cursor-pointer disabled:opacity-50">
+      <button type="button" onClick={save} disabled={busy || manual.some((q) => (pts[q.id] ?? '') === '')} className="px-4 py-2.5 bg-[#071C41] text-white text-[13.5px] font-semibold cursor-pointer disabled:opacity-50">
         {busy ? 'Saving…' : 'Save marks'}
       </button>
     </article>
@@ -253,13 +253,13 @@ export const MarkingPanel: React.FC<{ course: string; onCount?: (n: number) => v
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         {(['todo', 'all'] as const).map((k) => (
-          <button key={k} type="button" onClick={() => setShow(k)} className={`px-3.5 py-2 rounded-lg text-[13.5px] font-medium cursor-pointer ${show === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
+          <button key={k} type="button" onClick={() => setShow(k)} className={`px-3.5 py-2 text-[13.5px] font-medium cursor-pointer ${show === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
             {k === 'todo' ? 'Waiting for me' : 'All latest submissions'}
           </button>
         ))}
       </div>
       {empty && (
-        <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-10 text-center">
+        <div className="border border-dashed border-[#C9D7E8] p-10 text-center">
           <Inbox className="w-8 h-8 mx-auto text-slate-300" />
           <p className="mt-2 font-semibold text-[#071C41]">Nothing waiting to be marked.</p>
           <p className="text-[13.5px] text-slate-500">New assignments, projects and written quiz answers appear here.</p>
@@ -315,15 +315,15 @@ export const StudentsPanel: React.FC<{ course: string }> = ({ course }) => {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {labels.map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setFilter(k)} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${filter === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
+          <button key={k} type="button" onClick={() => setFilter(k)} className={`px-3 py-1.5 text-[13px] font-medium cursor-pointer ${filter === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
             {l}
           </button>
         ))}
       </div>
       {!rows.length ? (
-        <p className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No paid students on this course yet.</p>
+        <p className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No paid students on this course yet.</p>
       ) : (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto">
+        <div className="border border-[#DCE6F2] bg-white overflow-x-auto">
           <table className="w-full text-[13.5px] min-w-[38rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>
@@ -344,7 +344,7 @@ export const StudentsPanel: React.FC<{ course: string }> = ({ course }) => {
                     </td>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-2">
-                        <span className="w-24 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <span className="w-24 h-1.5 bg-slate-100 overflow-hidden">
                           <span className="block h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
                         </span>
                         {pct}%

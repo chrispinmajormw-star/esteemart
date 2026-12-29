@@ -43,7 +43,7 @@ const fmtDay = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-GB'
 const EXPERIENCE = ['New to this topic', 'Some experience', 'Use it regularly at work or study'];
 
 const input =
-  'w-full px-3.5 py-3 rounded-xl border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 
 const Label: React.FC<{ htmlFor: string; children: React.ReactNode; optional?: boolean }> = ({ htmlFor, children, optional }) => (
   <label htmlFor={htmlFor} className="block text-[13.5px] font-semibold text-[#071C41] mb-1.5">
@@ -237,7 +237,7 @@ const RegisterForm: React.FC = () => {
       <div className="max-w-xl mx-auto px-5 py-20 text-center">
         <h2 className="font-display font-bold text-[24px] text-[#071C41]">Choose a course first</h2>
         <p className="mt-3 text-slate-600">This registration link doesn't point to a course that is open right now.</p>
-        <a href="training.html" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-[#0690CF] text-white font-semibold">
+        <a href="training.html" className="mt-6 inline-flex px-5 py-3 bg-[#0690CF] text-white font-semibold">
           See all courses
         </a>
       </div>
@@ -253,7 +253,7 @@ const RegisterForm: React.FC = () => {
     );
     return (
       <div className="max-w-2xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
-        <div className="rounded-3xl border border-[#D6E4F3] bg-white p-7 sm:p-10 shadow-[0_24px_50px_-30px_rgba(7,28,65,0.4)]">
+        <div className="border border-[#D6E4F3] bg-white p-7 sm:p-10 shadow-[0_24px_50px_-30px_rgba(7,28,65,0.4)]">
           <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -262,8 +262,8 @@ const RegisterForm: React.FC = () => {
             Thank you, {form.full_name.split(' ')[0]}. You are registered for <b>{done.bundle_title || done.course_title}</b>
             {done.courses?.length ? <> ({done.courses.join(', ')})</> : null}. Your details have been sent to our team.
           </p>
-          {done.free && <p className="mt-3 rounded-xl bg-emerald-50 p-4 text-[15px] text-emerald-800 font-medium">This course is free: you have access now{done.approval === 'pending' ? ', once your registration is approved' : ''}.</p>}
-          {done.approval === 'pending' && !done.free && <p className="mt-3 rounded-xl bg-amber-50 p-4 text-[14.5px] text-amber-800">This course needs approval: we will review your registration and let you know.</p>}
+          {done.free && <p className="mt-3 bg-emerald-50 p-4 text-[15px] text-emerald-800 font-medium">This course is free: you have access now{done.approval === 'pending' ? ', once your registration is approved' : ''}.</p>}
+          {done.approval === 'pending' && !done.free && <p className="mt-3 bg-amber-50 p-4 text-[14.5px] text-amber-800">This course needs approval: we will review your registration and let you know.</p>}
 
           <h3 className="mt-8 font-display font-semibold text-[17px] text-[#071C41]">What happens next</h3>
           <ol className="mt-3 space-y-3 text-[15px] text-slate-700">
@@ -284,7 +284,7 @@ const RegisterForm: React.FC = () => {
           </ol>
 
           {settings.paymentDetails && !done.free && (
-            <div className="mt-6 rounded-2xl bg-[#F2F6FB] p-5">
+            <div className="mt-6 bg-[#F2F6FB] p-5">
               <p className="text-[13px] font-semibold text-[#071C41]">How to pay</p>
               <p className="mt-1.5 text-[14.5px] text-slate-700 whitespace-pre-line">{settings.paymentDetails}</p>
               <p className="mt-2 text-[13px] text-slate-500">Use your full name as the payment reference.</p>
@@ -292,29 +292,29 @@ const RegisterForm: React.FC = () => {
           )}
 
           {done.linked ? (
-            <div className="mt-7 rounded-2xl bg-sky-50 p-5">
+            <div className="mt-7 bg-sky-50 p-5">
               <p className="text-[14px] font-semibold text-[#071C41]">Saved to your account</p>
               <p className="mt-1 text-[13.5px] text-slate-600">Find this course, your training link, assignments and certificate in My courses.</p>
-              <a href="learn.html" className="mt-3 inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]">
+              <a href="learn.html" className="mt-3 inline-flex items-center justify-center px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]">
                 Go to My courses
               </a>
             </div>
           ) : (
-            <div className="mt-7 rounded-2xl bg-sky-50 p-5">
+            <div className="mt-7 bg-sky-50 p-5">
               <p className="text-[14px] font-semibold text-[#071C41]">Create your student account</p>
               <p className="mt-1 text-[13.5px] text-slate-600">
                 With an account you can submit assignments, see your grades, chat with your instructor and keep all your courses in one place.
               </p>
               <a
                 href={`account.html?claim=${encodeURIComponent(done.token)}`}
-                className="mt-3 inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
+                className="mt-3 inline-flex items-center justify-center px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
               >
                 Create account or sign in
               </a>
             </div>
           )}
 
-          <div className="mt-4 rounded-2xl border border-[#D6E4F3] p-5">
+          <div className="mt-4 border border-[#D6E4F3] p-5">
             <p className="text-[14px] font-semibold text-[#071C41]">Your student page</p>
             <p className="mt-1 text-[13.5px] text-slate-600">
               Save this link. It's private to you, and it's where your training link and certificate will appear.
@@ -322,7 +322,7 @@ const RegisterForm: React.FC = () => {
             <div className="mt-3 flex flex-col sm:flex-row gap-2">
               <a
                 href={studentUrl(done.token)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#071C41] text-white text-[14.5px] font-semibold hover:bg-[#0690CF] transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14.5px] font-semibold hover:bg-[#0690CF] transition-colors"
               >
                 Open my student page
               </a>
@@ -334,7 +334,7 @@ const RegisterForm: React.FC = () => {
                     setTimeout(() => setCopied(false), 2500);
                   });
                 }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-[#0690CF] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-[#0690CF] transition-colors cursor-pointer"
               >
                 <Copy className="w-4 h-4" />
                 {copied ? 'Link copied' : 'Copy link'}
@@ -347,7 +347,7 @@ const RegisterForm: React.FC = () => {
               href={waConfirm}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[14.5px] font-semibold hover:bg-emerald-100 transition-colors"
+              className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[14.5px] font-semibold hover:bg-emerald-100 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               {settings.paymentDetails ? 'Questions? Message us on WhatsApp' : 'Ask for payment details on WhatsApp'}
@@ -367,7 +367,7 @@ const RegisterForm: React.FC = () => {
 
       <div className="mt-6 lg:mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Course summary */}
-        <aside className="lg:col-span-5 lg:sticky lg:top-28 rounded-3xl overflow-hidden border border-[#D6E4F3]">
+        <aside className="lg:col-span-5 lg:sticky lg:top-28 overflow-hidden border border-[#D6E4F3]">
           <div className="tech-surface relative isolate px-6 py-7 text-white">
             <div className="relative z-10">
               <p className="inline-flex items-center gap-1.5 text-[13px] text-[#9CC9F0]">{bundle ? <><Package className="w-4 h-4" /> Course bundle</> : course!.category}</p>
@@ -476,7 +476,7 @@ const RegisterForm: React.FC = () => {
               <Label htmlFor="cohort">Start date (class group)</Label>
               <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" id="cohort">
                 {cohorts.map((h) => (
-                  <label key={h.id} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer ${cohort === h.id ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'}`}>
+                  <label key={h.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer ${cohort === h.id ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'}`}>
                     <input type="radio" name="cohort" checked={cohort === h.id} onChange={() => setCohort(h.id)} className="mt-1 accent-[#0690CF]" />
                     <span>
                       <span className="flex items-center gap-1.5 font-semibold text-[14.5px] text-[#071C41]"><CalendarDays className="w-4 h-4 text-[#0690CF]" />{h.name}</span>
@@ -506,7 +506,7 @@ const RegisterForm: React.FC = () => {
                   placeholder="e.g. EARLY20"
                   autoComplete="off"
                 />
-                <button type="button" onClick={applyCoupon} disabled={!coupon.trim() || checking} className="px-4 rounded-xl border border-[#D6E4F3] text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] cursor-pointer disabled:opacity-50">
+                <button type="button" onClick={applyCoupon} disabled={!coupon.trim() || checking} className="px-4 border border-[#D6E4F3] text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] cursor-pointer disabled:opacity-50">
                   {checking ? 'Checking…' : 'Apply'}
                 </button>
               </div>
@@ -527,7 +527,7 @@ const RegisterForm: React.FC = () => {
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#0690CF] text-white text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer"
             >
               {sending && <Loader2 className="w-4 h-4 animate-spin" />}
               {sending ? 'Registering…' : due === 0 ? 'Register for free' : `Register · ${mwk(due)}`}
@@ -537,7 +537,7 @@ const RegisterForm: React.FC = () => {
                 href={waRegister}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-[14.5px] font-semibold hover:bg-emerald-100 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 border border-emerald-200 bg-emerald-50 text-emerald-700 text-[14.5px] font-semibold hover:bg-emerald-100 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" /> Register on WhatsApp instead
               </a>

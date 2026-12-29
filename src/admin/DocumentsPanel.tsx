@@ -38,7 +38,7 @@ type Filter = 'all' | DocType;
 
 export const StatusBadge: React.FC<{ status: string }> = ({ status }) => (
   <span
-    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+    className={`px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
       STATUS_STYLE[status] || 'bg-slate-100 text-slate-600'
     }`}
   >
@@ -81,7 +81,7 @@ const PaymentDialog: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md space-y-4" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white p-6 w-full max-w-md space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="font-display font-bold text-lg">Record payment</h3>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700 cursor-pointer">
@@ -316,7 +316,7 @@ const DocEditor: React.FC<{
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
 
       {/* Next-step actions */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-2">
+      <div className="bg-white border border-slate-200 p-4 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-slate-500 mr-1">Send to client:</span>
         <button type="button" className={btnGhost} onClick={copyLink}>
           <Copy className="w-4 h-4" /> Copy link
@@ -357,7 +357,7 @@ const DocEditor: React.FC<{
               key={r.id}
               type="button"
               onClick={() => onOpen(r.id)}
-              className="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#1E88E5] cursor-pointer"
+              className="px-3 py-1.5 bg-white border border-slate-200 hover:border-[#1E88E5] cursor-pointer"
             >
               {DOC_LABEL[r.doc_type]} {r.number} · {money(r.total, r.currency)}
             </button>
@@ -367,7 +367,7 @@ const DocEditor: React.FC<{
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Client */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div className="bg-white border border-slate-200 p-5 space-y-3">
           <h3 className="font-display font-bold">Client</h3>
           <Field label="Name *">
             <input className={inputCls} value={doc.client_name} onChange={(e) => set('client_name', e.target.value)} />
@@ -422,7 +422,7 @@ const DocEditor: React.FC<{
         </div>
 
         {/* Details */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div className="lg:col-span-2 bg-white border border-slate-200 p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
               <Field label="Project / subject">
@@ -709,7 +709,7 @@ export const DocumentsPanel: React.FC<{
           { label: `Received in ${summary.year}`, value: money(summary.received) },
           { label: 'Open quotations', value: String(summary.openQuotes) },
         ].map((c) => (
-          <div key={c.label} className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div key={c.label} className="bg-white border border-slate-200 p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{c.label}</p>
             <p className="mt-1 font-display font-extrabold text-xl">{c.value}</p>
           </div>
@@ -723,7 +723,7 @@ export const DocumentsPanel: React.FC<{
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                 filter === f ? 'bg-[#0B1220] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#1E88E5]'
               }`}
             >
@@ -742,7 +742,7 @@ export const DocumentsPanel: React.FC<{
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+      <div className="bg-white border border-slate-200 divide-y divide-slate-100">
         {loading && (
           <div className="p-6 text-sm text-slate-400 flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading…

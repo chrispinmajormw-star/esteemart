@@ -287,7 +287,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
 
   const panel = (
     <div
-      className={`z-50 bg-white rounded-2xl border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] overflow-hidden ${
+      className={`z-50 bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] overflow-hidden ${
         variant === 'button'
           ? `fixed left-3 right-3 ${side === 'main' ? 'top-[4.5rem]' : 'top-[6.75rem]'} sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[30rem]`
           : 'absolute left-0 top-full mt-2 w-full max-w-[calc(100vw-1.5rem)] lg:w-[34rem]'
@@ -310,7 +310,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
             aria-label="Search"
             className="w-full text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none"
           />
-          <button type="button" onClick={close} aria-label="Close search" className="p-1 rounded-lg text-slate-400 hover:text-[#071C41] hover:bg-slate-100 cursor-pointer">
+          <button type="button" onClick={close} aria-label="Close search" className="p-1 text-slate-400 hover:text-[#071C41] hover:bg-slate-100 cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -337,9 +337,9 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
                       e.preventDefault();
                       go(item);
                     }}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${on ? 'bg-[#EBF4FF]' : 'hover:bg-slate-50'}`}
+                    className={`flex items-center gap-3 px-3 py-2 transition-colors ${on ? 'bg-[#EBF4FF]' : 'hover:bg-slate-50'}`}
                   >
-                    <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${on ? 'bg-[#0690CF] text-white' : 'bg-[#F2F6FB] text-[#0690CF]'}`}>
+                    <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${on ? 'bg-[#0690CF] text-white' : 'bg-[#F2F6FB] text-[#0690CF]'}`}>
                       <Icon className="w-4 h-4" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -382,7 +382,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
             }}
             onKeyDown={onKeyDown}
             placeholder={PLACEHOLDER[side]}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#C9D7E8] bg-white text-[14px] text-[#071C41] placeholder:text-slate-500 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+            className="w-full pl-10 pr-4 py-2.5 border border-[#C9D7E8] bg-white text-[14px] text-[#071C41] placeholder:text-slate-500 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
           />
         </label>
         {open && panel}
@@ -398,7 +398,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
         aria-expanded={open}
         aria-label="Search (Ctrl+K)"
         title="Search (Ctrl+K)"
-        className={`p-2 rounded-xl transition-colors cursor-pointer ${
+        className={`p-2 transition-colors cursor-pointer ${
           tone === 'light' ? 'text-white/85 hover:text-white hover:bg-white/15' : 'text-slate-600 hover:text-[#071C41] hover:bg-slate-100'
         } ${open ? (tone === 'light' ? 'bg-white/15 text-white' : 'bg-slate-100 text-[#071C41]') : ''}`}
       >

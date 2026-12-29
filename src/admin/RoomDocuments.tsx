@@ -84,7 +84,7 @@ export const RoomDocumentsCard: React.FC<{
   const receipts = docs.filter((d) => d.doc_type === 'receipt' && d.status !== 'void');
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+    <div className="bg-white border border-slate-200 p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-display font-bold flex items-center gap-2">
           <Receipt className="w-4 h-4" /> Quotes, invoices &amp; receipts
@@ -101,11 +101,11 @@ export const RoomDocumentsCard: React.FC<{
       {err && <Notice kind="error">{err}</Notice>}
 
       {docs.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">
+        <div className="border-2 border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">
           No documents linked yet. Create a quotation here, or link an existing one below.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+        <div className="divide-y divide-slate-100 border border-slate-200">
           {docs.map((d) => {
             const t = calcTotals(d);
             const direct = d.review_id === project.id;

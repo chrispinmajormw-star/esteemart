@@ -83,7 +83,7 @@ export const MarketProjectAdmin: React.FC<{ r: HireRequest; freelancer?: MyFreel
           ['Work', approved ? 'Approved by client' : p.review.status === 'changes_requested' ? 'Changes requested' : `${p.review.items} preview${p.review.items === 1 ? '' : 's'}, in review`],
           ['Final files', `${p.review.files} • ${p.review.unlocked ? 'unlocked' : 'locked'}`],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-slate-50 p-3">
+          <div key={k} className="bg-slate-50 p-3">
             <p className="text-[11px] text-slate-500">{k}</p>
             <p className="font-semibold text-[#0B1220]">{v}</p>
           </div>
@@ -104,7 +104,7 @@ export const MarketProjectAdmin: React.FC<{ r: HireRequest; freelancer?: MyFreel
       </div>
 
       {p.issue && live && (
-        <div className="rounded-xl bg-rose-50 p-4 space-y-2">
+        <div className="bg-rose-50 p-4 space-y-2">
           <p className="flex items-center gap-2 font-semibold text-rose-700">
             <AlertTriangle className="w-4 h-4" /> Problem reported by the {p.issue.by} • {when(p.issue.at)}
           </p>
@@ -118,7 +118,7 @@ export const MarketProjectAdmin: React.FC<{ r: HireRequest; freelancer?: MyFreel
 
       {/* ---- confirm the client's payment ---- */}
       {live && balance > 0 && (
-        <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="border border-slate-200 p-4 space-y-3">
           <p className="font-semibold text-[#0B1220]">Confirm payment received • balance {mwk(balance)}</p>
           {p.payment_report ? (
             <p className="text-amber-700">
@@ -159,7 +159,7 @@ export const MarketProjectAdmin: React.FC<{ r: HireRequest; freelancer?: MyFreel
 
       {/* ---- pay the freelancer ---- */}
       {p.stage === 'in_progress' && balance <= 0 && (
-        <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="border border-slate-200 p-4 space-y-3">
           <p className="font-semibold text-[#0B1220]">Pay the freelancer • {mwk(p.paid)}</p>
           {freelancer && (
             <p className="text-slate-600">
@@ -212,11 +212,11 @@ export const MarketProjectAdmin: React.FC<{ r: HireRequest; freelancer?: MyFreel
       {/* ---- close without a payout ---- */}
       {live && isOwner && (
         close ? (
-          <div className="rounded-xl border border-rose-200 p-4 space-y-3">
+          <div className="border border-rose-200 p-4 space-y-3">
             <p className="font-semibold text-rose-700">Close this project without paying the freelancer</p>
             <div className="flex gap-2">
               {(['refunded', 'cancelled'] as const).map((o) => (
-                <button key={o} type="button" onClick={() => setClose({ ...close, outcome: o })} className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${close.outcome === o ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200'}`}>
+                <button key={o} type="button" onClick={() => setClose({ ...close, outcome: o })} className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${close.outcome === o ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200'}`}>
                   {o === 'refunded' ? 'Client refunded' : 'Cancelled (nothing paid)'}
                 </button>
               ))}

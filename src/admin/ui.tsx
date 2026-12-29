@@ -6,14 +6,14 @@ import { supabase, MEDIA_BUCKET } from '../lib/supabase';
 // Small shared form pieces for the dashboard
 // ---------------------------------------------------------------------
 export const inputCls =
-  'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
 
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E88E5] text-white text-sm font-semibold shadow-sm hover:bg-[#1873C9] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer';
+  'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1E88E5] text-white text-sm font-semibold shadow-sm hover:bg-[#1873C9] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer';
 export const btnGhost =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-[#1E88E5] hover:text-[#1E88E5] hover:bg-sky-50/40 transition-all disabled:opacity-60 cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-[#1E88E5] hover:text-[#1E88E5] hover:bg-sky-50/40 transition-all disabled:opacity-60 cursor-pointer';
 export const btnDanger =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 text-sm font-medium hover:bg-rose-50 transition-all cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-rose-200 bg-white text-rose-600 text-sm font-medium hover:bg-rose-50 transition-all cursor-pointer';
 
 export const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({
   label,
@@ -95,7 +95,7 @@ export const ImageInput: React.FC<{
 
   return (
     <div className="flex items-center gap-4">
-      <div className="w-28 h-20 rounded-xl bg-slate-50 border border-dashed border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
+      <div className="w-28 h-20 bg-slate-50 border border-dashed border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
         {value ? (
           <img src={value} alt="" className="w-full h-full object-cover" />
         ) : (
@@ -150,7 +150,7 @@ export const GalleryInput: React.FC<{
     <div>
       <div className="flex flex-wrap gap-2">
         {value.map((url) => (
-          <div key={url} className="relative w-24 h-20 rounded-lg overflow-hidden border border-slate-200">
+          <div key={url} className="relative w-24 h-20 overflow-hidden border border-slate-200">
             <img src={url} alt="" className="w-full h-full object-cover" />
             <button
               type="button"
@@ -166,7 +166,7 @@ export const GalleryInput: React.FC<{
           type="button"
           disabled={busy}
           onClick={() => ref.current?.click()}
-          className="w-24 h-20 rounded-lg border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-[11px] hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
+          className="w-24 h-20 border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-[11px] hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
         >
           {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
           Add images
@@ -212,7 +212,7 @@ export const ColorsInput: React.FC<{ value: string[]; onChange: (v: string[]) =>
 }) => (
   <div className="flex flex-wrap items-center gap-2">
     {value.map((hex, i) => (
-      <div key={i} className="flex items-center gap-1 pl-1 pr-2 py-1 rounded-full border border-slate-200 bg-white">
+      <div key={i} className="flex items-center gap-1 pl-1 pr-2 py-1 border border-slate-200 bg-white">
         <input
           type="color"
           value={hex}
@@ -249,10 +249,10 @@ export const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative w-10 h-5.5 rounded-full p-0.5 transition-colors ${checked ? 'bg-[#1E88E5]' : 'bg-slate-300'}`}
+      className={`relative w-10 h-5.5 p-0.5 transition-colors ${checked ? 'bg-[#1E88E5]' : 'bg-slate-300'}`}
     >
       <span
-        className={`block w-4.5 h-4.5 rounded-full bg-white shadow transition-transform ${
+        className={`block w-4.5 h-4.5 bg-white shadow transition-transform ${
           checked ? 'translate-x-4.5' : 'translate-x-0'
         }`}
       />
@@ -266,7 +266,7 @@ export const Notice: React.FC<{ kind: 'ok' | 'error' | 'info'; children: React.R
   children,
 }) => (
   <div
-    className={`px-4 py-2.5 rounded-lg text-sm ${
+    className={`px-4 py-2.5 text-sm ${
       kind === 'ok'
         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
         : kind === 'error'

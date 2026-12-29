@@ -74,7 +74,7 @@ export const CourseCover: React.FC<CourseCoverProps> = ({ id, category, classNam
         <circle cx={cx} cy={cy} r="3.5" fill="#fff" fillOpacity="0.55" />
       </svg>
       {!plain && (
-        <span className="absolute left-4 bottom-4 w-11 h-11 rounded-xl bg-white/15 backdrop-blur-[2px] border border-white/25 flex items-center justify-center">
+        <span className="absolute left-4 bottom-4 w-11 h-11 bg-white/15 backdrop-blur-[2px] border border-white/25 flex items-center justify-center">
           <Icon className="w-5.5 h-5.5 text-white" />
         </span>
       )}

@@ -13,9 +13,9 @@ import type { CertCheck } from '../components/lms/CertificateProgress';
 // =====================================================================
 
 type Sub = 'overview' | 'todo' | 'certificates' | 'coupons' | 'bundles' | 'group' | 'settings' | 'audit' | 'health';
-const input = 'w-full px-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF]';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
-const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-[13.5px] font-semibold cursor-pointer disabled:opacity-50';
+const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[13.5px] font-semibold cursor-pointer disabled:opacity-50';
 const mwk = (n?: number | null) => `MWK ${Math.round(n || 0).toLocaleString('en-US')}`;
 
 interface Enrol {
@@ -67,37 +67,37 @@ const Overview: React.FC = () => {
     <div className="space-y-8">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {cards.map(([k, v, sub]) => (
-          <div key={k} className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+          <div key={k} className="border border-[#DCE6F2] bg-white p-4">
             <p className="text-[12.5px] text-slate-500">{k}</p>
             <p className="mt-1 font-display font-bold text-[19px] sm:text-[24px] text-[#071C41] break-words">{v}</p>
             {sub && <p className="text-[12px] text-slate-500">{sub}</p>}
           </div>
         ))}
       </div>
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white p-5">
+      <section className="border border-[#DCE6F2] bg-white p-5">
         <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Registrations, payments and certificates per month</h3>
         <div className="mt-4 grid grid-cols-12 gap-2 items-end h-40" role="img" aria-label="Registrations per month for the last 12 months">
           {a.monthly.map((m: { month: string; registrations: number; paid: number; certificates: number }) => (
             <div key={m.month} className="flex flex-col items-center justify-end h-full gap-1" title={`${m.month}: ${m.registrations} registered, ${m.paid} paid, ${m.certificates} certificates`}>
               <span className="text-[11px] text-slate-500">{m.registrations || ''}</span>
               <div className="w-full flex items-end gap-0.5 h-full">
-                <div className="flex-1 rounded-t bg-[#9CC9F0]" style={{ height: `${(m.registrations / maxMonth) * 100}%` }} />
-                <div className="flex-1 rounded-t bg-[#0690CF]" style={{ height: `${(m.paid / maxMonth) * 100}%` }} />
-                <div className="flex-1 rounded-t bg-emerald-500" style={{ height: `${(m.certificates / maxMonth) * 100}%` }} />
+                <div className="flex-1 bg-[#9CC9F0]" style={{ height: `${(m.registrations / maxMonth) * 100}%` }} />
+                <div className="flex-1 bg-[#0690CF]" style={{ height: `${(m.paid / maxMonth) * 100}%` }} />
+                <div className="flex-1 bg-emerald-500" style={{ height: `${(m.certificates / maxMonth) * 100}%` }} />
               </div>
               <span className="text-[10.5px] text-slate-500 whitespace-nowrap">{m.month.slice(0, 3)}</span>
             </div>
           ))}
         </div>
         <p className="mt-3 flex flex-wrap gap-4 text-[12px] text-slate-500">
-          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[#9CC9F0]" />Registered</span>
-          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[#0690CF]" />Paid</span>
-          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-emerald-500" />Certificates</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-[#9CC9F0]" />Registered</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-[#0690CF]" />Paid</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-emerald-500" />Certificates</span>
         </p>
       </section>
       <section>
         <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Course performance</h3>
-        <div className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+        <div className="mt-3 border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[52rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>
@@ -110,7 +110,7 @@ const Overview: React.FC = () => {
               {a.courses.map((c: { id: string; title: string; status: CourseStatus; students: number; active: number; avg_progress: number | null; quiz_pass_rate: number | null; certificates: number; to_mark: number; rating: number | null; revenue: number }) => (
                 <tr key={c.id} className="border-t border-[#EEF3F9]">
                   <td className="px-3 py-2.5"><a href={builderUrl(c.id)} className="font-medium text-[#071C41] hover:text-[#0690CF]">{c.title}</a></td>
-                  <td className="px-3 py-2.5"><span className={`px-2 py-0.5 rounded-full text-[11.5px] font-semibold ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span></td>
+                  <td className="px-3 py-2.5"><span className={`px-2 py-0.5 text-[11.5px] font-semibold ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span></td>
                   <td className="px-3 py-2.5">{c.students}</td>
                   <td className="px-3 py-2.5">{c.active}</td>
                   <td className="px-3 py-2.5">{c.avg_progress == null ? '—' : `${c.avg_progress}%`}</td>
@@ -128,7 +128,7 @@ const Overview: React.FC = () => {
       {a.hardest_quizzes.length > 0 && (
         <section>
           <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Quizzes students find hardest</h3>
-          <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+          <ul className="mt-3 border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
             {a.hardest_quizzes.map((q: { item_id: string; course_id: string; title: string; course: string; attempts: number; pass_rate: number; avg: number }) => (
               <li key={q.item_id} className="px-4 py-2.5 flex flex-wrap items-center gap-3 text-[13.5px]">
                 <a href={builderUrl(q.course_id)} className="flex-1 min-w-0 text-[#071C41] hover:text-[#0690CF]">{q.title} <span className="text-slate-400">· {q.course}</span></a>
@@ -185,14 +185,14 @@ const ToDo: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
   return (
     <div className="space-y-8">
       {msg && <p className="text-[14px] text-[#0690CF]" role="status">{msg}</p>}
-      {empty && <p className="rounded-2xl bg-emerald-50 border border-emerald-100 p-5 text-emerald-800">Nothing waiting: no payments to confirm, refunds or approvals.</p>}
+      {empty && <p className="bg-emerald-50 border border-emerald-100 p-5 text-emerald-800">Nothing waiting: no payments to confirm, refunds or approvals.</p>}
       {q.payments.length > 0 && (
         <section>
           <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Payments to confirm ({q.payments.length})</h3>
           <p className="text-[13px] text-slate-500">Check each one against your Airtel Money, Mpamba or bank statement before confirming.</p>
           <ul className="mt-3 space-y-3">
             {q.payments.map((e) => (
-              <li key={e.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4 flex flex-wrap items-center gap-3">
+              <li key={e.id} className="border border-[#DCE6F2] bg-white p-4 flex flex-wrap items-center gap-3">
                 <div className="flex-1 min-w-[16rem]">
                   <p className="font-semibold text-[14.5px] text-[#071C41]">{e.full_name} <span className="font-normal text-slate-500">· {e.course_title}{e.bundle_order ? ' (bundle)' : ''}</span></p>
                   <p className="text-[13px] text-slate-600">
@@ -224,7 +224,7 @@ const ToDo: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
           <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Registrations waiting for approval ({q.approvals.length})</h3>
           <ul className="mt-3 space-y-2">
             {q.approvals.map((e) => (
-              <li key={e.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4 flex flex-wrap items-center gap-3">
+              <li key={e.id} className="border border-[#DCE6F2] bg-white p-4 flex flex-wrap items-center gap-3">
                 <p className="flex-1 text-[14px]"><b className="text-[#071C41]">{e.full_name}</b> · {e.course_title} · {e.status === 'registered' ? 'not paid yet' : 'paid'}</p>
                 <button type="button" disabled={!!busy} onClick={() => run(e.id, () => rpc('lms_set_approval', { p_enrollment: e.id, p_approve: true }), `${e.full_name} approved.`)} className={`${btn} bg-emerald-600 text-white`}>Approve</button>
                 <button type="button" disabled={!!busy} onClick={() => run(e.id, () => rpc('lms_set_approval', { p_enrollment: e.id, p_approve: false }), `${e.full_name} declined.`)} className={`${btn} text-rose-600 hover:bg-rose-50`}>Decline</button>
@@ -242,11 +242,11 @@ const RefundRow: React.FC<{ e: Enrol; isOwner: boolean; busy: boolean; onDecide:
   const [ref, setRef] = useState('');
   const [note, setNote] = useState('');
   return (
-    <li className="rounded-2xl border border-[#DCE6F2] bg-white p-4 space-y-3">
+    <li className="border border-[#DCE6F2] bg-white p-4 space-y-3">
       <p className="text-[14px]">
         <b className="text-[#071C41]">{e.full_name}</b> · {e.course_title} · paid {mwk(e.payment_amount ?? e.amount_due)} on {fmtDate(e.paid_at)} · asked {fmtDate(e.refund_requested_at, true)}
       </p>
-      <p className="text-[13.5px] text-slate-600 rounded-xl bg-[#F7FAFD] p-3">“{e.refund_reason}”</p>
+      <p className="text-[13.5px] text-slate-600 bg-[#F7FAFD] p-3">“{e.refund_reason}”</p>
       {isOwner && (
         <div className="grid sm:grid-cols-[9rem_10rem_1fr] gap-2">
           <input className={input} type="number" min={0} value={amount} onChange={(x) => setAmount(x.target.value)} aria-label="Refund amount" placeholder="Amount" />
@@ -309,7 +309,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
             ['issued', `Issued (${q.issued.length})`],
           ] as const
         ).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setShow(k)} className={`px-3.5 py-2 rounded-lg text-[13.5px] font-medium cursor-pointer ${show === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
+          <button key={k} type="button" onClick={() => setShow(k)} className={`px-3.5 py-2 text-[13.5px] font-medium cursor-pointer ${show === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
             {l}
           </button>
         ))}
@@ -318,7 +318,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
       {show !== 'issued' ? (
         <ul className="space-y-2">
           {(show === 'ready' ? ready : progress).map(({ enrollment: e, check }) => (
-            <li key={e.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+            <li key={e.id} className="border border-[#DCE6F2] bg-white p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <p className="flex-1 text-[14px]">
                   <b className="text-[#071C41]">{e.full_name}</b> · {e.course_title}
@@ -344,7 +344,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
           {!(show === 'ready' ? ready : progress).length && <p className="text-[14px] text-slate-500">Nobody here right now.</p>}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+        <div className="border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[40rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>
@@ -437,7 +437,7 @@ const Coupons: React.FC = () => {
   };
   return (
     <div className="space-y-5">
-      <form onSubmit={create} className="rounded-2xl border border-[#DCE6F2] bg-white p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+      <form onSubmit={create} className="border border-[#DCE6F2] bg-white p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
         <label><span className={lbl}>Code</span><input className={`${input} uppercase`} value={draft.code || ''} onChange={(e) => setDraft({ ...draft, code: e.target.value.toUpperCase() })} placeholder="EARLY20" /></label>
         <label>
           <span className={lbl}>Discount</span>
@@ -467,7 +467,7 @@ const Coupons: React.FC = () => {
       </form>
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       {rows && (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+        <div className="border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13.5px] min-w-[40rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>{['Code', 'Discount', 'For', 'Used', 'Valid until', 'Status'].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
@@ -481,7 +481,7 @@ const Coupons: React.FC = () => {
                   <td className="px-3 py-2.5">{c.used}{c.max_uses ? ` / ${c.max_uses}` : ''}</td>
                   <td className="px-3 py-2.5">{c.valid_until ? fmtDate(c.valid_until) : 'No end'}</td>
                   <td className="px-3 py-2.5">
-                    <button type="button" onClick={() => toggle(c)} className={`px-2.5 py-1 rounded-full text-[12px] font-semibold cursor-pointer ${c.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                    <button type="button" onClick={() => toggle(c)} className={`px-2.5 py-1 text-[12px] font-semibold cursor-pointer ${c.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                       {c.active ? 'Active' : 'Switched off'}
                     </button>
                   </td>
@@ -531,7 +531,7 @@ const Bundles: React.FC = () => {
       <p className="text-[13.5px] text-slate-500">Bundles appear on the Training page. One payment covers every course in the bundle.</p>
       {!edit && <button type="button" onClick={() => setEdit({ course_ids: [], active: true })} className={`${btn} bg-[#0690CF] text-white`}><Plus className="w-4 h-4" /> New bundle</button>}
       {edit && (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-3">
+        <div className="border border-[#DCE6F2] bg-white p-5 space-y-3">
           <div className="grid sm:grid-cols-[1fr_12rem] gap-3">
             <label><span className={lbl}>Name</span><input className={input} value={edit.title || ''} onChange={(e) => setEdit({ ...edit, title: e.target.value })} placeholder="GIS starter pack" /></label>
             <label><span className={lbl}>Bundle price (MWK)</span><input type="number" min={0} className={input} value={edit.price ?? ''} onChange={(e) => setEdit({ ...edit, price: Number(e.target.value) })} /></label>
@@ -553,7 +553,7 @@ const Bundles: React.FC = () => {
       )}
       <ul className="space-y-2">
         {rows?.map((b) => (
-          <li key={b.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4 flex flex-wrap items-center gap-3">
+          <li key={b.id} className="border border-[#DCE6F2] bg-white p-4 flex flex-wrap items-center gap-3">
             <div className="flex-1 min-w-[14rem]">
               <p className="font-semibold text-[14.5px] text-[#071C41]">{b.title} {!b.active && <span className="text-[12px] text-slate-500">(hidden)</span>}</p>
               <p className="text-[12.5px] text-slate-500">{b.course_ids.length} courses · {mwk(b.price)} instead of {mwk(listTotal(b.course_ids))}</p>
@@ -612,7 +612,7 @@ const GroupEnrol: React.FC = () => {
     const text = result.map((r) => `${r.name} <${r.email}>: ${siteLink(studentUrl(r.token))}`).join('\n');
     return (
       <div className="space-y-4">
-        <p className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-emerald-800">{result.length} people enrolled for {org}. Send each person their own link: they open it, then press “Save to my account” to start learning.</p>
+        <p className="bg-emerald-50 border border-emerald-100 p-4 text-emerald-800">{result.length} people enrolled for {org}. Send each person their own link: they open it, then press “Save to my account” to start learning.</p>
         <textarea readOnly value={text} rows={Math.min(14, result.length + 1)} className={`${input} font-mono text-[12.5px]`} />
         <div className="flex gap-2">
           <button type="button" onClick={() => navigator.clipboard?.writeText(text)} className={`${btn} bg-[#071C41] text-white`}><Copy className="w-4 h-4" /> Copy all links</button>
@@ -622,7 +622,7 @@ const GroupEnrol: React.FC = () => {
     );
   }
   return (
-    <div className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-4 max-w-3xl">
+    <div className="border border-[#DCE6F2] bg-white p-5 space-y-4 max-w-3xl">
       <p className="text-[13.5px] text-slate-500">For organisations paying for their staff. Each person gets their own registration and private link. (Links are used instead of matching email addresses, so nobody can take someone else's place.)</p>
       <div className="grid sm:grid-cols-2 gap-3">
         <label><span className={lbl}>Course</span>
@@ -726,7 +726,7 @@ const Audit: React.FC = () => {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <select className="px-3 py-2 rounded-lg border border-[#DCE6F2] text-[13.5px] bg-white" value={entity} onChange={(e) => setEntity(e.target.value)} aria-label="Filter">
+        <select className="px-3 py-2 border border-[#DCE6F2] text-[13.5px] bg-white" value={entity} onChange={(e) => setEntity(e.target.value)} aria-label="Filter">
           <option value="">Everything</option>
           {Object.entries(ENTITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -735,7 +735,7 @@ const Audit: React.FC = () => {
       {!rows ? (
         <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
       ) : (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+        <div className="border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13px] min-w-[48rem]">
             <thead className="bg-[#F7FAFD] text-left text-slate-500">
               <tr>{['When', 'Who', 'What', 'Changes'].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
@@ -798,13 +798,13 @@ const Meter: React.FC<{ label: string; used: number; limit: number; hint: string
   const pct = Math.min(100, (used / limit) * 100);
   const tone = pct >= 85 ? 'bg-rose-500' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-500';
   return (
-    <div className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+    <div className="border border-[#DCE6F2] bg-white p-4">
       <p className="text-[12.5px] text-slate-500">{label}</p>
       <p className="mt-1 font-display font-bold text-[20px] text-[#071C41]">
         {size(used)} <span className="text-[13px] font-normal text-slate-500">of {size(limit)}</span>
       </p>
-      <div className="mt-2 h-2 rounded-full bg-[#EEF3F9]" role="meter" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`h-2 rounded-full ${tone}`} style={{ width: `${Math.max(pct, 1)}%` }} />
+      <div className="mt-2 h-2 bg-[#EEF3F9]" role="meter" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+        <div className={`h-2 ${tone}`} style={{ width: `${Math.max(pct, 1)}%` }} />
       </div>
       <p className="mt-1.5 text-[12px] text-slate-500">{hint}</p>
     </div>
@@ -829,7 +829,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
     await supabase!.from('app_errors').update({ resolved: true }).in('id', ids);
     load();
   };
-  if (error) return <p className="rounded-2xl bg-amber-50 border border-amber-100 p-5 text-amber-800">{error}</p>;
+  if (error) return <p className="bg-amber-50 border border-amber-100 p-5 text-amber-800">{error}</p>;
   if (!h) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
   const missing = h.files.filter((f) => !f.ok);
   const storageUsed = h.storage.reduce((a, b) => a + Number(b.bytes || 0), 0);
@@ -844,7 +844,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
 
   return (
     <div className="space-y-8">
-      <div className={`rounded-2xl p-5 flex gap-3 ${problems.length ? 'bg-amber-50 border border-amber-100 text-amber-900' : 'bg-emerald-50 border border-emerald-100 text-emerald-900'}`}>
+      <div className={` p-5 flex gap-3 ${problems.length ? 'bg-amber-50 border border-amber-100 text-amber-900' : 'bg-emerald-50 border border-emerald-100 text-emerald-900'}`}>
         {problems.length ? <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" /> : <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />}
         <div className="flex-1">
           <p className="font-semibold">{problems.length ? 'Needs attention' : 'Everything looks fine'}</p>
@@ -863,12 +863,12 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Meter label="Database" used={h.db_bytes} limit={h.db_limit_bytes} hint="Supabase Free plan: 500 MB" />
         <Meter label="Uploaded files" used={storageUsed} limit={h.storage_limit_bytes} hint="Free plan: 1 GB, 50 MB per file" />
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+        <div className="border border-[#DCE6F2] bg-white p-4">
           <p className="text-[12.5px] text-slate-500">Last backup</p>
           <p className="mt-1 font-display font-bold text-[20px] text-[#071C41]">{h.last_backup ? fmtDate(h.last_backup.at, true) : 'None yet'}</p>
           <p className="mt-1.5 text-[12px] text-slate-500">{h.last_backup ? `${size(h.last_backup.size_bytes)} encrypted · kept 30 days` : 'Set up in GitHub (see the guide)'}</p>
         </div>
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-4">
+        <div className="border border-[#DCE6F2] bg-white p-4">
           <p className="text-[12.5px] text-slate-500">Website errors (24 hours)</p>
           <p className="mt-1 font-display font-bold text-[20px] text-[#071C41]">{h.errors_24h}</p>
           <p className="mt-1.5 text-[12px] text-slate-500">{h.errors_open} not resolved · {h.accounts} accounts · {h.rate_hits_24h} rate-limited actions</p>
@@ -878,7 +878,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
       <section>
         <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Database files installed</h3>
         <p className="text-[13px] text-slate-500">Each file in the supabase folder adds part of the website. Run any missing one in the Supabase SQL Editor, then run lms-phase4.sql again.</p>
-        <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+        <ul className="mt-3 border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
           {h.files.map((f) => (
             <li key={f.file} className="px-4 py-2.5 flex items-center gap-3 text-[13.5px]">
               {f.ok ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-label="Installed" /> : <XCircle className="w-4 h-4 text-rose-600 shrink-0" aria-label="Missing" />}
@@ -906,11 +906,11 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
         {!errors ? (
           <Loader2 className="mt-3 w-5 h-5 animate-spin text-[#0690CF]" />
         ) : !errors.length ? (
-          <p className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white p-5 text-[14px] text-slate-500">No errors. Good.</p>
+          <p className="mt-3 border border-[#DCE6F2] bg-white p-5 text-[14px] text-slate-500">No errors. Good.</p>
         ) : (
           <ul className="mt-3 space-y-2">
             {errors.map((e) => (
-              <li key={e.id} className={`rounded-2xl border border-[#DCE6F2] bg-white p-4 ${e.resolved ? 'opacity-60' : ''}`}>
+              <li key={e.id} className={` border border-[#DCE6F2] bg-white p-4 ${e.resolved ? 'opacity-60' : ''}`}>
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="flex-1 min-w-[14rem]">
                     <p className="font-mono text-[12.5px] text-rose-700 break-words">{e.message}</p>
@@ -928,7 +928,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
                   )}
                 </div>
                 {open === e.id && (
-                  <pre className="mt-3 max-h-60 overflow-auto rounded-xl bg-[#F7FAFD] p-3 text-[11.5px] whitespace-pre-wrap break-words text-slate-700">
+                  <pre className="mt-3 max-h-60 overflow-auto bg-[#F7FAFD] p-3 text-[11.5px] whitespace-pre-wrap break-words text-slate-700">
                     {`First seen: ${fmtDate(e.first_at, true)}\nBrowser: ${e.user_agent}\n\n${e.detail || '(no details)'}`}
                   </pre>
                 )}
@@ -941,7 +941,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
       <div className="grid lg:grid-cols-2 gap-6">
         <section>
           <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Backups</h3>
-          <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+          <ul className="mt-3 border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
             {h.backups.map((b) => (
               <li key={b.id} className="px-4 py-2.5 flex items-center gap-3 text-[13px]">
                 {b.ok ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-label="Succeeded" /> : <XCircle className="w-4 h-4 text-rose-600 shrink-0" aria-label="Failed" />}
@@ -959,7 +959,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
         </section>
         <section>
           <h3 className="font-display font-semibold text-[16px] text-[#071C41]">What takes the most space</h3>
-          <ul className="mt-3 rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+          <ul className="mt-3 border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
             {h.storage.map((s) => (
               <li key={`b-${s.bucket}`} className="px-4 py-2.5 flex items-center gap-3 text-[13px]">
                 <span className="text-[#071C41]">Files: {s.bucket}</span>
@@ -997,7 +997,7 @@ export const AcademyPanel: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-6">
         {subs.map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setSub(k)} className={`px-3.5 py-2 rounded-lg text-[13.5px] font-semibold cursor-pointer ${sub === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
+          <button key={k} type="button" onClick={() => setSub(k)} className={`px-3.5 py-2 text-[13.5px] font-semibold cursor-pointer ${sub === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
             {l}
           </button>
         ))}

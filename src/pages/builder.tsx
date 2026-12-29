@@ -67,9 +67,9 @@ const ICON: Record<ItemKind, React.ElementType> = {
   project: FolderKanban,
   live: Video,
 };
-const input = 'w-full px-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
-const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-[13.5px] font-semibold transition-colors cursor-pointer disabled:opacity-50';
+const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer disabled:opacity-50';
 
 // ---------------------------------------------------------------------
 // Saving: every change is written after a short pause; the header shows
@@ -150,7 +150,7 @@ const CourseList: React.FC = () => {
   if (!list) return <Loader2 className="w-7 h-7 animate-spin text-[#0690CF]" />;
   if (!list.length)
     return (
-      <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-10 text-center">
+      <div className="border border-dashed border-[#C9D7E8] p-10 text-center">
         <p className="font-semibold text-[#071C41]">No courses are assigned to you yet.</p>
         <p className="mt-1 text-[14px] text-slate-500">Once estemsol approves you as the instructor of a course, it appears here.</p>
       </div>
@@ -161,24 +161,24 @@ const CourseList: React.FC = () => {
     <div>
       <div className="flex flex-wrap items-center gap-2">
         {(['', 'review', 'draft', 'published', 'archived'] as const).map((s) => (
-          <button key={s || 'all'} type="button" onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${status === s ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
+          <button key={s || 'all'} type="button" onClick={() => setStatus(s)} className={`px-3 py-1.5 text-[13px] font-medium cursor-pointer ${status === s ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
             {s ? `${STATUS_LABEL[s][0]} (${counts(s)})` : `All (${list.length})`}
           </button>
         ))}
         <label className="relative ml-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a course" className="pl-9 pr-3 py-2 rounded-lg border border-[#D6E4F3] text-[14px]" aria-label="Find a course" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a course" className="pl-9 pr-3 py-2 border border-[#D6E4F3] text-[14px]" aria-label="Find a course" />
         </label>
       </div>
       <div className="mt-5 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {shown.map((c) => (
-          <a key={c.id} href={builderUrl(c.id)} className="group rounded-2xl border border-[#DCE6F2] bg-white p-5 hover:border-[#0690CF] hover:shadow-[0_14px_34px_-22px_rgba(7,28,65,0.5)] transition-[box-shadow,border-color]">
+          <a key={c.id} href={builderUrl(c.id)} className="group border border-[#DCE6F2] bg-white p-5 hover:border-[#0690CF] hover:shadow-[0_14px_34px_-22px_rgba(7,28,65,0.5)] transition-[box-shadow,border-color]">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[12.5px] text-slate-500">{c.category}</p>
-              <span className={`shrink-0 px-2 py-0.5 rounded-full text-[11.5px] font-semibold ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span>
+              <span className={`shrink-0 px-2 py-0.5 text-[11.5px] font-semibold ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span>
             </div>
             <h3 className="mt-1 font-display font-semibold text-[16px] leading-snug text-[#071C41] group-hover:text-[#0690CF]">{c.title}</h3>
-            <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden" title="Lessons with content">
+            <div className="mt-3 h-1.5 bg-slate-100 overflow-hidden" title="Lessons with content">
               <div className="h-full bg-[#0690CF]" style={{ width: `${c.lessons ? Math.round((c.filled / c.lessons) * 100) : 0}%` }} />
             </div>
             <p className="mt-2 text-[12.5px] text-slate-500">
@@ -330,7 +330,7 @@ const LiveSettings: React.FC<{ s: ItemSettings; set: (p: ItemSettings) => void }
   return (
     <div className="space-y-4">
       {cancelled && (
-        <p className="rounded-xl bg-rose-50 border border-rose-100 p-3 text-[14px] text-rose-700">
+        <p className="bg-rose-50 border border-rose-100 p-3 text-[14px] text-rose-700">
           This class is cancelled. Students were told. <button type="button" onClick={() => set({ status: 'scheduled' })} className="font-semibold underline cursor-pointer">Restore it</button>
         </p>
       )}
@@ -411,7 +411,7 @@ const Versions: React.FC<{ item: DbItem; onRestore: (v: Version) => void }> = ({
       .then(({ data }) => setList((data as Version[]) || []));
   }, [open, item.id, item.version]);
   return (
-    <details className="rounded-xl border border-[#E3EBF5] bg-white" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+    <details className="border border-[#E3EBF5] bg-white" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary className="px-4 py-2.5 text-[13.5px] font-semibold text-[#071C41] cursor-pointer inline-flex items-center gap-2">
         <History className="w-4 h-4 text-slate-400" /> Earlier versions (this is version {item.version})
       </summary>
@@ -487,7 +487,7 @@ const CohortsEditor: React.FC<{ course: string }> = ({ course }) => {
       </p>
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       {rows.map((h) => (
-        <div key={h.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-4 grid sm:grid-cols-[1.4fr_1fr_1fr_6rem_auto] gap-3 items-end">
+        <div key={h.id} className="border border-[#DCE6F2] bg-white p-4 grid sm:grid-cols-[1.4fr_1fr_1fr_6rem_auto] gap-3 items-end">
           <label>
             <span className={lbl}>Name</span>
             <input className={input} value={h.name} onChange={(e) => setRows((r) => r && r.map((x) => (x.id === h.id ? { ...x, name: e.target.value } : x)))} onBlur={(e) => save(h.id, { name: e.target.value.trim() || 'Intake' })} />
@@ -556,7 +556,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
 
   if (error)
     return (
-      <div className="rounded-2xl bg-rose-50 border border-rose-100 p-6">
+      <div className="bg-rose-50 border border-rose-100 p-6">
         <p className="text-rose-700">{error}</p>
         <a href="builder.html" className="mt-3 inline-block font-semibold text-[#0690CF]">Back to my courses</a>
       </div>
@@ -775,7 +775,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] text-slate-600">Add a question:</span>
         {QUESTION_TYPES.map((t) => (
-          <button key={t.type} type="button" onClick={() => addQuestion(itemId, t.type)} className="px-2.5 py-1.5 rounded-lg border border-[#DCE6F2] bg-white text-[12.5px] font-medium text-[#071C41] hover:border-[#0690CF] cursor-pointer">
+          <button key={t.type} type="button" onClick={() => addQuestion(itemId, t.type)} className="px-2.5 py-1.5 border border-[#DCE6F2] bg-white text-[12.5px] font-medium text-[#071C41] hover:border-[#0690CF] cursor-pointer">
             + {t.label}
           </button>
         ))}
@@ -814,7 +814,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
           </a>
           <h2 className="mt-1 font-display font-bold text-[24px] leading-tight text-[#071C41]">{data.course.title}</h2>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px]">
-            <span className={`px-2 py-0.5 rounded-full font-semibold ${STATUS_LABEL[st.status][1]}`}>{STATUS_LABEL[st.status][0]}</span>
+            <span className={`px-2 py-0.5 font-semibold ${STATUS_LABEL[st.status][1]}`}>{STATUS_LABEL[st.status][0]}</span>
             <span className={saver.state.error ? 'text-rose-600' : 'text-slate-500'} aria-live="polite">
               {saveText}
             </span>
@@ -882,13 +882,13 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
       </div>
       {statusMsg && <p className="mt-3 text-[14px] text-[#0690CF]" role="status">{statusMsg}</p>}
       {st.review_note && st.status === 'draft' && (
-        <p className="mt-3 rounded-xl bg-amber-50 border border-amber-100 p-3.5 text-[14px] text-amber-900">
+        <p className="mt-3 bg-amber-50 border border-amber-100 p-3.5 text-[14px] text-amber-900">
           <strong>Note from estemsol:</strong> {st.review_note}
         </p>
       )}
       {st.status === 'published' && <p className="mt-3 text-[13px] text-slate-500">This course is live. Changes reach students as soon as they save, and every earlier version of a lesson is kept.</p>}
       {check && (check.problems.length > 0 || check.warnings.length > 0) && (
-        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+        <div className="mt-4 border border-amber-200 bg-amber-50 p-4">
           {check.problems.length > 0 && (
             <>
               <p className="font-semibold text-[14px] text-rose-700">Fix before it can go live</p>
@@ -920,7 +920,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
               {modules.map((m, mi) => (
                 <section
                   key={m.id}
-                  className={`rounded-2xl border bg-white ${drag ? 'border-dashed border-[#9CC9F0]' : 'border-[#E3EBF5]'}`}
+                  className={` border bg-white ${drag ? 'border-dashed border-[#9CC9F0]' : 'border-[#E3EBF5]'}`}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.stopPropagation();
@@ -932,7 +932,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                     onDragStart={() => setDrag({ kind: 'module', id: m.id })}
                     onDragEnd={() => setDrag(null)}
                     onClick={() => setSel(m.id)}
-                    className={`flex items-start gap-2 px-3 py-2.5 rounded-t-2xl cursor-pointer ${sel === m.id ? 'bg-[#EBF4FF]' : 'hover:bg-[#F7FAFD]'}`}
+                    className={`flex items-start gap-2 px-3 py-2.5 cursor-pointer ${sel === m.id ? 'bg-[#EBF4FF]' : 'hover:bg-[#F7FAFD]'}`}
                   >
                     <GripVertical className="w-4 h-4 mt-0.5 text-slate-300 cursor-grab shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
@@ -997,7 +997,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                 <label className="block"><span className={lbl}>Module title</span><input className={input} value={mod.title} onChange={(e) => patchModule(mod.id, { title: e.target.value })} /></label>
                 <label className="block"><span className={lbl}>Module outcome (what students can do after it)</span><textarea className={input} rows={2} value={mod.outcome || ''} onChange={(e) => patchModule(mod.id, { outcome: e.target.value })} /></label>
                 <label className="block"><span className={lbl}>Overview</span><textarea className={input} rows={3} value={mod.summary || ''} onChange={(e) => patchModule(mod.id, { summary: e.target.value })} /></label>
-                <div className="rounded-2xl border border-[#E3EBF5] bg-white p-4">
+                <div className="border border-[#E3EBF5] bg-white p-4">
                   <p className="text-[13.5px] font-semibold text-[#071C41]">Add to this module</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(['lesson', 'quiz', 'assignment', 'project', 'live'] as ItemKind[]).map((k) => {
@@ -1016,7 +1016,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
             {item && (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EBF4FF] text-[#0690CF] text-[12.5px] font-semibold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EBF4FF] text-[#0690CF] text-[12.5px] font-semibold">
                     {React.createElement(ICON[item.kind], { className: 'w-3.5 h-3.5' })} {KIND_LABEL[item.kind]}
                   </span>
                   <span className="text-[12.5px] text-slate-500">in {mod?.title}</span>
@@ -1030,7 +1030,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                       reorderItems(target, [...itemsOf(target).map((i) => i.id), item.id]);
                       reorderItems(item.module_id, itemsOf(item.module_id).map((i) => i.id).filter((x) => x !== item.id));
                     }}
-                    className="px-2 py-2 rounded-lg border border-[#DCE6F2] text-[13px] bg-white cursor-pointer"
+                    className="px-2 py-2 border border-[#DCE6F2] text-[13px] bg-white cursor-pointer"
                     aria-label="Move to module"
                   >
                     {modules.map((m, i) => (
@@ -1042,7 +1042,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                   <button type="button" onClick={() => remove('item', item.id, item.title)} aria-label={`Remove ${item.title}`} className={`${btn} text-rose-600 hover:bg-rose-50`}><Trash2 className="w-4 h-4" /></button>
                 </div>
                 {item.settings.starter && (
-                  <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 flex flex-wrap items-start gap-3">
+                  <div className="border border-sky-200 bg-sky-50 p-4 flex flex-wrap items-start gap-3">
                     <div className="flex-1 min-w-[16rem] text-[13.5px] text-[#0B3A6B]">
                       <p className="font-semibold">Starter draft from the Estemsol Academy curriculum</p>
                       <p className="mt-1">
@@ -1149,7 +1149,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                 <span className={lbl}>{l}</span>
                 {st[k] ? (
                   <div className="flex items-center gap-3">
-                    <QuestionImage src={`lms:${st[k]}`} className="h-16 rounded-lg border border-[#DCE6F2]" />
+                    <QuestionImage src={`lms:${st[k]}`} className="h-16 border border-[#DCE6F2]" />
                     <button type="button" onClick={() => patchCourse({ [k]: '' } as Partial<CourseSettings>)} className="text-[13px] text-rose-600 cursor-pointer">Remove</button>
                   </div>
                 ) : (
@@ -1197,7 +1197,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
             const setR = (p: Partial<CertRules>) => patchCourse({ cert_rules: { ...r, ...p } });
             const wsum = r.weights.quizzes + r.weights.assignments + r.weights.project + r.weights.exam;
             return (
-              <div className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-4">
+              <div className="border border-[#DCE6F2] bg-white p-5 space-y-4">
                 <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Certificate rules</h3>
                 <p className="text-[13px] text-slate-500">
                   A student gets the certificate when they have finished every required step and reach these marks. Only parts this course has are counted, and their weights are scaled to 100%.
@@ -1246,7 +1246,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
         <div className="mt-6 max-w-4xl space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <p className="flex-1 text-[13.5px] text-slate-500">Every live class of this course. Each one sits in a module, so students find it next to the lessons it belongs to.</p>
-            <select id="live-module" className="px-3 py-2 rounded-lg border border-[#DCE6F2] text-[13.5px] bg-white" aria-label="Module for the new class" defaultValue={modules[0]?.id}>
+            <select id="live-module" className="px-3 py-2 border border-[#DCE6F2] text-[13.5px] bg-white" aria-label="Module for the new class" defaultValue={modules[0]?.id}>
               {modules.map((m, i) => (
                 <option key={m.id} value={m.id}>Module {i + 1}: {m.title.slice(0, 40)}</option>
               ))}
@@ -1265,9 +1265,9 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
             </button>
           </div>
           {data.items.filter((i) => i.kind === 'live').length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No live classes yet.</p>
+            <p className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No live classes yet.</p>
           ) : (
-            <ul className="rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
+            <ul className="border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
               {data.items
                 .filter((i) => i.kind === 'live')
                 .sort((a, b) => String(a.settings.starts_at || '9').localeCompare(String(b.settings.starts_at || '9')))
@@ -1285,7 +1285,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                             {!i.settings.url && ' · no link yet'}
                           </span>
                         </span>
-                        <span className={`px-2.5 py-1 rounded-full text-[12px] font-semibold ${i.settings.status === 'cancelled' ? 'bg-rose-50 text-rose-600' : past ? 'bg-slate-100 text-slate-600' : 'bg-violet-50 text-violet-700'}`}>
+                        <span className={`px-2.5 py-1 text-[12px] font-semibold ${i.settings.status === 'cancelled' ? 'bg-rose-50 text-rose-600' : past ? 'bg-slate-100 text-slate-600' : 'bg-violet-50 text-violet-700'}`}>
                           {i.settings.status === 'cancelled' ? 'Cancelled' : past ? (i.settings.recording_url ? 'Done · recording added' : 'Done') : 'Upcoming'}
                         </span>
                       </button>
@@ -1339,7 +1339,7 @@ const BuilderPage: React.FC = () => {
     body = (
       <div className="text-center py-10">
         <p className="font-semibold text-[#071C41]">Please sign in with your instructor or admin account.</p>
-        <a href={`account.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search)}`} className="mt-4 inline-flex px-5 py-2.5 rounded-xl bg-[#0690CF] text-white font-semibold">Sign in</a>
+        <a href={`account.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search)}`} className="mt-4 inline-flex px-5 py-2.5 bg-[#0690CF] text-white font-semibold">Sign in</a>
       </div>
     );
   else if (!profile?.is_admin && !(profile?.role === 'instructor' && profile.instructor_status === 'approved'))

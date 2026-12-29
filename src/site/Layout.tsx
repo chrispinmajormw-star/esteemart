@@ -48,7 +48,7 @@ const Inner: React.FC<LayoutProps> = ({ page, title, hideCta, side: sideProp, ch
       <div className="min-h-screen bg-white text-[#071C41] overflow-x-clip">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#071C41] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:bg-[#071C41] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
         >
           Skip to main content
         </a>

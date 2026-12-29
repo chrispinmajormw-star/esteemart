@@ -24,7 +24,7 @@ import { RichText } from './RichText';
 // pin, lock, hide, delete). Reading rules are in the database.
 // =====================================================================
 
-const input = 'w-full px-3.5 py-2.5 rounded-xl border border-[#D6E4F3] text-[14.5px] bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+const input = 'w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
 
 // ---------------------------------------------------------------------
 // Announcements
@@ -70,12 +70,12 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
   return (
     <div className="space-y-4">
       {teacher && !editing && (
-        <button type="button" onClick={() => setEditing({ title: '', body: '', pinned: false })} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer">
+        <button type="button" onClick={() => setEditing({ title: '', body: '', pinned: false })} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer">
           <Megaphone className="w-4 h-4" /> New announcement
         </button>
       )}
       {teacher && editing && (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-3">
+        <div className="border border-[#DCE6F2] bg-white p-5 space-y-3">
           <input className={input} value={editing.title || ''} onChange={(e) => setEditing({ ...editing, title: e.target.value })} placeholder="Title, e.g. Week 2 starts on Monday" aria-label="Announcement title" />
           <RichText value={editing.body || ''} onChange={(body) => setEditing({ ...editing, body })} placeholder="Your message to the class" compact />
           <label className="flex items-center gap-2 text-[14px] text-[#071C41]">
@@ -84,10 +84,10 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
           </label>
           <p className="text-[12.5px] text-slate-500">{editing.id ? 'Editing does not send a new notification.' : 'Every enrolled student is notified (in the app, and on WhatsApp if they switched it on).'}</p>
           <div className="flex gap-2">
-            <button type="button" onClick={save} disabled={busy} className="px-4 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
+            <button type="button" onClick={save} disabled={busy} className="px-4 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
               {busy ? 'Saving…' : editing.id ? 'Save changes' : 'Post announcement'}
             </button>
-            <button type="button" onClick={() => setEditing(null)} className="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-slate-600 cursor-pointer">
+            <button type="button" onClick={() => setEditing(null)} className="px-4 py-2.5 text-[14px] font-semibold text-slate-600 cursor-pointer">
               Cancel
             </button>
           </div>
@@ -97,14 +97,14 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
       {!list ? (
         <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
       ) : list.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">
+        <p className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">
           {teacher ? 'No announcements yet. Use them for schedule changes, reminders and course news.' : 'No announcements from your instructor yet.'}
         </p>
       ) : (
         list.map((a) => (
-          <article key={a.id} className="rounded-2xl border border-[#DCE6F2] bg-white p-5">
+          <article key={a.id} className="border border-[#DCE6F2] bg-white p-5">
             <header className="flex items-start gap-3">
-              <span className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                 <Megaphone className="w-4.5 h-4.5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -118,10 +118,10 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
               </div>
               {teacher && (
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => setEditing(a)} aria-label="Edit" className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer">
+                  <button type="button" onClick={() => setEditing(a)} aria-label="Edit" className="p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer">
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <button type="button" onClick={() => remove(a)} aria-label="Delete" className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
+                  <button type="button" onClick={() => remove(a)} aria-label="Delete" className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -139,7 +139,7 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
 // Discussion
 // ---------------------------------------------------------------------
 const Badge: React.FC<{ role: 'student' | 'instructor' }> = ({ role }) =>
-  role === 'instructor' ? <span className="px-1.5 py-0.5 rounded bg-[#071C41] text-white text-[10.5px] font-bold">Instructor</span> : null;
+  role === 'instructor' ? <span className="px-1.5 py-0.5 bg-[#071C41] text-white text-[10.5px] font-bold">Instructor</span> : null;
 
 export const Discussion: React.FC<{ course: string; teacher: boolean; me?: string; items?: { id: string; title: string }[] }> = ({ course, teacher, me, items = [] }) => {
   const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -238,12 +238,12 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
         <button type="button" onClick={() => setOpen(null)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0690CF] cursor-pointer">
           <ArrowLeft className="w-4 h-4" /> All discussions
         </button>
-        <article className="rounded-2xl border border-[#DCE6F2] bg-white p-5">
+        <article className="border border-[#DCE6F2] bg-white p-5">
           <div className="flex flex-wrap items-start gap-2">
             <h3 className="flex-1 font-display font-semibold text-[18px] text-[#071C41]">{open.title}</h3>
-            {open.answered && <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold"><CheckCircle2 className="w-3.5 h-3.5" /> Answered</span>}
-            {open.locked && <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[12px] font-semibold"><Lock className="w-3.5 h-3.5" /> Locked</span>}
-            {open.hidden && <span className="px-2 py-1 rounded-full bg-rose-50 text-rose-600 text-[12px] font-semibold">Hidden</span>}
+            {open.answered && <span className="inline-flex items-center gap-1 px-2 py-1 bg-emerald-50 text-emerald-700 text-[12px] font-semibold"><CheckCircle2 className="w-3.5 h-3.5" /> Answered</span>}
+            {open.locked && <span className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-600 text-[12px] font-semibold"><Lock className="w-3.5 h-3.5" /> Locked</span>}
+            {open.hidden && <span className="px-2 py-1 bg-rose-50 text-rose-600 text-[12px] font-semibold">Hidden</span>}
           </div>
           <p className="mt-1 flex items-center gap-2 text-[12.5px] text-slate-500">
             {open.author_name} <Badge role={open.author_role} /> · {timeAgo(open.created_at)}
@@ -252,17 +252,17 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
           {open.body && <p className="mt-3 text-[14.5px] text-[#1F2E4A] whitespace-pre-line">{open.body}</p>}
           {teacher && (
             <div className="mt-4 flex flex-wrap gap-2 text-[12.5px]">
-              <button type="button" onClick={() => moderate('thread', open.id, open.pinned ? 'unpin' : 'pin')} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE6F2] cursor-pointer"><Pin className="w-3.5 h-3.5" /> {open.pinned ? 'Unpin' : 'Pin'}</button>
-              <button type="button" onClick={() => moderate('thread', open.id, open.locked ? 'unlock' : 'lock')} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE6F2] cursor-pointer">{open.locked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />} {open.locked ? 'Unlock' : 'Lock'}</button>
-              {!open.answered && <button type="button" onClick={() => moderate('thread', open.id, 'answered')} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE6F2] cursor-pointer"><CheckCircle2 className="w-3.5 h-3.5" /> Mark answered</button>}
-              <button type="button" onClick={() => moderate('thread', open.id, open.hidden ? 'unhide' : 'hide')} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE6F2] cursor-pointer"><EyeOff className="w-3.5 h-3.5" /> {open.hidden ? 'Show' : 'Hide'}</button>
-              <button type="button" onClick={() => moderate('thread', open.id, 'delete')} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
+              <button type="button" onClick={() => moderate('thread', open.id, open.pinned ? 'unpin' : 'pin')} className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#DCE6F2] cursor-pointer"><Pin className="w-3.5 h-3.5" /> {open.pinned ? 'Unpin' : 'Pin'}</button>
+              <button type="button" onClick={() => moderate('thread', open.id, open.locked ? 'unlock' : 'lock')} className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#DCE6F2] cursor-pointer">{open.locked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />} {open.locked ? 'Unlock' : 'Lock'}</button>
+              {!open.answered && <button type="button" onClick={() => moderate('thread', open.id, 'answered')} className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#DCE6F2] cursor-pointer"><CheckCircle2 className="w-3.5 h-3.5" /> Mark answered</button>}
+              <button type="button" onClick={() => moderate('thread', open.id, open.hidden ? 'unhide' : 'hide')} className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#DCE6F2] cursor-pointer"><EyeOff className="w-3.5 h-3.5" /> {open.hidden ? 'Show' : 'Hide'}</button>
+              <button type="button" onClick={() => moderate('thread', open.id, 'delete')} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
             </div>
           )}
         </article>
         <ul className="space-y-3">
           {posts.map((p) => (
-            <li key={p.id} className={`rounded-2xl border p-4 ${p.author_role === 'instructor' ? 'border-[#BFE0F7] bg-[#F5FAFF]' : 'border-[#E3EBF5] bg-white'} ${p.hidden ? 'opacity-60' : ''}`}>
+            <li key={p.id} className={` border p-4 ${p.author_role === 'instructor' ? 'border-[#BFE0F7] bg-[#F5FAFF]' : 'border-[#E3EBF5] bg-white'} ${p.hidden ? 'opacity-60' : ''}`}>
               <p className="flex items-center gap-2 text-[12.5px] text-slate-500">
                 <span className="font-semibold text-[#071C41]">{p.author_name}</span> <Badge role={p.author_role} /> · {timeAgo(p.created_at)}
                 {p.hidden && <span className="text-rose-600">· hidden</span>}
@@ -288,7 +288,7 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
           <form onSubmit={send} className="space-y-2">
             <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} className={input} placeholder={teacher ? 'Reply as the instructor' : 'Write a reply'} aria-label="Reply" />
             {error && <p className="text-[14px] text-rose-600">{error}</p>}
-            <button type="submit" disabled={busy || !reply.trim()} className="px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={busy || !reply.trim()} className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-50">
               {busy ? 'Sending…' : 'Reply'}
             </button>
           </form>
@@ -309,19 +309,19 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
             ['mine', 'Mine'],
           ] as const
         ).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setFilter(k)} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${filter === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
+          <button key={k} type="button" onClick={() => setFilter(k)} className={`px-3 py-1.5 text-[13px] font-medium cursor-pointer ${filter === k ? 'bg-[#071C41] text-white' : 'bg-white border border-[#DCE6F2] text-[#071C41]'}`}>
             {l}
           </button>
         ))}
         <span className="flex-1" />
         {!asking && (
-          <button type="button" onClick={() => setAsking(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer">
+          <button type="button" onClick={() => setAsking(true)} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer">
             <MessageSquarePlus className="w-4 h-4" /> {teacher ? 'Start a discussion' : 'Ask a question'}
           </button>
         )}
       </div>
       {asking && (
-        <form onSubmit={ask} className="rounded-2xl border border-[#DCE6F2] bg-white p-5 space-y-3">
+        <form onSubmit={ask} className="border border-[#DCE6F2] bg-white p-5 space-y-3">
           <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Your question in one line" aria-label="Title" maxLength={200} />
           <textarea className={input} rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Details: what you tried, what happened, any error message" aria-label="Details" />
           {items.length > 0 && (
@@ -336,10 +336,10 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
           )}
           {error && <p className="text-[14px] text-rose-600">{error}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
+            <button type="submit" disabled={busy} className="px-4 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-60">
               {busy ? 'Posting…' : 'Post'}
             </button>
-            <button type="button" onClick={() => setAsking(false)} className="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-slate-600 cursor-pointer">
+            <button type="button" onClick={() => setAsking(false)} className="px-4 py-2.5 text-[14px] font-semibold text-slate-600 cursor-pointer">
               Cancel
             </button>
           </div>
@@ -349,12 +349,12 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
       {!threads ? (
         <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
       ) : shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center">
+        <div className="border border-dashed border-[#C9D7E8] p-8 text-center">
           <MessagesSquare className="w-7 h-7 mx-auto text-slate-300" />
           <p className="mt-2 text-[14px] text-slate-500">{threads.length ? 'Nothing here.' : 'No questions yet. Ask the first one: your classmates may have the same question.'}</p>
         </div>
       ) : (
-        <ul className="rounded-2xl border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9] overflow-hidden">
+        <ul className="border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9] overflow-hidden">
           {shown.map((t) => (
             <li key={t.id}>
               <button type="button" onClick={() => openThread(t)} className={`w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer hover:bg-[#F7FAFD] ${t.hidden ? 'opacity-60' : ''}`}>

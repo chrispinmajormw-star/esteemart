@@ -39,9 +39,9 @@ const CourseDialog: React.FC<{ course: Course; rating?: RatingSummary; onClose: 
         role="dialog"
         aria-modal="true"
         aria-labelledby="course-dialog-title"
-        className="relative w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl focus:outline-none"
+        className="relative w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-white shadow-2xl focus:outline-none"
       >
-        <div className="relative isolate overflow-hidden px-6 sm:px-8 pt-7 pb-7 text-white rounded-t-3xl">
+        <div className="relative isolate overflow-hidden px-6 sm:px-8 pt-7 pb-7 text-white">
           <CourseCover id={course.id} category={course.category} plain className="absolute inset-0 -z-10" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/35 to-transparent" />
           <button
@@ -115,7 +115,7 @@ const CourseDialog: React.FC<{ course: Course; rating?: RatingSummary; onClose: 
             </div>
             <a
               href={registerUrl(course.id)}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors"
             >
               Register for this course
             </a>
@@ -161,7 +161,7 @@ const readParams = () => {
 };
 
 export const CourseCard: React.FC<{ course: Course; rating?: RatingSummary; onOpen: () => void }> = ({ course: c, rating, onOpen }) => (
-  <article className="group relative flex flex-col rounded-2xl border border-[#DCE6F2] bg-white overflow-hidden hover:shadow-[0_18px_40px_-22px_rgba(7,28,65,0.5)] hover:-translate-y-0.5 transition-[box-shadow,transform]">
+  <article className="group relative flex flex-col border border-[#DCE6F2] bg-white overflow-hidden hover:shadow-[0_18px_40px_-22px_rgba(7,28,65,0.5)] hover:-translate-y-0.5 transition-[box-shadow,transform]">
     <CourseCover id={c.id} category={c.category} className="aspect-[16/9]" />
     <div className="flex-1 flex flex-col p-4">
       <p className="flex items-center gap-1.5 text-[12.5px] text-slate-500">
@@ -283,7 +283,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
         type="button"
         onClick={() => setCat(value)}
         aria-pressed={on}
-        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-[13.5px] transition-colors cursor-pointer ${
+        className={`w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-[13.5px] transition-colors cursor-pointer ${
           on ? 'bg-[#071C41] text-white font-semibold' : 'text-[#1F2E4A] hover:bg-[#F2F6FB]'
         }`}
       >
@@ -309,7 +309,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
             <h3 className="px-3 font-display font-semibold text-[15px] text-[#071C41]">Level</h3>
             <div className="mt-2 space-y-0.5">
               {LEVELS.map((l) => (
-                <label key={l} className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13.5px] text-[#1F2E4A] hover:bg-[#F2F6FB] cursor-pointer">
+                <label key={l} className="flex items-center gap-2.5 px-3 py-2 text-[13.5px] text-[#1F2E4A] hover:bg-[#F2F6FB] cursor-pointer">
                   <input type="checkbox" checked={levels.includes(l)} onChange={() => toggleLevel(l)} className="w-4 h-4 accent-[#0690CF]" />
                   <span className="flex-1">{l}</span>
                   <span className="text-[12px] text-slate-400">{countLevel(l)}</span>
@@ -317,7 +317,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
               ))}
             </div>
           </div>
-          <div className="mx-3 rounded-xl bg-[#F2F6FB] p-4">
+          <div className="mx-3 bg-[#F2F6FB] p-4">
             <p className="font-display font-semibold text-[14px] text-[#071C41]">Every course includes</p>
             <ul className="mt-2 space-y-1.5">
               {COURSE_INCLUDES.map((t) => (
@@ -352,7 +352,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search in courses"
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+                className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
               />
             </label>
             <label className="relative">
@@ -360,7 +360,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as Sort)}
-                className="appearance-none h-full pl-3 pr-9 py-2.5 rounded-lg border border-[#D6E4F3] bg-white text-[14px] text-[#071C41] focus:outline-none focus:border-[#0690CF] cursor-pointer"
+                className="appearance-none h-full pl-3 pr-9 py-2.5 border border-[#D6E4F3] bg-white text-[14px] text-[#071C41] focus:outline-none focus:border-[#0690CF] cursor-pointer"
               >
                 {SORTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -381,7 +381,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 key={c || 'all'}
                 type="button"
                 onClick={() => setCat(c)}
-                className={`shrink-0 px-3.5 py-2 rounded-full text-[13px] font-medium cursor-pointer ${
+                className={`shrink-0 px-3.5 py-2 text-[13px] font-medium cursor-pointer ${
                   cat === c ? 'bg-[#071C41] text-white' : 'bg-[#F2F6FB] text-[#1F2E4A]'
                 }`}
               >
@@ -397,7 +397,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 type="button"
                 onClick={() => toggleLevel(l)}
                 aria-pressed={levels.includes(l)}
-                className={`px-3 py-1.5 rounded-full border text-[12.5px] font-medium cursor-pointer ${
+                className={`px-3 py-1.5 border text-[12.5px] font-medium cursor-pointer ${
                   levels.includes(l) ? 'border-[#0690CF] bg-[#EBF4FF] text-[#0690CF]' : 'border-[#D6E4F3] text-slate-600'
                 }`}
               >
@@ -410,13 +410,13 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
         {filtered && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {cat && (
-              <button type="button" onClick={() => setCat(ALL)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-[#EBF4FF] text-[12.5px] font-medium text-[#071C41] cursor-pointer">
+              <button type="button" onClick={() => setCat(ALL)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 bg-[#EBF4FF] text-[12.5px] font-medium text-[#071C41] cursor-pointer">
                 {cat}
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
             {levels.map((l) => (
-              <button key={l} type="button" onClick={() => toggleLevel(l)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-[#EBF4FF] text-[12.5px] font-medium text-[#071C41] cursor-pointer">
+              <button key={l} type="button" onClick={() => toggleLevel(l)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 bg-[#EBF4FF] text-[12.5px] font-medium text-[#071C41] cursor-pointer">
                 {l}
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -428,7 +428,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
         )}
 
         {shown.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-[#C9D7E8] p-10 text-center">
+          <div className="mt-8 border border-dashed border-[#C9D7E8] p-10 text-center">
             <p className="font-display font-semibold text-[#071C41]">No course matches these filters.</p>
             <p className="mt-1 text-sm text-slate-500">Try another word, or clear the filters to see every course.</p>
             <button type="button" onClick={clearAll} className="mt-4 text-sm font-semibold text-[#0690CF] cursor-pointer">
@@ -447,7 +447,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 <button
                   type="button"
                   onClick={() => setLimit((n) => n + PAGE)}
-                  className="px-6 py-3 rounded-lg border border-[#0690CF] text-[#0690CF] text-[14px] font-semibold hover:bg-[#0690CF] hover:text-white transition-colors cursor-pointer"
+                  className="px-6 py-3 border border-[#0690CF] text-[#0690CF] text-[14px] font-semibold hover:bg-[#0690CF] hover:text-white transition-colors cursor-pointer"
                 >
                   Show {Math.min(PAGE, shown.length - limit)} more courses
                 </button>

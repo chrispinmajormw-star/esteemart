@@ -27,14 +27,14 @@ export const AboutSection: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="portfolio.html"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors"
               >
                 See our work
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="services.html"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#D6E4F3] text-[#071C41] text-[14px] font-semibold hover:border-[#0690CF] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 border border-[#D6E4F3] text-[#071C41] text-[14px] font-semibold hover:border-[#0690CF] transition-colors"
               >
                 Our services
               </a>
@@ -43,7 +43,7 @@ export const AboutSection: React.FC = () => {
                   href={settings.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-[#1877F2] text-[14px] font-semibold hover:bg-[#1877F2]/10 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-[#1877F2] text-[14px] font-semibold hover:bg-[#1877F2]/10 transition-colors"
                 >
                   <Facebook className="w-4 h-4" />
                   Follow on Facebook
@@ -92,7 +92,7 @@ export const TeamSection: React.FC = () => {
         <div className={`mt-10 grid grid-cols-1 ${cols} gap-8 lg:gap-10`}>
           {team.map((m) => (
             <article key={m.name} className="group flex flex-col">
-              <div className="relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-square bg-[#E8F0F9]">
+              <div className="relative overflow-hidden aspect-[4/5] md:aspect-square bg-[#E8F0F9]">
                 {m.photo ? (
                   <img
                     src={m.photo}

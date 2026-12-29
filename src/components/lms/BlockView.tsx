@@ -58,9 +58,9 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
   };
   if (!b.path) return null;
   return (
-    <div className="rounded-2xl border border-[#DCE6F2] bg-white">
+    <div className="border border-[#DCE6F2] bg-white">
       <div className="flex items-center gap-3 p-4">
-        <span className="w-11 h-11 rounded-xl bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0">
+        <span className="w-11 h-11 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0">
           <FileText className="w-5 h-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -71,7 +71,7 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
           </p>
         </div>
         {isPdf && !preview && (
-          <button type="button" onClick={() => open(false)} disabled={busy} className="px-3 py-2 rounded-lg text-[13px] font-semibold text-[#0690CF] hover:bg-[#EBF4FF] cursor-pointer">
+          <button type="button" onClick={() => open(false)} disabled={busy} className="px-3 py-2 text-[13px] font-semibold text-[#0690CF] hover:bg-[#EBF4FF] cursor-pointer">
             Read here
           </button>
         )}
@@ -79,14 +79,14 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
           type="button"
           onClick={() => open(true)}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#071C41] text-white text-[13px] font-semibold hover:bg-[#0B2A5C] cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#071C41] text-white text-[13px] font-semibold hover:bg-[#0B2A5C] cursor-pointer disabled:opacity-60"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
           Download
         </button>
       </div>
       {error && <p className="px-4 pb-3 text-[13px] text-rose-600">{error}</p>}
-      {preview && <iframe src={preview} title={b.title || b.name} className="w-full h-[70vh] border-t border-[#DCE6F2] rounded-b-2xl" />}
+      {preview && <iframe src={preview} title={b.title || b.name} className="w-full h-[70vh] border-t border-[#DCE6F2]" />}
     </div>
   );
 };
@@ -97,9 +97,9 @@ const ImageBlock: React.FC<{ b: Extract<Block, { type: 'image' }> }> = ({ b }) =
   return (
     <figure className="m-0">
       {url ? (
-        <img src={url} alt={b.alt || b.caption || ''} className="w-full rounded-2xl border border-[#DCE6F2] bg-white" loading="lazy" />
+        <img src={url} alt={b.alt || b.caption || ''} className="w-full border border-[#DCE6F2] bg-white" loading="lazy" />
       ) : (
-        <div className="aspect-video rounded-2xl bg-slate-100 flex items-center justify-center text-sm text-slate-500">{error || 'Loading image…'}</div>
+        <div className="aspect-video bg-slate-100 flex items-center justify-center text-sm text-slate-500">{error || 'Loading image…'}</div>
       )}
       {b.caption && <figcaption className="mt-2 text-[13px] text-slate-500">{b.caption}</figcaption>}
     </figure>
@@ -137,7 +137,7 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
                 onProgress={onWatch ? (pos, pct) => onWatch(b.id, pos, pct) : undefined}
               />
               {b.transcript && (
-                <details className="mt-3 rounded-xl border border-[#DCE6F2] bg-white">
+                <details className="mt-3 border border-[#DCE6F2] bg-white">
                   <summary className="px-4 py-3 text-[14px] font-semibold text-[#071C41] cursor-pointer">Transcript</summary>
                   <div className="px-4 pb-4 text-[14px] leading-relaxed text-slate-700 whitespace-pre-line">{b.transcript}</div>
                 </details>
@@ -153,7 +153,7 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
           const u = safeHttpUrl(b.url);
           if (!u) return null;
           return (
-            <a key={b.id} href={u} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 rounded-2xl border border-[#DCE6F2] bg-white hover:border-[#0690CF] transition-colors">
+            <a key={b.id} href={u} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 border border-[#DCE6F2] bg-white hover:border-[#0690CF] transition-colors">
               <ExternalLink className="w-5 h-5 text-[#0690CF] mt-0.5 shrink-0" />
               <span className="min-w-0">
                 <span className="block font-semibold text-[14.5px] text-[#071C41]">{b.title || u}</span>
@@ -171,7 +171,7 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
               key={b.id}
               src={u}
               title={b.title || 'Embedded resource'}
-              className="w-full rounded-2xl border border-[#DCE6F2] bg-white"
+              className="w-full border border-[#DCE6F2] bg-white"
               style={{ height: Math.min(Math.max(b.height || 480, 240), 1200) }}
               sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"
               loading="lazy"
@@ -181,7 +181,7 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
         }
         case 'exercise':
           return (
-            <section key={b.id} className="rounded-2xl border-2 border-dashed border-[#9CC9F0] bg-[#F7FBFF] p-5">
+            <section key={b.id} className="border-2 border-dashed border-[#9CC9F0] bg-[#F7FBFF] p-5">
               <h3 className="flex items-center gap-2 font-display font-semibold text-[16px] text-[#071C41]">
                 <PenTool className="w-4.5 h-4.5 text-[#0690CF]" />
                 {b.title || 'Practical exercise'}
@@ -192,7 +192,7 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
         case 'callout': {
           const t = TONE[b.tone] || TONE.info;
           return (
-            <aside key={b.id} className={`flex gap-3 p-4 rounded-2xl border ${t.cls}`}>
+            <aside key={b.id} className={`flex gap-3 p-4 border ${t.cls}`}>
               <t.icon className="w-5 h-5 shrink-0 mt-0.5" />
               <Prose html={b.html} className="lms-prose-tight" />
             </aside>

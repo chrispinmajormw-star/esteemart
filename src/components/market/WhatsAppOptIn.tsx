@@ -80,7 +80,7 @@ export const WhatsAppOptIn: React.FC<{ side: 'client' | 'freelancer' }> = ({ sid
   }
 
   return (
-    <div className="relative rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5">
+    <div className="relative border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5">
       {!st.on && (
         <button
           type="button"

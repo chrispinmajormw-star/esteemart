@@ -108,7 +108,7 @@ export const RatingsPanel: React.FC = () => {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {stats.map(([l, n, sub]) => (
-          <div key={l} className="rounded-2xl bg-white border border-slate-200 p-4">
+          <div key={l} className="bg-white border border-slate-200 p-4">
             <p className="text-2xl font-extrabold text-[#0B1220]">{n}</p>
             <p className="text-xs text-slate-500">
               {l} • {sub}
@@ -127,20 +127,20 @@ export const RatingsPanel: React.FC = () => {
             ['hidden', 'Hidden'],
           ] as const
         ).map(([id, l]) => (
-          <button key={id} type="button" onClick={() => setFilter(id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+          <button key={id} type="button" onClick={() => setFilter(id)} className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
             {l}
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No reviews here yet.</div>
+        <div className="border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No reviews here yet.</div>
       ) : (
         <ul className="space-y-2.5">
           {shown.map((r) => (
-            <li key={r.id} className={`bg-white border rounded-2xl p-4 ${r.hidden ? 'border-slate-200 opacity-60' : r.rating <= 2 ? 'border-amber-300' : 'border-slate-200'}`}>
+            <li key={r.id} className={`bg-white border p-4 ${r.hidden ? 'border-slate-200 opacity-60' : r.rating <= 2 ? 'border-amber-300' : 'border-slate-200'}`}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{r.kind === 'course' ? 'Course' : 'Freelancer'}</span>
+                <span className="px-2 py-0.5 bg-slate-100 text-[11px] font-semibold text-slate-600">{r.kind === 'course' ? 'Course' : 'Freelancer'}</span>
                 <span className="font-semibold text-[#0B1220]">{r.subject}</span>
                 <Stars value={r.rating} showNumber={false} size={13} />
                 <span className="ml-auto text-xs text-slate-400">{when(r.date)}</span>

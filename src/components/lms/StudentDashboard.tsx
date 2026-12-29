@@ -23,9 +23,9 @@ import { courseUrl, Dashboard, fmtWhen, KIND_LABEL, lmsError, loadDashboard, PRO
 // =====================================================================
 
 const Card: React.FC<{ title: string; icon: React.ElementType; children: React.ReactNode; tone?: string }> = ({ title, icon: Icon, children, tone = 'text-[#0690CF] bg-[#EBF4FF]' }) => (
-  <section className="rounded-2xl border border-[#DCE6F2] bg-white p-5">
+  <section className="border border-[#DCE6F2] bg-white p-5">
     <h3 className="flex items-center gap-2 font-display font-semibold text-[15.5px] text-[#071C41]">
-      <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${tone}`}>
+      <span className={`w-7 h-7 flex items-center justify-center ${tone}`}>
         <Icon className="w-4 h-4" />
       </span>
       {title}
@@ -76,19 +76,19 @@ export const StudentDashboard: React.FC = () => {
               const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
               const done = c.total > 0 && c.done === c.total;
               return (
-                <article key={c.course_id} className="rounded-2xl bg-[#071C41] text-white p-5 flex flex-col">
+                <article key={c.course_id} className="bg-[#071C41] text-white p-5 flex flex-col">
                   <p className="text-[12.5px] text-white/60">{c.category}</p>
                   <h4 className="mt-0.5 font-display font-semibold text-[16.5px] leading-snug">{c.title}</h4>
                   <div className="mt-4 flex items-center gap-3">
-                    <div className="flex-1 h-2 rounded-full bg-white/15 overflow-hidden">
-                      <div className="h-full bg-[#5CD6FF] rounded-full" style={{ width: `${pct}%` }} />
+                    <div className="flex-1 h-2 bg-white/15 overflow-hidden">
+                      <div className="h-full bg-[#5CD6FF]" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="text-[13px] font-semibold">{pct}%</span>
                   </div>
                   <p className="mt-2 text-[12.5px] text-white/70">
                     {done ? 'All required steps done' : c.next ? `Next: ${c.next.title.startsWith(KIND_LABEL[c.next.kind]) ? '' : `${KIND_LABEL[c.next.kind]} · `}${c.next.title}` : `${c.done} of ${c.total} steps done`}
                   </p>
-                  <a href={courseUrl(c.course_id, c.next?.id)} className="mt-4 self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
+                  <a href={courseUrl(c.course_id, c.next?.id)} className="mt-4 self-start inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
                     <PlayCircle className="w-4 h-4 text-[#0690CF]" />
                     {done ? 'Open course' : c.done ? 'Continue' : 'Start'}
                   </a>
@@ -114,7 +114,7 @@ export const StudentDashboard: React.FC = () => {
                       l.cancelled ? (
                         <span className="text-[12.5px] font-semibold text-rose-600">Cancelled</span>
                       ) : l.join.open ? (
-                        <span className="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-[12.5px] font-semibold">Join now</span>
+                        <span className="px-3 py-1.5 bg-violet-600 text-white text-[12.5px] font-semibold">Join now</span>
                       ) : (
                         <ArrowRight className="w-4 h-4 text-slate-300" />
                       )
@@ -194,7 +194,7 @@ export const StudentDashboard: React.FC = () => {
                 ))}
               </Card>
             )}
-            {nothingElse && <p className="rounded-2xl bg-emerald-50 border border-emerald-100 p-5 text-[14.5px] text-emerald-800">You are all caught up: no deadlines, classes or results waiting.</p>}
+            {nothingElse && <p className="bg-emerald-50 border border-emerald-100 p-5 text-[14.5px] text-emerald-800">You are all caught up: no deadlines, classes or results waiting.</p>}
           </div>
 
           <div className="lg:col-span-5 space-y-5 min-w-0">

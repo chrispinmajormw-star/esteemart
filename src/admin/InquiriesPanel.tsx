@@ -70,7 +70,7 @@ const Workflow: React.FC<{
   const done = (t: DocType) => byType[t].length > 0;
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 overflow-hidden">
+    <div className="mt-4 border border-slate-200 overflow-hidden">
       <div className="flex flex-wrap items-stretch bg-slate-50 border-b border-slate-200">
         {STEPS.map((t, i) => (
           <button
@@ -120,7 +120,7 @@ const Workflow: React.FC<{
           <Eye className="w-4 h-4" />
           {review ? (
             <>
-              Review room <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${REVIEW_STATUS[review.status].cls}`}>{REVIEW_STATUS[review.status].label}</span>
+              Review room <span className={`px-2 py-0.5 text-[9px] font-bold uppercase ${REVIEW_STATUS[review.status].cls}`}>{REVIEW_STATUS[review.status].label}</span>
             </>
           ) : (
             'Create review room'
@@ -136,7 +136,7 @@ const Workflow: React.FC<{
             key={d.id}
             type="button"
             onClick={() => onOpenDoc(d.id)}
-            className="w-full flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg border border-slate-100 hover:border-[#1E88E5] text-left cursor-pointer"
+            className="w-full flex flex-wrap items-center gap-3 px-3 py-2 border border-slate-100 hover:border-[#1E88E5] text-left cursor-pointer"
           >
             <span className="font-mono text-xs font-semibold">{d.number}</span>
             <span className="flex-1 text-xs text-slate-500">{new Date(d.created_at).toLocaleDateString()}</span>
@@ -283,7 +283,7 @@ export const InquiriesPanel: React.FC<{
             key={st}
             type="button"
             onClick={() => setFilterStatus(st)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 text-xs font-semibold capitalize transition-all cursor-pointer ${
               filterStatus === st
                 ? 'bg-[#0B1220] text-white shadow-xs'
                 : 'bg-white text-slate-600 border border-slate-200 hover:border-[#1E88E5]'
@@ -301,7 +301,7 @@ export const InquiriesPanel: React.FC<{
         </div>
       )}
       {!loading && filtered.length === 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">
+        <div className="bg-white border border-slate-200 p-8 text-center text-sm text-slate-400">
           {rows.length === 0 ? 'No inquiries or bookings yet.' : 'No matching inquiries for this filter.'}
         </div>
       )}
@@ -311,14 +311,14 @@ export const InquiriesPanel: React.FC<{
           return (
             <div
               key={r.id}
-              className={`bg-white rounded-2xl border p-5 shadow-xs ${r.status === 'new' ? 'border-sky-300' : 'border-slate-200/80'}`}
+              className={`bg-white border p-5 shadow-xs ${r.status === 'new' ? 'border-sky-300' : 'border-slate-200/80'}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-[#0B1220] flex items-center gap-2">
                     {r.name}
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      className={`px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                         STATUS_BADGE[r.status] || 'bg-slate-100 text-slate-600'
                       }`}
                     >

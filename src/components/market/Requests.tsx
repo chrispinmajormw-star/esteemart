@@ -55,7 +55,7 @@ const Thread: React.FC<{ requestId: string; meId: string }> = ({ requestId, meId
   };
 
   return (
-    <div className="rounded-2xl border border-[#D6E4F3] overflow-hidden">
+    <div className="border border-[#D6E4F3] overflow-hidden">
       <div ref={box} className="h-64 overflow-y-auto p-4 space-y-2.5 bg-[#F7FAFD]">
         {msgs.length === 0 ? (
           <p className="h-full flex items-center justify-center text-center text-[13.5px] text-slate-500 px-4">
@@ -66,7 +66,7 @@ const Thread: React.FC<{ requestId: string; meId: string }> = ({ requestId, meId
             const mine = m.sender_id === meId;
             return (
               <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 ${mine ? 'bg-[#0690CF] text-white rounded-br-md' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] rounded-bl-md'}`}>
+                <div className={`max-w-[85%] px-3.5 py-2 ${mine ? 'bg-[#0690CF] text-white ' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] '}`}>
                   {!mine && <p className="text-[12px] font-semibold text-[#071C41]">{m.sender_name}</p>}
                   <p className="text-[14px] whitespace-pre-wrap break-words">{m.body}</p>
                   <p className={`mt-0.5 text-[11px] ${mine ? 'text-white/75' : 'text-slate-400'}`}>{fmtDate(m.created_at, true)}</p>
@@ -78,7 +78,7 @@ const Thread: React.FC<{ requestId: string; meId: string }> = ({ requestId, meId
       </div>
       <form onSubmit={send} className="flex gap-2 p-3 border-t border-[#D6E4F3] bg-white">
         <input value={text} onChange={(e) => setText(e.target.value)} className={field} placeholder="Write a message" aria-label="Message" />
-        <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="shrink-0 w-11 rounded-xl bg-[#0690CF] text-white flex items-center justify-center disabled:opacity-50 cursor-pointer">
+        <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="shrink-0 w-11 bg-[#0690CF] text-white flex items-center justify-center disabled:opacity-50 cursor-pointer">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>
       </form>
@@ -110,7 +110,7 @@ const QuoteView: React.FC<{ q: MarketQuote; side: Side; onChanged: () => void }>
   };
 
   return (
-    <div className={`rounded-2xl border p-5 ${q.status === 'accepted' ? 'border-emerald-300 bg-emerald-50/40' : q.status === 'sent' ? 'border-[#0690CF]/40' : 'border-[#E1EAF5] opacity-70'}`}>
+    <div className={` border p-5 ${q.status === 'accepted' ? 'border-emerald-300 bg-emerald-50/40' : q.status === 'sent' ? 'border-[#0690CF]/40' : 'border-[#E1EAF5] opacity-70'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display font-semibold text-[16px] text-[#071C41]">Quote, {fmtDate(q.created_at)}</p>
         <span className="text-[12.5px] font-semibold text-slate-600">{tag[q.status]}</span>
@@ -184,14 +184,14 @@ const QuoteBuilder: React.FC<{ request: HireRequest; onDone: () => void; onCance
   };
 
   return (
-    <form onSubmit={send} className="rounded-2xl border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
+    <form onSubmit={send} className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
       <p className="font-display font-semibold text-[16px] text-[#071C41]">New quote</p>
       <div className="space-y-2">
         {items.map((it, i) => (
           <div key={i} className="grid grid-cols-12 gap-2">
             <input className={`${field} col-span-7 sm:col-span-8`} placeholder="Item, e.g. Logo, 3 concepts" value={it.description} onChange={(e) => setItems((l) => l.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} aria-label="Item" />
             <input className={`${field} col-span-4 sm:col-span-3`} inputMode="numeric" placeholder="Amount (MWK)" value={it.amount} onChange={(e) => setItems((l) => l.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} aria-label="Amount in MWK" />
-            <button type="button" aria-label="Remove item" disabled={items.length === 1} onClick={() => setItems((l) => l.filter((_, j) => j !== i))} className="col-span-1 p-2 rounded-lg text-slate-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer">
+            <button type="button" aria-label="Remove item" disabled={items.length === 1} onClick={() => setItems((l) => l.filter((_, j) => j !== i))} className="col-span-1 p-2 text-slate-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -281,7 +281,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
       </div>
     );
   }
-  if (rows.length === 0) return <div className="rounded-2xl border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">{emptyText}</div>;
+  if (rows.length === 0) return <div className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">{emptyText}</div>;
 
   return (
     <ul className="space-y-3">
@@ -292,7 +292,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
         const other = side === 'client' ? names[r.freelancer_id] || 'Freelancer' : r.client_name || 'Client';
         const live = r.status === 'new' || r.status === 'quoted';
         return (
-          <li key={r.id} id={`request-${r.id}`} className="rounded-2xl border border-[#D6E4F3] bg-white overflow-hidden">
+          <li key={r.id} id={`request-${r.id}`} className="border border-[#D6E4F3] bg-white overflow-hidden">
             <button type="button" onClick={() => setOpen(isOpen ? null : r.id)} className="w-full text-left px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-1 hover:bg-slate-50/60 cursor-pointer">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-[15.5px] text-[#071C41]">{r.title}</p>
@@ -301,7 +301,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
                   {r.job_id ? ' • from your job post' : ''}
                 </p>
               </div>
-              <span className={`px-2.5 py-1 rounded-full text-[12px] font-semibold ${cls}`}>{label_}</span>
+              <span className={`px-2.5 py-1 text-[12px] font-semibold ${cls}`}>{label_}</span>
               <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -326,7 +326,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
                   <ProjectPanel requestId={r.id} side={side} meId={meId} onChanged={load} />
                 ) : (
                   r.status === 'accepted' && (
-                    <p className="flex gap-2 rounded-xl bg-emerald-50 p-4 text-[14px] text-emerald-800">
+                    <p className="flex gap-2 bg-emerald-50 p-4 text-[14px] text-emerald-800">
                       <CheckCircle2 className="w-5 h-5 shrink-0" />
                       {side === 'client'
                         ? 'You accepted the quote. estemsol will contact you with payment instructions; the freelancer starts once your payment is confirmed, and is paid when you approve the final work.'
