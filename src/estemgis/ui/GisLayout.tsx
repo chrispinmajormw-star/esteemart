@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
-import { GisMark, GisWordmark } from './Logo';
+import { GisWordmark } from './Logo';
 import { TAGLINE } from '../brand';
 import { useAccount } from '../../site/useAccount';
 
@@ -30,15 +30,15 @@ const NAV = [
 
 export type GisPage = 'home' | 'explore' | 'data' | 'services' | 'projects' | 'learn' | 'about' | 'contact' | 'platform' | 'solution';
 
+/** the same division strip as estemsol, estemsol edu and estemart */
 export const DivisionBar: React.FC = () => (
-  <div className="bg-[#0C2A1E] text-[12px] text-[#B8CABF]">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center gap-4 overflow-x-auto whitespace-nowrap">
-      <span className="hidden sm:inline">An estemsol division</span>
-      <a href="/" className="hover:text-white">estemsol</a>
-      <a href="/training.html" className="hover:text-white">estemsol edu</a>
-      <a href="/freelancers.html" className="hover:text-white">estemart</a>
-      <span className="text-white font-semibold">EstemGIS</span>
-    </div>
+  <div className="bg-[#071C41] text-[12px] sm:text-[12.5px]">
+    <nav aria-label="estemsol sites" className="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+      {[['/', 'estemsol'], ['/training.html', 'estemsol edu'], ['/freelancers.html', 'estemart']].map(([href, label]) => (
+        <a key={href} href={href} className="h-full inline-flex items-center px-2.5 font-semibold text-[#9FB6D6] hover:text-white">{label}</a>
+      ))}
+      <a href="/estemgis/" aria-current="page" className="h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">EstemGIS</a>
+    </nav>
   </div>
 );
 
@@ -53,7 +53,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
   }, []);
   const current = (href: string) => (page !== 'home' && href.includes(`/${page}/`)) || (page === 'solution' && href === '#solutions');
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[#D5DED8]">
+    <header className="sticky top-0 z-40 bg-white border-b border-[#DCE6F2]">
       <DivisionBar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-6">
         <a href="/estemgis/" aria-label="EstemGIS home">
@@ -68,16 +68,16 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
                   onClick={() => setSol((s) => !s)}
                   onMouseEnter={() => setSol(true)}
                   aria-expanded={sol}
-                  className={`flex items-center gap-1 px-3 py-2 text-[14px] font-medium cursor-pointer ${current(n.href) ? 'text-[#123B2A]' : 'text-[#33433B] hover:text-[#123B2A]'}`}
+                  className={`flex items-center gap-1 px-3 py-2 text-[14px] font-medium cursor-pointer ${current(n.href) ? 'text-[#071C41]' : 'text-[#33415C] hover:text-[#071C41]'}`}
                 >
                   Solutions <ChevronDown className="w-3.5 h-3.5" />
                 </button>
                 {sol && (
                   <div className="absolute left-0 top-full pt-1 w-72">
-                    <ul className="bg-white border border-[#D5DED8] shadow-xl py-2">
+                    <ul className="bg-white border border-[#DCE6F2] shadow-xl py-2">
                       {SOLUTIONS.map((s) => (
                         <li key={s.slug}>
-                          <a href={`/estemgis/solutions/${s.slug}/`} className="block px-4 py-2.5 text-[14px] text-[#182320] hover:bg-[#E9EFEB]">
+                          <a href={`/estemgis/solutions/${s.slug}/`} className="block px-4 py-2.5 text-[14px] text-[#0B1220] hover:bg-[#EEF3F9]">
                             {s.label}
                           </a>
                         </li>
@@ -91,7 +91,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
                 key={n.href}
                 href={n.href}
                 aria-current={current(n.href) ? 'page' : undefined}
-                className={`px-3 py-2 text-[14px] font-medium border-b-2 ${current(n.href) ? 'text-[#123B2A] border-[#2E8B57]' : 'text-[#33433B] border-transparent hover:text-[#123B2A]'}`}
+                className={`px-3 py-2 text-[14px] font-medium border-b-2 ${current(n.href) ? 'text-[#071C41] border-[#0690CF]' : 'text-[#33415C] border-transparent hover:text-[#071C41]'}`}
               >
                 {n.label}
               </a>
@@ -99,18 +99,18 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           )}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <a href="/estemgis/contact/" className="hidden md:inline-flex px-4 py-2.5 text-[14px] font-semibold text-[#123B2A] border border-[#123B2A] hover:bg-[#123B2A] hover:text-white transition-colors">
+          <a href="/estemgis/contact/" className="hidden md:inline-flex px-4 py-2.5 text-[14px] font-semibold text-[#071C41] border border-[#071C41] hover:bg-[#071C41] hover:text-white transition-colors">
             Start a project
           </a>
-          <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-[#2E8B57] text-white hover:bg-[#22704A] transition-colors">
+          <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-[#0690CF] text-white hover:bg-[#057BB1] transition-colors">
             Open the explorer
           </a>
           {!account.signedIn && (
-            <a href="/account.html?next=/estemgis/explore/" className="hidden xl:inline px-2 text-[14px] text-[#33433B] hover:text-[#123B2A]">
+            <a href="/account.html?next=/estemgis/explore/" className="hidden xl:inline px-2 text-[14px] text-[#33415C] hover:text-[#071C41]">
               Sign in
             </a>
           )}
-          <button type="button" onClick={() => setOpen(true)} className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#D5DED8] cursor-pointer" aria-label="Open the menu" aria-expanded={open}>
+          <button type="button" onClick={() => setOpen(true)} className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#DCE6F2] cursor-pointer" aria-label="Open the menu" aria-expanded={open}>
             <Menu className="w-5 h-5" />
           </button>
         </div>
@@ -119,7 +119,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
         <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="EstemGIS menu">
           <button type="button" className="absolute inset-0 bg-black/40 cursor-default" aria-label="Close the menu" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 right-0 w-[86%] max-w-sm bg-white flex flex-col">
-            <div className="flex items-center justify-between px-4 h-16 border-b border-[#D5DED8]">
+            <div className="flex items-center justify-between px-4 h-16 border-b border-[#DCE6F2]">
               <GisWordmark sub={false} />
               <button type="button" onClick={() => setOpen(false)} className="w-10 h-10 flex items-center justify-center cursor-pointer" aria-label="Close the menu">
                 <X className="w-5 h-5" />
@@ -127,17 +127,17 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
             </div>
             <nav aria-label="EstemGIS" className="flex-1 overflow-y-auto p-3">
               {NAV.filter((n) => n.href !== '#solutions').map((n) => (
-                <a key={n.href} href={n.href} className="block px-3 py-3 text-[15px] font-medium text-[#182320] border-b border-[#EEF2EF]">
+                <a key={n.href} href={n.href} className="block px-3 py-3 text-[15px] font-medium text-[#0B1220] border-b border-[#EEF3F9]">
                   {n.label}
                 </a>
               ))}
-              <p className="px-3 pt-5 pb-1 text-[12px] font-semibold text-[#55635C]">Solutions</p>
+              <p className="px-3 pt-5 pb-1 text-[12px] font-semibold text-[#52627A]">Solutions</p>
               {SOLUTIONS.map((s) => (
-                <a key={s.slug} href={`/estemgis/solutions/${s.slug}/`} className="block px-3 py-2.5 text-[15px] text-[#182320]">
+                <a key={s.slug} href={`/estemgis/solutions/${s.slug}/`} className="block px-3 py-2.5 text-[15px] text-[#0B1220]">
                   {s.label}
                 </a>
               ))}
-              <a href="/estemgis/contact/" className="block mt-5 mx-3 px-4 py-3 text-center text-[15px] font-semibold bg-[#123B2A] text-white">
+              <a href="/estemgis/contact/" className="block mt-5 mx-3 px-4 py-3 text-center text-[15px] font-semibold bg-[#071C41] text-white">
                 Start a project
               </a>
             </nav>
@@ -149,11 +149,11 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
 };
 
 export const GisFooter: React.FC = () => (
-  <footer className="bg-[#123B2A] text-[#B8CABF]">
+  <footer className="bg-[#071C41] text-[#9FB6D6]">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
       <div>
         <GisWordmark dark />
-        <p className="mt-4 text-[14px] text-[#DCE7E0] max-w-xs">{TAGLINE}</p>
+        <p className="mt-4 text-[14px] text-[#DCE6F2] max-w-xs">{TAGLINE}</p>
         <p className="mt-2 text-[13px] max-w-xs">The Estemsol Geospatial Intelligence and Spatial Solutions Division, Blantyre, Malawi.</p>
       </div>
       {[
@@ -178,7 +178,7 @@ export const GisFooter: React.FC = () => (
     <div className="border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row gap-3 md:items-center justify-between text-[12px]">
         <span className="flex items-center gap-2">
-          <GisMark className="w-4 h-4" /> © {new Date().getFullYear()} estemsol. EstemGIS maps use open data; each layer shows its source and licence.
+          © {new Date().getFullYear()} estemsol. EstemGIS maps use open data; each layer shows its source and licence.
         </span>
         <span className="flex flex-wrap gap-4">
           <a href="/terms.html" className="hover:text-white">Terms</a>
@@ -193,7 +193,7 @@ export const GisFooter: React.FC = () => (
 );
 
 export const GisLayout: React.FC<{ page: GisPage; children: React.ReactNode }> = ({ page, children }) => (
-  <div className="min-h-screen flex flex-col bg-[#F7F9F6]">
+  <div className="min-h-screen flex flex-col bg-[#F7FAFD]">
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:bg-white">
       Skip to content
     </a>
@@ -208,12 +208,12 @@ export const GisLayout: React.FC<{ page: GisPage; children: React.ReactNode }> =
 /** section title used across EstemGIS pages */
 export const SectionHead: React.FC<{ kicker?: string; title: string; lead?: string; dark?: boolean }> = ({ kicker, title, lead, dark }) => (
   <div className="max-w-3xl">
-    {kicker && <p className={`text-[13px] font-semibold ${dark ? 'text-[#D6A44D]' : 'text-[#2E8B57]'}`}>{kicker}</p>}
-    <h2 className={`mt-2 font-display font-bold text-[28px] sm:text-[34px] leading-[1.15] ${dark ? 'text-white' : 'text-[#123B2A]'}`}>{title}</h2>
-    {lead && <p className={`mt-3 text-[16px] leading-relaxed ${dark ? 'text-[#C7D6CD]' : 'text-[#55635C]'}`}>{lead}</p>}
+    {kicker && <p className={`text-[13px] font-semibold ${dark ? 'text-[#5CD6FF]' : 'text-[#0690CF]'}`}>{kicker}</p>}
+    <h2 className={`mt-2 font-display font-bold text-[28px] sm:text-[34px] leading-[1.15] ${dark ? 'text-white' : 'text-[#071C41]'}`}>{title}</h2>
+    {lead && <p className={`mt-3 text-[16px] leading-relaxed ${dark ? 'text-[#C9D7E8]' : 'text-[#52627A]'}`}>{lead}</p>}
   </div>
 );
 
-export const btnGreen = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#2E8B57] text-white text-[15px] font-semibold hover:bg-[#22704A] transition-colors';
-export const btnGold = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#D6A44D] text-[#182320] text-[15px] font-semibold hover:bg-[#E2B562] transition-colors';
+export const btnGreen = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057BB1] transition-colors';
+export const btnGold = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#5CD6FF] text-[#0B1220] text-[15px] font-semibold hover:bg-[#8BE3FF] transition-colors';
 export const btnLine = 'inline-flex items-center justify-center gap-2 px-5 py-3 border border-current text-[15px] font-semibold transition-colors';

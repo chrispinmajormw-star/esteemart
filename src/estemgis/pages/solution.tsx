@@ -18,37 +18,37 @@ const SolutionPage: React.FC = () => {
   }, []);
   return (
     <GisLayout page="solution">
-      <section className="bg-[#123B2A] text-white">
+      <section className="bg-[#071C41] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <nav aria-label="Breadcrumb" className="text-[13.5px] text-[#9DB5A8]">
+          <nav aria-label="Breadcrumb" className="text-[13.5px] text-[#9FB6D6]">
             <a href="/estemgis/" className="hover:text-white underline-offset-2 hover:underline">EstemGIS</a> / Solutions
           </nav>
           <h1 className="mt-3 font-display font-extrabold text-[34px] sm:text-[48px] leading-tight max-w-3xl">{s.title}</h1>
-          <p className="mt-4 text-[18px] text-[#C7D6CD] max-w-2xl">{s.short}</p>
+          <p className="mt-4 text-[18px] text-[#C9D7E8] max-w-2xl">{s.short}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={`/estemgis/explore/?preset=${s.preset}`} className={btnGold}>Open the ready-made map <ArrowRight className="w-4 h-4" aria-hidden="true" /></a>
-            <a href="#start" className={`${btnLine} text-white hover:bg-white hover:text-[#123B2A]`}>Talk to us about a project</a>
+            <a href="#start" className={`${btnLine} text-white hover:bg-white hover:text-[#071C41]`}>Talk to us about a project</a>
           </div>
         </div>
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-[1.2fr_1fr] gap-12">
         <div>
-          <p className="text-[17px] leading-relaxed text-[#2C3A35]">{s.intro}</p>
-          <h2 className="mt-10 font-display font-bold text-[22px] text-[#123B2A]">Questions you can start answering</h2>
+          <p className="text-[17px] leading-relaxed text-[#1F2E4A]">{s.intro}</p>
+          <h2 className="mt-10 font-display font-bold text-[22px] text-[#071C41]">Questions you can start answering</h2>
           <ul className="mt-4 space-y-3">
             {s.questions.map((q) => (
-              <li key={q} className="flex gap-3 text-[15.5px] text-[#2C3A35]"><Check className="w-5 h-5 text-[#2E8B57] shrink-0 mt-0.5" aria-hidden="true" />{q}</li>
+              <li key={q} className="flex gap-3 text-[15.5px] text-[#1F2E4A]"><Check className="w-5 h-5 text-[#0690CF] shrink-0 mt-0.5" aria-hidden="true" />{q}</li>
             ))}
           </ul>
-          <h2 className="mt-10 font-display font-bold text-[22px] text-[#123B2A]">Tools in the explorer</h2>
+          <h2 className="mt-10 font-display font-bold text-[22px] text-[#071C41]">Tools in the explorer</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {s.tools.map((t) => <li key={t} className="border border-[#C9D4CE] bg-white px-3 py-1.5 text-[14px]">{t}</li>)}
+            {s.tools.map((t) => <li key={t} className="border border-[#D6E4F3] bg-white px-3 py-1.5 text-[14px]">{t}</li>)}
           </ul>
         </div>
         <aside>
-          <h2 className="font-display font-bold text-[20px] text-[#123B2A]">Layers for this work</h2>
-          <ul className="mt-4 border border-[#C9D4CE] bg-white divide-y divide-[#E3E9E5]">
+          <h2 className="font-display font-bold text-[20px] text-[#071C41]">Layers for this work</h2>
+          <ul className="mt-4 border border-[#D6E4F3] bg-white divide-y divide-[#E3EBF5]">
             {s.layers.map((id) => {
               const l = layerById(id);
               if (!l) return null;
@@ -58,7 +58,7 @@ const SolutionPage: React.FC = () => {
                     <span className="text-[14.5px] font-semibold">{l.title}</span>
                     <Nature n={l.nature} />
                   </div>
-                  <p className="mt-1 text-[12.5px] text-[#5B6B65]">{l.attribution} · {l.period}</p>
+                  <p className="mt-1 text-[12.5px] text-[#5A6B85]">{l.attribution} · {l.period}</p>
                 </li>
               );
             })}
@@ -72,12 +72,12 @@ const SolutionPage: React.FC = () => {
         </aside>
       </section>
 
-      <section className="bg-white border-y border-[#C9D4CE]">
+      <section className="bg-white border-y border-[#D6E4F3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-2 gap-10">
           <div>
             <SectionHead kicker="Services" title="Work the EstemGIS team can do with you" />
             <ul className="mt-6 space-y-2">
-              {s.services.map((x) => <li key={x} className="flex gap-3 text-[15.5px]"><ArrowRight className="w-4 h-4 text-[#2E8B57] shrink-0 mt-1" aria-hidden="true" />{x}</li>)}
+              {s.services.map((x) => <li key={x} className="flex gap-3 text-[15.5px]"><ArrowRight className="w-4 h-4 text-[#0690CF] shrink-0 mt-1" aria-hidden="true" />{x}</li>)}
             </ul>
             <a href="/estemgis/services/" className={`mt-6 ${btnGreen}`}>All GIS services</a>
           </div>
@@ -87,9 +87,9 @@ const SolutionPage: React.FC = () => {
               <ul className="mt-6 space-y-3">
                 {courses.map((c) => (
                   <li key={c.id}>
-                    <a href={`/register.html?course=${encodeURIComponent(c.id)}`} className="block border border-[#C9D4CE] p-4 hover:border-[#2E8B57]">
-                      <span className="block font-semibold text-[15.5px] text-[#123B2A]">{c.title}</span>
-                      <span className="block text-[13.5px] text-[#5B6B65] mt-0.5">{c.level} · {c.duration} · {c.format}</span>
+                    <a href={`/register.html?course=${encodeURIComponent(c.id)}`} className="block border border-[#D6E4F3] p-4 hover:border-[#0690CF]">
+                      <span className="block font-semibold text-[15.5px] text-[#071C41]">{c.title}</span>
+                      <span className="block text-[13.5px] text-[#5A6B85] mt-0.5">{c.level} · {c.duration} · {c.format}</span>
                     </a>
                   </li>
                 ))}
@@ -105,10 +105,10 @@ const SolutionPage: React.FC = () => {
       </section>
 
       <nav aria-label="Other solutions" className="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
-        <h2 className="text-[14px] font-semibold text-[#55635C] mb-3">Other solutions</h2>
+        <h2 className="text-[14px] font-semibold text-[#52627A] mb-3">Other solutions</h2>
         <ul className="flex flex-wrap gap-2">
           {SOLUTIONS.filter((x) => x.slug !== s.slug).map((x) => (
-            <li key={x.slug}><a href={`/estemgis/solutions/${x.slug}/`} className="inline-block border border-[#C9D4CE] bg-white px-3 py-2 text-[14px] font-semibold text-[#123B2A] hover:border-[#2E8B57]">{x.label}</a></li>
+            <li key={x.slug}><a href={`/estemgis/solutions/${x.slug}/`} className="inline-block border border-[#D6E4F3] bg-white px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF]">{x.label}</a></li>
           ))}
         </ul>
       </nav>

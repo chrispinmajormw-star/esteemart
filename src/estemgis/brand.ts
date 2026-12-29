@@ -1,16 +1,16 @@
-// EstemGIS visual identity. Square geometry, forest and geospatial greens,
-// with earth gold reserved for emphasis (calls to action, the location node).
+// EstemGIS uses the estemsol colours: it is an estemsol division, like
+// estemsol edu and estemart. Green is kept only for "working / OK" states.
 export const GIS = {
-  forest: '#123B2A',
-  green: '#2E8B57',
-  greenDark: '#22704A',
-  gold: '#D6A44D',
-  goldDark: '#B9862F',
-  charcoal: '#182320',
-  offwhite: '#F7F9F6',
-  mapbg: '#E9EFEB',
-  line: '#D5DED8',
-  muted: '#55635C',
+  navy: '#071C41',
+  blue: '#0690CF',
+  blueDark: '#057BB1',
+  pulse: '#5CD6FF',
+  ink: '#0B1220',
+  offwhite: '#F7FAFD',
+  mapbg: '#EEF3F9',
+  line: '#D6E4F3',
+  muted: '#52627A',
+  ok: '#0F9D76',
 } as const;
 
 export const SITE_URL = 'https://estemsol.cc.cd';

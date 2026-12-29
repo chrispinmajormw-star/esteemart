@@ -35,9 +35,9 @@ interface Props {
 const Section: React.FC<{ title: string; open?: boolean; children: React.ReactNode }> = ({ title, open, children }) => {
   const [o, setO] = useState(!!open);
   return (
-    <section className="border-b border-[#E3E9E5]">
+    <section className="border-b border-[#E3EBF5]">
       <h3>
-        <button type="button" onClick={() => setO(!o)} aria-expanded={o} className="w-full flex items-center justify-between px-4 py-3 text-left text-[14px] font-semibold text-[#182320] hover:bg-[#F2F6F3]">
+        <button type="button" onClick={() => setO(!o)} aria-expanded={o} className="w-full flex items-center justify-between px-4 py-3 text-left text-[14px] font-semibold text-[#0B1220] hover:bg-[#F2F6FB]">
           {title}
           <ChevronDown className={`w-4 h-4 transition-transform ${o ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
@@ -77,24 +77,24 @@ const MeasureDraw: React.FC<Props> = ({ engine, version }) => {
     <>
       <div className="grid grid-cols-4 gap-1" role="radiogroup" aria-label="Drawing tool">
         {tools.map(([t, l, Icon]) => (
-          <button key={t} type="button" role="radio" aria-checked={tool === t} onClick={() => set(t)} className={`flex flex-col items-center gap-1 py-2 text-[12px] font-semibold border ${tool === t ? 'bg-[#123B2A] text-white border-[#123B2A]' : 'bg-white border-[#C9D4CE] hover:border-[#2E8B57]'}`}>
+          <button key={t} type="button" role="radio" aria-checked={tool === t} onClick={() => set(t)} className={`flex flex-col items-center gap-1 py-2 text-[12px] font-semibold border ${tool === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3] hover:border-[#0690CF]'}`}>
             <Icon className="w-4 h-4" aria-hidden="true" />
             {l}
           </button>
         ))}
       </div>
-      <p className="text-[12.5px] text-[#5B6B65]">
+      <p className="text-[12.5px] text-[#5A6B85]">
         {tool === 'select' ? 'Click a feature on the map to see its details.' : tool === 'point' ? 'Click to place a point.' : 'Click to add vertices; double-click to finish.'} Distances and areas are geodesic (measured on the curved earth).
       </p>
       {drawings.length > 0 && (
         <>
-          <ul className="border border-[#E3E9E5] divide-y divide-[#E3E9E5] bg-white max-h-48 overflow-auto">
+          <ul className="border border-[#E3EBF5] divide-y divide-[#E3EBF5] bg-white max-h-48 overflow-auto">
             {drawings.map((f, i) => (
               <li key={String(f.getId() ?? i)} className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[12.5px]">
                 <button type="button" className="text-left min-w-0 hover:underline" onClick={() => engine.zoomToFeature(f)}>
-                  <span className="font-semibold">{String(f.get('name') || 'Drawing')} {i + 1}</span> <span className="text-[#5B6B65] font-mono">{String(f.get('measure') || '')}</span>
+                  <span className="font-semibold">{String(f.get('name') || 'Drawing')} {i + 1}</span> <span className="text-[#5A6B85] font-mono">{String(f.get('measure') || '')}</span>
                 </button>
-                <button type="button" aria-label={`Delete drawing ${i + 1}`} className="p-1 text-[#5B6B65] hover:text-[#B42318]" onClick={() => engine.sketch.removeFeature(f)}>
+                <button type="button" aria-label={`Delete drawing ${i + 1}`} className="p-1 text-[#5A6B85] hover:text-[#B42318]" onClick={() => engine.sketch.removeFeature(f)}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </li>
@@ -144,7 +144,7 @@ const BufferTool: React.FC<Props> = ({ engine, selected, show }) => {
   };
   return (
     <>
-      <p className="text-[12.5px] text-[#5B6B65]">Draws a zone a set distance around the selected feature, or your newest drawing.</p>
+      <p className="text-[12.5px] text-[#5A6B85]">Draws a zone a set distance around the selected feature, or your newest drawing.</p>
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <label className={label} htmlFor="buf-km">Distance (km)</label>
@@ -182,7 +182,7 @@ const PointsInPolygon: React.FC<Props> = ({ engine, selected, show, version }) =
             <strong className="text-[22px] font-display">{inside.length.toLocaleString()}</strong> of {pts.length.toLocaleString()} features from <strong>{title}</strong> fall inside {poly.from}.
           </p>
           <p>Area: {fmtArea(a)}. Density: {a > 0 ? ((inside.length / a) * 1000).toFixed(1) : 'n/a'} per 1,000 km².</p>
-          <p className="text-[12.5px] text-[#5B6B65]">Matching features are highlighted in blue. Lines and areas count when their centre point is inside.</p>
+          <p className="text-[12.5px] text-[#5A6B85]">Matching features are highlighted in blue. Lines and areas count when their centre point is inside.</p>
         </div>
       ),
       csv: { name: 'features-inside.csv', rows: [['name', 'lon', 'lat'], ...inside.map((f) => { const p = representativePoint(f) || [0, 0]; return [String(f.properties?.name ?? ''), p[0].toFixed(6), p[1].toFixed(6)]; })] },
@@ -191,7 +191,7 @@ const PointsInPolygon: React.FC<Props> = ({ engine, selected, show, version }) =
   };
   return (
     <>
-      <p className="text-[12.5px] text-[#5B6B65]">Counts features of one layer inside the selected polygon (or your newest drawn polygon).</p>
+      <p className="text-[12.5px] text-[#5A6B85]">Counts features of one layer inside the selected polygon (or your newest drawn polygon).</p>
       <div>
         <label className={label} htmlFor="pip-layer">Layer to count</label>
         <select id="pip-layer" className={input} value={layerId} onChange={(e) => setLayerId(e.target.value)}>
@@ -246,7 +246,7 @@ const OverlapTool: React.FC<Props> = ({ engine, selected, show }) => {
   };
   return (
     <>
-      <p className="text-[12.5px] text-[#5B6B65]">Finds the shared area of two polygons, for example a project area and a district.</p>
+      <p className="text-[12.5px] text-[#5A6B85]">Finds the shared area of two polygons, for example a project area and a district.</p>
       <button type="button" className={btnPrimary} onClick={run}>Find overlap</button>
       {err && <Msg tone="error">{err}</Msg>}
     </>
@@ -280,7 +280,7 @@ const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
             <p className="text-[13px] mb-2">{withAny.length} of {res.length} areas contain at least one feature.</p>
             <table className="w-full text-[12.5px]">
               <thead>
-                <tr className="text-left text-[#5B6B65] border-b border-[#C9D4CE]">
+                <tr className="text-left text-[#5A6B85] border-b border-[#D6E4F3]">
                   <th className="py-1 font-semibold">{unit[0].toUpperCase() + unit.slice(1)}</th>
                   <th className="py-1 font-semibold text-right">Count</th>
                   <th className="py-1 font-semibold text-right">Per 1,000 km²</th>
@@ -288,7 +288,7 @@ const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
               </thead>
               <tbody>
                 {res.slice(0, 60).map((z) => (
-                  <tr key={z.name} className="border-b border-[#EEF2EF]">
+                  <tr key={z.name} className="border-b border-[#EEF3F9]">
                     <td className="py-1">{z.name}</td>
                     <td className="py-1 text-right font-mono">{z.count}</td>
                     <td className="py-1 text-right font-mono">{z.per1000Km2.toFixed(1)}</td>
@@ -296,7 +296,7 @@ const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
                 ))}
               </tbody>
             </table>
-            {res.length > 60 && <p className="text-[12px] text-[#5B6B65] mt-1">Showing 60 of {res.length}. Download the CSV for all.</p>}
+            {res.length > 60 && <p className="text-[12px] text-[#5A6B85] mt-1">Showing 60 of {res.length}. Download the CSV for all.</p>}
           </div>
         ),
         csv: { name: `summary-by-${unit.replace(/ /g, '-').toLowerCase()}.csv`, rows: [[unit, 'count', 'area_km2', 'per_1000_km2'], ...res.map((z) => [z.name, z.count, z.areaKm2.toFixed(1), z.per1000Km2.toFixed(2)])] },
@@ -310,7 +310,7 @@ const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
   };
   return (
     <>
-      <p className="text-[12.5px] text-[#5B6B65]">Counts features in every district or Traditional Authority and gives a table you can download.</p>
+      <p className="text-[12.5px] text-[#5A6B85]">Counts features in every district or Traditional Authority and gives a table you can download.</p>
       <div>
         <label className={label} htmlFor="zs-layer">Features</label>
         <select id="zs-layer" className={input} value={layerId} onChange={(e) => setLayerId(e.target.value)}>
@@ -380,7 +380,7 @@ const ElevationTool: React.FC<Props> = ({ engine, selected, show }) => {
   };
   return (
     <>
-      <p className="text-[12.5px] text-[#5B6B65]">Click anywhere on the map to see the height at that spot. For a profile, draw a line with the Distance tool and press the button.</p>
+      <p className="text-[12.5px] text-[#5A6B85]">Click anywhere on the map to see the height at that spot. For a profile, draw a line with the Distance tool and press the button.</p>
       <button type="button" className={btnPrimary} onClick={run} disabled={busy}>{busy ? 'Reading heights…' : 'Profile my line'}</button>
       {err && <Msg tone="error">{err}</Msg>}
     </>
@@ -413,7 +413,7 @@ const CoordTool: React.FC<Props> = ({ engine }) => {
     <>
       <div className="flex gap-1" role="radiogroup" aria-label="Coordinate format">
         {(['ll', 'utm'] as const).map((m) => (
-          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`flex-1 py-1.5 text-[12.5px] font-semibold border ${mode === m ? 'bg-[#123B2A] text-white border-[#123B2A]' : 'bg-white border-[#C9D4CE]'}`}>
+          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`flex-1 py-1.5 text-[12.5px] font-semibold border ${mode === m ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3]'}`}>
             {m === 'll' ? 'Latitude, longitude' : 'UTM zone 36S'}
           </button>
         ))}
@@ -438,13 +438,13 @@ const CoordTool: React.FC<Props> = ({ engine }) => {
       <button type="button" className={btnPrimary} onClick={go}><Crosshair className="w-3.5 h-3.5" /> Go to point</button>
       {err && <Msg tone="error">{err}</Msg>}
       {out && utm && (
-        <dl className="bg-white border border-[#E3E9E5] p-2.5 text-[12.5px] font-mono space-y-0.5">
+        <dl className="bg-white border border-[#E3EBF5] p-2.5 text-[12.5px] font-mono space-y-0.5">
           <div>WGS84: {out.lat.toFixed(6)}, {out.lon.toFixed(6)}</div>
           <div>{toDms(out.lat, 'N', 'S')} {toDms(out.lon, 'E', 'W')}</div>
           <div>UTM 36S: {Math.round(utm.e)} E, {Math.round(utm.n)} N</div>
         </dl>
       )}
-      <p className="text-[12px] text-[#5B6B65]">UTM zone 36 South (EPSG:32736, WGS84) covers almost all of Malawi; the far west near Mchinji edges into zone 35.</p>
+      <p className="text-[12px] text-[#5A6B85]">UTM zone 36 South (EPSG:32736, WGS84) covers almost all of Malawi; the far west near Mchinji edges into zone 35.</p>
     </>
   );
 };
@@ -501,11 +501,11 @@ const SceneSearch: React.FC<Props> = ({ engine, show }) => {
       show({
         title: `Sentinel-2 scenes (${scenes.length})`,
         body: scenes.length ? (
-          <ul className="divide-y divide-[#E3E9E5] text-[12.5px]">
+          <ul className="divide-y divide-[#E3EBF5] text-[12.5px]">
             {scenes.map((s) => (
               <li key={s.id} className="py-1.5">
                 <div className="font-semibold">{s.datetime.slice(0, 10)} · {s.platform}</div>
-                <div className="text-[#5B6B65]">Cloud {s.cloud == null ? 'not stated' : `${s.cloud.toFixed(0)}%`} · <span className="font-mono break-all">{s.id}</span></div>
+                <div className="text-[#5A6B85]">Cloud {s.cloud == null ? 'not stated' : `${s.cloud.toFixed(0)}%`} · <span className="font-mono break-all">{s.id}</span></div>
               </li>
             ))}
           </ul>
@@ -523,7 +523,7 @@ const SceneSearch: React.FC<Props> = ({ engine, show }) => {
   };
   return (
     <>
-      <p className="text-[12.5px] text-[#5B6B65]">Finds Sentinel-2 Level-2A scenes over the area in view and draws their footprints.</p>
+      <p className="text-[12.5px] text-[#5A6B85]">Finds Sentinel-2 Level-2A scenes over the area in view and draws their footprints.</p>
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className={label} htmlFor="s2-from">From</label>
@@ -536,7 +536,7 @@ const SceneSearch: React.FC<Props> = ({ engine, show }) => {
       </div>
       <div>
         <label className={label} htmlFor="s2-cloud">Most cloud allowed: {cloud}%</label>
-        <input id="s2-cloud" type="range" min="0" max="100" step="5" value={cloud} onChange={(e) => setCloud(+e.target.value)} className="w-full accent-[#2E8B57]" />
+        <input id="s2-cloud" type="range" min="0" max="100" step="5" value={cloud} onChange={(e) => setCloud(+e.target.value)} className="w-full accent-[#0690CF]" />
       </div>
       <button type="button" className={btnPrimary} onClick={run} disabled={busy}>{busy ? 'Searching…' : 'Find scenes'}</button>
       {err && <Msg tone="error">{err}</Msg>}

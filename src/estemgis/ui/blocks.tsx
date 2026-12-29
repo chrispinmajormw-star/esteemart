@@ -10,8 +10,8 @@ import { DEFAULT_SETTINGS, mergeSettings, whatsappLink, type SiteSettings } from
 // Building blocks shared by EstemGIS pages.
 // =====================================================================
 
-const fieldCls = 'w-full border border-[#C9D4CE] bg-white px-3 py-2.5 text-[15px] text-[#182320] focus:outline-none focus:border-[#2E8B57] focus:ring-2 focus:ring-[#2E8B57]/25';
-const labelCls = 'block text-[13.5px] font-semibold text-[#2C3A35] mb-1.5';
+const fieldCls = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] text-[#0B1220] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/25';
+const labelCls = 'block text-[13.5px] font-semibold text-[#1F2E4A] mb-1.5';
 
 export const GIS_SERVICES = [
   'GIS mapping and cartography',
@@ -59,15 +59,15 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
 
   if (done)
     return (
-      <div className="bg-white border border-[#C9D4CE] p-6 sm:p-8" role="status">
-        <CheckCircle2 className="w-8 h-8 text-[#2E8B57]" aria-hidden="true" />
-        <h3 className="mt-3 font-display font-bold text-[22px] text-[#123B2A]">Thank you. Your request is with the EstemGIS team.</h3>
-        <p className="mt-2 text-[15px] text-[#55635C] leading-relaxed">We will reply by email within two working days with questions or a proposed scope. If it is urgent, call or WhatsApp estemsol from the contact page.</p>
+      <div className="bg-white border border-[#D6E4F3] p-6 sm:p-8" role="status">
+        <CheckCircle2 className="w-8 h-8 text-[#0690CF]" aria-hidden="true" />
+        <h3 className="mt-3 font-display font-bold text-[22px] text-[#071C41]">Thank you. Your request is with the EstemGIS team.</h3>
+        <p className="mt-2 text-[15px] text-[#52627A] leading-relaxed">We will reply by email within two working days with questions or a proposed scope. If it is urgent, call or WhatsApp estemsol from the contact page.</p>
       </div>
     );
 
   return (
-    <form onSubmit={submit} className="bg-white border border-[#C9D4CE] p-5 sm:p-8 space-y-5" noValidate>
+    <form onSubmit={submit} className="bg-white border border-[#D6E4F3] p-5 sm:p-8 space-y-5" noValidate>
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label className={labelCls} htmlFor="q-name">Your name *</label>
@@ -129,7 +129,7 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
       {err && <p role="alert" className="border border-[#F1B0A8] bg-[#FDECEA] text-[#8A1C12] px-3 py-2 text-[14px]">{err}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className={btnGreen} disabled={busy}>{busy ? 'Sending…' : 'Send project request'}</button>
-        <p className="text-[13px] text-[#55635C]">We use your details only to reply. See our <a className="underline" href="/privacy.html">privacy policy</a>.</p>
+        <p className="text-[13px] text-[#52627A]">We use your details only to reply. See our <a className="underline" href="/privacy.html">privacy policy</a>.</p>
       </div>
     </form>
   );
@@ -137,10 +137,10 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
 
 // ---------------- live source status ----------------
 const STATE: Record<Health['state'], [string, string]> = {
-  ok: ['Responding', 'bg-[#2E8B57]'],
+  ok: ['Responding', 'bg-[#0F9D76]'],
   down: ['Not responding', 'bg-[#B42318]'],
-  unchecked: ['Checking…', 'bg-[#8A9893] animate-pulse'],
-  'not-applicable': ['No live check', 'bg-[#C9D4CE]'],
+  unchecked: ['Checking…', 'bg-[#8A9AB3] animate-pulse'],
+  'not-applicable': ['No live check', 'bg-[#D6E4F3]'],
 };
 const AVAIL: Record<Source['availability'], string> = {
   connected: 'Connected',
@@ -167,16 +167,16 @@ export const SourceStatus: React.FC<{ compact?: boolean }> = ({ compact }) => {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <p className="text-[14px] text-[#55635C]" aria-live="polite">
-          {at ? <>Checked from your browser at {new Date(at).toLocaleTimeString()}: <strong className="text-[#182320]">{ok} of {checked}</strong> services responding.</> : 'Checking each service from your browser…'}
+        <p className="text-[14px] text-[#52627A]" aria-live="polite">
+          {at ? <>Checked from your browser at {new Date(at).toLocaleTimeString()}: <strong className="text-[#0B1220]">{ok} of {checked}</strong> services responding.</> : 'Checking each service from your browser…'}
         </p>
-        <button type="button" onClick={run} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#C9D4CE] bg-white text-[13.5px] font-semibold hover:border-[#2E8B57]">
+        <button type="button" onClick={run} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] bg-white text-[13.5px] font-semibold hover:border-[#0690CF]">
           <RefreshCw className="w-4 h-4" aria-hidden="true" /> Check again
         </button>
       </div>
-      <div className="overflow-x-auto border border-[#C9D4CE] bg-white">
+      <div className="overflow-x-auto border border-[#D6E4F3] bg-white">
         <table className="w-full text-[13.5px] min-w-[720px]">
-          <thead className="bg-[#F2F6F3] text-left text-[#3B4642]">
+          <thead className="bg-[#F2F6FB] text-left text-[#33415C]">
             <tr>
               <th scope="col" className="px-3 py-2.5 font-semibold">Service</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Status now</th>
@@ -189,23 +189,23 @@ export const SourceStatus: React.FC<{ compact?: boolean }> = ({ compact }) => {
             {SOURCES.map((s) => {
               const h = health[s.id] || { state: 'unchecked' };
               return (
-                <tr key={s.id} className="border-t border-[#E3E9E5] align-top">
+                <tr key={s.id} className="border-t border-[#E3EBF5] align-top">
                   <td className="px-3 py-2.5">
-                    <a href={s.home} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#123B2A] hover:underline">{s.name}</a>
-                    <div className="text-[12px] text-[#5B6B65]">{s.owner} · {s.kind}</div>
+                    <a href={s.home} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#071C41] hover:underline">{s.name}</a>
+                    <div className="text-[12px] text-[#5A6B85]">{s.owner} · {s.kind}</div>
                   </td>
                   <td className="px-3 py-2.5">
                     <span className="inline-flex items-center gap-1.5">
                       <span className={`w-2.5 h-2.5 ${STATE[h.state][1]}`} aria-hidden="true" />
                       {STATE[h.state][0]}
-                      {h.ms !== undefined && <span className="text-[12px] text-[#5B6B65]">{h.ms} ms{h.via === 'proxy' ? ' via proxy' : ''}</span>}
+                      {h.ms !== undefined && <span className="text-[12px] text-[#5A6B85]">{h.ms} ms{h.via === 'proxy' ? ' via proxy' : ''}</span>}
                     </span>
-                    {h.detail && <div className="text-[12px] text-[#5B6B65] mt-0.5 max-w-[240px]">{h.detail}</div>}
-                    {h.state === 'down' && <div className="text-[12px] text-[#5B6B65] mt-0.5">{s.retry}</div>}
+                    {h.detail && <div className="text-[12px] text-[#5A6B85] mt-0.5 max-w-[240px]">{h.detail}</div>}
+                    {h.state === 'down' && <div className="text-[12px] text-[#5A6B85] mt-0.5">{s.retry}</div>}
                   </td>
-                  {!compact && <td className="px-3 py-2.5 text-[#3B4642] max-w-[260px]">{s.uses}</td>}
-                  <td className="px-3 py-2.5 text-[#3B4642]">{AVAIL[s.availability]}{s.auth !== 'None' && <div className="text-[12px] text-[#5B6B65]">{s.auth}</div>}</td>
-                  <td className="px-3 py-2.5 text-[#3B4642] max-w-[200px]">{s.licence}</td>
+                  {!compact && <td className="px-3 py-2.5 text-[#33415C] max-w-[260px]">{s.uses}</td>}
+                  <td className="px-3 py-2.5 text-[#33415C]">{AVAIL[s.availability]}{s.auth !== 'None' && <div className="text-[12px] text-[#5A6B85]">{s.auth}</div>}</td>
+                  <td className="px-3 py-2.5 text-[#33415C] max-w-[200px]">{s.licence}</td>
                 </tr>
               );
             })}
@@ -233,15 +233,15 @@ export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 't
         if (!alive || !el.current) return;
         const fmt = new GeoJSON({ featureProjection: 'EPSG:3857' });
         const v = (file: string, style: InstanceType<typeof Style> | ((f: unknown) => InstanceType<typeof Style>)) => new VectorLayer({ source: new VectorSource({ url: `/estemgis/data/${file}`, format: fmt }), style: style as never });
-        const adm2Style = new Style({ stroke: new Stroke({ color: '#2E8B57', width: 1 }), fill: new Fill({ color: 'rgba(46,139,87,0.10)' }) });
-        const hot = new Style({ stroke: new Stroke({ color: '#D6A44D', width: 2.5 }), fill: new Fill({ color: 'rgba(214,164,77,0.35)' }) });
+        const adm2Style = new Style({ stroke: new Stroke({ color: '#0690CF', width: 1 }), fill: new Fill({ color: 'rgba(6,144,207,0.10)' }) });
+        const hot = new Style({ stroke: new Stroke({ color: '#071C41', width: 2.5 }), fill: new Fill({ color: 'rgba(92,214,255,0.45)' }) });
         const ls: InstanceType<typeof VectorLayer>[] = [];
         if (layers.includes('lakes')) ls.push(v('mwi_lakes_ne.geojson', new Style({ fill: new Fill({ color: '#9CC3DA' }), stroke: new Stroke({ color: '#6FA3C2', width: 1 }) })));
         if (layers.includes('rivers')) ls.push(v('mwi_rivers_ne.geojson', new Style({ stroke: new Stroke({ color: '#6FA3C2', width: 1.2 }) })));
         const adm = v('mwi_adm2.geojson', adm2Style);
         if (layers.includes('adm2')) ls.push(adm);
         if (layers.includes('towns'))
-          ls.push(v('mwi_towns_ne.geojson', ((f: { get: (k: string) => unknown }) => new Style({ image: new Circle({ radius: 3.5, fill: new Fill({ color: '#182320' }), stroke: new Stroke({ color: '#fff', width: 1.2 }) }), text: new Text({ text: String(f.get('name') || ''), offsetY: -10, font: '600 11px "IBM Plex Sans", sans-serif', fill: new Fill({ color: '#182320' }), stroke: new Stroke({ color: '#fff', width: 3 }) }) })) as never));
+          ls.push(v('mwi_towns_ne.geojson', ((f: { get: (k: string) => unknown }) => new Style({ image: new Circle({ radius: 3.5, fill: new Fill({ color: '#0B1220' }), stroke: new Stroke({ color: '#fff', width: 1.2 }) }), text: new Text({ text: String(f.get('name') || ''), offsetY: -10, font: '600 11px "IBM Plex Sans", sans-serif', fill: new Fill({ color: '#0B1220' }), stroke: new Stroke({ color: '#fff', width: 3 }) }) })) as never));
         const m = new OlMap({
           target: el.current,
           layers: ls,
@@ -275,11 +275,11 @@ export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 't
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className={`relative bg-[#E9EFEB] ${className}`}>
+    <div className={`relative bg-[#EEF3F9] ${className}`}>
       <div ref={el} className="absolute inset-0" role="img" aria-label="Map of Malawi's 28 districts with main towns, lakes and rivers" />
-      {name && <div className="absolute left-3 top-3 bg-[#123B2A] text-white px-3 py-1.5 text-[13px] font-semibold">{name} district</div>}
-      {failed && <div className="absolute inset-0 flex items-center justify-center text-[14px] text-[#55635C]">The preview map could not load.</div>}
-      <div className="absolute right-1 bottom-1 bg-white/85 px-1.5 py-0.5 text-[10.5px] text-[#3B4642]">Boundaries: geoBoundaries (NSO/OCHA, CC BY 3.0 IGO) · Natural Earth</div>
+      {name && <div className="absolute left-3 top-3 bg-[#071C41] text-white px-3 py-1.5 text-[13px] font-semibold">{name} district</div>}
+      {failed && <div className="absolute inset-0 flex items-center justify-center text-[14px] text-[#52627A]">The preview map could not load.</div>}
+      <div className="absolute right-1 bottom-1 bg-white/85 px-1.5 py-0.5 text-[10.5px] text-[#33415C]">Boundaries: geoBoundaries (NSO/OCHA, CC BY 3.0 IGO) · Natural Earth</div>
     </div>
   );
 };

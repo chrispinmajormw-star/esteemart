@@ -6,39 +6,39 @@ import type { LayerStatus } from './engine';
 export type Result = { title: string; body: React.ReactNode; csv?: { name: string; rows: (string | number)[][] }; note?: string };
 
 export const NATURE_STYLE: Record<string, string> = {
-  Administrative: 'bg-[#E6EEE9] text-[#123B2A]',
-  Reference: 'bg-[#EEF0EF] text-[#3B4642]',
+  Administrative: 'bg-[#EBF4FF] text-[#071C41]',
+  Reference: 'bg-[#EEF0EF] text-[#33415C]',
   Observed: 'bg-[#E3EEF8] text-[#1D4E7E]',
   'Community-mapped': 'bg-[#F1ECDF] text-[#6B4E12]',
   'Model output': 'bg-[#F4E8F3] text-[#6B2A63]',
   'Derived in your browser': 'bg-[#FBEFD9] text-[#7A4D06]',
-  'Published dataset': 'bg-[#EEF0EF] text-[#3B4642]',
+  'Published dataset': 'bg-[#EEF0EF] text-[#33415C]',
 };
 
 export const Nature: React.FC<{ n: string }> = ({ n }) => <span className={`inline-block px-1.5 py-0.5 text-[11px] font-semibold ${NATURE_STYLE[n] || NATURE_STYLE.Reference}`}>{n}</span>;
 
 const STATUS: Record<LayerStatus, [string, string]> = {
   idle: ['', ''],
-  loading: ['Loading', 'text-[#5B6B65]'],
+  loading: ['Loading', 'text-[#5A6B85]'],
   ok: ['', ''],
   partial: ['Partly loaded', 'text-[#9A6400]'],
   error: ['Not available', 'text-[#B42318]'],
-  'zoom-in': ['Zoom in', 'text-[#5B6B65]'],
-  empty: ['Nothing here', 'text-[#5B6B65]'],
+  'zoom-in': ['Zoom in', 'text-[#5A6B85]'],
+  empty: ['Nothing here', 'text-[#5A6B85]'],
 };
 export const StatusText: React.FC<{ s: LayerStatus }> = ({ s }) => (STATUS[s][0] ? <span className={`text-[11.5px] font-semibold ${STATUS[s][1]}`}>{s === 'loading' && <span className="inline-block w-2 h-2 mr-1 bg-current animate-pulse align-middle" />}{STATUS[s][0]}</span> : null);
 
 export const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div className="grid grid-cols-[110px_1fr] gap-2 py-1.5 border-b border-[#E3E9E5] text-[13px] last:border-0">
-    <dt className="text-[#5B6B65]">{label}</dt>
-    <dd className="text-[#182320] break-words min-w-0">{children}</dd>
+  <div className="grid grid-cols-[110px_1fr] gap-2 py-1.5 border-b border-[#E3EBF5] text-[13px] last:border-0">
+    <dt className="text-[#5A6B85]">{label}</dt>
+    <dd className="text-[#0B1220] break-words min-w-0">{children}</dd>
   </div>
 );
 
-export const input = 'w-full border border-[#C9D4CE] bg-white px-2.5 py-2 text-[13.5px] text-[#182320] focus:outline-none focus:border-[#2E8B57] focus:ring-2 focus:ring-[#2E8B57]/25';
-export const btn = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold border border-[#C9D4CE] bg-white text-[#182320] hover:border-[#2E8B57] hover:text-[#123B2A] disabled:opacity-50 disabled:cursor-not-allowed';
-export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold bg-[#2E8B57] text-white hover:bg-[#22704A] disabled:opacity-50 disabled:cursor-not-allowed';
-export const label = 'block text-[12px] font-semibold text-[#3B4642] mb-1';
+export const input = 'w-full border border-[#D6E4F3] bg-white px-2.5 py-2 text-[13.5px] text-[#0B1220] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/25';
+export const btn = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold border border-[#D6E4F3] bg-white text-[#0B1220] hover:border-[#0690CF] hover:text-[#071C41] disabled:opacity-50 disabled:cursor-not-allowed';
+export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold bg-[#0690CF] text-white hover:bg-[#057BB1] disabled:opacity-50 disabled:cursor-not-allowed';
+export const label = 'block text-[12px] font-semibold text-[#33415C] mb-1';
 
 export function downloadText(name: string, text: string, type = 'text/plain') {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -55,7 +55,7 @@ export function toCsv(rows: (string | number)[][]) {
 }
 
 export const Msg: React.FC<{ tone?: 'info' | 'warn' | 'error' | 'ok'; children: React.ReactNode }> = ({ tone = 'info', children }) => {
-  const c = { info: 'bg-[#EEF3F0] border-[#C9D4CE] text-[#2C3A35]', warn: 'bg-[#FBF3E2] border-[#E8C982] text-[#6B4A06]', error: 'bg-[#FDECEA] border-[#F1B0A8] text-[#8A1C12]', ok: 'bg-[#E7F3EC] border-[#A9D3B9] text-[#14532D]' }[tone];
+  const c = { info: 'bg-[#EEF3F9] border-[#D6E4F3] text-[#1F2E4A]', warn: 'bg-[#FBF3E2] border-[#E8C982] text-[#6B4A06]', error: 'bg-[#FDECEA] border-[#F1B0A8] text-[#8A1C12]', ok: 'bg-[#E7F3EC] border-[#A9D3B9] text-[#14532D]' }[tone];
   return <div role={tone === 'error' ? 'alert' : undefined} className={`border px-3 py-2 text-[12.5px] leading-snug ${c}`}>{children}</div>;
 };
 
@@ -70,17 +70,17 @@ export const Profile: React.FC<{ kms: number[]; hs: (number | null)[] }> = ({ km
   const y = (h: number) => P.t + (1 - (h - minH) / span) * (H - P.t - P.b);
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.k).toFixed(1)},${y(p.h).toFixed(1)}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-white border border-[#E3E9E5]" role="img" aria-label={`Elevation profile from ${Math.round(pts[0].h)} m to ${Math.round(pts[pts.length - 1].h)} m`}>
-      <path d={`${d} L${x(pts[pts.length - 1].k)},${H - P.b} L${x(pts[0].k)},${H - P.b} Z`} fill="#2E8B57" fillOpacity="0.15" />
-      <path d={d} fill="none" stroke="#123B2A" strokeWidth="1.6" />
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-white border border-[#E3EBF5]" role="img" aria-label={`Elevation profile from ${Math.round(pts[0].h)} m to ${Math.round(pts[pts.length - 1].h)} m`}>
+      <path d={`${d} L${x(pts[pts.length - 1].k)},${H - P.b} L${x(pts[0].k)},${H - P.b} Z`} fill="#0690CF" fillOpacity="0.15" />
+      <path d={d} fill="none" stroke="#071C41" strokeWidth="1.6" />
       {[minH, minH + span / 2, minH + span].map((h) => (
         <g key={h}>
-          <line x1={P.l} x2={W - P.r} y1={y(h)} y2={y(h)} stroke="#E3E9E5" />
-          <text x={P.l - 4} y={y(h) + 3} textAnchor="end" fontSize="9" fill="#5B6B65">{Math.round(h)} m</text>
+          <line x1={P.l} x2={W - P.r} y1={y(h)} y2={y(h)} stroke="#E3EBF5" />
+          <text x={P.l - 4} y={y(h) + 3} textAnchor="end" fontSize="9" fill="#5A6B85">{Math.round(h)} m</text>
         </g>
       ))}
-      <text x={P.l} y={H - 6} fontSize="9" fill="#5B6B65">0 km</text>
-      <text x={W - P.r} y={H - 6} fontSize="9" fill="#5B6B65" textAnchor="end">{kms[kms.length - 1].toFixed(1)} km</text>
+      <text x={P.l} y={H - 6} fontSize="9" fill="#5A6B85">0 km</text>
+      <text x={W - P.r} y={H - 6} fontSize="9" fill="#5A6B85" textAnchor="end">{kms[kms.length - 1].toFixed(1)} km</text>
     </svg>
   );
 };

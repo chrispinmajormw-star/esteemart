@@ -19,7 +19,6 @@ import { elevationAt, searchPlaces, type Place } from '../lib/connectors/live';
 import { toUtm36S, toDms, fmtArea, fmtLength } from '../lib/analysis';
 import { netError } from '../lib/net';
 import { wmsDef } from './imports';
-import { GisMark } from '../ui/Logo';
 import { useAccount } from '../../site/useAccount';
 import { supabase } from '../../lib/supabase';
 import { btn, btnPrimary, input, Msg, Field, downloadText, toCsv, type Result } from './ui';
@@ -335,48 +334,47 @@ export const ExplorerApp: React.FC = () => {
   ];
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#E9EFEB] text-[#182320] overflow-hidden gis-explorer">
+    <div className="h-[100dvh] flex flex-col bg-[#EEF3F9] text-[#0B1220] overflow-hidden gis-explorer">
       <a href="#map" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:px-3 focus:py-2">Skip to the map</a>
       {/* ---------- top toolbar ---------- */}
-      <header className="h-14 shrink-0 bg-[#123B2A] text-white flex items-center gap-2 px-2 sm:px-3 z-30 print:hidden">
+      <header className="h-14 shrink-0 bg-[#071C41] text-white flex items-center gap-2 px-2 sm:px-3 z-30 print:hidden">
         <a href="/estemgis/" className="flex items-center gap-2 pr-2 shrink-0" aria-label="EstemGIS home">
-          <GisMark className="w-8 h-8" />
-          <span className="hidden md:block font-display font-bold text-[15px] leading-none">Estem<span className="text-[#D6A44D]">GIS</span><span className="block text-[11px] font-sans font-medium text-white/70 mt-0.5">Malawi Explorer</span></span>
+          <span className="font-display font-bold text-[17px] leading-none">Estem<span className="text-[#5CD6FF]">GIS</span><span className="hidden md:block text-[11px] font-sans font-medium text-[#9FB6D6] mt-1">Malawi Explorer · estemsol</span></span>
         </a>
         <button type="button" onClick={() => setLeftOpen(!leftOpen)} className="p-2 hover:bg-white/10" aria-label={leftOpen ? 'Hide side panel' : 'Show side panel'} aria-expanded={leftOpen}>
           {leftOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
         </button>
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5B6B65]" aria-hidden="true" />
+          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5A6B85]" aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
             onFocus={() => setSearchOpen(true)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchOsm(); } }}
-            className="w-full bg-white text-[#182320] pl-8 pr-8 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#D6A44D]"
+            className="w-full bg-white text-[#0B1220] pl-8 pr-8 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#5CD6FF]"
             placeholder="Search districts, TAs, towns, places"
             aria-label="Search for a place in Malawi"
             role="combobox"
             aria-expanded={searchOpen && (places.length > 0 || !!osmErr)}
             aria-controls="place-results"
           />
-          {osmBusy && <Loader2 className="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5B6B65] animate-spin" aria-label="Searching" />}
+          {osmBusy && <Loader2 className="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A6B85] animate-spin" aria-label="Searching" />}
           {searchOpen && q.length >= 2 && (
-            <div id="place-results" className="absolute left-0 right-0 top-full mt-1 bg-white text-[#182320] border border-[#C9D4CE] shadow-lg max-h-80 overflow-auto z-40">
+            <div id="place-results" className="absolute left-0 right-0 top-full mt-1 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-lg max-h-80 overflow-auto z-40">
               <ul role="listbox" aria-label="Places">
                 {places.map((p, i) => (
                   <li key={`${p.source}-${p.name}-${i}`} role="option" aria-selected="false">
-                    <button type="button" onClick={() => goPlace(p)} className="w-full text-left px-3 py-2 hover:bg-[#F2F6F3] flex items-start gap-2">
-                      <MapPin className="w-4 h-4 mt-0.5 text-[#2E8B57] shrink-0" aria-hidden="true" />
+                    <button type="button" onClick={() => goPlace(p)} className="w-full text-left px-3 py-2 hover:bg-[#F2F6FB] flex items-start gap-2">
+                      <MapPin className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" aria-hidden="true" />
                       <span className="min-w-0">
                         <span className="block text-[13.5px] font-semibold">{p.name}</span>
-                        <span className="block text-[11.5px] text-[#5B6B65] truncate">{p.kind} · {p.source === 'OpenStreetMap' ? p.detail : p.detail}</span>
+                        <span className="block text-[11.5px] text-[#5A6B85] truncate">{p.kind} · {p.source === 'OpenStreetMap' ? p.detail : p.detail}</span>
                       </span>
                     </button>
                   </li>
                 ))}
               </ul>
-              <div className="px-3 py-2 border-t border-[#E3E9E5] text-[12px] text-[#5B6B65] flex items-center justify-between gap-2">
+              <div className="px-3 py-2 border-t border-[#E3EBF5] text-[12px] text-[#5A6B85] flex items-center justify-between gap-2">
                 <span>{osmErr || 'Press Enter to also search OpenStreetMap.'}</span>
                 <button type="button" className="p-1" aria-label="Close results" onClick={() => setSearchOpen(false)}><X className="w-3.5 h-3.5" /></button>
               </div>
@@ -384,7 +382,7 @@ export const ExplorerApp: React.FC = () => {
           )}
         </div>
         <label className="sr-only" htmlFor="basemap">Basemap</label>
-        <select id="basemap" value={basemap} onChange={(e) => { setBasemap(e.target.value); engine?.setBasemap(e.target.value); }} className="hidden sm:block bg-[#0E2F21] text-white border border-white/20 px-2 py-2 text-[13px] max-w-[190px]">
+        <select id="basemap" value={basemap} onChange={(e) => { setBasemap(e.target.value); engine?.setBasemap(e.target.value); }} className="hidden sm:block bg-[#040E24] text-white border border-white/20 px-2 py-2 text-[13px] max-w-[190px]">
           {BASEMAPS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
         </select>
         <div className="ml-auto flex items-center gap-0.5">
@@ -393,22 +391,22 @@ export const ExplorerApp: React.FC = () => {
               <Save className="w-4.5 h-4.5" /><span className="hidden lg:inline">Save</span>
             </button>
             {menu === 'save' && (
-              <div role="dialog" aria-label="Saved maps" className="absolute right-0 top-full mt-1 w-80 bg-white text-[#182320] border border-[#C9D4CE] shadow-xl p-3 space-y-2 z-40">
+              <div role="dialog" aria-label="Saved maps" className="absolute right-0 top-full mt-1 w-80 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl p-3 space-y-2 z-40">
                 <div className="text-[13px] font-bold">Save this map</div>
                 <div className="flex gap-2">
                   <input value={saveTitle} onChange={(e) => setSaveTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={input} placeholder="Name, e.g. Chikwawa health access" aria-label="Map name" />
                   <button type="button" className={btnPrimary} onClick={save} disabled={saveBusy}>Save</button>
                 </div>
-                <p className="text-[11.5px] text-[#5B6B65]">{account.signedIn ? 'Saved to your estemsol account.' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap and EstemGIS layers.</p>
+                <p className="text-[11.5px] text-[#5A6B85]">{account.signedIn ? 'Saved to your estemsol account.' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap and EstemGIS layers.</p>
                 {saved.length > 0 && (
-                  <ul className="border-t border-[#E3E9E5] pt-2 max-h-56 overflow-auto divide-y divide-[#EEF2EF]">
+                  <ul className="border-t border-[#E3EBF5] pt-2 max-h-56 overflow-auto divide-y divide-[#EEF3F9]">
                     {saved.map((m) => (
                       <li key={m.id} className="flex items-center gap-2 py-1.5">
                         <button type="button" className="flex-1 text-left min-w-0" onClick={() => { if (engine) applyState(engine, m.state); setMenu(''); }}>
                           <span className="block text-[13px] font-semibold truncate">{m.title}</span>
-                          <span className="block text-[11px] text-[#5B6B65]">{m.cloud ? 'Account' : 'This device'} · {new Date(m.saved).toLocaleDateString()}</span>
+                          <span className="block text-[11px] text-[#5A6B85]">{m.cloud ? 'Account' : 'This device'} · {new Date(m.saved).toLocaleDateString()}</span>
                         </button>
-                        <button type="button" className="p-1 text-[#5B6B65] hover:text-[#B42318]" aria-label={`Delete ${m.title}`} onClick={() => removeSaved(m)}><X className="w-3.5 h-3.5" /></button>
+                        <button type="button" className="p-1 text-[#5A6B85] hover:text-[#B42318]" aria-label={`Delete ${m.title}`} onClick={() => removeSaved(m)}><X className="w-3.5 h-3.5" /></button>
                       </li>
                     ))}
                   </ul>
@@ -422,19 +420,19 @@ export const ExplorerApp: React.FC = () => {
               <Download className="w-4.5 h-4.5" /><span className="hidden lg:inline">Export</span>
             </button>
             {menu === 'export' && (
-              <div role="menu" className="absolute right-0 top-full mt-1 w-64 bg-white text-[#182320] border border-[#C9D4CE] shadow-xl py-1 z-40">
-                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6F3] flex items-center gap-2" onClick={exportPng}><ImageIcon className="w-4 h-4" /> Map image (PNG)</button>
-                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6F3] flex items-center gap-2" onClick={() => { setMenu(''); window.print(); }}><Printer className="w-4 h-4" /> Print or save as PDF</button>
+              <div role="menu" className="absolute right-0 top-full mt-1 w-64 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl py-1 z-40">
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-center gap-2" onClick={exportPng}><ImageIcon className="w-4 h-4" /> Map image (PNG)</button>
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-center gap-2" onClick={() => { setMenu(''); window.print(); }}><Printer className="w-4 h-4" /> Print or save as PDF</button>
                 <button
                   role="menuitem"
                   type="button"
-                  className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6F3] flex items-center gap-2 disabled:opacity-40"
+                  className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-center gap-2 disabled:opacity-40"
                   disabled={!engine || engine.sketch.getFeatures().length + engine.results.getFeatures().length === 0}
                   onClick={() => { if (!engine) return; setMenu(''); downloadText('estemgis-drawings-and-results.geojson', FMT.writeFeatures([...engine.sketch.getFeatures(), ...engine.results.getFeatures()], { decimals: 6 }), 'application/geo+json'); }}
                 >
                   <FileJson className="w-4 h-4" /> Drawings and results (GeoJSON)
                 </button>
-                <p className="px-3 py-1.5 text-[11px] text-[#5B6B65] border-t border-[#E3E9E5]">Exports keep the source credits shown on the map.</p>
+                <p className="px-3 py-1.5 text-[11px] text-[#5A6B85] border-t border-[#E3EBF5]">Exports keep the source credits shown on the map.</p>
               </div>
             )}
           </div>
@@ -449,10 +447,10 @@ export const ExplorerApp: React.FC = () => {
 
       <div className="flex-1 flex min-h-0 relative">
         {/* ---------- left sidebar ---------- */}
-        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7F9F6] border-r border-[#C9D4CE] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
-          <div role="tablist" aria-label="Side panel" className="grid grid-cols-4 border-b border-[#C9D4CE] bg-white shrink-0">
+        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
+          <div role="tablist" aria-label="Side panel" className="grid grid-cols-4 border-b border-[#D6E4F3] bg-white shrink-0">
             {TABS.map(([t, l, Icon]) => (
-              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11.5px] font-semibold border-b-2 ${left === t ? 'border-[#2E8B57] text-[#123B2A]' : 'border-transparent text-[#5B6B65] hover:text-[#123B2A]'}`}>
+              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11.5px] font-semibold border-b-2 ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
                 <Icon className="w-4 h-4" aria-hidden="true" />
                 {l}
               </button>
@@ -461,8 +459,8 @@ export const ExplorerApp: React.FC = () => {
           <div className="flex-1 overflow-y-auto" role="tabpanel" id={`tab-${left}`} aria-labelledby={`tabbtn-${left}`}>
             {engine && left === 'layers' && (
               <>
-                <section className="p-4 border-b border-[#E3E9E5]">
-                  <label htmlFor="preset" className="block text-[13px] font-bold text-[#123B2A] mb-1.5">Ready-made maps</label>
+                <section className="p-4 border-b border-[#E3EBF5]">
+                  <label htmlFor="preset" className="block text-[13px] font-bold text-[#071C41] mb-1.5">Ready-made maps</label>
                   <select id="preset" defaultValue="" onChange={(e) => { if (e.target.value) { applyPreset(engine, e.target.value); const p = PRESETS.find((x) => x.id === e.target.value); if (p) openRight({ kind: 'result', r: { title: p.title, body: <p className="text-[13.5px] leading-relaxed">{p.summary}</p>, note: 'Open each layer’s details (i) to see its source, date, licence and limitations.' } }); } }} className={input}>
                     <option value="" disabled>Choose a theme…</option>
                     {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
@@ -489,7 +487,7 @@ export const ExplorerApp: React.FC = () => {
         <main className="flex-1 relative min-w-0">
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
           <div className="absolute top-2 right-2 flex flex-col gap-1 z-10 print:hidden">
-            <button type="button" onClick={() => engine?.zoomToMalawi()} className="w-8 h-8 bg-white border border-[#C9D4CE] flex items-center justify-center hover:bg-[#F2F6F3]" title="Show all of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
+            <button type="button" onClick={() => engine?.zoomToMalawi()} className="w-8 h-8 bg-white border border-[#D6E4F3] flex items-center justify-center hover:bg-[#F2F6FB]" title="Show all of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
             <button
               type="button"
               onClick={() => {
@@ -500,33 +498,33 @@ export const ExplorerApp: React.FC = () => {
                   { enableHighAccuracy: true, timeout: 10000 }
                 );
               }}
-              className="w-8 h-8 bg-white border border-[#C9D4CE] flex items-center justify-center hover:bg-[#F2F6F3]"
+              className="w-8 h-8 bg-white border border-[#D6E4F3] flex items-center justify-center hover:bg-[#F2F6FB]"
               title="Go to my location"
               aria-label="Go to my location"
             >
               <LocateFixed className="w-4 h-4" />
             </button>
           </div>
-          <div className="absolute top-2 left-2 z-10 bg-white/95 border border-[#C9D4CE] px-2.5 py-1 flex items-center gap-2 text-[12px] print:hidden">
-            <button type="button" onClick={() => setCoordFmt(coordFmt === 'dd' ? 'dms' : coordFmt === 'dms' ? 'utm' : 'dd')} className="font-mono text-[#182320] hover:underline" title="Change coordinate format" aria-label={`Pointer position ${coordText}. Change coordinate format`}>
+          <div className="absolute top-2 left-2 z-10 bg-white/95 border border-[#D6E4F3] px-2.5 py-1 flex items-center gap-2 text-[12px] print:hidden">
+            <button type="button" onClick={() => setCoordFmt(coordFmt === 'dd' ? 'dms' : coordFmt === 'dms' ? 'utm' : 'dd')} className="font-mono text-[#0B1220] hover:underline" title="Change coordinate format" aria-label={`Pointer position ${coordText}. Change coordinate format`}>
               {coordText}
             </button>
-            <span className="text-[#8A9893]" aria-hidden="true">|</span>
-            <span className="text-[#5B6B65]">Zoom {zoom.toFixed(1)}</span>
+            <span className="text-[#8A9AB3]" aria-hidden="true">|</span>
+            <span className="text-[#5A6B85]">Zoom {zoom.toFixed(1)}</span>
           </div>
-          <div className="hidden print:block absolute top-2 left-2 bg-white px-3 py-2 border border-[#182320]">
+          <div className="hidden print:block absolute top-2 left-2 bg-white px-3 py-2 border border-[#0B1220]">
             <div className="font-display font-bold">EstemGIS: Malawi GIS Explorer</div>
             <div className="text-[11px]">{new Date().toLocaleString()} · estemsol.cc.cd/estemgis · Sources are credited on the map</div>
           </div>
         </main>
 
         {/* ---------- right sidebar ---------- */}
-        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7F9F6] border-l border-[#C9D4CE] absolute lg:relative inset-y-0 right-0 z-20 shadow-xl lg:shadow-none print:hidden`} aria-label="Details and results">
-          <div className="flex items-center justify-between px-4 h-11 border-b border-[#C9D4CE] bg-white shrink-0">
-            <h2 className="text-[14px] font-bold text-[#123B2A] truncate">
+        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-l border-[#D6E4F3] absolute lg:relative inset-y-0 right-0 z-20 shadow-xl lg:shadow-none print:hidden`} aria-label="Details and results">
+          <div className="flex items-center justify-between px-4 h-11 border-b border-[#D6E4F3] bg-white shrink-0">
+            <h2 className="text-[14px] font-bold text-[#071C41] truncate">
               {right.kind === 'identify' ? 'What is here' : right.kind === 'layer' ? right.def.title : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}
             </h2>
-            <button type="button" onClick={() => setRightOpen(false)} className="p-1.5 text-[#5B6B65] hover:text-[#123B2A]" aria-label="Close details"><X className="w-4 h-4" /></button>
+            <button type="button" onClick={() => setRightOpen(false)} className="p-1.5 text-[#5A6B85] hover:text-[#071C41]" aria-label="Close details"><X className="w-4 h-4" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
             {right.kind === 'welcome' && <Welcome />}
@@ -553,7 +551,7 @@ export const ExplorerApp: React.FC = () => {
         </aside>
       </div>
       {toast && (
-        <div role="status" className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-[13px] font-semibold shadow-xl max-w-[92vw] ${toast.tone === 'ok' ? 'bg-[#123B2A] text-white' : 'bg-[#B42318] text-white'}`}>
+        <div role="status" className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-[13px] font-semibold shadow-xl max-w-[92vw] ${toast.tone === 'ok' ? 'bg-[#071C41] text-white' : 'bg-[#B42318] text-white'}`}>
           {toast.m}
         </div>
       )}
@@ -563,7 +561,7 @@ export const ExplorerApp: React.FC = () => {
 
 const Welcome: React.FC = () => (
   <div className="space-y-3 text-[13.5px] leading-relaxed">
-    <p className="font-display font-bold text-[17px] text-[#123B2A]">Explore Malawi</p>
+    <p className="font-display font-bold text-[17px] text-[#071C41]">Explore Malawi</p>
     <ul className="list-disc pl-5 space-y-1">
       <li>Click the map to see what is there, the height above sea level and the coordinates.</li>
       <li>Open <strong>Layers</strong> for boundaries, land cover, surface water, satellite imagery and OpenStreetMap features.</li>
@@ -579,22 +577,22 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
   const u = toUtm36S(lon, lat);
   return (
     <div className="space-y-4">
-      <dl className="bg-white border border-[#E3E9E5] px-3 py-1">
+      <dl className="bg-white border border-[#E3EBF5] px-3 py-1">
         <Field label="Latitude, longitude"><span className="font-mono">{lat.toFixed(6)}, {lon.toFixed(6)}</span></Field>
         <Field label="DMS"><span className="font-mono">{toDms(lat, 'N', 'S')} {toDms(lon, 'E', 'W')}</span></Field>
         <Field label="UTM 36S"><span className="font-mono">{Math.round(u.e)} E, {Math.round(u.n)} N</span></Field>
-        <Field label="Elevation">{r.elevation === 'loading' ? 'Reading…' : r.elevation == null ? 'Not available' : <>about <strong>{Math.round(r.elevation)} m</strong> <span className="text-[11.5px] text-[#5B6B65]">(Terrain Tiles, SRTM-based, approximate)</span></>}</Field>
+        <Field label="Elevation">{r.elevation === 'loading' ? 'Reading…' : r.elevation == null ? 'Not available' : <>about <strong>{Math.round(r.elevation)} m</strong> <span className="text-[11.5px] text-[#5A6B85]">(Terrain Tiles, SRTM-based, approximate)</span></>}</Field>
       </dl>
-      {r.features.length === 0 && r.wms !== 'loading' && (!Array.isArray(r.wms) || r.wms.length === 0) && <p className="text-[13px] text-[#5B6B65]">No features from the visible layers at this spot.</p>}
+      {r.features.length === 0 && r.wms !== 'loading' && (!Array.isArray(r.wms) || r.wms.length === 0) && <p className="text-[13px] text-[#5A6B85]">No features from the visible layers at this spot.</p>}
       {r.features.map(({ layerTitle, feature }, i) => {
         const g = feature.getGeometry();
         const t = g?.getType();
         const a = attrs(feature);
         return (
-          <section key={i} className="bg-white border border-[#E3E9E5]">
-            <div className="px-3 py-2 border-b border-[#E3E9E5] flex items-center justify-between gap-2">
+          <section key={i} className="bg-white border border-[#E3EBF5]">
+            <div className="px-3 py-2 border-b border-[#E3EBF5] flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-[11.5px] text-[#5B6B65]">{layerTitle}</div>
+                <div className="text-[11.5px] text-[#5A6B85]">{layerTitle}</div>
                 <div className="text-[14px] font-semibold truncate">{String(feature.get('name') || feature.get('NAME') || t || 'Feature')}</div>
               </div>
               {engine && <button type="button" className={btn} onClick={() => engine.zoomToFeature(feature)}>Zoom</button>}
@@ -605,19 +603,19 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
               {a.slice(0, 40).map(([k, v]) => (
                 <Field key={k} label={k}>{String(v)}</Field>
               ))}
-              {a.length === 0 && <p className="py-1.5 text-[12.5px] text-[#5B6B65]">No attributes.</p>}
+              {a.length === 0 && <p className="py-1.5 text-[12.5px] text-[#5A6B85]">No attributes.</p>}
             </dl>
           </section>
         );
       })}
-      {r.wms === 'loading' && <p className="text-[13px] text-[#5B6B65]">Asking map services about this spot…</p>}
+      {r.wms === 'loading' && <p className="text-[13px] text-[#5A6B85]">Asking map services about this spot…</p>}
       {Array.isArray(r.wms) &&
         r.wms.map((w, i) => (
-          <section key={`w${i}`} className="bg-white border border-[#E3E9E5]">
-            <div className="px-3 py-2 border-b border-[#E3E9E5] text-[13px] font-semibold">{w.layerTitle}</div>
+          <section key={`w${i}`} className="bg-white border border-[#E3EBF5]">
+            <div className="px-3 py-2 border-b border-[#E3EBF5] text-[13px] font-semibold">{w.layerTitle}</div>
             <div className="px-3 py-1">
-              {w.error ? <p className="py-1.5 text-[12.5px] text-[#B42318]">The service did not answer: {w.error}</p> : w.properties.length === 0 ? <p className="py-1.5 text-[12.5px] text-[#5B6B65]">Nothing from this layer here.</p> : w.properties.map((p, j) => (
-                <dl key={j} className="py-1 border-b border-[#EEF2EF] last:border-0">
+              {w.error ? <p className="py-1.5 text-[12.5px] text-[#B42318]">The service did not answer: {w.error}</p> : w.properties.length === 0 ? <p className="py-1.5 text-[12.5px] text-[#5A6B85]">Nothing from this layer here.</p> : w.properties.map((p, j) => (
+                <dl key={j} className="py-1 border-b border-[#EEF3F9] last:border-0">
                   {Object.entries(p).filter(([, v]) => v !== null && typeof v !== 'object').slice(0, 30).map(([k, v]) => <Field key={k} label={k}>{String(v)}</Field>)}
                 </dl>
               ))}

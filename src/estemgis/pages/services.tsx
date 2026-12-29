@@ -23,36 +23,36 @@ const STEPS = [
 
 const Services: React.FC = () => (
   <GisLayout page="services">
-    <section className="bg-[#123B2A] text-white">
+    <section className="bg-[#071C41] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <h1 className="font-display font-extrabold text-[34px] sm:text-[48px] leading-tight">GIS services</h1>
-        <p className="mt-4 text-[17px] text-[#C7D6CD] max-w-2xl leading-relaxed">Maps, analysis, field data and web maps for NGOs, government departments, researchers and businesses, from a team based in Blantyre.</p>
+        <p className="mt-4 text-[17px] text-[#C9D7E8] max-w-2xl leading-relaxed">Maps, analysis, field data and web maps for NGOs, government departments, researchers and businesses, from a team based in Blantyre.</p>
         <a href="#start" className={`mt-7 ${btnGold}`}>Request a quote</a>
       </div>
     </section>
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-      <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#C9D4CE] border border-[#C9D4CE]">
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D6E4F3] border border-[#D6E4F3]">
         {SERVICES.map((s) => (
           <li key={s.t} className="bg-white p-6">
-            <h2 className="font-display font-bold text-[17px] text-[#123B2A] leading-snug">{s.t}</h2>
-            <p className="mt-2 text-[14.5px] text-[#55635C] leading-relaxed">{s.d}</p>
+            <h2 className="font-display font-bold text-[17px] text-[#071C41] leading-snug">{s.t}</h2>
+            <p className="mt-2 text-[14.5px] text-[#52627A] leading-relaxed">{s.d}</p>
           </li>
         ))}
       </ul>
     </section>
-    <section className="bg-white border-y border-[#C9D4CE]">
+    <section className="bg-white border-y border-[#D6E4F3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <SectionHead kicker="How it works" title="From request to final maps" />
         <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {STEPS.map(([t, d], i) => (
-            <li key={t} className="border-t-2 border-[#2E8B57] pt-4">
-              <span className="font-display font-bold text-[#D6A44D] text-[15px]">Step {i + 1}</span>
-              <h3 className="mt-1 font-display font-bold text-[17px] text-[#123B2A]">{t}</h3>
-              <p className="mt-2 text-[14.5px] text-[#55635C] leading-relaxed">{d}</p>
+            <li key={t} className="border-t-2 border-[#0690CF] pt-4">
+              <span className="font-display font-bold text-[#5CD6FF] text-[15px]">Step {i + 1}</span>
+              <h3 className="mt-1 font-display font-bold text-[17px] text-[#071C41]">{t}</h3>
+              <p className="mt-2 text-[14.5px] text-[#52627A] leading-relaxed">{d}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-[14px] text-[#55635C] max-w-3xl">Our <a href="/terms.html" className="underline">terms</a> cover ownership, data licences and payment. Maps and measurements from EstemGIS are not land surveys and have no legal standing for boundaries.</p>
+        <p className="mt-8 text-[14px] text-[#52627A] max-w-3xl">Our <a href="/terms.html" className="underline">terms</a> cover ownership, data licences and payment. Maps and measurements from EstemGIS are not land surveys and have no legal standing for boundaries.</p>
       </div>
     </section>
     <section id="start" className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-20">

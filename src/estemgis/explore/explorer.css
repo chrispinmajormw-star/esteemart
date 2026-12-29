@@ -4,18 +4,18 @@
 .gis-map .ol-full-screen { top: auto; bottom: 7.6rem; right: 0.5rem; }
 .gis-map .ol-control { background: transparent; border-radius: 0; padding: 0; }
 .gis-map .ol-control button {
-  width: 2rem; height: 2rem; margin: 0 0 4px; border-radius: 0; background: #fff; color: #123B2A;
-  border: 1px solid #C9D4CE; font-size: 1.1rem; font-weight: 600;
+  width: 2rem; height: 2rem; margin: 0 0 4px; border-radius: 0; background: #fff; color: #071C41;
+  border: 1px solid #D6E4F3; font-size: 1.1rem; font-weight: 600;
 }
-.gis-map .ol-control button:hover, .gis-map .ol-control button:focus { background: #F2F6F3; color: #123B2A; outline: 2px solid #2E8B57; outline-offset: 0; }
+.gis-map .ol-control button:hover, .gis-map .ol-control button:focus { background: #F2F6FB; color: #071C41; outline: 2px solid #0690CF; outline-offset: 0; }
 .gis-map .ol-scale-bar { left: 0.5rem; bottom: 2.2rem; }
-.gis-map .ol-scale-step-text, .gis-map .ol-scale-text { color: #182320; text-shadow: 0 0 2px #fff, 0 0 2px #fff; font-family: 'IBM Plex Sans', sans-serif; }
-.gis-map .ol-scale-singlebar-odd { background-color: #123B2A; }
+.gis-map .ol-scale-step-text, .gis-map .ol-scale-text { color: #0B1220; text-shadow: 0 0 2px #fff, 0 0 2px #fff; font-family: 'IBM Plex Sans', sans-serif; }
+.gis-map .ol-scale-singlebar-odd { background-color: #071C41; }
 .gis-map .ol-attribution { right: 0; bottom: 0; max-width: calc(100% - 1rem); border-radius: 0; background: rgba(255,255,255,0.88); font-size: 11px; }
 .gis-map .ol-attribution button { width: 1.4rem; height: 1.4rem; font-size: 0.8rem; margin: 2px; }
-.gis-map .ol-attribution ul { color: #3B4642; }
-.gis-map .ol-attribution a { color: #123B2A; text-decoration: underline; }
-.gis-map:focus { outline: 3px solid #D6A44D; outline-offset: -3px; }
+.gis-map .ol-attribution ul { color: #33415C; }
+.gis-map .ol-attribution a { color: #071C41; text-decoration: underline; }
+.gis-map:focus { outline: 3px solid #5CD6FF; outline-offset: -3px; }
 .gis-explorer .w-4\.5 { width: 1.125rem; }
 .gis-explorer .h-4\.5 { height: 1.125rem; }
 @media print {

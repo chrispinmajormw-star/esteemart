@@ -32,31 +32,31 @@ const CAPS: { area: string; items: [string, St, string][] }[] = [
     ['Flood hazard modelling and forecasts', 'Planned', 'Not offered: we will only add validated models with clear labels'],
   ] },
 ];
-const tone: Record<St, string> = { Available: 'bg-[#E7F3EC] text-[#14532D]', 'Needs sign-in': 'bg-[#FBF3E2] text-[#6B4A06]', Planned: 'bg-[#EEF0EF] text-[#3B4642]' };
+const tone: Record<St, string> = { Available: 'bg-[#E7F3EC] text-[#14532D]', 'Needs sign-in': 'bg-[#FBF3E2] text-[#6B4A06]', Planned: 'bg-[#EEF0EF] text-[#33415C]' };
 
 const Platform: React.FC = () => (
   <GisLayout page="platform">
-    <section className="bg-[#123B2A] text-white">
+    <section className="bg-[#071C41] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <h1 className="font-display font-extrabold text-[34px] sm:text-[48px] leading-tight">The platform</h1>
-        <p className="mt-4 text-[17px] text-[#C7D6CD] max-w-2xl leading-relaxed">What the EstemGIS explorer can do today, what needs an account, and what is still planned. Nothing on this list is a mock-up.</p>
+        <p className="mt-4 text-[17px] text-[#C9D7E8] max-w-2xl leading-relaxed">What the EstemGIS explorer can do today, what needs an account, and what is still planned. Nothing on this list is a mock-up.</p>
       </div>
     </section>
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
       {CAPS.map((g) => (
         <div key={g.area}>
-          <h2 className="font-display font-bold text-[22px] text-[#123B2A] mb-4">{g.area}</h2>
-          <div className="border border-[#C9D4CE] bg-white overflow-x-auto">
+          <h2 className="font-display font-bold text-[22px] text-[#071C41] mb-4">{g.area}</h2>
+          <div className="border border-[#D6E4F3] bg-white overflow-x-auto">
             <table className="w-full text-[14.5px] min-w-[600px]">
-              <thead className="bg-[#F2F6F3] text-left">
+              <thead className="bg-[#F2F6FB] text-left">
                 <tr><th scope="col" className="px-4 py-2.5 font-semibold">Capability</th><th scope="col" className="px-4 py-2.5 font-semibold w-36">Status</th><th scope="col" className="px-4 py-2.5 font-semibold">Notes</th></tr>
               </thead>
               <tbody>
                 {g.items.map(([c, st, n]) => (
-                  <tr key={c} className="border-t border-[#E3E9E5]">
+                  <tr key={c} className="border-t border-[#E3EBF5]">
                     <td className="px-4 py-2.5">{c}</td>
                     <td className="px-4 py-2.5"><span className={`px-2 py-0.5 text-[12.5px] font-semibold ${tone[st]}`}>{st}</span></td>
-                    <td className="px-4 py-2.5 text-[#55635C]">{n}</td>
+                    <td className="px-4 py-2.5 text-[#52627A]">{n}</td>
                   </tr>
                 ))}
               </tbody>
@@ -65,11 +65,11 @@ const Platform: React.FC = () => (
         </div>
       ))}
     </section>
-    <section className="bg-white border-y border-[#C9D4CE]">
+    <section className="bg-white border-y border-[#D6E4F3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-2 gap-10">
         <div>
           <SectionHead kicker="Under the hood" title="How it is built" />
-          <ul className="mt-6 space-y-2 text-[15px] text-[#2C3A35] list-disc pl-5">
+          <ul className="mt-6 space-y-2 text-[15px] text-[#1F2E4A] list-disc pl-5">
             <li>OpenLayers in the browser, in Web Mercator (EPSG:3857) for display; measurements are geodesic on WGS84.</li>
             <li>Analysis with Turf.js and coordinate conversion with proj4, all on your device.</li>
             <li>Services that block browsers are reached through a small estemsol proxy that only forwards to a fixed list of public hosts. It adds no keys and does not bypass any sign-in.</li>
@@ -79,7 +79,7 @@ const Platform: React.FC = () => (
         </div>
         <div>
           <SectionHead kicker="Not universal" title="What EstemGIS is not" />
-          <p className="mt-6 text-[15px] leading-relaxed text-[#2C3A35]">EstemGIS does not hold copies of every geographic database, and it does not have special access to restricted government data. It connects to the open services listed below, shows what they publish, and tells you when they are not responding.</p>
+          <p className="mt-6 text-[15px] leading-relaxed text-[#1F2E4A]">EstemGIS does not hold copies of every geographic database, and it does not have special access to restricted government data. It connects to the open services listed below, shows what they publish, and tells you when they are not responding.</p>
         </div>
       </div>
     </section>

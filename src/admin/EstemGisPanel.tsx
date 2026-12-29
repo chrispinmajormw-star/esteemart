@@ -86,7 +86,7 @@ export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
     else load();
   };
 
-  if (loading) return <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#2E8B57]" /></div>;
+  if (loading) return <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" /></div>;
   const shown = rows.filter((r) => (filter === 'all' ? true : filter === 'open' ? ['new', 'in_discussion', 'quoted'].includes(r.status) : r.status === filter));
   const count = (s: Status) => rows.filter((r) => r.status === s).length;
 
@@ -107,11 +107,11 @@ export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {(['requests', 'status'] as const).map((v) => (
-          <button key={v} type="button" onClick={() => setView(v)} className={`px-3 py-1.5 text-sm font-semibold ${view === v ? 'bg-[#123B2A] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+          <button key={v} type="button" onClick={() => setView(v)} className={`px-3 py-1.5 text-sm font-semibold ${view === v ? 'bg-[#071C41] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
             {v === 'requests' ? 'Project requests' : 'Data source status'}
           </button>
         ))}
-        <a href="estemgis/" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm text-[#2E8B57] font-semibold hover:underline">Open EstemGIS <ExternalLink className="w-3.5 h-3.5" /></a>
+        <a href="estemgis/" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm text-[#0690CF] font-semibold hover:underline">Open EstemGIS <ExternalLink className="w-3.5 h-3.5" /></a>
       </div>
       {error && <Notice kind="error">{error}</Notice>}
 
