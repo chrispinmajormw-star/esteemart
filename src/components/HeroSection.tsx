@@ -14,7 +14,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenInquiry }) => {
   const clients = new Set(projects.map((p) => p.client.trim()).filter(Boolean)).size;
 
   return (
-    <section id="top" className="tech-surface relative isolate overflow-hidden pt-32 sm:pt-36 pb-16 sm:pb-24">
+    <section id="top" className="tech-surface relative isolate overflow-hidden pt-40 sm:pt-44 pb-16 sm:pb-24">
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-center">
         {/* Text */}
         <div className="lg:col-span-6 hero-copy">

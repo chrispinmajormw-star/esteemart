@@ -106,7 +106,7 @@ interface SideNavbarProps {
 
 export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) => {
   const cfg = CONFIG[side];
-  const account = useAccount();
+  const account = useAccount(side);
   const [scrolled, setScrolled] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -292,9 +292,18 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                     <a href={account.href} className="block px-3 py-2.5 text-[14px] font-semibold text-[#071C41] bg-[#EBF4FF]">
                       {account.label}
                     </a>
-                    <a href={side === 'edu' ? SIDE_HOME.market.href : SIDE_HOME.edu.href} className="mt-1 block px-3 py-2 text-[14px] text-slate-700 hover:bg-slate-50">
-                      {side === 'edu' ? 'Go to estemart' : 'Go to estemsol edu'}
-                    </a>
+                    {[
+                      ['edu', 'estemsol edu', SIDE_HOME.edu.href],
+                      ['market', 'estemart', SIDE_HOME.market.href],
+                      ['gis', 'EstemGIS', 'estemgis/'],
+                      ['main', 'estemsol', './'],
+                    ]
+                      .filter(([k]) => k !== side)
+                      .map(([k, l, href]) => (
+                        <a key={k} href={href} className="mt-1 block px-3 py-2 text-[14px] text-slate-700 hover:bg-slate-50">
+                          Go to {l}
+                        </a>
+                      ))}
                     <button
                       type="button"
                       onClick={() => {

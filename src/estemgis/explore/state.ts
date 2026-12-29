@@ -49,7 +49,7 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  { id: 'malawi', title: 'Malawi overview', summary: 'National, regional and district boundaries with towns, rivers and lakes.', basemap: 'light', layers: ['mwi-lakes', 'mwi-rivers', 'mwi-adm2', 'mwi-adm1', 'mwi-towns'] },
+  { id: 'malawi', title: 'Malawi overview', summary: 'National, regional and district boundaries with towns, rivers and lakes.', basemap: 'osm', layers: ['mwi-lakes', 'mwi-rivers', 'mwi-adm2', 'mwi-adm1', 'mwi-towns'] },
   {
     id: 'disaster-risk',
     title: 'Flood exposure screening: Lower Shire',

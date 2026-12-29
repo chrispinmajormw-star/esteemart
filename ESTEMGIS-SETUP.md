@@ -78,8 +78,9 @@ These services could not be reached from the build workspace: MASDAP, NASA GIBS,
 
 | Basemap | Notes |
 |---|---|
-| OpenStreetMap | Tile policy followed. For heavy traffic, switch the default basemap to CARTO, which is already the default. |
-| CARTO | |
+| OpenStreetMap (default) | No key. Tile policy followed (normal browsing only, no bulk downloading). |
+| Humanitarian OSM | No key. Hosted by OpenStreetMap France. |
+| Esri light and dark grey | No key. Esri attribution shown; check Esri's terms before commercial use. |
 | OpenTopoMap | |
 | Esri World Imagery | Check Esri's terms if you use it commercially. |
 | EOX Sentinel-2 cloudless | **Non-commercial** (CC BY-NC-SA). Do not use it in paid client deliverables. |
@@ -112,3 +113,16 @@ These services could not be reached from the build workspace: MASDAP, NASA GIBS,
 |---|---|---|
 | Unit tests | Analysis and share links (13 tests) | `npx esbuild tests/estemgis/analysis.test.ts --bundle --platform=node --format=esm --outfile=tmp-gis-test.mjs; node tmp-gis-test.mjs` |
 | Database | Security and limits (23 checks). **Run against a LOCAL copy only**, never the live database. | `python tests/estemgis_db_test.py` |
+
+## 8. Accounts by area
+
+There is one estemsol account, but each area has its own sign-in page and "my" area:
+
+| Area | Sign-in page | After signing in |
+|---|---|---|
+| estemsol | `account.html` | The person's own dashboard |
+| estemsol edu | `account.html?side=edu` | My learning, or My classroom for instructors |
+| estemart | `account.html?side=market` | My marketplace |
+| EstemGIS | `account.html?side=gis` | **My EstemGIS** (`/estemgis/account/`): saved maps and project requests |
+
+Project requests sent while signed in are linked to the account by the database (column `user_id`), so they appear on My EstemGIS. Run `supabase/estemgis.sql` again, then `lms-phase4.sql` last, to add this.

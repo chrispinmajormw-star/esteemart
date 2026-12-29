@@ -75,7 +75,7 @@ export const ExplorerApp: React.FC = () => {
   const [gibsDate, setGibsDateS] = useState('');
   const [lowland, setLowlandS] = useState(120);
   const [zoom, setZoom] = useState(6.6);
-  const account = useAccount();
+  const account = useAccount('gis');
   const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
 
   const notify = useCallback((m: string, tone: 'ok' | 'error' = 'ok') => {
@@ -397,7 +397,7 @@ export const ExplorerApp: React.FC = () => {
                   <input value={saveTitle} onChange={(e) => setSaveTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={input} placeholder="Name, e.g. Chikwawa health access" aria-label="Map name" />
                   <button type="button" className={btnPrimary} onClick={save} disabled={saveBusy}>Save</button>
                 </div>
-                <p className="text-[11.5px] text-[#5A6B85]">{account.signedIn ? 'Saved to your estemsol account.' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap and EstemGIS layers.</p>
+                <p className="text-[11.5px] text-[#5A6B85]">{account.signedIn ? 'Saved to My EstemGIS (your estemsol account).' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap and EstemGIS layers.</p>
                 {saved.length > 0 && (
                   <ul className="border-t border-[#E3EBF5] pt-2 max-h-56 overflow-auto divide-y divide-[#EEF3F9]">
                     {saved.map((m) => (
@@ -436,8 +436,8 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
-          <a href={account.signedIn ? `/${account.href}` : '/account.html?next=/estemgis/explore/'} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-label={account.signedIn ? account.label : 'Sign in'}>
-            <User className="w-4.5 h-4.5" /><span className="hidden xl:inline">{account.signedIn ? 'My account' : 'Sign in'}</span>
+          <a href={account.signedIn ? account.href : '/account.html?side=gis&next=/estemgis/explore/'} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-label={account.label}>
+            <User className="w-4.5 h-4.5" /><span className="hidden xl:inline">{account.label}</span>
           </a>
           <button type="button" onClick={() => setRightOpen(!rightOpen)} className="p-2 hover:bg-white/10" aria-label={rightOpen ? 'Hide details panel' : 'Show details panel'} aria-expanded={rightOpen}>
             {rightOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}

@@ -27,11 +27,16 @@ create table if not exists public.gis_inquiries (
   updated_at timestamptz not null default now()
 );
 create index if not exists gis_inquiries_status_idx on public.gis_inquiries (status, created_at desc);
+-- requests sent while signed in are linked to the account (shown on My EstemGIS)
+alter table public.gis_inquiries add column if not exists user_id uuid references auth.users (id) on delete set null;
+create index if not exists gis_inquiries_user_idx on public.gis_inquiries (user_id, created_at desc);
 alter table public.gis_inquiries enable row level security;
 
 drop policy if exists "gis inquiry send" on public.gis_inquiries;
 create policy "gis inquiry send" on public.gis_inquiries for insert to anon, authenticated
   with check (status = 'new' and notes = '');
+drop policy if exists "gis inquiry own read" on public.gis_inquiries;
+create policy "gis inquiry own read" on public.gis_inquiries for select to authenticated using (user_id = auth.uid());
 drop policy if exists "gis inquiry admin read" on public.gis_inquiries;
 create policy "gis inquiry admin read" on public.gis_inquiries for select using (public.is_admin());
 drop policy if exists "gis inquiry admin update" on public.gis_inquiries;
@@ -46,6 +51,7 @@ create or replace function public.gis_inquiry_guard()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   new.email := lower(trim(new.email));
+  new.user_id := auth.uid(); -- set by the server, never by the form
   new.status := 'new';
   new.notes := '';
   new.updated_at := now();

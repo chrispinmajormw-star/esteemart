@@ -54,8 +54,9 @@ export interface Basemap {
 
 export const BASEMAPS: Basemap[] = [
   { id: 'osm', label: 'Streets (OpenStreetMap)', source: 'osm-tiles', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', maxZoom: 19, cors: true },
-  { id: 'light', label: 'Light (CARTO)', source: 'carto', url: 'https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>', maxZoom: 20, cors: true },
-  { id: 'dark', label: 'Dark (CARTO)', source: 'carto', url: 'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>', maxZoom: 20, cors: true },
+  { id: 'hot', label: 'Humanitarian (OSM)', source: 'osm-hot', url: 'https://{a-b}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, style by <a href="https://www.hotosm.org/" target="_blank" rel="noopener">Humanitarian OpenStreetMap Team</a>, hosted by OpenStreetMap France', maxZoom: 19, cors: true },
+  { id: 'light', label: 'Light grey (Esri)', source: 'esri-canvas', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', attributions: 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community', maxZoom: 16, cors: true },
+  { id: 'dark', label: 'Dark grey (Esri)', source: 'esri-canvas', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', attributions: 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community', maxZoom: 16, cors: true },
   { id: 'topo', label: 'Terrain (OpenTopoMap)', source: 'opentopomap', url: 'https://{a-c}.tile.opentopomap.org/{z}/{x}/{y}.png', attributions: 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, SRTM | Map style © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC BY-SA)', maxZoom: 17, cors: true },
   { id: 'imagery', label: 'Satellite (Esri World Imagery)', source: 'esri-imagery', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attributions: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community', maxZoom: 19, cors: true },
   { id: 's2', label: 'Sentinel-2 cloudless 2023 (EOX)', source: 'eox-s2', url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg', attributions: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2023)', maxZoom: 15, cors: true, note: 'Non-commercial licence (CC BY-NC-SA 4.0)' },
@@ -177,7 +178,7 @@ const DATE = () => {
 export class MapEngine {
   map: OlMap;
   private base: TileLayer<XYZ>;
-  basemap = 'light';
+  basemap = 'osm';
   private managed: Managed[] = [];
   readonly sketch = new VectorSource();
   readonly results = new VectorSource();
@@ -211,7 +212,7 @@ export class MapEngine {
       ],
       interactions: defaultInteractions({ altShiftDragRotate: true, pinchRotate: true }),
     });
-    this.setBasemap('light');
+    this.setBasemap('osm');
     this.zoomToMalawi(false);
     this.map.on('pointermove', (e) => {
       if (e.dragging) return;
@@ -276,7 +277,7 @@ export class MapEngine {
 
   // ---------------- basemap ----------------
   setBasemap(id: string) {
-    const b = BASEMAPS.find((x) => x.id === id) || BASEMAPS[1];
+    const b = BASEMAPS.find((x) => x.id === id) || BASEMAPS[0];
     this.basemap = b.id;
     if (!b.url) {
       this.base.setVisible(false);

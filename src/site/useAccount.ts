@@ -9,10 +9,31 @@ export interface AccountInfo {
   label: string;
 }
 
-const SIGNED_OUT: AccountInfo = { signedIn: false, role: '', href: 'account.html', label: 'Sign in' };
+/** the areas of estemsol: each has its own sign-in page and "my" area */
+export type Area = 'main' | 'edu' | 'market' | 'gis';
 
-const forRole = (role: string): AccountInfo => {
-  if (role === 'admin' || role === 'owner') return { signedIn: true, role, href: 'admin.html', label: 'Admin dashboard' };
+const SIGN_IN: Record<Area, string> = {
+  main: 'account.html',
+  edu: 'account.html?side=edu',
+  market: 'account.html?side=market',
+  gis: '/account.html?side=gis&next=/estemgis/account/',
+};
+const signedOut = (area: Area): AccountInfo => ({ signedIn: false, role: '', href: SIGN_IN[area], label: area === 'edu' || area === 'market' ? 'Log in' : 'Sign in' });
+
+/** where "my area" is for this role, in the area the visitor is in */
+export const forRole = (role: string, area: Area = 'main'): AccountInfo => {
+  const admin = role === 'admin' || role === 'owner';
+  if (area === 'gis') return { signedIn: true, role, href: '/estemgis/account/', label: 'My EstemGIS' };
+  if (area === 'edu') {
+    if (role === 'instructor') return { signedIn: true, role, href: 'teach.html', label: 'My classroom' };
+    if (admin) return { signedIn: true, role, href: 'admin.html', label: 'Admin dashboard' };
+    return { signedIn: true, role, href: 'learn.html', label: 'My learning' };
+  }
+  if (area === 'market') {
+    if (admin) return { signedIn: true, role, href: 'admin.html', label: 'Admin dashboard' };
+    return { signedIn: true, role, href: 'market.html', label: 'My marketplace' };
+  }
+  if (admin) return { signedIn: true, role, href: 'admin.html', label: 'Admin dashboard' };
   if (role === 'freelancer' || role === 'client') return { signedIn: true, role, href: 'market.html', label: 'My marketplace' };
   if (role === 'instructor') return { signedIn: true, role, href: 'teach.html', label: 'My classroom' };
   if (role === 'student') return { signedIn: true, role, href: 'learn.html', label: 'My learning' };
@@ -20,15 +41,15 @@ const forRole = (role: string): AccountInfo => {
 };
 
 /** Who is signed in, and where their own area is. Shared by every header. */
-export const useAccount = (): AccountInfo => {
-  const [info, setInfo] = useState<AccountInfo>(SIGNED_OUT);
+export const useAccount = (area: Area = 'main'): AccountInfo => {
+  const [info, setInfo] = useState<AccountInfo>(signedOut(area));
   useEffect(() => {
     let alive = true;
     const sync = async (uid?: string) => {
-      if (!uid) return alive && setInfo(SIGNED_OUT);
-      setInfo({ signedIn: true, role: '', href: 'account.html', label: 'My account' });
+      if (!uid) return alive && setInfo(signedOut(area));
+      setInfo(forRole('', area));
       const { data } = await supabase!.from('profiles').select('role').eq('id', uid).maybeSingle();
-      if (alive) setInfo(forRole((data as { role?: string } | null)?.role ?? ''));
+      if (alive) setInfo(forRole((data as { role?: string } | null)?.role ?? '', area));
     };
     supabase?.auth.getSession().then(({ data }) => sync(data.session?.user.id));
     const sub = supabase?.auth.onAuthStateChange((_e, s) => sync(s?.user.id));
@@ -36,7 +57,7 @@ export const useAccount = (): AccountInfo => {
       alive = false;
       sub?.data.subscription.unsubscribe();
     };
-  }, []);
+  }, [area]);
   return info;
 };
 

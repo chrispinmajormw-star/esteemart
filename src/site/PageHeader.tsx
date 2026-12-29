@@ -20,7 +20,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent,
   const root = SIDE_HOME[side];
   const top =
     side === 'main'
-      ? compact ? 'pt-28 sm:pt-28 pb-8 sm:pb-9' : 'pt-32 sm:pt-36 pb-14 sm:pb-16'
+      ? compact ? 'pt-36 pb-8 sm:pb-9' : 'pt-40 sm:pt-44 pb-14 sm:pb-16'
       : compact ? 'pt-[8.5rem] pb-8 sm:pb-9' : 'pt-[9.5rem] sm:pt-40 pb-14 sm:pb-16';
   const showParent = parent && parent.href !== root.href;
   return (

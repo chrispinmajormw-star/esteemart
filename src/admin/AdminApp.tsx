@@ -550,7 +550,7 @@ export const AdminApp: React.FC = () => {
   const isOwner = adminRole === 'owner';
   const [recovery, setRecovery] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useState<Tab>(() => (TABS.some((t) => t.id === window.location.hash.slice(1)) ? (window.location.hash.slice(1) as Tab) : 'overview'));
   const [settingsGroup, setSettingsGroup] = useState<SettingsGroup>('general');
   const [openDocId, setOpenDocId] = useState<string | null>(null);
   const [openReviewId, setOpenReviewId] = useState<string | null>(null);

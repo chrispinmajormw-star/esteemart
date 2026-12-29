@@ -37,6 +37,17 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
   const [done, setDone] = useState(false);
   const [trap, setTrap] = useState('');
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  const [signedIn, setSignedIn] = useState(false);
+  // signed in: fill in the name and email, and the request shows on My EstemGIS
+  useEffect(() => {
+    supabase?.auth.getSession().then(({ data }) => {
+      const u = data.session?.user;
+      if (!u) return;
+      setSignedIn(true);
+      const name = String((u.user_metadata as { full_name?: string } | undefined)?.full_name || '');
+      setF((x) => ({ ...x, email: x.email || u.email || '', contact_name: x.contact_name || name }));
+    });
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,6 +74,7 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
         <CheckCircle2 className="w-8 h-8 text-[#0690CF]" aria-hidden="true" />
         <h3 className="mt-3 font-display font-bold text-[22px] text-[#071C41]">Thank you. Your request is with the EstemGIS team.</h3>
         <p className="mt-2 text-[15px] text-[#52627A] leading-relaxed">We will reply by email within two working days with questions or a proposed scope. If it is urgent, call or WhatsApp estemsol from the contact page.</p>
+        {signedIn && <a href="/estemgis/account/" className="mt-4 inline-block text-[15px] font-semibold text-[#0690CF] underline">Follow it on My EstemGIS</a>}
       </div>
     );
 
@@ -129,7 +141,7 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
       {err && <p role="alert" className="border border-[#F1B0A8] bg-[#FDECEA] text-[#8A1C12] px-3 py-2 text-[14px]">{err}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className={btnGreen} disabled={busy}>{busy ? 'Sending…' : 'Send project request'}</button>
-        <p className="text-[13px] text-[#52627A]">We use your details only to reply. See our <a className="underline" href="/privacy.html">privacy policy</a>.</p>
+        <p className="text-[13px] text-[#52627A]">{signedIn ? 'You will see this request on My EstemGIS. ' : ''}We use your details only to reply. See our <a className="underline" href="/privacy.html">privacy policy</a>.</p>
       </div>
     </form>
   );

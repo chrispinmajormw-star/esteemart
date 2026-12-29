@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
+import { ChevronDown, CircleUserRound, ExternalLink, Menu, X } from 'lucide-react';
 import { GisWordmark } from './Logo';
 import { TAGLINE } from '../brand';
 import { useAccount } from '../../site/useAccount';
@@ -28,7 +28,7 @@ const NAV = [
   { href: '/estemgis/about/', label: 'About' },
 ];
 
-export type GisPage = 'home' | 'explore' | 'data' | 'services' | 'projects' | 'learn' | 'about' | 'contact' | 'platform' | 'solution';
+export type GisPage = 'home' | 'explore' | 'data' | 'services' | 'projects' | 'learn' | 'about' | 'contact' | 'platform' | 'solution' | 'account';
 
 /** the same division strip as estemsol, estemsol edu and estemart */
 export const DivisionBar: React.FC = () => (
@@ -45,7 +45,7 @@ export const DivisionBar: React.FC = () => (
 export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
   const [open, setOpen] = useState(false);
   const [sol, setSol] = useState(false);
-  const account = useAccount();
+  const account = useAccount('gis');
   useEffect(() => {
     const close = (e: KeyboardEvent) => e.key === 'Escape' && (setOpen(false), setSol(false));
     document.addEventListener('keydown', close);
@@ -105,11 +105,10 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-[#0690CF] text-white hover:bg-[#057BB1] transition-colors">
             Open the explorer
           </a>
-          {!account.signedIn && (
-            <a href="/account.html?next=/estemgis/explore/" className="hidden xl:inline px-2 text-[14px] text-[#33415C] hover:text-[#071C41]">
-              Sign in
-            </a>
-          )}
+          <a href={account.href} className="hidden xl:inline-flex items-center gap-1.5 px-2 text-[14px] font-semibold text-[#33415C] hover:text-[#071C41]">
+            <CircleUserRound className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
+            {account.label}
+          </a>
           <button type="button" onClick={() => setOpen(true)} className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#DCE6F2] cursor-pointer" aria-label="Open the menu" aria-expanded={open}>
             <Menu className="w-5 h-5" />
           </button>
@@ -139,6 +138,9 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
               ))}
               <a href="/estemgis/contact/" className="block mt-5 mx-3 px-4 py-3 text-center text-[15px] font-semibold bg-[#071C41] text-white">
                 Start a project
+              </a>
+              <a href={account.href} className="block mt-2 mx-3 px-4 py-3 text-center text-[15px] font-semibold border border-[#D6E4F3] text-[#071C41]">
+                {account.label}
               </a>
             </nav>
           </div>

@@ -124,10 +124,25 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-        scrolled ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/70 shadow-sm py-3' : 'bg-transparent py-5'
+        scrolled ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/70 shadow-sm' : 'bg-transparent'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
+      {/* The estemsol areas: the same strip as on estemsol edu, estemart and EstemGIS. It folds away on scroll. */}
+      <div className={`bg-[#071C41] text-[12px] sm:text-[12.5px] overflow-hidden transition-all duration-300 ${scrolled ? 'max-h-0' : 'max-h-9'}`}>
+        <nav aria-label="estemsol sites" className="max-w-6xl mx-auto px-5 sm:px-8 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+          <a href="./" aria-current="page" className="h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">estemsol</a>
+          {[
+            ['training.html', 'estemsol edu'],
+            ['freelancers.html', 'estemart'],
+            ['estemgis/', 'EstemGIS'],
+          ].map(([href, label]) => (
+            <a key={href} href={href} className="h-full inline-flex items-center px-2.5 font-semibold text-[#9FB6D6] hover:text-white">
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div className={`max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4 transition-all duration-300 ${scrolled ? 'py-3' : 'py-5'}`}>
         {/* Brand Logo */}
         <a href="./" className="flex items-center group shrink-0" aria-label={content.settings.brandName}>
           <img

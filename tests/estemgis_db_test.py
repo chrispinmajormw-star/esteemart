@@ -53,6 +53,16 @@ check('Others still cannot change a public map', (as_role('authenticated',STU2,"
 check('A huge map state is refused', bool(err('authenticated',STU,"insert into public.gis_maps(owner,title,state) values (%s,'big',%s::jsonb)",STU,json.dumps({'x':'a'*30000}))))
 check('A student can keep favourite datasets', err('authenticated',STU,"insert into public.gis_favorites(dataset_key,title,source) values ('masdap:geonode:roads','Roads','masdap')")=='' and as_role('authenticated',STU2,"select count(*) from public.gis_favorites")==[(0,)])
 
+# requests linked to the signed-in account
+err('authenticated',STU,INS,'Stu Dent','stu@gis.test','Mapping my village',D,'','new','',headers={'x-forwarded-for':'10.1.0.1'})
+check('A request sent while signed in is linked to that account', sql("select user_id::text from gis_inquiries where email='stu@gis.test'")==[(STU,)])
+check('The person sees their own request', as_role('authenticated',STU,"select count(*) from public.gis_inquiries")==[(1,)])
+check('Another person cannot see it', blocked('authenticated',STU2,"select * from public.gis_inquiries"))
+err('authenticated',STU2,"insert into public.gis_inquiries(contact_name,email,project_title,description,user_id) values ('Fake','fake@gis.test','Pretend title',%s,%s)",D,STU,headers={'x-forwarded-for':'10.1.0.2'})
+check('Nobody can file a request under someone else\'s account', sql("select user_id::text from gis_inquiries where email='fake@gis.test'")==[(STU2,)])
+err('anon',None,INS,'Anon','anon2@gis.test','Anon title here',D,'','new','',headers={'x-forwarded-for':'10.1.0.3'})
+check('A visitor\'s request has no account', sql("select user_id is null from gis_inquiries where email='anon2@gis.test'")==[(True,)])
+
 # admin
 check('The admin reads every request', as_role('authenticated',ADMIN,"select count(*) from public.gis_inquiries")[0][0]>=5)
 st=as_role('authenticated',ADMIN,"select public.gis_admin_stats()")[0][0]

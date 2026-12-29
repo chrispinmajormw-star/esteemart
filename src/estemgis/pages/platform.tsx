@@ -6,7 +6,7 @@ import { SourceStatus } from '../ui/blocks';
 type St = 'Available' | 'Needs sign-in' | 'Planned';
 const CAPS: { area: string; items: [string, St, string][] }[] = [
   { area: 'Map and layers', items: [
-    ['Basemaps: streets, light, dark, terrain, satellite, Sentinel-2 cloudless', 'Available', 'OSM, CARTO, OpenTopoMap, Esri, EOX'],
+    ['Basemaps: streets, humanitarian, light, dark, terrain, satellite, Sentinel-2 cloudless', 'Available', 'All free with no API key: OpenStreetMap, Humanitarian OSM, OpenTopoMap, Esri, EOX'],
     ['Malawi boundaries: country, regions, 28 districts, 245 TA areas', 'Available', 'Bundled geoBoundaries files, work offline'],
     ['Layer order, opacity, legends, source and licence for every layer', 'Available', ''],
     ['NASA daily imagery and vegetation index by date', 'Available', 'NASA GIBS'],

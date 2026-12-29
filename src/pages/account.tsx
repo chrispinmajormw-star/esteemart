@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Briefcase, CheckCircle2, GraduationCap, Loader2, Lock, MailCheck, Presentation, Search, UserRoundCheck } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
+import { GisLayout } from '../estemgis/ui/GisLayout';
 import { PageHeader } from '../site/PageHeader';
 import { supabase } from '../lib/supabase';
 import { authError, fetchProfile, homeFor, rpcError, signOut, useAccount } from '../lib/auth';
@@ -19,7 +20,9 @@ import { EmailField, PasswordField } from '../site/authFields';
 const params = new URLSearchParams(window.location.search);
 const claimToken = params.get('claim') || '';
 type Role = 'student' | 'instructor' | 'freelancer' | 'client';
-const startAs: Role = (['instructor', 'freelancer', 'client'] as const).find((r) => r === params.get('as')) || 'student';
+// EstemGIS sign-in: ?side=gis, or coming back to an EstemGIS page
+const gisSide = params.get('side') === 'gis' || (params.get('next') || '').startsWith('/estemgis/');
+const startAs: Role = (['instructor', 'freelancer', 'client'] as const).find((r) => r === params.get('as')) || (gisSide ? 'client' : 'student');
 // return to the page the person came from (same site only)
 const nextUrl = (() => {
   const n = params.get('next') || '';
@@ -31,8 +34,10 @@ type Mode = 'signin' | 'signup' | 'forgot' | 'reset';
 // which side of estemsol the visitor came from: learners and instructors see estemsol edu,
 // freelancers and clients estemsol market
 const asParam = params.get('as') || '';
-const pageSide: 'main' | 'edu' | 'market' =
-  claimToken || asParam === 'student' || asParam === 'instructor' || params.get('side') === 'edu'
+const pageSide: 'main' | 'edu' | 'market' | 'gis' =
+  gisSide && !claimToken
+    ? 'gis'
+    : claimToken || asParam === 'student' || asParam === 'instructor' || params.get('side') === 'edu'
     ? 'edu'
     : asParam === 'freelancer' || asParam === 'client' || params.get('side') === 'market'
       ? 'market'
@@ -61,6 +66,14 @@ async function finish() {
   if (nextUrl && !claimToken) {
     window.location.href = nextUrl;
     return;
+  }
+  // stay in the area the person signed in from
+  if (!claimToken && !p?.is_admin && p) {
+    const area = pageSide === 'gis' ? '/estemgis/account/' : pageSide === 'market' ? 'market.html' : pageSide === 'edu' ? (p.role === 'instructor' ? 'teach.html' : 'learn.html') : '';
+    if (area) {
+      window.location.href = area;
+      return;
+    }
   }
   // a registration being saved always lands on My courses; admins otherwise get the choice page
   const home = claimToken ? 'learn.html' : p?.is_admin ? 'account.html' : homeFor(p);
@@ -129,6 +142,7 @@ const ROLE_INFO: Record<Role, { title: string; desc: string; icon: React.Element
 const SIDE_ROLES: Record<typeof pageSide, Role[]> = {
   edu: ['student', 'instructor'],
   market: ['client', 'freelancer'],
+  gis: ['client'],
   main: ['client', 'freelancer', 'student', 'instructor'],
 };
 
@@ -258,6 +272,8 @@ const AccountPage: React.FC = () => {
       ['teach.html', 'Instructor classroom', 'Open any course as its teacher: students, assignments, grades and chat.'],
       ['learn.html', 'My courses (student view)', 'Courses registered to your own account.'],
       ['market.html', 'My marketplace', 'Hire freelancers, post jobs, or try the freelancer side.'],
+      ['/estemgis/account/', 'My EstemGIS', 'Saved maps and GIS project requests.'],
+      ['admin.html#estemgis', 'EstemGIS requests (admin)', 'GIS project requests and live data source status.'],
     ];
     return (
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
@@ -294,7 +310,7 @@ const AccountPage: React.FC = () => {
 
   const title = {
     signin: 'Welcome back',
-    signup: pageSide === 'edu' ? 'Create your free learner account' : 'Create your free account',
+    signup: pageSide === 'edu' ? 'Create your free learner account' : pageSide === 'gis' ? 'Create your free EstemGIS account' : 'Create your free account',
     forgot: 'Reset your password',
     reset: 'Choose a new password',
   }[mode];
@@ -306,7 +322,7 @@ const AccountPage: React.FC = () => {
   }[mode];
   const submitLabel = {
     signin: 'Sign in',
-    signup: { instructor: 'Apply as instructor', student: 'Create student account', freelancer: 'Create freelancer account', client: 'Create client account' }[role],
+    signup: pageSide === 'gis' && !showAllRoles ? 'Create EstemGIS account' : { instructor: 'Apply as instructor', student: 'Create student account', freelancer: 'Create freelancer account', client: 'Create client account' }[role],
     forgot: 'Send reset link',
     reset: 'Save new password',
   }[mode];
@@ -396,7 +412,15 @@ const AccountPage: React.FC = () => {
             </div>
           ) : (
             <form id="account-form" role={mode === 'signin' || mode === 'signup' ? 'tabpanel' : undefined} aria-labelledby={mode === 'signin' || mode === 'signup' ? `tab-${mode}` : undefined} onSubmit={submit} className="mt-6 space-y-5">
-              {mode === 'signup' && (
+              {mode === 'signup' && pageSide === 'gis' && !showAllRoles && (
+                <p className="text-[13.5px] text-slate-600 bg-[#F2F6FB] px-3.5 py-3">
+                  Your EstemGIS account is a free estemsol account. It keeps your saved maps and project requests in one place.{' '}
+                  <button type="button" onClick={() => setShowAllRoles(true)} className="font-medium text-[#0577AD] hover:underline cursor-pointer">
+                    Joining to learn, teach or freelance? Choose an account type
+                  </button>
+                </p>
+              )}
+              {mode === 'signup' && !(pageSide === 'gis' && !showAllRoles) && (
                 <fieldset>
                   <legend className={label}>I am joining as</legend>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -539,7 +563,7 @@ const AccountPage: React.FC = () => {
         <div className="tech-surface relative isolate overflow-hidden p-7 text-white">
           <div className="relative z-10">
             <h2 className="font-display font-bold text-[22px] leading-snug">
-              {pageSide === 'edu' ? 'Join estemsol edu for free' : pageSide === 'market' ? 'Join estemart for free' : 'One account for everything you do with us'}
+              {pageSide === 'edu' ? 'Join estemsol edu for free' : pageSide === 'market' ? 'Join estemart for free' : pageSide === 'gis' ? 'Your EstemGIS account' : 'One account for everything you do with us'}
             </h2>
             <ul className="mt-5 space-y-4 text-[14.5px] text-[#C9DAEE]">
               {(pageSide === 'edu'
@@ -549,6 +573,12 @@ const AccountPage: React.FC = () => {
                     ['Earn a certificate', 'Finish the course to get a certificate anyone can check by its QR code, and add it to LinkedIn.'],
                     ['Teach with us', 'Instructors build and run their courses from the same account once approved.'],
                   ]
+                : pageSide === 'gis'
+                  ? [
+                      ['Keep your maps', 'Save explorer views with their layers and open them again on any device.'],
+                      ['Follow your projects', 'See the GIS project requests you have sent and where each one stands.'],
+                      ['One estemsol account', 'The same sign-in works for estemsol edu courses and estemart, whenever you need them.'],
+                    ]
                 : pageSide === 'market'
                   ? [
                       ['Hire with confidence', 'Every freelancer is reviewed. You agree a clear quote before anything is paid.'],
@@ -577,15 +607,28 @@ const AccountPage: React.FC = () => {
   );
 };
 
+if (pageSide === 'gis') document.title = 'Sign in | EstemGIS';
 mountPage(
-  <Layout page="account" side={pageSide} title={pageSide === 'edu' || pageSide === 'market' ? 'Join or log in' : 'Sign in'} hideCta>
-    {pageSide === 'edu' ? (
-      <PageHeader compact title="Your estemsol edu account" subtitle="Create a free account to start learning, or log in to continue your courses." />
-    ) : pageSide === 'market' ? (
-      <PageHeader compact title="Your estemart account" subtitle="Sign in, or create a free account to hire reviewed freelancers or sell your services on estemart." />
-    ) : (
-      <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
-    )}
-    <AccountPage />
-  </Layout>
+  pageSide === 'gis' ? (
+    <GisLayout page="account">
+      <section className="bg-[#071C41] text-white">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10">
+          <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-tight">Sign in to EstemGIS</h1>
+          <p className="mt-2 text-[16px] text-[#C9D7E8] max-w-2xl">Sign in or create a free account to save your maps and follow your GIS project requests.</p>
+        </div>
+      </section>
+      <AccountPage />
+    </GisLayout>
+  ) : (
+    <Layout page="account" side={pageSide} title={pageSide === 'edu' || pageSide === 'market' ? 'Join or log in' : 'Sign in'} hideCta>
+      {pageSide === 'edu' ? (
+        <PageHeader compact title="Your estemsol edu account" subtitle="Create a free account to start learning, or log in to continue your courses." />
+      ) : pageSide === 'market' ? (
+        <PageHeader compact title="Your estemart account" subtitle="Sign in, or create a free account to hire reviewed freelancers or sell your services on estemart." />
+      ) : (
+        <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
+      )}
+      <AccountPage />
+    </Layout>
+  )
 );
