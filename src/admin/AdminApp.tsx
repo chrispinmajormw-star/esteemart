@@ -31,6 +31,7 @@ import {
   Settings,
   Sparkles,
   Tag,
+  Map as MapIcon,
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { PROJECT_CATEGORIES } from '../lib/content';
@@ -50,6 +51,7 @@ import { MarketplacePanel } from './MarketplacePanel';
 import { WhatsAppPanel } from './WhatsAppPanel';
 import { RatingsPanel } from './RatingsPanel';
 import { PartnersPanel } from './PartnersPanel';
+import { EstemGisPanel } from './EstemGisPanel';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -76,6 +78,7 @@ type Tab =
   | 'whatsapp'
   | 'ratings'
   | 'partners'
+  | 'estemgis'
   | 'settings';
 
 /** only the owner (primary system admin) sees these */
@@ -88,6 +91,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
   { id: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Freelancer approvals, job posts, requests and quotes' },
   { id: 'partners', label: 'Partnerships', icon: Handshake, hint: 'Applications from the Partner with us page' },
+  { id: 'estemgis', label: 'GIS requests & data', icon: MapIcon, hint: 'EstemGIS project requests, saved maps and live data source status' },
   { id: 'ratings', label: 'Ratings & reviews', icon: Star, hint: 'Course and freelancer reviews; hide abusive ones' },
   { id: 'whatsapp', label: 'WhatsApp alerts', icon: MessageCircle, hint: 'Automatic WhatsApp messages to you, clients and freelancers (owner only)' },
   { id: 'people', label: 'People', icon: ShieldCheck, hint: 'Everyone in the system: last login, deactivate, delete, admins (owner only)' },
@@ -109,6 +113,7 @@ const NAV_GROUPS: { title: string; tabs: Tab[] }[] = [
   { title: 'Clients and projects', tabs: ['inquiries', 'documents', 'reviews', 'partners'] },
   { title: 'estemsol edu', tabs: ['academy', 'enrolments', 'courses', 'instructors'] },
   { title: 'estemart', tabs: ['marketplace', 'ratings'] },
+  { title: 'EstemGIS', tabs: ['estemgis'] },
   { title: 'Website content', tabs: ['portfolio', 'posts', 'logos', 'pricing', 'faqs'] },
   { title: 'System', tabs: ['people', 'whatsapp', 'settings'] },
 ];
@@ -554,6 +559,7 @@ export const AdminApp: React.FC = () => {
   const [pendingInstructors, setPendingInstructors] = useState(0);
   const [pendingFreelancers, setPendingFreelancers] = useState(0);
   const [newPartners, setNewPartners] = useState(0);
+  const [newGis, setNewGis] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -660,6 +666,11 @@ export const AdminApp: React.FC = () => {
       .select('id', { count: 'exact', head: true })
       .eq('status', 'new')
       .then(({ count, error }) => !error && setNewPartners(count ?? 0));
+    supabase
+      .from('gis_inquiries')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'new')
+      .then(({ count, error }) => !error && setNewGis(count ?? 0));
     setOverviewStats({
       newInquiries: newCount,
       totalInquiries: allInq.count ?? 0,
@@ -768,7 +779,7 @@ export const AdminApp: React.FC = () => {
   const activeMeta = TABS.find((t) => t.id === tab)!;
   const visible = (id: Tab) => isOwner || !OWNER_TABS.includes(id);
   const badge = (id: Tab) =>
-    ({ inquiries: newInquiries, enrolments: newEnrolments, instructors: pendingInstructors, marketplace: pendingFreelancers, partners: newPartners } as Partial<Record<Tab, number>>)[id] || 0;
+    ({ inquiries: newInquiries, enrolments: newEnrolments, instructors: pendingInstructors, marketplace: pendingFreelancers, partners: newPartners, estemgis: newGis } as Partial<Record<Tab, number>>)[id] || 0;
   const navList = (
     <div className="space-y-5">
       {NAV_GROUPS.map((g) => {
@@ -1137,6 +1148,7 @@ export const AdminApp: React.FC = () => {
           {tab === 'ratings' && <RatingsPanel />}
 
           {tab === 'partners' && <PartnersPanel isOwner={isOwner} onCount={setNewPartners} />}
+          {tab === 'estemgis' && <EstemGisPanel isOwner={isOwner} onCount={setNewGis} />}
 
           {tab === 'marketplace' && <MarketplacePanel isOwner={isOwner} onCount={setPendingFreelancers} />}
 

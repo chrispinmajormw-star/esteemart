@@ -1,0 +1,629 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Layers, Library, Upload, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, User, X,
+  LocateFixed, Home, Printer, Image as ImageIcon, FileJson, MapPin, Loader2,
+} from 'lucide-react';
+import type Feature from 'ol/Feature';
+import type { Geometry } from 'ol/geom';
+import { getArea, getLength } from 'ol/sphere';
+import { fromLonLat } from 'ol/proj';
+import type { Polygon, LineString } from 'ol/geom';
+import { MapEngine, BASEMAPS, FMT, type LayerState } from './engine';
+import { LayersPanel, CataloguePanel, AddDataPanel, LayerDetails, DatasetDetails } from './panels';
+import { ToolsPanel } from './Tools';
+import { localPlaces } from './gazetteer';
+import { decodeState, encodeState, PRESETS, type ViewState } from './state';
+import { layerById, type LayerDef } from '../data/layers';
+import type { Dataset } from '../lib/connectors/catalogue';
+import { elevationAt, searchPlaces, type Place } from '../lib/connectors/live';
+import { toUtm36S, toDms, fmtArea, fmtLength } from '../lib/analysis';
+import { netError } from '../lib/net';
+import { wmsDef } from './imports';
+import { GisMark } from '../ui/Logo';
+import { useAccount } from '../../site/useAccount';
+import { supabase } from '../../lib/supabase';
+import { btn, btnPrimary, input, Msg, Field, downloadText, toCsv, type Result } from './ui';
+
+// =====================================================================
+// The Malawi GIS Explorer. Left: search, layers, catalogue, add data,
+// tools. Centre: the map. Right: feature details, metadata and results.
+// Top: search, basemap, coordinates, save, share, export and account.
+// =====================================================================
+
+type LeftTab = 'layers' | 'catalogue' | 'add' | 'tools';
+type Right =
+  | { kind: 'welcome' }
+  | { kind: 'identify'; lonlat: [number, number]; features: { layerTitle: string; feature: Feature<Geometry> }[]; elevation: number | null | 'loading'; wms: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] | 'loading' }
+  | { kind: 'layer'; def: LayerDef }
+  | { kind: 'dataset'; d: Dataset }
+  | { kind: 'result'; r: Result };
+
+interface SavedMap { id: string; title: string; state: ViewState; saved: string; cloud?: boolean }
+const LS_KEY = 'estemgis.saved-maps';
+const readLocal = (): SavedMap[] => {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+};
+const writeLocal = (m: SavedMap[]) => {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(m.slice(0, 30)));
+  } catch {
+    /* storage can be unavailable (private mode) */
+  }
+};
+
+const HIDDEN_KEYS = new Set(['geometry', 'measure', 'kind']);
+const attrs = (f: Feature<Geometry>) => Object.entries(f.getProperties()).filter(([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object');
+
+export const ExplorerApp: React.FC = () => {
+  const mapEl = useRef<HTMLDivElement>(null);
+  const [engine, setEngine] = useState<MapEngine | null>(null);
+  const [states, setStates] = useState<LayerState[]>([]);
+  const [version, setVersion] = useState(0);
+  const [left, setLeft] = useState<LeftTab>('layers');
+  const [leftOpen, setLeftOpen] = useState(() => window.innerWidth >= 900);
+  const [rightOpen, setRightOpen] = useState(() => window.innerWidth >= 1200);
+  const [right, setRight] = useState<Right>({ kind: 'welcome' });
+  const [pointer, setPointer] = useState<[number, number] | null>(null);
+  const [coordFmt, setCoordFmt] = useState<'dd' | 'dms' | 'utm'>('dd');
+  const [basemap, setBasemap] = useState('light');
+  const [selected, setSelected] = useState<Feature<Geometry> | null>(null);
+  const [toast, setToast] = useState<{ m: string; tone: 'ok' | 'error' } | null>(null);
+  const [menu, setMenu] = useState<'' | 'save' | 'export'>('');
+  const [gibsDate, setGibsDateS] = useState('');
+  const [lowland, setLowlandS] = useState(120);
+  const [zoom, setZoom] = useState(6.6);
+  const account = useAccount();
+  const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
+
+  const notify = useCallback((m: string, tone: 'ok' | 'error' = 'ok') => {
+    setToast({ m, tone });
+    window.setTimeout(() => setToast((t) => (t?.m === m ? null : t)), 4500);
+  }, []);
+
+  const openRight = (r: Right) => {
+    setRight(r);
+    setRightOpen(true);
+  };
+
+  // ---------- create the map ----------
+  useEffect(() => {
+    if (!mapEl.current) return;
+    const e = new MapEngine(mapEl.current, {
+      onLayers: setStates,
+      onPointer: setPointer,
+      onView: () => {
+        setZoom(e.zoom());
+        if (!restoring.current) history.replaceState(null, '', `${location.pathname}${location.search}#${encodeState(stateOf(e))}`);
+      },
+      onDrawEnd: () => setVersion((v) => v + 1),
+      onClick: ({ coordinate, lonlat, features }) => {
+        const vec = features;
+        const top = vec[0]?.feature ?? null;
+        setSelected(top);
+        e.setHighlight(top ? [top] : []);
+        const hasWms = e.states().some((s) => s.def.spec.kind === 'wms' && s.def.spec.featureInfo && s.visible);
+        setRight({ kind: 'identify', lonlat, features: vec.slice(0, 10), elevation: 'loading', wms: hasWms ? 'loading' : [] });
+        setRightOpen(true);
+        elevationAt(lonlat[0], lonlat[1]).then(
+          (h) => setRight((r) => (r.kind === 'identify' && r.lonlat === lonlat ? { ...r, elevation: h } : r)),
+          () => setRight((r) => (r.kind === 'identify' && r.lonlat === lonlat ? { ...r, elevation: null } : r))
+        );
+        if (hasWms) e.wmsInfo(coordinate).then((w) => setRight((r) => (r.kind === 'identify' && r.lonlat === lonlat ? { ...r, wms: w } : r)));
+      },
+    });
+    e.sketch.on(['addfeature', 'removefeature', 'clear'] as never, () => setVersion((v) => v + 1));
+    setEngine(e);
+    setGibsDateS(e.gibsDate);
+    applyStart(e);
+    return () => e.destroy();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const restoring = useRef(true);
+  const stateOf = (e: MapEngine): ViewState => ({
+    c: e.centerLonLat(),
+    z: e.zoom(),
+    b: e.basemap,
+    l: e.states().filter((s) => layerById(s.def.id)).map((s) => ({ id: s.def.id, o: s.opacity, v: s.visible })),
+    d: e.states().some((s) => s.def.spec.kind === 'gibs') ? e.gibsDate : undefined,
+  });
+
+  const applyState = (e: MapEngine, s: ViewState) => {
+    e.states().forEach((x) => e.remove(x.def.id));
+    if (s.b) {
+      e.setBasemap(s.b);
+      setBasemap(s.b);
+    }
+    if (s.d) {
+      e.gibsDate = s.d;
+      setGibsDateS(s.d);
+    }
+    s.l?.forEach((x) => {
+      const def = layerById(x.id);
+      if (def) e.add(def, { opacity: x.o, visible: x.v });
+    });
+    if (s.c && s.z !== undefined) {
+      e.map.getView().setCenter(fromLonLat(s.c));
+      e.map.getView().setZoom(s.z);
+    }
+  };
+
+  const applyPreset = (e: MapEngine, id: string) => {
+    const p = PRESETS.find((x) => x.id === id);
+    if (!p) return false;
+    e.states().forEach((x) => e.remove(x.def.id));
+    e.setBasemap(p.basemap);
+    setBasemap(p.basemap);
+    p.layers.forEach((l) => {
+      const def = layerById(l);
+      if (def) e.add(def);
+    });
+    if (p.bbox) e.zoomToLonLatExtent(p.bbox, 13);
+    else e.zoomToMalawi();
+    return true;
+  };
+
+  const applyStart = (e: MapEngine) => {
+    const qs = new URLSearchParams(location.search);
+    const fromHash = decodeState(location.hash);
+    if (fromHash?.l || fromHash?.c) applyState(e, fromHash);
+    else if (!(qs.get('preset') && applyPreset(e, qs.get('preset')!))) applyPreset(e, 'malawi');
+    // a MASDAP or other WMS layer opened from the Data page
+    const wms = qs.get('wms');
+    const lyr = qs.get('layers');
+    if (wms && lyr && /^https:\/\//.test(wms)) e.add(wmsDef(wms, { name: lyr, title: qs.get('title') || lyr, abstract: '' }));
+    const gj = qs.get('geojson');
+    if (gj && /^https:\/\//.test(gj)) {
+      const title = qs.get('title') || 'GeoJSON layer';
+      e.add({
+        id: `geojson:${gj}`, title, category: 'Places', source: 'hdx', description: `GeoJSON opened from ${new URL(gj).hostname}.`, nature: 'Published dataset',
+        period: 'Not stated', licence: 'See the dataset page', attribution: new URL(gj).hostname, limitations: 'Opened from a link; EstemGIS has not checked this data.', dynamic: true,
+        spec: { kind: 'geojson', url: gj, style: { stroke: '#7C3AED', width: 2, fill: 'rgba(124,58,237,0.15)', point: { radius: 5, fill: '#7C3AED' } } },
+      });
+    }
+    if (qs.get('tab') === 'catalogue' || qs.get('q')) setLeft('catalogue');
+    window.setTimeout(() => {
+      restoring.current = false;
+      history.replaceState(null, '', `${location.pathname}${location.search}#${encodeState(stateOf(e))}`);
+    }, 1200);
+  };
+
+  // ---------- place search ----------
+  const [q, setQ] = useState('');
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [osmBusy, setOsmBusy] = useState(false);
+  const [osmErr, setOsmErr] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setOsmErr('');
+    localPlaces(q).then((p) => live && setPlaces(p));
+    return () => {
+      live = false;
+    };
+  }, [q]);
+  const searchOsm = async () => {
+    if (q.trim().length < 3) return;
+    setOsmBusy(true);
+    setOsmErr('');
+    try {
+      const local = await localPlaces(q);
+      const osm = await searchPlaces(q.trim(), true);
+      setPlaces([...local, ...osm.filter((o) => !local.some((l) => l.name === o.name))]);
+      if (!osm.length && !local.length) setOsmErr('No places found in Malawi.');
+    } catch (e) {
+      setOsmErr(`OpenStreetMap search is not available right now (${netError(e)}).`);
+    } finally {
+      setOsmBusy(false);
+    }
+  };
+  const goPlace = (p: Place) => {
+    if (!engine) return;
+    if (p.bbox) engine.zoomToLonLatExtent(p.bbox, 14);
+    else engine.zoomToPoint(p.lon, p.lat, 13);
+    setSearchOpen(false);
+    setQ(p.name);
+  };
+
+  // ---------- save / share / export ----------
+  const [saved, setSaved] = useState<SavedMap[]>(readLocal);
+  const [saveTitle, setSaveTitle] = useState('');
+  const [saveBusy, setSaveBusy] = useState(false);
+  const loadCloud = useCallback(async () => {
+    if (!supabase || !account.signedIn) return;
+    const { data, error } = await supabase.from('gis_maps').select('id,title,state,updated_at').order('updated_at', { ascending: false }).limit(30);
+    if (error || !data) return;
+    setSaved((prev) => [...data.map((d) => ({ id: d.id as string, title: d.title as string, state: d.state as ViewState, saved: d.updated_at as string, cloud: true })), ...prev.filter((p) => !p.cloud)]);
+  }, [account.signedIn]);
+  useEffect(() => {
+    if (menu === 'save') loadCloud();
+  }, [menu, loadCloud]);
+
+  const save = async () => {
+    if (!engine) return;
+    const title = saveTitle.trim() || `Map ${new Date().toLocaleString()}`;
+    const state = stateOf(engine);
+    setSaveBusy(true);
+    if (supabase && account.signedIn) {
+      const { data: u } = await supabase.auth.getUser();
+      const { error } = await supabase.from('gis_maps').insert({ owner: u.user?.id, title, state });
+      if (error) notify(`Could not save to your account (${error.message}). Saved on this device instead.`, 'error');
+      else {
+        notify('Saved to your account', 'ok');
+        setSaveTitle('');
+        setSaveBusy(false);
+        loadCloud();
+        return;
+      }
+    }
+    const local: SavedMap = { id: `local-${Date.now()}`, title, state, saved: new Date().toISOString() };
+    const next = [local, ...readLocal()];
+    writeLocal(next);
+    setSaved((prev) => [local, ...prev]);
+    setSaveTitle('');
+    setSaveBusy(false);
+    if (!account.signedIn) notify('Saved on this device. Sign in to keep maps across devices.', 'ok');
+  };
+  const removeSaved = async (m: SavedMap) => {
+    if (m.cloud && supabase) await supabase.from('gis_maps').delete().eq('id', m.id);
+    else writeLocal(readLocal().filter((x) => x.id !== m.id));
+    setSaved((prev) => prev.filter((x) => x.id !== m.id));
+  };
+
+  const share = async () => {
+    if (!engine) return;
+    const url = `${location.origin}${location.pathname}#${encodeState(stateOf(engine))}`;
+    const custom = engine.states().some((s) => !layerById(s.def.id));
+    try {
+      await navigator.clipboard.writeText(url);
+      notify(custom ? 'Link copied. Your own files and services are not included in links.' : 'Link to this map copied', 'ok');
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  };
+
+  const exportPng = () => {
+    if (!engine) return;
+    setMenu('');
+    engine.map.once('rendercomplete', () => {
+      const url = engine.exportPng();
+      if (!url) {
+        notify('A layer on the map does not allow image export (its server blocks it). Hide MASDAP or other outside layers and try again, or use Print.', 'error');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `estemgis-map-${new Date().toISOString().slice(0, 10)}.png`;
+      a.click();
+    });
+    engine.map.renderSync();
+  };
+
+  // ---------- keyboard ----------
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setMenu('');
+        setSearchOpen(false);
+        engine?.setTool('select');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [engine]);
+
+  const coordText = (() => {
+    if (!pointer) return 'Move over the map';
+    const [lon, lat] = pointer;
+    if (coordFmt === 'dms') return `${toDms(lat, 'N', 'S')} ${toDms(lon, 'E', 'W')}`;
+    if (coordFmt === 'utm') {
+      const u = toUtm36S(lon, lat);
+      return `UTM 36S ${Math.round(u.e)} E ${Math.round(u.n)} N`;
+    }
+    return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+  })();
+
+  const TABS: [LeftTab, string, React.ElementType][] = [
+    ['layers', 'Layers', Layers],
+    ['catalogue', 'Catalogue', Library],
+    ['add', 'Add data', Upload],
+    ['tools', 'Tools', Wrench],
+  ];
+
+  return (
+    <div className="h-[100dvh] flex flex-col bg-[#E9EFEB] text-[#182320] overflow-hidden gis-explorer">
+      <a href="#map" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:px-3 focus:py-2">Skip to the map</a>
+      {/* ---------- top toolbar ---------- */}
+      <header className="h-14 shrink-0 bg-[#123B2A] text-white flex items-center gap-2 px-2 sm:px-3 z-30 print:hidden">
+        <a href="/estemgis/" className="flex items-center gap-2 pr-2 shrink-0" aria-label="EstemGIS home">
+          <GisMark className="w-8 h-8" />
+          <span className="hidden md:block font-display font-bold text-[15px] leading-none">Estem<span className="text-[#D6A44D]">GIS</span><span className="block text-[11px] font-sans font-medium text-white/70 mt-0.5">Malawi Explorer</span></span>
+        </a>
+        <button type="button" onClick={() => setLeftOpen(!leftOpen)} className="p-2 hover:bg-white/10" aria-label={leftOpen ? 'Hide side panel' : 'Show side panel'} aria-expanded={leftOpen}>
+          {leftOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
+        </button>
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5B6B65]" aria-hidden="true" />
+          <input
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchOsm(); } }}
+            className="w-full bg-white text-[#182320] pl-8 pr-8 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#D6A44D]"
+            placeholder="Search districts, TAs, towns, places"
+            aria-label="Search for a place in Malawi"
+            role="combobox"
+            aria-expanded={searchOpen && (places.length > 0 || !!osmErr)}
+            aria-controls="place-results"
+          />
+          {osmBusy && <Loader2 className="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5B6B65] animate-spin" aria-label="Searching" />}
+          {searchOpen && q.length >= 2 && (
+            <div id="place-results" className="absolute left-0 right-0 top-full mt-1 bg-white text-[#182320] border border-[#C9D4CE] shadow-lg max-h-80 overflow-auto z-40">
+              <ul role="listbox" aria-label="Places">
+                {places.map((p, i) => (
+                  <li key={`${p.source}-${p.name}-${i}`} role="option" aria-selected="false">
+                    <button type="button" onClick={() => goPlace(p)} className="w-full text-left px-3 py-2 hover:bg-[#F2F6F3] flex items-start gap-2">
+                      <MapPin className="w-4 h-4 mt-0.5 text-[#2E8B57] shrink-0" aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-semibold">{p.name}</span>
+                        <span className="block text-[11.5px] text-[#5B6B65] truncate">{p.kind} · {p.source === 'OpenStreetMap' ? p.detail : p.detail}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="px-3 py-2 border-t border-[#E3E9E5] text-[12px] text-[#5B6B65] flex items-center justify-between gap-2">
+                <span>{osmErr || 'Press Enter to also search OpenStreetMap.'}</span>
+                <button type="button" className="p-1" aria-label="Close results" onClick={() => setSearchOpen(false)}><X className="w-3.5 h-3.5" /></button>
+              </div>
+            </div>
+          )}
+        </div>
+        <label className="sr-only" htmlFor="basemap">Basemap</label>
+        <select id="basemap" value={basemap} onChange={(e) => { setBasemap(e.target.value); engine?.setBasemap(e.target.value); }} className="hidden sm:block bg-[#0E2F21] text-white border border-white/20 px-2 py-2 text-[13px] max-w-[190px]">
+          {BASEMAPS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+        </select>
+        <div className="ml-auto flex items-center gap-0.5">
+          <div className="relative">
+            <button type="button" onClick={() => setMenu(menu === 'save' ? '' : 'save')} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-expanded={menu === 'save'} aria-haspopup="dialog">
+              <Save className="w-4.5 h-4.5" /><span className="hidden lg:inline">Save</span>
+            </button>
+            {menu === 'save' && (
+              <div role="dialog" aria-label="Saved maps" className="absolute right-0 top-full mt-1 w-80 bg-white text-[#182320] border border-[#C9D4CE] shadow-xl p-3 space-y-2 z-40">
+                <div className="text-[13px] font-bold">Save this map</div>
+                <div className="flex gap-2">
+                  <input value={saveTitle} onChange={(e) => setSaveTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={input} placeholder="Name, e.g. Chikwawa health access" aria-label="Map name" />
+                  <button type="button" className={btnPrimary} onClick={save} disabled={saveBusy}>Save</button>
+                </div>
+                <p className="text-[11.5px] text-[#5B6B65]">{account.signedIn ? 'Saved to your estemsol account.' : 'Saved on this device. Sign in to keep maps across devices.'} Saves the view, basemap and EstemGIS layers.</p>
+                {saved.length > 0 && (
+                  <ul className="border-t border-[#E3E9E5] pt-2 max-h-56 overflow-auto divide-y divide-[#EEF2EF]">
+                    {saved.map((m) => (
+                      <li key={m.id} className="flex items-center gap-2 py-1.5">
+                        <button type="button" className="flex-1 text-left min-w-0" onClick={() => { if (engine) applyState(engine, m.state); setMenu(''); }}>
+                          <span className="block text-[13px] font-semibold truncate">{m.title}</span>
+                          <span className="block text-[11px] text-[#5B6B65]">{m.cloud ? 'Account' : 'This device'} · {new Date(m.saved).toLocaleDateString()}</span>
+                        </button>
+                        <button type="button" className="p-1 text-[#5B6B65] hover:text-[#B42318]" aria-label={`Delete ${m.title}`} onClick={() => removeSaved(m)}><X className="w-3.5 h-3.5" /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+          <button type="button" onClick={share} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]"><Share2 className="w-4.5 h-4.5" /><span className="hidden lg:inline">Share</span></button>
+          <div className="relative">
+            <button type="button" onClick={() => setMenu(menu === 'export' ? '' : 'export')} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-expanded={menu === 'export'} aria-haspopup="menu">
+              <Download className="w-4.5 h-4.5" /><span className="hidden lg:inline">Export</span>
+            </button>
+            {menu === 'export' && (
+              <div role="menu" className="absolute right-0 top-full mt-1 w-64 bg-white text-[#182320] border border-[#C9D4CE] shadow-xl py-1 z-40">
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6F3] flex items-center gap-2" onClick={exportPng}><ImageIcon className="w-4 h-4" /> Map image (PNG)</button>
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6F3] flex items-center gap-2" onClick={() => { setMenu(''); window.print(); }}><Printer className="w-4 h-4" /> Print or save as PDF</button>
+                <button
+                  role="menuitem"
+                  type="button"
+                  className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6F3] flex items-center gap-2 disabled:opacity-40"
+                  disabled={!engine || engine.sketch.getFeatures().length + engine.results.getFeatures().length === 0}
+                  onClick={() => { if (!engine) return; setMenu(''); downloadText('estemgis-drawings-and-results.geojson', FMT.writeFeatures([...engine.sketch.getFeatures(), ...engine.results.getFeatures()], { decimals: 6 }), 'application/geo+json'); }}
+                >
+                  <FileJson className="w-4 h-4" /> Drawings and results (GeoJSON)
+                </button>
+                <p className="px-3 py-1.5 text-[11px] text-[#5B6B65] border-t border-[#E3E9E5]">Exports keep the source credits shown on the map.</p>
+              </div>
+            )}
+          </div>
+          <a href={account.signedIn ? `/${account.href}` : '/account.html?next=/estemgis/explore/'} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-label={account.signedIn ? account.label : 'Sign in'}>
+            <User className="w-4.5 h-4.5" /><span className="hidden xl:inline">{account.signedIn ? 'My account' : 'Sign in'}</span>
+          </a>
+          <button type="button" onClick={() => setRightOpen(!rightOpen)} className="p-2 hover:bg-white/10" aria-label={rightOpen ? 'Hide details panel' : 'Show details panel'} aria-expanded={rightOpen}>
+            {rightOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
+          </button>
+        </div>
+      </header>
+
+      <div className="flex-1 flex min-h-0 relative">
+        {/* ---------- left sidebar ---------- */}
+        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7F9F6] border-r border-[#C9D4CE] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
+          <div role="tablist" aria-label="Side panel" className="grid grid-cols-4 border-b border-[#C9D4CE] bg-white shrink-0">
+            {TABS.map(([t, l, Icon]) => (
+              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11.5px] font-semibold border-b-2 ${left === t ? 'border-[#2E8B57] text-[#123B2A]' : 'border-transparent text-[#5B6B65] hover:text-[#123B2A]'}`}>
+                <Icon className="w-4 h-4" aria-hidden="true" />
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="flex-1 overflow-y-auto" role="tabpanel" id={`tab-${left}`} aria-labelledby={`tabbtn-${left}`}>
+            {engine && left === 'layers' && (
+              <>
+                <section className="p-4 border-b border-[#E3E9E5]">
+                  <label htmlFor="preset" className="block text-[13px] font-bold text-[#123B2A] mb-1.5">Ready-made maps</label>
+                  <select id="preset" defaultValue="" onChange={(e) => { if (e.target.value) { applyPreset(engine, e.target.value); const p = PRESETS.find((x) => x.id === e.target.value); if (p) openRight({ kind: 'result', r: { title: p.title, body: <p className="text-[13.5px] leading-relaxed">{p.summary}</p>, note: 'Open each layer’s details (i) to see its source, date, licence and limitations.' } }); } }} className={input}>
+                    <option value="" disabled>Choose a theme…</option>
+                    {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                  </select>
+                </section>
+                <LayersPanel
+                  engine={engine}
+                  states={states}
+                  onInfo={(def) => openRight({ kind: 'layer', def })}
+                  gibsDate={gibsDate}
+                  setGibsDate={(d) => { setGibsDateS(d); engine.setGibsDate(d); }}
+                  lowland={lowland}
+                  setLowland={(m) => { setLowlandS(m); engine.setLowland(m); }}
+                />
+              </>
+            )}
+            {engine && left === 'catalogue' && <CataloguePanel engine={engine} onDataset={(d) => openRight({ kind: 'dataset', d })} initialQuery={catalogueQuery.current} />}
+            {engine && left === 'add' && <AddDataPanel engine={engine} notify={notify} />}
+            {engine && left === 'tools' && <ToolsPanel engine={engine} selected={selected} version={version + states.length} show={(r) => openRight({ kind: 'result', r })} />}
+          </div>
+        </aside>
+
+        {/* ---------- map ---------- */}
+        <main className="flex-1 relative min-w-0">
+          <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
+          <div className="absolute top-2 right-2 flex flex-col gap-1 z-10 print:hidden">
+            <button type="button" onClick={() => engine?.zoomToMalawi()} className="w-8 h-8 bg-white border border-[#C9D4CE] flex items-center justify-center hover:bg-[#F2F6F3]" title="Show all of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!navigator.geolocation) return notify('Your browser cannot share its location.', 'error');
+                navigator.geolocation.getCurrentPosition(
+                  (p) => engine?.zoomToPoint(p.coords.longitude, p.coords.latitude, 15),
+                  () => notify('Location was not shared.', 'error'),
+                  { enableHighAccuracy: true, timeout: 10000 }
+                );
+              }}
+              className="w-8 h-8 bg-white border border-[#C9D4CE] flex items-center justify-center hover:bg-[#F2F6F3]"
+              title="Go to my location"
+              aria-label="Go to my location"
+            >
+              <LocateFixed className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="absolute top-2 left-2 z-10 bg-white/95 border border-[#C9D4CE] px-2.5 py-1 flex items-center gap-2 text-[12px] print:hidden">
+            <button type="button" onClick={() => setCoordFmt(coordFmt === 'dd' ? 'dms' : coordFmt === 'dms' ? 'utm' : 'dd')} className="font-mono text-[#182320] hover:underline" title="Change coordinate format" aria-label={`Pointer position ${coordText}. Change coordinate format`}>
+              {coordText}
+            </button>
+            <span className="text-[#8A9893]" aria-hidden="true">|</span>
+            <span className="text-[#5B6B65]">Zoom {zoom.toFixed(1)}</span>
+          </div>
+          <div className="hidden print:block absolute top-2 left-2 bg-white px-3 py-2 border border-[#182320]">
+            <div className="font-display font-bold">EstemGIS: Malawi GIS Explorer</div>
+            <div className="text-[11px]">{new Date().toLocaleString()} · estemsol.cc.cd/estemgis · Sources are credited on the map</div>
+          </div>
+        </main>
+
+        {/* ---------- right sidebar ---------- */}
+        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7F9F6] border-l border-[#C9D4CE] absolute lg:relative inset-y-0 right-0 z-20 shadow-xl lg:shadow-none print:hidden`} aria-label="Details and results">
+          <div className="flex items-center justify-between px-4 h-11 border-b border-[#C9D4CE] bg-white shrink-0">
+            <h2 className="text-[14px] font-bold text-[#123B2A] truncate">
+              {right.kind === 'identify' ? 'What is here' : right.kind === 'layer' ? right.def.title : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}
+            </h2>
+            <button type="button" onClick={() => setRightOpen(false)} className="p-1.5 text-[#5B6B65] hover:text-[#123B2A]" aria-label="Close details"><X className="w-4 h-4" /></button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+            {right.kind === 'welcome' && <Welcome />}
+            {right.kind === 'layer' && <LayerDetails def={right.def} />}
+            {right.kind === 'dataset' && engine && (
+              <>
+                <h3 className="font-display font-bold text-[16px] leading-snug mb-2">{right.d.title}</h3>
+                <DatasetDetails d={right.d} engine={engine} />
+              </>
+            )}
+            {right.kind === 'result' && (
+              <div className="space-y-3">
+                {right.r.body}
+                {right.r.csv && (
+                  <button type="button" className={btn} onClick={() => downloadText(right.r.csv!.name, toCsv(right.r.csv!.rows), 'text/csv')}>
+                    <Download className="w-3.5 h-3.5" /> Download CSV
+                  </button>
+                )}
+                {right.r.note && <Msg tone="info">{right.r.note}</Msg>}
+              </div>
+            )}
+            {right.kind === 'identify' && <Identify r={right} engine={engine} />}
+          </div>
+        </aside>
+      </div>
+      {toast && (
+        <div role="status" className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-[13px] font-semibold shadow-xl max-w-[92vw] ${toast.tone === 'ok' ? 'bg-[#123B2A] text-white' : 'bg-[#B42318] text-white'}`}>
+          {toast.m}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Welcome: React.FC = () => (
+  <div className="space-y-3 text-[13.5px] leading-relaxed">
+    <p className="font-display font-bold text-[17px] text-[#123B2A]">Explore Malawi</p>
+    <ul className="list-disc pl-5 space-y-1">
+      <li>Click the map to see what is there, the height above sea level and the coordinates.</li>
+      <li>Open <strong>Layers</strong> for boundaries, land cover, surface water, satellite imagery and OpenStreetMap features.</li>
+      <li>Use the <strong>Catalogue</strong> to search MASDAP and HDX and add their layers.</li>
+      <li><strong>Tools</strong> measures distance and area, makes buffers, counts features per district and draws elevation profiles.</li>
+    </ul>
+    <Msg tone="info">Every layer shows its source, date, licence and limits under (i). EstemGIS labels what is observed, what is a model and what is worked out in your browser.</Msg>
+  </div>
+);
+
+const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapEngine | null }> = ({ r, engine }) => {
+  const [lon, lat] = r.lonlat;
+  const u = toUtm36S(lon, lat);
+  return (
+    <div className="space-y-4">
+      <dl className="bg-white border border-[#E3E9E5] px-3 py-1">
+        <Field label="Latitude, longitude"><span className="font-mono">{lat.toFixed(6)}, {lon.toFixed(6)}</span></Field>
+        <Field label="DMS"><span className="font-mono">{toDms(lat, 'N', 'S')} {toDms(lon, 'E', 'W')}</span></Field>
+        <Field label="UTM 36S"><span className="font-mono">{Math.round(u.e)} E, {Math.round(u.n)} N</span></Field>
+        <Field label="Elevation">{r.elevation === 'loading' ? 'Reading…' : r.elevation == null ? 'Not available' : <>about <strong>{Math.round(r.elevation)} m</strong> <span className="text-[11.5px] text-[#5B6B65]">(Terrain Tiles, SRTM-based, approximate)</span></>}</Field>
+      </dl>
+      {r.features.length === 0 && r.wms !== 'loading' && (!Array.isArray(r.wms) || r.wms.length === 0) && <p className="text-[13px] text-[#5B6B65]">No features from the visible layers at this spot.</p>}
+      {r.features.map(({ layerTitle, feature }, i) => {
+        const g = feature.getGeometry();
+        const t = g?.getType();
+        const a = attrs(feature);
+        return (
+          <section key={i} className="bg-white border border-[#E3E9E5]">
+            <div className="px-3 py-2 border-b border-[#E3E9E5] flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-[#5B6B65]">{layerTitle}</div>
+                <div className="text-[14px] font-semibold truncate">{String(feature.get('name') || feature.get('NAME') || t || 'Feature')}</div>
+              </div>
+              {engine && <button type="button" className={btn} onClick={() => engine.zoomToFeature(feature)}>Zoom</button>}
+            </div>
+            <dl className="px-3 py-1">
+              {t?.includes('Polygon') && g && <Field label="Area (computed)">{fmtArea(getArea(g as Polygon) / 1e6)}</Field>}
+              {t?.includes('LineString') && g && <Field label="Length (computed)">{fmtLength(getLength(g as LineString) / 1000)}</Field>}
+              {a.slice(0, 40).map(([k, v]) => (
+                <Field key={k} label={k}>{String(v)}</Field>
+              ))}
+              {a.length === 0 && <p className="py-1.5 text-[12.5px] text-[#5B6B65]">No attributes.</p>}
+            </dl>
+          </section>
+        );
+      })}
+      {r.wms === 'loading' && <p className="text-[13px] text-[#5B6B65]">Asking map services about this spot…</p>}
+      {Array.isArray(r.wms) &&
+        r.wms.map((w, i) => (
+          <section key={`w${i}`} className="bg-white border border-[#E3E9E5]">
+            <div className="px-3 py-2 border-b border-[#E3E9E5] text-[13px] font-semibold">{w.layerTitle}</div>
+            <div className="px-3 py-1">
+              {w.error ? <p className="py-1.5 text-[12.5px] text-[#B42318]">The service did not answer: {w.error}</p> : w.properties.length === 0 ? <p className="py-1.5 text-[12.5px] text-[#5B6B65]">Nothing from this layer here.</p> : w.properties.map((p, j) => (
+                <dl key={j} className="py-1 border-b border-[#EEF2EF] last:border-0">
+                  {Object.entries(p).filter(([, v]) => v !== null && typeof v !== 'object').slice(0, 30).map(([k, v]) => <Field key={k} label={k}>{String(v)}</Field>)}
+                </dl>
+              ))}
+            </div>
+          </section>
+        ))}
+    </div>
+  );
+};

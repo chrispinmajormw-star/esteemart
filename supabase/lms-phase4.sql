@@ -67,6 +67,7 @@ begin
   for t in select * from (values
       ('inquiries', '6', '10 minutes'),
       ('partner_applications', '4', '1 hour'),
+      ('gis_inquiries', '4', '1 hour'),
       ('enrollments', '12', '1 hour'),
       ('hire_requests', '10', '1 hour'),
       ('job_applications', '20', '1 hour'),

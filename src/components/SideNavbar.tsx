@@ -90,10 +90,11 @@ const CONFIG: Record<
   },
 };
 
-const SWITCH: { side: 'main' | SubSide; label: string; href: string }[] = [
+const SWITCH: { side: 'main' | SubSide | 'gis'; label: string; href: string }[] = [
   { side: 'main', label: 'estemsol', href: './' },
   { side: 'edu', label: 'estemsol edu', href: SIDE_HOME.edu.href },
   { side: 'market', label: 'estemart', href: SIDE_HOME.market.href },
+  { side: 'gis', label: 'EstemGIS', href: 'estemgis/' },
 ];
 
 const courseCount = (cat: string) => DEFAULT_COURSES.filter((c) => c.category === cat).length;

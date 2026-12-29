@@ -111,6 +111,7 @@ export const FOOTER_GROUPS: { title: string; links: { label: string; href: strin
       { label: 'Pricing', href: 'pricing.html' },
       { label: 'Portfolio', href: 'portfolio.html' },
       { label: 'Updates', href: 'updates.html', key: 'updates' },
+      { label: 'EstemGIS: Malawi maps', href: 'estemgis/' },
     ],
   },
   {

@@ -1,0 +1,638 @@
+// =====================================================================
+// EstemGIS map engine: wraps OpenLayers so the React interface only deals
+// with layer definitions, states and events. Handles basemaps, curated
+// and dynamic layers (GeoJSON, XYZ, WMS, NASA GIBS by date, OpenStreetMap
+// features for the area in view, elevation decoded in WebGL), drawing and
+// measuring, identify (vector and WMS GetFeatureInfo), and export.
+// =====================================================================
+
+import OlMap from 'ol/Map';
+import View from 'ol/View';
+import TileLayer from 'ol/layer/Tile';
+import VectorLayer from 'ol/layer/Vector';
+import WebGLTileLayer from 'ol/layer/WebGLTile';
+import XYZ from 'ol/source/XYZ';
+import TileWMS from 'ol/source/TileWMS';
+import ImageTile from 'ol/source/ImageTile';
+import type TileSource from 'ol/source/Tile';
+import TileArcGISRest from 'ol/source/TileArcGISRest';
+import GeoTIFF from 'ol/source/GeoTIFF';
+import VectorSource from 'ol/source/Vector';
+import GeoJSON from 'ol/format/GeoJSON';
+import Feature, { type FeatureLike } from 'ol/Feature';
+import { Fill, Stroke, Style, Text, Circle as CircleStyle, RegularShape } from 'ol/style';
+import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
+import { getArea, getLength } from 'ol/sphere';
+import { ScaleLine, Zoom, Rotate, Attribution, FullScreen } from 'ol/control';
+import { defaults as defaultInteractions } from 'ol/interaction/defaults';
+import Draw from 'ol/interaction/Draw';
+import type { Geometry, LineString, Polygon, Point } from 'ol/geom';
+import type BaseLayer from 'ol/layer/Base';
+import type { Coordinate } from 'ol/coordinate';
+import type { Extent } from 'ol/extent';
+import { unByKey } from 'ol/Observable';
+import type { EventsKey } from 'ol/events';
+import type { LayerDef, VectorStyle } from '../data/layers';
+import { MALAWI_EXTENT } from '../brand';
+import { overpass } from '../lib/connectors/live';
+import { fetchJson, netError } from '../lib/net';
+import { fmtArea, fmtLength } from '../lib/analysis';
+
+export const FMT = new GeoJSON({ dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+
+// ---------------- basemaps ----------------
+export interface Basemap {
+  id: string;
+  label: string;
+  source: string;
+  url?: string;
+  attributions: string;
+  maxZoom: number;
+  cors: boolean;
+  note?: string;
+}
+
+export const BASEMAPS: Basemap[] = [
+  { id: 'osm', label: 'Streets (OpenStreetMap)', source: 'osm-tiles', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', maxZoom: 19, cors: true },
+  { id: 'light', label: 'Light (CARTO)', source: 'carto', url: 'https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>', maxZoom: 20, cors: true },
+  { id: 'dark', label: 'Dark (CARTO)', source: 'carto', url: 'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>', maxZoom: 20, cors: true },
+  { id: 'topo', label: 'Terrain (OpenTopoMap)', source: 'opentopomap', url: 'https://{a-c}.tile.opentopomap.org/{z}/{x}/{y}.png', attributions: 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, SRTM | Map style © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC BY-SA)', maxZoom: 17, cors: true },
+  { id: 'imagery', label: 'Satellite (Esri World Imagery)', source: 'esri-imagery', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attributions: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community', maxZoom: 19, cors: true },
+  { id: 's2', label: 'Sentinel-2 cloudless 2023 (EOX)', source: 'eox-s2', url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg', attributions: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2023)', maxZoom: 15, cors: true, note: 'Non-commercial licence (CC BY-NC-SA 4.0)' },
+  { id: 'none', label: 'No basemap', source: '', attributions: '', maxZoom: 22, cors: true },
+];
+
+// ---------------- styles ----------------
+function styleFor(s: VectorStyle, nameField?: string) {
+  const cache = new Map<string, Style>();
+  return (feature: FeatureLike, resolution: number) => {
+    const zoom = Math.log2(156543.03392 / resolution);
+    const showLabel = s.label && (!s.labelMinZoom || zoom >= s.labelMinZoom);
+    const label = showLabel ? String(feature.get(s.label!) ?? (nameField ? feature.get(nameField) ?? '' : '')) : '';
+    const type = feature.getGeometry()?.getType() || '';
+    const key = `${type}|${label}`;
+    let st = cache.get(key);
+    if (!st) {
+      const isPoint = type === 'Point' || type === 'MultiPoint';
+      st = new Style({
+        stroke: s.stroke ? new Stroke({ color: s.stroke, width: s.width ?? 1 }) : undefined,
+        fill: s.fill ? new Fill({ color: s.fill }) : undefined,
+        image: isPoint
+          ? new CircleStyle({
+              radius: s.point?.radius ?? 5,
+              fill: new Fill({ color: s.point?.fill ?? s.stroke ?? '#2E8B57' }),
+              stroke: new Stroke({ color: s.point?.stroke ?? '#FFFFFF', width: 1.5 }),
+            })
+          : undefined,
+        text: label
+          ? new Text({
+              text: label,
+              font: '600 12px "IBM Plex Sans", sans-serif',
+              fill: new Fill({ color: '#182320' }),
+              stroke: new Stroke({ color: 'rgba(255,255,255,0.95)', width: 3 }),
+              offsetY: isPoint ? -12 : 0,
+              overflow: type.includes('Polygon'),
+            })
+          : undefined,
+      });
+      if (cache.size > 500) cache.clear();
+      cache.set(key, st);
+    }
+    return st;
+  };
+}
+
+const sketchStyle = (feature: FeatureLike) => {
+  const g = feature.getGeometry();
+  const t = g?.getType();
+  const label = (feature.get('measure') as string) || '';
+  return [
+    new Style({
+      stroke: new Stroke({ color: '#D6A44D', width: 3 }),
+      fill: new Fill({ color: 'rgba(214,164,77,0.18)' }),
+      image: new RegularShape({ points: 4, radius: 7, angle: Math.PI / 4, fill: new Fill({ color: '#D6A44D' }), stroke: new Stroke({ color: '#182320', width: 1.5 }) }),
+      text: label
+        ? new Text({
+            text: label,
+            font: '600 12.5px "IBM Plex Sans", sans-serif',
+            fill: new Fill({ color: '#FFFFFF' }),
+            backgroundFill: new Fill({ color: 'rgba(18,59,42,0.9)' }),
+            padding: [3, 5, 3, 5],
+            offsetY: t === 'Point' ? -18 : 0,
+            placement: 'point',
+            overflow: true,
+          })
+        : undefined,
+    }),
+  ];
+};
+
+const resultStyle = new Style({
+  stroke: new Stroke({ color: '#C2410C', width: 2.5, lineDash: [8, 6] }),
+  fill: new Fill({ color: 'rgba(194,65,12,0.12)' }),
+  image: new CircleStyle({ radius: 6, fill: new Fill({ color: '#C2410C' }), stroke: new Stroke({ color: '#FFFFFF', width: 2 }) }),
+});
+const highlightStyle = new Style({
+  stroke: new Stroke({ color: '#0EA5E9', width: 3.5 }),
+  fill: new Fill({ color: 'rgba(14,165,233,0.12)' }),
+  image: new CircleStyle({ radius: 8, fill: new Fill({ color: 'rgba(14,165,233,0.25)' }), stroke: new Stroke({ color: '#0EA5E9', width: 3 }) }),
+});
+
+// ---------------- layer runtime state ----------------
+export type LayerStatus = 'idle' | 'loading' | 'ok' | 'partial' | 'error' | 'zoom-in' | 'empty';
+export interface LayerState {
+  def: LayerDef;
+  visible: boolean;
+  opacity: number;
+  status: LayerStatus;
+  message?: string;
+  count?: number;
+}
+
+interface Managed {
+  def: LayerDef;
+  layer: BaseLayer;
+  keys: EventsKey[];
+  status: LayerStatus;
+  message?: string;
+  count?: number;
+  load?: () => void; // for area-dependent layers
+}
+
+export type Tool = 'select' | 'point' | 'line' | 'polygon';
+
+export interface EngineEvents {
+  onLayers?: (states: LayerState[]) => void;
+  onPointer?: (lonlat: [number, number] | null) => void;
+  onView?: () => void;
+  onDrawEnd?: (f: Feature<Geometry>) => void;
+  onClick?: (info: { coordinate: Coordinate; lonlat: [number, number]; features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] }) => void;
+}
+
+const DATE = () => {
+  const d = new Date(Date.now() - 2 * 86400_000); // two days back: imagery is complete by then
+  return d.toISOString().slice(0, 10);
+};
+
+export class MapEngine {
+  map: OlMap;
+  private base: TileLayer<XYZ>;
+  basemap = 'light';
+  private managed: Managed[] = [];
+  readonly sketch = new VectorSource();
+  readonly results = new VectorSource();
+  readonly highlight = new VectorSource();
+  private sketchLayer: VectorLayer<VectorSource>;
+  private resultLayer: VectorLayer<VectorSource>;
+  private highlightLayer: VectorLayer<VectorSource>;
+  private draw: Draw | null = null;
+  tool: Tool = 'select';
+  gibsDate = DATE();
+  lowland = 120; // metres
+  private events: EngineEvents;
+  private moveTimer: number | undefined;
+
+  constructor(target: HTMLElement, events: EngineEvents = {}) {
+    this.events = events;
+    this.base = new TileLayer({ zIndex: 0, properties: { id: 'basemap' } });
+    this.sketchLayer = new VectorLayer({ source: this.sketch, style: sketchStyle, zIndex: 900, properties: { id: 'sketch', title: 'My drawings' } });
+    this.resultLayer = new VectorLayer({ source: this.results, style: resultStyle, zIndex: 901, properties: { id: 'results', title: 'Analysis results' } });
+    this.highlightLayer = new VectorLayer({ source: this.highlight, style: highlightStyle, zIndex: 902, properties: { id: 'highlight' } });
+    this.map = new OlMap({
+      target,
+      layers: [this.base, this.sketchLayer, this.resultLayer, this.highlightLayer],
+      view: new View({ center: fromLonLat([34.3, -13.25]), zoom: 6.6, maxZoom: 20, constrainResolution: false }),
+      controls: [
+        new Zoom({ zoomInTipLabel: 'Zoom in', zoomOutTipLabel: 'Zoom out' }),
+        new Rotate({ tipLabel: 'Reset north (Alt+Shift+drag to rotate)', autoHide: false }),
+        new ScaleLine({ units: 'metric', bar: true, steps: 4, text: false, minWidth: 110 }),
+        new Attribution({ collapsible: true, collapsed: false }),
+        new FullScreen({ tipLabel: 'Full-screen map' }),
+      ],
+      interactions: defaultInteractions({ altShiftDragRotate: true, pinchRotate: true }),
+    });
+    this.setBasemap('light');
+    this.zoomToMalawi(false);
+    this.map.on('pointermove', (e) => {
+      if (e.dragging) return;
+      const [lon, lat] = toLonLat(e.coordinate);
+      this.events.onPointer?.([lon, lat]);
+    });
+    this.map.getViewport()?.addEventListener('mouseleave', () => this.events.onPointer?.(null));
+    this.map.on('moveend', () => {
+      window.clearTimeout(this.moveTimer);
+      this.moveTimer = window.setTimeout(() => {
+        this.managed.forEach((m) => m.load?.());
+        this.events.onView?.();
+      }, 500);
+    });
+    this.map.on('singleclick', (e) => {
+      if (this.tool !== 'select') return;
+      const features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] = [];
+      this.map.forEachFeatureAtPixel(
+        e.pixel,
+        (f, layer) => {
+          const id = layer?.get('id');
+          if (id && id !== 'highlight' && f instanceof Feature) features.push({ layerId: id, layerTitle: layer.get('title') || id, feature: f as Feature<Geometry> });
+        },
+        { hitTolerance: 5 }
+      );
+      const [lon, lat] = toLonLat(e.coordinate);
+      this.events.onClick?.({ coordinate: e.coordinate, lonlat: [lon, lat], features });
+    });
+    this.sketch.on('addfeature', (e) => this.measureFeature(e.feature as Feature<Geometry>));
+  }
+
+  destroy() {
+    this.map.setTarget(undefined);
+  }
+
+  // ---------------- view ----------------
+  zoomToMalawi(animate = true) {
+    const ext = transformExtent(MALAWI_EXTENT, 'EPSG:4326', 'EPSG:3857');
+    this.map.getView().fit(ext, { padding: [30, 30, 30, 30], duration: animate ? 500 : 0 });
+  }
+  zoomToLonLatExtent(b: [number, number, number, number], maxZoom = 14) {
+    this.map.getView().fit(transformExtent(b, 'EPSG:4326', 'EPSG:3857'), { padding: [60, 60, 60, 60], duration: 500, maxZoom });
+  }
+  zoomToPoint(lon: number, lat: number, zoom = 13) {
+    this.map.getView().animate({ center: fromLonLat([lon, lat]), zoom, duration: 500 });
+  }
+  zoomToFeature(f: Feature<Geometry>) {
+    const g = f.getGeometry();
+    if (g) this.map.getView().fit(g.getExtent(), { padding: [80, 80, 80, 80], duration: 500, maxZoom: 15 });
+  }
+  viewLonLatExtent(): [number, number, number, number] {
+    const e = transformExtent(this.map.getView().calculateExtent(this.map.getSize()), 'EPSG:3857', 'EPSG:4326');
+    return [Math.max(-180, e[0]), Math.max(-85, e[1]), Math.min(180, e[2]), Math.min(85, e[3])];
+  }
+  zoom() {
+    return this.map.getView().getZoom() ?? 0;
+  }
+  centerLonLat(): [number, number] {
+    const [lon, lat] = toLonLat(this.map.getView().getCenter()!);
+    return [lon, lat];
+  }
+
+  // ---------------- basemap ----------------
+  setBasemap(id: string) {
+    const b = BASEMAPS.find((x) => x.id === id) || BASEMAPS[1];
+    this.basemap = b.id;
+    if (!b.url) {
+      this.base.setVisible(false);
+      return;
+    }
+    this.base.setSource(new XYZ({ url: b.url, attributions: b.attributions, maxZoom: b.maxZoom, crossOrigin: b.cors ? 'anonymous' : undefined }));
+    this.base.setVisible(true);
+  }
+
+  // ---------------- layers ----------------
+  states(): LayerState[] {
+    return this.managed.map((m) => ({
+      def: m.def,
+      visible: m.layer.getVisible(),
+      opacity: m.layer.getOpacity(),
+      status: m.status,
+      message: m.message,
+      count: m.count,
+    }));
+  }
+  private emit() {
+    this.events.onLayers?.(this.states());
+  }
+  has(id: string) {
+    return this.managed.some((m) => m.def.id === id);
+  }
+  get(id: string) {
+    return this.managed.find((m) => m.def.id === id);
+  }
+  private setStatus(m: Managed, status: LayerStatus, message?: string, count?: number) {
+    m.status = status;
+    m.message = message;
+    if (count !== undefined) m.count = count;
+    this.emit();
+  }
+
+  private watchTiles(m: Managed, src: TileSource) {
+    let ok = 0;
+    let err = 0;
+    let pending = 0;
+    m.keys.push(
+      src.on('tileloadstart', () => {
+        pending++;
+        if (m.status !== 'loading') this.setStatus(m, 'loading');
+      }),
+      src.on('tileloadend', () => {
+        pending--;
+        ok++;
+        if (pending <= 0) this.setStatus(m, err ? 'partial' : 'ok', err ? `${err} tiles failed to load` : undefined);
+      }),
+      src.on('tileloaderror', () => {
+        pending--;
+        err++;
+        if (pending <= 0) this.setStatus(m, ok ? 'partial' : 'error', ok ? `${err} tiles failed to load` : 'The service did not return map tiles for this area or date.');
+      })
+    );
+  }
+
+  add(def: LayerDef, opts: { visible?: boolean; opacity?: number; top?: boolean } = {}): Managed | null {
+    if (this.has(def.id)) return this.get(def.id)!;
+    const spec = def.spec;
+    const z = 10 + this.managed.length;
+    let layer: BaseLayer;
+    const m: Managed = { def, layer: null as unknown as BaseLayer, keys: [], status: 'idle' };
+    const props = { id: def.id, title: def.title };
+    if (spec.kind === 'geojson') {
+      const src = new VectorSource({ url: spec.url, format: FMT });
+      layer = new VectorLayer({ source: src, style: styleFor(spec.style, spec.nameField), zIndex: z, properties: props, declutter: false });
+      m.status = 'loading';
+      m.keys.push(
+        src.on('featuresloadend', () => this.setStatus(m, src.getFeatures().length ? 'ok' : 'empty', undefined, src.getFeatures().length)),
+        src.on('featuresloaderror', () => this.setStatus(m, 'error', 'The file could not be loaded.'))
+      );
+    } else if (spec.kind === 'xyz') {
+      const src = new XYZ({ url: spec.url, maxZoom: spec.maxZoom ?? 18, attributions: def.attribution, crossOrigin: spec.crossOrigin ? 'anonymous' : undefined });
+      layer = new TileLayer({ source: src, zIndex: z, properties: props });
+      this.watchTiles(m, src);
+    } else if (spec.kind === 'wms') {
+      const params = { LAYERS: spec.layers, STYLES: spec.styles ?? '', TRANSPARENT: true, FORMAT: 'image/png', VERSION: spec.version ?? '1.3.0' };
+      const src = new TileWMS({ url: spec.url, params, attributions: def.attribution, crossOrigin: spec.crossOrigin ? 'anonymous' : undefined, transition: 0 });
+      layer = new TileLayer({ source: src, zIndex: z, properties: props });
+      this.watchTiles(m, src);
+    } else if (spec.kind === 'gibs') {
+      const src = this.gibsSource(spec.layer, spec.ext, spec.matrix, spec.maxZoom, def.attribution);
+      layer = new TileLayer({ source: src, zIndex: z, properties: props });
+      this.watchTiles(m, src);
+    } else if (spec.kind === 'overpass') {
+      const src = new VectorSource();
+      layer = new VectorLayer({ source: src, style: styleFor(spec.style, spec.nameField), zIndex: z, properties: props });
+      let lastKey = '';
+      let seq = 0;
+      m.load = () => {
+        if (!layer.getVisible()) return;
+        if (this.zoom() < spec.minZoom) {
+          src.clear();
+          lastKey = '';
+          this.setStatus(m, 'zoom-in', `Zoom in further to load (zoom ${spec.minZoom}+; now ${this.zoom().toFixed(1)})`, 0);
+          return;
+        }
+        const [w, s, e, n] = this.viewLonLatExtent();
+        const pad = 0.15;
+        const bb: [number, number, number, number] = [w - (e - w) * pad, s - (n - s) * pad, e + (e - w) * pad, n + (n - s) * pad];
+        const key = bb.map((v) => v.toFixed(2)).join(',');
+        if (key === lastKey) return;
+        lastKey = key;
+        const my = ++seq;
+        this.setStatus(m, 'loading', 'Loading from OpenStreetMap…');
+        overpass(spec.query, bb)
+          .then(({ collection, truncated }) => {
+            if (my !== seq) return;
+            src.clear();
+            src.addFeatures(FMT.readFeatures(collection) as Feature<Geometry>[]);
+            const n = collection.features.length;
+            this.setStatus(m, n ? (truncated ? 'partial' : 'ok') : 'empty', truncated ? 'Showing the first 3,000 features: zoom in to see all.' : n ? undefined : 'None mapped in this area.', n);
+          })
+          .catch((err) => {
+            if (my !== seq) return;
+            lastKey = '';
+            this.setStatus(m, 'error', netError(err));
+          });
+      };
+    } else if (spec.kind === 'terrain') {
+      layer = this.terrainLayer(spec.mode, z, props);
+      this.watchTiles(m, (layer as WebGLTileLayer).getSource() as unknown as TileSource);
+    } else return null;
+    m.layer = layer;
+    if (opts.opacity !== undefined) layer.setOpacity(opts.opacity);
+    else if (def.opacity !== undefined) layer.setOpacity(def.opacity);
+    layer.setVisible(opts.visible ?? true);
+    this.map.addLayer(layer);
+    this.managed.push(m);
+    this.restack();
+    m.load?.();
+    this.emit();
+    return m;
+  }
+
+  /** a layer the user brought (file, service, catalogue preview) */
+  addCustom(def: LayerDef, layer: BaseLayer, status: LayerStatus = 'ok', count?: number) {
+    if (this.has(def.id)) this.remove(def.id);
+    layer.set('id', def.id);
+    layer.set('title', def.title);
+    const m: Managed = { def, layer, keys: [], status, count };
+    const src = (layer as unknown as { getSource?: () => unknown }).getSource?.();
+    if (src instanceof XYZ || src instanceof TileWMS || src instanceof TileArcGISRest || src instanceof GeoTIFF) this.watchTiles(m, src as unknown as TileSource);
+    this.map.addLayer(layer);
+    this.managed.push(m);
+    this.restack();
+    this.emit();
+  }
+
+  remove(id: string) {
+    const i = this.managed.findIndex((m) => m.def.id === id);
+    if (i < 0) return;
+    const m = this.managed[i];
+    m.keys.forEach((k) => unByKey(k));
+    this.map.removeLayer(m.layer);
+    this.managed.splice(i, 1);
+    this.restack();
+    this.emit();
+  }
+
+  setVisible(id: string, v: boolean) {
+    const m = this.get(id);
+    if (!m) return;
+    m.layer.setVisible(v);
+    if (v) m.load?.();
+    this.emit();
+  }
+  setOpacity(id: string, o: number) {
+    this.get(id)?.layer.setOpacity(o);
+    this.emit();
+  }
+  /** move a layer up (towards the top of the map) or down */
+  move(id: string, dir: 1 | -1) {
+    const i = this.managed.findIndex((m) => m.def.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= this.managed.length) return;
+    [this.managed[i], this.managed[j]] = [this.managed[j], this.managed[i]];
+    this.restack();
+    this.emit();
+  }
+  private restack() {
+    this.managed.forEach((m, i) => m.layer.setZIndex(10 + i));
+  }
+
+  /** features of a vector layer in lon/lat GeoJSON */
+  vectorFeatures(id: string): Feature<Geometry>[] {
+    if (id === 'sketch') return this.sketch.getFeatures();
+    if (id === 'results') return this.results.getFeatures();
+    const m = this.get(id);
+    const src = (m?.layer as VectorLayer<VectorSource> | undefined)?.getSource?.();
+    return src instanceof VectorSource ? src.getFeatures() : [];
+  }
+  vectorLayerIds(): { id: string; title: string; count: number }[] {
+    const out = this.managed
+      .filter((m) => m.layer instanceof VectorLayer)
+      .map((m) => ({ id: m.def.id, title: m.def.title, count: this.vectorFeatures(m.def.id).length }));
+    out.push({ id: 'sketch', title: 'My drawings', count: this.sketch.getFeatures().length });
+    out.push({ id: 'results', title: 'Analysis results', count: this.results.getFeatures().length });
+    return out;
+  }
+
+  // ---------------- GIBS (time) ----------------
+  private gibsSource(layer: string, ext: string, matrix: string, maxZoom: number, attributions: string) {
+    return new XYZ({
+      url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${layer}/default/${this.gibsDate}/${matrix}/{z}/{y}/{x}.${ext}`,
+      maxZoom,
+      attributions,
+      crossOrigin: 'anonymous',
+    });
+  }
+  setGibsDate(date: string) {
+    this.gibsDate = date;
+    for (const m of this.managed) {
+      if (m.def.spec.kind !== 'gibs') continue;
+      const s = m.def.spec;
+      m.keys.forEach((k) => unByKey(k));
+      m.keys = [];
+      const src = this.gibsSource(s.layer, s.ext, s.matrix, s.maxZoom, m.def.attribution);
+      (m.layer as TileLayer<XYZ>).setSource(src);
+      this.watchTiles(m, src);
+    }
+    this.emit();
+  }
+
+  // ---------------- terrain (WebGL, decoded from Terrarium PNG) ----------------
+  private terrainLayer(mode: 'elevation' | 'lowland', z: number, props: Record<string, string>) {
+    const src = new ImageTile({
+      url: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+      maxZoom: 14,
+      crossOrigin: 'anonymous',
+      interpolate: false,
+      attributions: 'Elevation: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS): SRTM, GMTED2010, ETOPO1',
+    });
+    const elev = ['+', ['*', ['band', 1], 65280], ['*', ['band', 2], 255], ['/', ['*', ['band', 3], 255], 256], -32768];
+    const color =
+      mode === 'elevation'
+        ? ['interpolate', ['linear'], elev, 0, [26, 152, 80, 1], 200, [26, 152, 80, 1], 500, [217, 239, 139, 1], 1000, [254, 224, 139, 1], 1800, [166, 97, 26, 1], 2500, [255, 255, 255, 1]]
+        : ['case', ['<', elev, ['var', 'threshold']], [59, 111, 182, 1], [0, 0, 0, 0]];
+    return new WebGLTileLayer({
+      source: src,
+      zIndex: z,
+      properties: props,
+      style: { variables: { threshold: this.lowland }, color: color as never },
+    });
+  }
+  setLowland(m: number) {
+    this.lowland = m;
+    this.managed.forEach((x) => {
+      if (x.def.spec.kind === 'terrain' && x.def.spec.mode === 'lowland') (x.layer as WebGLTileLayer).updateStyleVariables({ threshold: m });
+    });
+  }
+
+  // ---------------- drawing and measuring ----------------
+  setTool(tool: Tool) {
+    this.tool = tool;
+    if (this.draw) {
+      this.map.removeInteraction(this.draw);
+      this.draw = null;
+    }
+    if (tool === 'select') return;
+    const type = tool === 'point' ? 'Point' : tool === 'line' ? 'LineString' : 'Polygon';
+    this.draw = new Draw({ source: this.sketch, type, style: sketchStyle as never });
+    this.draw.on('drawstart', (e) => {
+      const f = e.feature as Feature<Geometry>;
+      f.getGeometry()?.on('change', () => this.measureFeature(f));
+    });
+    this.draw.on('drawend', (e) => {
+      const f = e.feature as Feature<Geometry>;
+      f.setId(`draw-${Date.now()}`);
+      f.set('name', tool === 'point' ? 'Point' : tool === 'line' ? 'Line' : 'Polygon');
+      this.measureFeature(f);
+      setTimeout(() => this.events.onDrawEnd?.(f), 0);
+    });
+    this.map.addInteraction(this.draw);
+  }
+  measureFeature(f: Feature<Geometry>) {
+    const g = f.getGeometry();
+    if (!g) return;
+    const t = g.getType();
+    if (t === 'LineString') f.set('measure', fmtLength(getLength(g as LineString) / 1000));
+    else if (t === 'Polygon') f.set('measure', fmtArea(getArea(g as Polygon) / 1e6));
+    else if (t === 'Point') {
+      const [lon, lat] = toLonLat((g as Point).getCoordinates());
+      f.set('measure', `${lat.toFixed(5)}, ${lon.toFixed(5)}`);
+    }
+  }
+  clearDrawings() {
+    this.sketch.clear();
+  }
+
+  // ---------------- identify on WMS layers ----------------
+  async wmsInfo(coordinate: Coordinate): Promise<{ layerTitle: string; properties: Record<string, unknown>[]; error?: string }[]> {
+    const out: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] = [];
+    const res = this.map.getView().getResolution()!;
+    for (const m of [...this.managed].reverse()) {
+      if (m.def.spec.kind !== 'wms' || !m.def.spec.featureInfo || !m.layer.getVisible()) continue;
+      const src = (m.layer as TileLayer<TileWMS>).getSource()!;
+      const url = src.getFeatureInfoUrl(coordinate, res, 'EPSG:3857', { INFO_FORMAT: 'application/json', FEATURE_COUNT: 5 });
+      if (!url) continue;
+      try {
+        const { data } = await fetchJson<{ features?: { properties: Record<string, unknown> }[] }>(url, { ttlMs: 60_000 });
+        out.push({ layerTitle: m.def.title, properties: (data.features || []).map((f) => f.properties) });
+      } catch (e) {
+        out.push({ layerTitle: m.def.title, properties: [], error: netError(e) });
+      }
+    }
+    return out;
+  }
+
+  // ---------------- highlight and results ----------------
+  setHighlight(features: Feature<Geometry>[]) {
+    this.highlight.clear();
+    this.highlight.addFeatures(features.map((f) => new Feature(f.getGeometry()!.clone())));
+  }
+  addResult(f: Feature<Geometry>) {
+    this.results.addFeature(f);
+  }
+
+  // ---------------- export ----------------
+  /** the map as a PNG; returns null when a layer's server forbids it (shown to the user) */
+  exportPng(): string | null {
+    const size = this.map.getSize()!;
+    const canvas = document.createElement('canvas');
+    canvas.width = size[0];
+    canvas.height = size[1];
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#E9EFEB';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    this.map
+      .getViewport()!
+      .querySelectorAll<HTMLCanvasElement>('.ol-layer canvas, canvas.ol-layer')
+      .forEach((c) => {
+        if (c.width === 0) return;
+        const parent = c.parentNode as HTMLElement;
+        const opacity = parent.style.opacity || c.style.opacity;
+        ctx.globalAlpha = opacity === '' ? 1 : Number(opacity);
+        const tr = c.style.transform;
+        const m = tr.match(/^matrix\(([^(]*)\)$/);
+        if (m) {
+          const v = m[1].split(',').map(Number) as [number, number, number, number, number, number];
+          ctx.setTransform(...v);
+        } else ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(c, 0, 0);
+      });
+    ctx.globalAlpha = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    try {
+      return canvas.toDataURL('image/png');
+    } catch {
+      return null;
+    }
+  }
+
+  extent3857(): Extent {
+    return this.map.getView().calculateExtent(this.map.getSize());
+  }
+}
