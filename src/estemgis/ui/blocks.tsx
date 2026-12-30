@@ -229,7 +229,7 @@ export const SourceStatus: React.FC<{ compact?: boolean }> = ({ compact }) => {
 };
 
 // ---------------- Malawi preview map (lazy-loaded OpenLayers) ----------------
-export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 'towns' | 'lakes' | 'rivers')[] }> = ({ className = 'h-[420px]', layers = ['lakes', 'rivers', 'adm2', 'towns'] }) => {
+export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 'towns' | 'lakes' | 'rivers')[]; transparent?: boolean }> = ({ className = 'h-[420px]', layers = ['lakes', 'rivers', 'adm2', 'towns'], transparent = false }) => {
   const el = useRef<HTMLDivElement>(null);
   const [name, setName] = useState<string>('');
   const [failed, setFailed] = useState(false);
@@ -245,15 +245,19 @@ export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 't
         if (!alive || !el.current) return;
         const fmt = new GeoJSON({ featureProjection: 'EPSG:3857' });
         const v = (file: string, style: InstanceType<typeof Style> | ((f: unknown) => InstanceType<typeof Style>)) => new VectorLayer({ source: new VectorSource({ url: `/estemgis/data/${file}`, format: fmt }), style: style as never });
-        const adm2Style = new Style({ stroke: new Stroke({ color: '#0690CF', width: 1 }), fill: new Fill({ color: 'rgba(6,144,207,0.10)' }) });
-        const hot = new Style({ stroke: new Stroke({ color: '#071C41', width: 2.5 }), fill: new Fill({ color: 'rgba(92,214,255,0.45)' }) });
+        // transparent: drawn straight over a dark background (the home page video), so light lines and labels
+        const t = transparent;
+        const adm2Style = new Style({ stroke: new Stroke({ color: t ? 'rgba(92,214,255,0.9)' : '#0690CF', width: t ? 1.2 : 1 }), fill: new Fill({ color: t ? 'rgba(7,28,65,0.35)' : 'rgba(6,144,207,0.10)' }) });
+        const hot = new Style({ stroke: new Stroke({ color: t ? '#FFFFFF' : '#071C41', width: 2.5 }), fill: new Fill({ color: t ? 'rgba(92,214,255,0.40)' : 'rgba(92,214,255,0.45)' }) });
+        const ink = t ? '#FFFFFF' : '#0B1220';
+        const halo = t ? 'rgba(4,14,36,0.9)' : '#fff';
         const ls: InstanceType<typeof VectorLayer>[] = [];
-        if (layers.includes('lakes')) ls.push(v('mwi_lakes_ne.geojson', new Style({ fill: new Fill({ color: '#9CC3DA' }), stroke: new Stroke({ color: '#6FA3C2', width: 1 }) })));
-        if (layers.includes('rivers')) ls.push(v('mwi_rivers_ne.geojson', new Style({ stroke: new Stroke({ color: '#6FA3C2', width: 1.2 }) })));
+        if (layers.includes('lakes')) ls.push(v('mwi_lakes_ne.geojson', new Style({ fill: new Fill({ color: t ? 'rgba(92,214,255,0.30)' : '#9CC3DA' }), stroke: new Stroke({ color: t ? 'rgba(92,214,255,0.8)' : '#6FA3C2', width: 1 }) })));
+        if (layers.includes('rivers')) ls.push(v('mwi_rivers_ne.geojson', new Style({ stroke: new Stroke({ color: t ? 'rgba(156,195,218,0.55)' : '#6FA3C2', width: 1.2 }) })));
         const adm = v('mwi_adm2.geojson', adm2Style);
         if (layers.includes('adm2')) ls.push(adm);
         if (layers.includes('towns'))
-          ls.push(v('mwi_towns_ne.geojson', ((f: { get: (k: string) => unknown }) => new Style({ image: new Circle({ radius: 3.5, fill: new Fill({ color: '#0B1220' }), stroke: new Stroke({ color: '#fff', width: 1.2 }) }), text: new Text({ text: String(f.get('name') || ''), offsetY: -10, font: '600 11px "IBM Plex Sans", sans-serif', fill: new Fill({ color: '#0B1220' }), stroke: new Stroke({ color: '#fff', width: 3 }) }) })) as never));
+          ls.push(v('mwi_towns_ne.geojson', ((f: { get: (k: string) => unknown }) => new Style({ image: new Circle({ radius: 3.5, fill: new Fill({ color: t ? '#FFD166' : '#0B1220' }), stroke: new Stroke({ color: halo, width: 1.2 }) }), text: new Text({ text: String(f.get('name') || ''), offsetY: -10, font: '600 11px "IBM Plex Sans", sans-serif', fill: new Fill({ color: ink }), stroke: new Stroke({ color: halo, width: 3 }) }) })) as never));
         const m = new OlMap({
           target: el.current,
           layers: ls,
@@ -287,11 +291,11 @@ export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 't
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className={`relative bg-[#EEF3F9] ${className}`}>
+    <div className={`relative ${transparent ? '' : 'bg-[#EEF3F9]'} ${className}`}>
       <div ref={el} className="absolute inset-0" role="img" aria-label="Map of Malawi's 28 districts with main towns, lakes and rivers" />
-      {name && <div className="absolute left-3 top-3 bg-[#071C41] text-white px-3 py-1.5 text-[13px] font-semibold">{name} district</div>}
-      {failed && <div className="absolute inset-0 flex items-center justify-center text-[14px] text-[#52627A]">The preview map could not load.</div>}
-      <div className="absolute right-1 bottom-1 bg-white/85 px-1.5 py-0.5 text-[10.5px] text-[#33415C]">Boundaries: geoBoundaries (NSO/OCHA, CC BY 3.0 IGO) · Natural Earth</div>
+      {name && <div className="absolute left-3 top-3 border border-white/20 bg-[#071C41] text-white px-3 py-1.5 text-[13px] font-semibold">{name} district</div>}
+      {failed && <div className={`absolute inset-0 flex items-center justify-center text-[14px] ${transparent ? 'text-[#C9D7E8]' : 'text-[#52627A]'}`}>The preview map could not load.</div>}
+      <div className={`absolute right-1 bottom-1 px-1.5 py-0.5 text-[10.5px] ${transparent ? 'bg-[#040E24]/60 text-[#C9D7E8]' : 'bg-white/85 text-[#33415C]'}`}>Boundaries: geoBoundaries (NSO/OCHA, CC BY 3.0 IGO) · Natural Earth</div>
     </div>
   );
 };

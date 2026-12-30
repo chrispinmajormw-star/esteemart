@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Droplets, Layers3, Ruler, Search, Satellite, Mountain } from 'lucide-react';
 import { mountPage } from '../../site/mount';
 import { GisLayout, SectionHead, SOLUTIONS, btnGreen, btnGold, btnLine } from '../ui/GisLayout';
@@ -16,13 +16,59 @@ const CAN_DO = [
 
 const SOURCES = ['MASDAP', 'geoBoundaries', 'OpenStreetMap', 'ESA WorldCover', 'JRC Global Surface Water', 'NASA GIBS', 'Copernicus Sentinel-2', 'HDX'];
 
+// Background video for the hero. Put the file at public/estemgis/background.mp4.
+// Not loaded on phones, with Data Saver on, or when the visitor asks for reduced motion
+// (the navy background shows instead), so it never costs mobile data.
+const HERO_VIDEO = '/estemgis/background.mp4';
+
+const HeroVideo: React.FC = () => {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [use, setUse] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 640px)');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const check = () => setUse(wide.matches && !still.matches && !saveData);
+    check();
+    wide.addEventListener('change', check);
+    still.addEventListener('change', check);
+    return () => {
+      wide.removeEventListener('change', check);
+      still.removeEventListener('change', check);
+    };
+  }, []);
+  useEffect(() => {
+    if (use) ref.current?.play().catch(() => undefined);
+  }, [use]);
+  if (!use) return null;
+  return (
+    <video
+      ref={ref}
+      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}
+      src={HERO_VIDEO}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+      tabIndex={-1}
+      onCanPlay={() => setReady(true)}
+      onError={() => setUse(false)}
+    />
+  );
+};
+
 const Home: React.FC = () => (
   <GisLayout page="home">
-    <section className="bg-[#071C41] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1fr_1.05fr] gap-10 items-center py-12 lg:py-16">
+    <section className="relative overflow-hidden bg-[#071C41] text-white">
+      <HeroVideo />
+      {/* keeps the words readable over any video */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#071C41]/90 via-[#071C41]/70 to-[#071C41]/45" aria-hidden="true" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1fr_1.05fr] gap-10 items-center py-12 lg:py-16">
         <div>
-          <p className="text-[14px] font-semibold text-[#5CD6FF]">EstemGIS · Blantyre, Malawi</p>
-          <h1 className="mt-3 font-display font-extrabold text-[38px] sm:text-[52px] leading-[1.05]">Malawi, mapped and open to explore.</h1>
+          <h1 className="font-display font-extrabold text-[38px] sm:text-[52px] leading-[1.05]">Malawi, mapped and open to explore.</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-[#C9D7E8] max-w-xl">
             A Malawian geospatial explorer and GIS practice. Open boundaries, national and global data and simple analysis tools in one map, with every source, date and limit shown.
           </p>
@@ -32,9 +78,9 @@ const Home: React.FC = () => (
           </div>
           <p className="mt-6 text-[13px] text-[#9FB6D6]">{TAGLINE}</p>
         </div>
-        <div className="border border-white/15 bg-[#EEF3F9]">
-          <MalawiPreview className="h-[360px] sm:h-[460px]" />
-          <div className="bg-[#040E24] px-4 py-2.5 text-[13px] text-[#C9D7E8] flex items-center justify-between gap-3">
+        <div>
+          <MalawiPreview transparent className="h-[360px] sm:h-[460px]" />
+          <div className="px-1 pt-2 text-[13px] text-[#C9D7E8] flex items-center justify-between gap-3">
             <span>Point at a district to see its name.</span>
             <a href="/estemgis/explore/?preset=malawi" className="font-semibold text-white underline underline-offset-2">Explore in full</a>
           </div>
