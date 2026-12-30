@@ -365,7 +365,7 @@ const Card: React.FC<{ title: React.ReactNode; action?: React.ReactNode; tone?: 
       <span className="flex items-center gap-2 min-w-0 truncate">{title}</span>
       {action}
     </h3>
-    <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+    <div className="relative flex-1 min-h-0 overflow-y-auto">{children}</div>
   </section>
 );
 const CardLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
@@ -630,7 +630,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
       )}
       {calling && <CallDialog onClose={() => setCalling(false)} onPosted={reload} />}
 
-      <nav className="flex overflow-x-auto border-b border-slate-200 mb-5 -mx-1" aria-label="Operations Plus sections">
+      <nav className="relative flex overflow-x-auto border-b border-slate-200 mb-5 -mx-1" aria-label="Operations Plus sections">
         {SUBS.map((s) => {
           const n = s.id === 'chat' ? unread : s.id === 'tasks' ? data.tasks.filter((t) => t.assignee === me && t.status !== 'done').length : 0;
           return (

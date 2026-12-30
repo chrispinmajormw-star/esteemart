@@ -873,7 +873,7 @@ export const AdminApp: React.FC = () => {
           </div>
         </div>
 
-        <nav aria-label="Admin sections" className="hidden md:block flex-1 overflow-y-auto px-3 py-3">
+        <nav aria-label="Admin sections" className="relative hidden md:block flex-1 overflow-y-auto px-3 py-3">
           {navList}
         </nav>
 
@@ -911,7 +911,7 @@ export const AdminApp: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-3 py-3">{navList}</div>
+            <div className="relative flex-1 overflow-y-auto px-3 py-3">{navList}</div>
             <div className="px-3 py-3 border-t border-white/10 text-[13.5px]">
               <p className="px-3 pb-2 text-[12px] text-slate-400 truncate">
                 {session.user.email} · {isOwner ? 'Owner' : 'Admin'}

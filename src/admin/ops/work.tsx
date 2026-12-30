@@ -179,7 +179,7 @@ export const TaskBoard: React.FC<Ctx> = (ctx) => {
                   <input value={quick} onChange={(e) => setQuick(e.target.value)} className={`${field} text-[13px] py-1.5`} placeholder="+ Add a task and press Enter" aria-label="Quick add task" maxLength={200} />
                 </form>
               )}
-              <ul className="p-2 space-y-2 flex-1 overflow-y-auto max-h-[62vh]">
+              <ul className="relative p-2 space-y-2 flex-1 overflow-y-auto max-h-[62vh]">
                 {items.map((t) => {
                   const g = data.goals.find((x) => x.id === t.goal_id);
                   const comments = data.comments.filter((c) => c.ref_type === 'task' && c.ref_id === t.id).length;
@@ -375,7 +375,7 @@ export const Goals: React.FC<Ctx> = (ctx) => {
       </div>
 
       {/* timeline: four quarters */}
-      <div className="bg-white border border-slate-200 overflow-x-auto">
+      <div className="relative bg-white border border-slate-200 overflow-x-auto">
         <div className="min-w-[760px]">
           <div className="grid grid-cols-[220px_1fr] border-b border-slate-200">
             <div className="px-3 py-2 text-[11.5px] font-semibold text-slate-500 self-end">Goal</div>

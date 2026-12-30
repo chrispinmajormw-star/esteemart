@@ -48,7 +48,7 @@ export const Drawer: React.FC<{ title: string; onClose: () => void; children: Re
           <h2 className="font-bold text-[16px] text-[#0B1220] truncate">{title}</h2>
           <button type="button" onClick={onClose} className="p-1.5 text-slate-500 hover:text-[#0B1220]" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
+        <div className="relative flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
       </div>
     </div>
   );

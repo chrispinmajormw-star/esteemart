@@ -248,7 +248,7 @@ const Editor: React.FC<Ctx & { doc: DocMeta; onGone: () => void }> = ({ data, me
               <button type="button" className={bG} onClick={() => setPeek(null)}>Close</button>
             </div>
           </div>
-          <pre className="p-3 text-[12.5px] whitespace-pre-wrap max-h-72 overflow-auto font-mono">{peek.body}</pre>
+          <pre className="relative p-3 text-[12.5px] whitespace-pre-wrap max-h-72 overflow-auto font-mono">{peek.body}</pre>
         </div>
       )}
       {history && (
@@ -257,7 +257,7 @@ const Editor: React.FC<Ctx & { doc: DocMeta; onGone: () => void }> = ({ data, me
             <strong className="text-[13px]">History ({history.length})</strong>
             <button type="button" className="text-[12.5px] text-slate-500 hover:text-[#071C41]" onClick={() => setHistory(null)}>Close</button>
           </div>
-          <ul className="divide-y divide-slate-100 max-h-64 overflow-auto">
+          <ul className="relative divide-y divide-slate-100 max-h-64 overflow-auto">
             {history.map((v) => (
               <li key={v.id} className="flex items-center gap-2 px-3 py-2 text-[13px]">
                 <Avatar team={data.team} id={v.saved_by} size={20} />
