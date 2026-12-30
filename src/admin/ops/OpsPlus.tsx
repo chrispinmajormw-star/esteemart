@@ -446,8 +446,8 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 mb-3">
-        <p className="mr-auto text-[13.5px] text-slate-500">Everything here is shared by all admins, owner and secondary admins alike{meName ? `. You are signed in as ${meName}` : ''}.</p>
-        <div className="flex items-center gap-3">
+        <p className="flex-1 min-w-[260px] text-[13.5px] text-slate-500">Shared by all admins, owner and secondary admins alike{meName ? `. Signed in as ${meName}` : ''}.</p>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           <div className="flex -space-x-1.5" aria-label="Admin team">
             {data.team.map((m) => (
               <span key={m.id} title={`${m.name} (${m.role === 'owner' ? 'Owner' : 'Admin'})`}><Avatar team={data.team} id={m.id} size={30} /></span>
