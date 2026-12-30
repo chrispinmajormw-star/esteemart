@@ -49,6 +49,7 @@ export const LayerProperties: React.FC<{
 
   const top = states.length - 1;
   const drawn = !!def.draw;
+  const mine = id.startsWith('mine:'); // a layer from My data: saved in the account
   const isEditing = editing?.layerId === id;
   const vector = st.def.spec.kind === 'geojson' || st.def.spec.kind === 'overpass' || drawn || id.startsWith('file:') || id.startsWith('features:');
   const feats = (): Feature<Geometry>[] => {
@@ -68,7 +69,8 @@ export const LayerProperties: React.FC<{
   return (
     <div className="space-y-4">
       {/* name */}
-      {drawn ? (
+      {mine && <Msg tone="info">Saved to your account automatically. Change its name, colour, fields and sharing under <strong>My data</strong>.</Msg>}
+      {drawn && !mine ? (
         <div>
           <label className={label} htmlFor="lp-title">Layer name</label>
           <input id="lp-title" className={input} value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} onBlur={() => engine.updateDrawLayer(id, { title })} onKeyDown={(e) => e.key === 'Enter' && engine.updateDrawLayer(id, { title })} />
@@ -77,7 +79,7 @@ export const LayerProperties: React.FC<{
       <div className="flex flex-wrap items-center gap-2">
         <Nature n={def.nature} />
         <StatusText s={st.status} />
-        {st.count !== undefined && st.status !== 'zoom-in' && <span className="text-[12px] text-[#5A6B85]">{st.count.toLocaleString()} features</span>}
+        {st.count !== undefined && st.status !== 'zoom-in' && <span className="text-[12px] text-[#5A6B85]">{st.count.toLocaleString()} {st.count === 1 ? 'feature' : 'features'}</span>}
       </div>
       {st.message && <Msg tone={st.status === 'error' ? 'error' : 'info'}>{st.message}</Msg>}
 
@@ -112,16 +114,16 @@ export const LayerProperties: React.FC<{
                   : 'Click a shape on the map to delete it.'}
           </p>
           {isEditing && <button type="button" className={btnPrimary} onClick={() => engine.stopEditing()}><MousePointerClick className="w-4 h-4" /> Done</button>}
-          <div>
+          {!mine && <div>
             <span className={label}>Colour</span>
             <div className="flex gap-1.5">
               {DRAW_COLORS.map((c) => (
                 <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={def.draw!.color === c} onClick={() => { engine.updateDrawLayer(id, { color: c }); redraw((x) => x + 1); }} className={`w-6 h-6 border-2 ${def.draw!.color === c ? 'border-[#0B1220]' : 'border-transparent'}`} style={{ background: c }} />
               ))}
             </div>
-          </div>
+          </div>}
           {shapes.length > 0 && (
-            <ul className="border border-[#E3EBF5] divide-y divide-[#E3EBF5] max-h-48 overflow-auto">
+            <ul className="relative border border-[#E3EBF5] divide-y divide-[#E3EBF5] max-h-48 overflow-auto">
               {shapes.map((f, i) => (
                 <li key={String(f.getId() ?? i)}>
                   <button type="button" onClick={() => onShape(id, f)} className="w-full text-left px-2.5 py-1.5 text-[12.5px] hover:bg-[#F2F6FB] truncate">
@@ -187,11 +189,12 @@ export const LayerProperties: React.FC<{
             <button type="button" className={btn} onClick={() => exportAs('kml')}><Download className="w-3.5 h-3.5" /> KML</button>
           </>
         )}
-        <button type="button" className={`${btn} text-[#B42318]`} onClick={() => { if (!drawn || !shapes.length || window.confirm(`Remove "${def.title}" and its ${shapes.length} shapes? Save it as GeoJSON first if you need it.`)) engine.remove(id); }}>
+        <button type="button" className={`${btn} text-[#B42318]`} onClick={() => { if (mine || !drawn || !shapes.length || window.confirm(`Remove "${def.title}" and its ${shapes.length} shapes? Save it as GeoJSON first if you need it.`)) engine.remove(id); }}>
           <Trash2 className="w-3.5 h-3.5" /> Remove from map
         </button>
       </section>
-      {drawn && <p className="text-[11.5px] text-[#5A6B85]">Drawn layers are kept when you <strong>Save</strong> the map. Share links do not include them.</p>}
+      {drawn && !mine && <p className="text-[11.5px] text-[#5A6B85]">Drawn layers are kept when you <strong>Save</strong> the map. Share links do not include them.</p>}
+      {mine && <p className="text-[11.5px] text-[#5A6B85]">Removing it from the map keeps it in My data. Delete it there if you no longer need it.</p>}
 
       <details className="border-t border-[#E3EBF5] pt-3">
         <summary className="cursor-pointer text-[13px] font-bold text-[#071C41]">Source, licence and limitations</summary>

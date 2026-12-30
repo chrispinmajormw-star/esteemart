@@ -43,7 +43,7 @@ const STATUS: Record<Status, [string, string]> = {
 const when = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) => void }> = ({ isOwner, onCount }) => {
-  const [view, setView] = useState<'requests' | 'status'>('requests');
+  const [view, setView] = useState<'requests' | 'status' | 'community'>('requests');
   const [rows, setRows] = useState<Inquiry[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [filter, setFilter] = useState<Status | 'open' | 'all'>('open');
@@ -106,16 +106,18 @@ export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {(['requests', 'status'] as const).map((v) => (
+        {(['requests', 'community', 'status'] as const).map((v) => (
           <button key={v} type="button" onClick={() => setView(v)} className={`px-3 py-1.5 text-sm font-semibold ${view === v ? 'bg-[#071C41] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
-            {v === 'requests' ? 'Project requests' : 'Data source status'}
+            {v === 'requests' ? 'Project requests' : v === 'community' ? 'Community data' : 'Data source status'}
           </button>
         ))}
         <a href="estemgis/" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm text-[#0690CF] font-semibold hover:underline">Open EstemGIS <ExternalLink className="w-3.5 h-3.5" /></a>
       </div>
       {error && <Notice kind="error">{error}</Notice>}
 
-      {view === 'status' ? (
+      {view === 'community' ? (
+        <CommunityData />
+      ) : view === 'status' ? (
         <div className="space-y-3">
           <Notice kind="info">Checked live from this browser. If MASDAP or HDX show "Not responding", first make sure the gis-proxy edge function is deployed with Verify JWT off (see ESTEMGIS-SETUP.md).</Notice>
           <SourceStatus />
@@ -186,6 +188,49 @@ export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
             </ul>
           )}
         </>
+      )}
+    </div>
+  );
+};
+
+// ---------- public "My data" layers people have shared, with Hide / Unhide ----------
+interface PublicLayer { id: string; name: string; org_name: string; description: string; geom_type: string; feature_count: number; hidden_by_admin: boolean; updated_at: string }
+const CommunityData: React.FC = () => {
+  const [rows, setRows] = useState<PublicLayer[] | null>(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    const { data, error } = await supabase!.from('gis_datasets').select('id,name,org_name,description,geom_type,feature_count,hidden_by_admin,updated_at').eq('visibility', 'public').order('updated_at', { ascending: false }).limit(300);
+    if (error) setErr(/does not exist|schema cache/.test(error.message) ? 'My data is not set up yet: run supabase/gis-mydata.sql, then lms-phase4.sql.' : error.message);
+    setRows((data as PublicLayer[]) || []);
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const setHidden = async (r: PublicLayer, hidden: boolean) => {
+    if (hidden && !window.confirm(`Hide “${r.name}” from everyone except its owner? Do this for layers that are misleading, offensive or expose private information.`)) return;
+    const { error } = await supabase!.rpc('gis_dataset_set_hidden', { p_id: r.id, p_hidden: hidden });
+    if (error) return setErr(error.message);
+    load();
+  };
+  if (rows === null) return <p className="text-sm text-slate-500"><Loader2 className="inline w-4 h-4 animate-spin mr-1" /> Loading…</p>;
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">Layers people and organisations made <b>public</b> from My data in the EstemGIS Explorer. They are marked “not checked by EstemGIS”. Hide any that are misleading, offensive or show private information; the owner keeps their data. Private and link-only layers are not listed here.</p>
+      {err && <Notice kind="error">{err}</Notice>}
+      {rows.length === 0 ? <p className="text-sm text-slate-500">No public layers yet.</p> : (
+        <ul className="bg-white border border-slate-200 divide-y divide-slate-100">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <div className="flex-1 min-w-[220px]">
+                <p className="font-semibold text-[#0B1220]">{r.name} {r.hidden_by_admin && <span className="ml-1 px-1.5 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-700">Hidden</span>}</p>
+                <p className="text-xs text-slate-500">{r.org_name || 'No organisation given'} · {r.feature_count} {r.geom_type === 'Point' ? 'points' : r.geom_type === 'LineString' ? 'lines' : 'areas'} · updated {when(r.updated_at)}</p>
+                {r.description && <p className="text-xs text-slate-600 mt-1 line-clamp-2">{r.description}</p>}
+              </div>
+              <a href={`estemgis/explore/?data=${r.id}`} target="_blank" rel="noopener noreferrer" className={btnGhost}><ExternalLink className="w-4 h-4" /> View</a>
+              {r.hidden_by_admin ? <button type="button" className={btnPrimary} onClick={() => setHidden(r, false)}>Unhide</button> : <button type="button" className={btnDanger} onClick={() => setHidden(r, true)}>Hide</button>}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

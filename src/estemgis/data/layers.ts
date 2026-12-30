@@ -36,7 +36,7 @@ export const CATEGORIES: Category[] = [
   'Natural resources', 'Urban development', 'Satellite imagery', 'Places',
 ];
 
-export type Nature = 'Administrative' | 'Reference' | 'Observed' | 'Community-mapped' | 'Model output' | 'Derived in your browser' | 'Published dataset' | 'Drawn by you';
+export type Nature = 'Administrative' | 'Reference' | 'Observed' | 'Community-mapped' | 'Model output' | 'Derived in your browser' | 'Published dataset' | 'Drawn by you' | 'Your data' | 'Community data';
 
 export interface VectorStyle {
   stroke?: string;

@@ -14,6 +14,8 @@ export const NATURE_STYLE: Record<string, string> = {
   'Derived in your browser': 'bg-[#FBEFD9] text-[#7A4D06]',
   'Published dataset': 'bg-[#EEF0EF] text-[#33415C]',
   'Drawn by you': 'bg-[#EBF4FF] text-[#071C41]',
+  'Your data': 'bg-[#E6F4FB] text-[#0577AD]',
+  'Community data': 'bg-[#FEF3C7] text-[#92400E]',
 };
 
 export const Nature: React.FC<{ n: string }> = ({ n }) => <span className={`inline-block px-1.5 py-0.5 text-[11px] font-semibold ${NATURE_STYLE[n] || NATURE_STYLE.Reference}`}>{n}</span>;

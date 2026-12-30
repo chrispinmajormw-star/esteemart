@@ -342,7 +342,7 @@ export class MapEngine {
         e.pixel,
         (f, layer) => {
           const id = layer?.get('id');
-          if (id && id !== 'highlight' && f instanceof Feature) features.push({ layerId: id, layerTitle: layer.get('title') || id, feature: f as Feature<Geometry> });
+          if (id && id !== 'highlight' && id !== 'hover' && f instanceof Feature) features.push({ layerId: id, layerTitle: layer.get('title') || id, feature: f as Feature<Geometry> });
         },
         { hitTolerance: 5 }
       );
@@ -757,8 +757,9 @@ export class MapEngine {
   }
   // ---------------- drawn layers ----------------
   /** a new empty layer the person draws on */
-  addDrawLayer(name: string, type: DrawType, color: string, features: Feature<Geometry>[] = []): string {
-    const id = `drawn:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  addDrawLayer(name: string, type: DrawType, color: string, features: Feature<Geometry>[] = [], opts: { id?: string; def?: Partial<LayerDef>; readOnly?: boolean } = {}): string {
+    const id = opts.id || `drawn:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    if (this.get(id)) this.remove(id);
     const def: LayerDef = {
       id,
       title: name,
@@ -773,7 +774,9 @@ export class MapEngine {
       spec: { kind: 'geojson', url: '', style: drawStyleSpec(type, color), nameField: 'name' },
       dynamic: true,
       draw: { type, color },
+      ...opts.def,
     };
+    if (opts.readOnly) delete def.draw; // shared layers can be looked at, not edited
     const layer = new VectorLayer({ source: new VectorSource({ features }), style: drawStyle(color) });
     this.addCustom(def, layer, 'ok', features.length);
     return id;
@@ -795,7 +798,7 @@ export class MapEngine {
   /** the drawn layers as plain data, for saving */
   drawnLayers(): { name: string; type: DrawType; color: string; geojson: object }[] {
     return this.managed
-      .filter((m) => m.def.draw)
+      .filter((m) => m.def.draw && !m.def.id.startsWith('mine:')) // My data layers live in the account, not in saved maps
       .map((m) => ({
         name: m.def.title,
         type: m.def.draw!.type,

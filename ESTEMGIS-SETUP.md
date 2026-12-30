@@ -259,3 +259,18 @@ Switching provider later: add `ANTHROPIC_API_KEY` (Claude) or `GROQ_API_KEY` as 
 - **Hover:** moving over a feature highlights it in orange and shows its name and layer; the pointer becomes a hand.
 - **Click:** opens a details card with readable field names (for example "Run by" instead of `operator`), clickable phone numbers, emails and websites, computed area or length, and a Zoom button.
 - **Show only:** in a layer's properties (i), filter any layer with features by one of its fields (is, is not, contains, more than, less than). The layer list marks filtered layers; "Show all" removes the filter. OpenStreetMap layers that load as you move stay filtered.
+
+## 15. My data (people's and organisations' own layers)
+
+Explorer → **My data** tab (signed in). Make a layer for points, lines or areas, give it your own fields (text, number, date, yes/no, choice list, phone, email, website), then add features by clicking the map or by importing a CSV (latitude/longitude columns), GeoJSON, KML or zipped shapefile; new columns become fields. Every change saves to the account by itself, and layers marked "Show on the map when Explorer opens" appear every time.
+
+Sharing, per layer (Settings):
+- **Private** (default): only the owner, plus EstemGIS admins for support.
+- **Anyone with the link**: `estemgis/explore/?data=<id>` opens it read-only; not listed anywhere.
+- **Public on EstemGIS**: listed under Community data, marked "added by …, not checked by EstemGIS".
+
+Admins: Admin → EstemGIS → **Community data** lists public layers with **Hide / Unhide** (for misleading, offensive or private content). The owner keeps their data and is told it was hidden.
+
+Limits: 50 layers per person, 5000 features per layer, 30 fields. Export: CSV (points) or GeoJSON. The database keeps the rules (owner, shape type, counts, hiding) whatever the browser sends.
+
+Setup: run `supabase/gis-mydata.sql`, then `supabase/lms-phase4.sql` last. No function to deploy.

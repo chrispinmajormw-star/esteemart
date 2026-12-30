@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Layers, Library, Upload, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
-  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2,
+  Layers, Library, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database,
 } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
@@ -22,6 +22,8 @@ import { toUtm36S, toDms, fmtArea, fmtLength } from '../lib/analysis';
 import { netError } from '../lib/net';
 import { wmsDef } from './imports';
 import { AiMapPanel, findPlaceIn, type PlanResult } from './AiMap';
+import { MyDataPanel, MyFeatureForm, useMyData } from './MyData';
+import { mapInfo, openShared } from './mydata';
 import { useAccount } from '../../site/useAccount';
 import { AccountMenu } from '../ui/AccountMenu';
 import { readGisPrefs } from '../../site/AccountSettings';
@@ -37,7 +39,7 @@ import { btn, btnPrimary, input, Msg, Field, FieldValue, prettyKey, downloadText
 type LeftTab = 'ai' | 'layers' | 'catalogue' | 'add' | 'tools';
 type Right =
   | { kind: 'welcome' }
-  | { kind: 'identify'; lonlat: [number, number]; features: { layerTitle: string; feature: Feature<Geometry> }[]; elevation: number | null | 'loading'; wms: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] | 'loading' }
+  | { kind: 'identify'; lonlat: [number, number]; features: { layerId?: string; layerTitle: string; feature: Feature<Geometry> }[]; elevation: number | null | 'loading'; wms: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] | 'loading' }
   | { kind: 'props'; id: string }
   | { kind: 'shape'; layerId: string; feature: Feature<Geometry>; isNew: boolean }
   | { kind: 'dataset'; d: Dataset }
@@ -60,7 +62,7 @@ const writeLocal = (m: SavedMap[]) => {
   }
 };
 
-const HIDDEN_KEYS = new Set(['geometry', 'measure', 'kind']);
+const HIDDEN_KEYS = new Set(['geometry', 'measure', 'kind', '_fid']);
 const attrs = (f: Feature<Geometry>) => Object.entries(f.getProperties()).filter(([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object');
 
 export const ExplorerApp: React.FC = () => {
@@ -87,6 +89,7 @@ export const ExplorerApp: React.FC = () => {
   const [mapTitle, setMapTitle] = useState('Map of Malawi');
   const [hover, setHover] = useState<{ name: string; layerTitle: string; pixel: [number, number] } | null>(null);
   const account = useAccount('gis');
+  const my = useMyData(engine, account.signedIn);
   const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
 
   const notify = useCallback((m: string, tone: 'ok' | 'error' = 'ok') => {
@@ -121,7 +124,7 @@ export const ExplorerApp: React.FC = () => {
         const vec = features;
         const top = vec[0]?.feature ?? null;
         // a shape in one of your drawn layers: open it for naming and notes
-        if (vec[0]?.layerId.startsWith('drawn:')) {
+        if (vec[0]?.layerId.startsWith('drawn:') || vec[0]?.layerId.startsWith('mine:')) {
           setSelected(top);
           setRight({ kind: 'shape', layerId: vec[0].layerId, feature: vec[0].feature, isNew: false });
           setRightOpen(true);
@@ -331,6 +334,30 @@ export const ExplorerApp: React.FC = () => {
       });
     }
     if (qs.get('tab') === 'catalogue' || qs.get('q')) setLeft('catalogue');
+    const dataId = qs.get('data');
+    if (dataId && /^[0-9a-f-]{36}$/i.test(dataId)) {
+      openShared(e, dataId).then((d) => {
+        if (!d) return notify('This shared layer is private, hidden or no longer exists.', 'error');
+        setMapTitle(d.name);
+        window.setTimeout(() => e.zoomToLayer(`shared:${d.id}`), 300);
+        setRight({
+          kind: 'result',
+          r: {
+            title: d.name,
+            body: (
+              <div className="space-y-2 text-[13px]">
+                <p><span className="inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E]">Community data</span></p>
+                <p>Shared by <b>{d.org_name || 'an EstemGIS user'}</b> · {d.feature_count} features.</p>
+                {d.description && <p className="leading-relaxed">{d.description}</p>}
+                <p className="text-[12px] text-[#5A6B85]">Click any feature for its details.</p>
+              </div>
+            ),
+            note: 'Added by its owner and not checked by EstemGIS.',
+          },
+        });
+        setRightOpen(true);
+      });
+    }
     window.setTimeout(() => {
       restoring.current = false;
       history.replaceState(null, '', `${location.pathname}${location.search}#${encodeState(stateOf(e))}`);
@@ -486,7 +513,7 @@ export const ExplorerApp: React.FC = () => {
     ['ai', 'AI map', Sparkles],
     ['layers', 'Layers', Layers],
     ['catalogue', 'Catalogue', Library],
-    ['add', 'Add data', Upload],
+    ['add', 'My data', Database],
     ['tools', 'Tools', Wrench],
   ];
 
@@ -633,7 +660,13 @@ export const ExplorerApp: React.FC = () => {
             )}
             {engine && left === 'ai' && <AiMapPanel signedIn={account.signedIn} onPlan={applyPlan} findPlace={(t) => findPlaceIn(t, localPlaces)} />}
             {engine && left === 'catalogue' && <CataloguePanel engine={engine} onDataset={(d) => openRight({ kind: 'dataset', d })} initialQuery={catalogueQuery.current} />}
-            {engine && left === 'add' && <AddDataPanel engine={engine} notify={notify} />}
+            {engine && left === 'add' && (
+              <>
+                <MyDataPanel engine={engine} signedIn={account.signedIn} my={my} openLayer={(id) => openRight({ kind: 'props', id })} notify={notify} />
+                <h3 className="px-4 pt-4 text-[13px] font-bold text-[#071C41]">Add a file or web service <span className="font-normal text-[#5A6B85]">(this visit only)</span></h3>
+                <AddDataPanel engine={engine} notify={notify} />
+              </>
+            )}
             {engine && left === 'tools' && <ToolsPanel engine={engine} selected={selected} version={version + states.length} show={(r) => openRight({ kind: 'result', r })} />}
           </div>
         </aside>
@@ -710,7 +743,9 @@ export const ExplorerApp: React.FC = () => {
                 onShape={(layerId, feature) => openRight({ kind: 'shape', layerId, feature, isNew: false })}
               />
             )}
-            {right.kind === 'shape' && engine && <ShapeEditor engine={engine} layerId={right.layerId} feature={right.feature} isNew={right.isNew} onDone={() => openRight({ kind: 'props', id: right.layerId })} />}
+            {right.kind === 'shape' && engine && (right.layerId.startsWith('mine:')
+              ? <MyFeatureForm engine={engine} layerId={right.layerId} feature={right.feature} isNew={right.isNew} onDone={() => openRight({ kind: 'props', id: right.layerId })} />
+              : <ShapeEditor engine={engine} layerId={right.layerId} feature={right.feature} isNew={right.isNew} onDone={() => openRight({ kind: 'props', id: right.layerId })} />)}
             {right.kind === 'dataset' && engine && (
               <>
                 <h3 className="font-display font-bold text-[16px] leading-snug mb-2">{right.d.title}</h3>
@@ -767,7 +802,8 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
         <Field label="Elevation">{r.elevation === 'loading' ? 'Reading…' : r.elevation == null ? 'Not available' : <>about <strong>{Math.round(r.elevation)} m</strong> <span className="text-[11.5px] text-[#5A6B85]">(Terrain Tiles, SRTM-based, approximate)</span></>}</Field>
       </dl>
       {r.features.length === 0 && r.wms !== 'loading' && (!Array.isArray(r.wms) || r.wms.length === 0) && <p className="text-[13px] text-[#5A6B85]">No features from the visible layers at this spot.</p>}
-      {r.features.map(({ layerTitle, feature }, i) => {
+      {r.features.map(({ layerId, layerTitle, feature }, i) => {
+        const fieldLabel = (k: string) => mapInfo(layerId || '')?.dataset.fields.find((f) => f.key === k)?.label || prettyKey(k);
         const g = feature.getGeometry();
         const t = g?.getType();
         const a = attrs(feature);
@@ -784,7 +820,7 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
               {t?.includes('Polygon') && g && <Field label="Area (computed)">{fmtArea(getArea(g as Polygon) / 1e6)}</Field>}
               {t?.includes('LineString') && g && <Field label="Length (computed)">{fmtLength(getLength(g as LineString) / 1000)}</Field>}
               {a.slice(0, 40).map(([k, v]) => (
-                <Field key={k} label={prettyKey(k)}><FieldValue k={k} v={v} /></Field>
+                <Field key={k} label={fieldLabel(k)}><FieldValue k={k} v={v} /></Field>
               ))}
               {a.length === 0 && <p className="py-1.5 text-[12.5px] text-[#5A6B85]">No attributes.</p>}
             </dl>
