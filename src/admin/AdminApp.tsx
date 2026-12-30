@@ -978,6 +978,14 @@ export const AdminApp: React.FC = () => {
               >
                 <FileDown className="w-4 h-4" /> Download portfolio PDF
               </a>
+              <a
+                href="company-profile.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-[#071C41] text-[#071C41] bg-white text-sm font-semibold hover:border-[#0690CF] hover:text-[#0690CF]"
+              >
+                <FileDown className="w-4 h-4" /> Company profile PDF
+              </a>
             </div>
             <CollectionEditor
               table="projects"

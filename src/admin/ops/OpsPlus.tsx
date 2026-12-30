@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, FileText, Flag, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
+import { AlertTriangle, Building2, CheckCircle2, ChevronDown, FileDown, FileText, Flag, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
   AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, activeCall, ago, fmtDay, goalProgress, isOverdue, newCallUrl, today, useOps,
@@ -365,6 +365,43 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
   );
 };
 
+// ---------------- branded PDFs ----------------
+const PdfMenu: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as HTMLElement).closest('[data-pdf-menu]')) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  const item = 'flex items-start gap-2.5 px-3.5 py-2.5 hover:bg-slate-50 text-left';
+  return (
+    <div className="relative" data-pdf-menu>
+      <button type="button" className={bG} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <FileDown className="w-4 h-4" /> Download PDF <ChevronDown className="w-3.5 h-3.5" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-72 bg-white border border-slate-200 shadow-lg">
+          <a role="menuitem" href="ops-report.html" target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
+            <FileText className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+            <span><span className="block text-[13.5px] font-semibold text-[#0B1220]">Operations Plus report</span><span className="block text-[12px] text-slate-500">Goals, timeline, tasks, plans, points and files, branded</span></span>
+          </a>
+          <a role="menuitem" href="company-profile.html" target="_blank" rel="noopener noreferrer" className={`${item} border-t border-slate-100`} onClick={() => setOpen(false)}>
+            <Building2 className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+            <span><span className="block text-[13.5px] font-semibold text-[#0B1220]">Company profile</span><span className="block text-[12px] text-slate-500">Made from the website's content: about, divisions, services, work, team, contact</span></span>
+          </a>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ---------------- the panel ----------------
 export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (n: number) => void }> = ({ me, isOwner, onUnread }) => {
   const { data, loading, error, live, reload } = useOps(true);
@@ -419,6 +456,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
           <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${live ? 'text-emerald-700' : 'text-slate-500'}`} title={live ? 'Changes by other admins appear instantly' : 'Refreshing every 15 seconds'}>
             <Radio className="w-3.5 h-3.5" /> {live ? 'Live' : 'Auto refresh'}
           </span>
+          {!error && !loading && <PdfMenu />}
           {!error && !loading && (
             <button type="button" className={bP} onClick={startCall} title="Opens the estemsol call room on Bringether in a new tab and posts the link in team chat">
               <Video className="w-4 h-4" /> Start team call

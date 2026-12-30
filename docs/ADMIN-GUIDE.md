@@ -18,6 +18,11 @@ For the owner (Chrispin) and secondary admins (for example Alexander). Open the 
 - **Points:** decisions, ideas, issues and announcements. Pin the important ones so they show on the Overview; mark issues resolved when they are fixed.
 - **Team chat:** one conversation for all admins. Enter sends, Shift+Enter starts a new line. The sidebar shows how many messages you have not read.
 
+**Branded PDFs** (Operations Plus → **Download PDF**, top right):
+- **Operations Plus report:** a cover with the date and who prepared it, then the summary, goals with a timeline, tasks, plans, points and the files list. Choose what to include at the top (finished items, activity and team chat are off unless you turn them on). Marked confidential, for admins.
+- **Company profile:** made from the website's own content (Site Settings, Portfolio, Apps & Client Logos, Courses), so updating those updates the profile: about, vision, mission and values, the four divisions, services, systems, selected work, training, clients, team and a contact page. Training prices are off unless you turn them on. Also available from the Portfolio tab.
+- Click **Download PDF**, then in the print window choose **Save as PDF**, paper **A4**, and turn on **Background graphics**. The file is named with today's date.
+
 Who can remove what: anyone can add and edit; you can delete what you added, and the owner can delete anything. Activity older than 180 days is cleared automatically. Changes from other admins appear instantly when Supabase Realtime is on, otherwise within 15 seconds (the top right says **Live** or **Auto refresh**).
 
 ## Every day: Admin → Academy → To do
