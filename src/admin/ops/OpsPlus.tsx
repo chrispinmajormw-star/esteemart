@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Building2, CheckCircle2, ChevronDown, FileDown, FileText, Flag, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowDown, Building2, CheckCircle2, ChevronDown, Pencil, FileDown, FileText, Flag, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
-  AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, activeCall, ago, fmtDay, goalProgress, isOverdue, newCallUrl, today, useOps,
+  AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, CALL_URL, activeCall, ago, fmtDay, goalProgress, isBringether, isOverdue, today, useOps,
   type OpsArea, type OpsData, type Point, type Task,
 } from './data';
-import { Avatar, Comments, Composer, Drawer, MessageList, bG, bP, field, fieldAuto, lbl, memberName } from './common';
+import { Avatar, Comments, Composer, Drawer, MessageBody, bG, bP, colorOf, field, fieldAuto, lbl, memberName } from './common';
 import { Goals, TaskBoard, TaskDrawer } from './work';
 import { Plans } from './plans';
 import { FileBadge, Files } from './files';
@@ -44,7 +44,7 @@ const writeSeen = (me: string, at: string) => {
   }
 };
 
-interface Ctx { data: OpsData; me: string; isOwner: boolean; reload: () => void }
+interface Ctx { data: OpsData; me: string; isOwner: boolean; reload: () => void; online?: string[] | null }
 
 // ---------------- points: decisions, ideas, issues, announcements ----------------
 const PointDrawer: React.FC<Ctx & { point: Partial<Point>; onClose: () => void }> = ({ data, me, isOwner, reload, point, onClose }) => {
@@ -168,31 +168,181 @@ const Points: React.FC<Ctx> = (ctx) => {
 };
 
 // ---------------- team chat ----------------
-const Chat: React.FC<Ctx & { full?: boolean }> = ({ data, me, isOwner, reload, full = true }) => {
-  const end = React.useRef<HTMLDivElement>(null);
-  const last = data.chat[data.chat.length - 1]?.id;
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: 'nearest' });
-  }, [last]);
+/** WhatsApp-style bubbles: yours on the right, everyone else's on the left with their name */
+const Bubbles: React.FC<Ctx & { compact?: boolean }> = ({ data, me, isOwner, reload, online, compact }) => {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [text, setText] = useState('');
+  const team = data.team;
+  let lastDay = '';
   return (
-    <div className={`bg-white border border-slate-200 flex flex-col ${full ? 'h-[calc(100vh-260px)] min-h-[420px]' : 'h-[420px]'}`}>
+    <ul className="space-y-1">
+      {data.chat.map((m, i) => {
+        const day = new Date(m.created_at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        const sep = day !== lastDay;
+        lastDay = day;
+        const prev = data.chat[i - 1];
+        const mine = m.author_id === me;
+        // a new group when the writer changes, the day changes or 5 minutes pass
+        const head = sep || !prev || prev.author_id !== m.author_id || new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() > 5 * 60_000;
+        const time = new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        return (
+          <li key={m.id}>
+            {sep && <p className="text-center my-3"><span className="px-3 py-1 text-[11.5px] font-semibold text-slate-500 bg-white/80 border border-slate-200">{day}</span></p>}
+            <div className={`group flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'} ${head ? 'mt-3' : ''}`}>
+              {!mine && <span className="w-[30px] shrink-0">{head && <Avatar team={team} id={m.author_id} size={30} online={!!online?.includes(m.author_id || '')} />}</span>}
+              {mine && (isOwner || mine) && editing !== m.id && (
+                <span className="flex gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 self-center">
+                  <button type="button" aria-label="Edit message" className="p-1 text-slate-400 hover:text-[#0690CF]" onClick={() => { setEditing(m.id); setText(m.body); }}><Pencil className="w-3.5 h-3.5" /></button>
+                  <button type="button" aria-label="Delete message" className="p-1 text-slate-400 hover:text-rose-600" onClick={async () => { if (!window.confirm('Delete this message?')) return; await supabase!.from('ops_messages').delete().eq('id', m.id); reload(); }}><Trash2 className="w-3.5 h-3.5" /></button>
+                </span>
+              )}
+              <div className={`relative ${compact ? 'max-w-[85%]' : 'max-w-[75%]'} px-3 pt-1.5 pb-1 shadow-sm ${mine ? 'bg-[#0690CF] text-white' : 'bg-white border border-slate-200'}`}>
+                {!mine && head && <p className="text-[12.5px] font-bold mb-0.5" style={{ color: colorOf(team, m.author_id) }}>{memberName(team, m.author_id)}</p>}
+                {editing === m.id ? (
+                  <form className="flex gap-1.5 py-1" onSubmit={async (e) => { e.preventDefault(); if (!text.trim()) return; await supabase!.from('ops_messages').update({ body: text.trim() }).eq('id', m.id); setEditing(null); reload(); }}>
+                    <input autoFocus className={`${field} text-slate-800`} value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} aria-label="Edit message" />
+                    <button type="submit" className="px-2 bg-white text-[#0577AD] text-[13px] font-semibold">Save</button>
+                    <button type="button" className="px-2 text-[13px]" onClick={() => setEditing(null)}>Cancel</button>
+                  </form>
+                ) : (
+                  <MessageBody body={m.body} light={mine} />
+                )}
+                <p className={`text-right text-[10.5px] leading-tight mt-0.5 ${mine ? 'text-white/75' : 'text-slate-400'}`} title={new Date(m.created_at).toLocaleString()}>{m.edited_at ? 'edited · ' : ''}{time}</p>
+              </div>
+              {!mine && isOwner && editing !== m.id && (
+                <button type="button" aria-label="Delete message" className="p-1 text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 focus:opacity-100 self-center" onClick={async () => { if (!window.confirm('Delete this message?')) return; await supabase!.from('ops_messages').delete().eq('id', m.id); reload(); }}><Trash2 className="w-3.5 h-3.5" /></button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
+
+const Chat: React.FC<Ctx & { full?: boolean }> = (ctx) => {
+  const { data, me, online, full = true } = ctx;
+  const box = React.useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(true);
+  const [fresh, setFresh] = useState(0);
+  const last = data.chat[data.chat.length - 1];
+  const first = React.useRef(true);
+  // the box is laid out bottom-up, so the browser keeps it on the newest message by itself;
+  // scrollTop is 0 at the newest message and negative further up. Only this box scrolls, never the page.
+  const toEnd = (smooth = false) => {
+    box.current?.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    setFresh(0);
+  };
+  useEffect(() => {
+    if (!last) return;
+    if (first.current || atEnd || last.author_id === me) {
+      first.current = false;
+      toEnd();
+    } else setFresh((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [last?.id]);
+  const onScroll = () => {
+    const el = box.current;
+    if (!el) return;
+    const end = Math.abs(el.scrollTop) < 60;
+    setAtEnd(end);
+    if (end) setFresh(0);
+  };
+  const here = online ? data.team.filter((m) => online.includes(m.id)) : [];
+  // the full chat fills the rest of the screen exactly, so the message box is always in view
+  const wrap = React.useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  useEffect(() => {
+    if (!full) return;
+    const fit = () => {
+      const el = wrap.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setHeight(Math.max(380, window.innerHeight - top - 24));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    const t = window.setTimeout(fit, 300); // after the call bar and fonts settle
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.clearTimeout(t);
+    };
+  }, [full, data.chat.length]);
+  return (
+    <div ref={wrap} className={`bg-white border border-slate-200 flex flex-col ${full ? '' : 'h-[440px]'}`} style={full ? { height: height ?? 'calc(100vh - 250px)' } : undefined}>
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200">
-        <MessagesSquare className="w-4 h-4 text-[#0690CF]" />
-        <h3 className="text-[14px] font-bold text-[#0B1220]">Team chat</h3>
-        <div className="ml-auto flex -space-x-1">{data.team.map((m) => <Avatar key={m.id} team={data.team} id={m.id} size={22} />)}</div>
+        <MessagesSquare className="w-4 h-4 text-[#0690CF] shrink-0" />
+        <div className="min-w-0">
+          <h3 className="text-[14px] font-bold text-[#0B1220] leading-tight">Team chat</h3>
+          {online && <p className="text-[11.5px] text-emerald-700 truncate">{here.some((m) => m.id !== me) ? `Online: ${here.map((m) => (m.id === me ? 'you' : m.name.split(' ')[0])).join(', ')}` : 'Only you are online'}</p>}
+        </div>
+        <div className="ml-auto flex -space-x-1">{data.team.map((m) => <Avatar key={m.id} team={data.team} id={m.id} size={24} online={!!online?.includes(m.id)} />)}</div>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-3">
-        {data.chat.length === 0 ? (
-          <p className="text-center text-[13.5px] text-slate-400 py-10">No messages yet. Say hello to the team.</p>
-        ) : (
-          <MessageList msgs={data.chat} team={data.team} me={me} isOwner={isOwner} onChanged={reload} />
+      <div className="relative flex-1 min-h-0">
+        <div ref={box} onScroll={onScroll} className="absolute inset-0 overflow-y-auto flex flex-col-reverse px-3 sm:px-4 py-3 bg-[#EEF3F8]" style={{ overscrollBehavior: 'contain' }}>
+          <div>
+            {data.chat.length === 0 ? (
+              <p className="text-center text-[13.5px] text-slate-400 py-10">No messages yet. Say hello to the team.</p>
+            ) : (
+              <Bubbles {...ctx} compact={!full} />
+            )}
+          </div>
+        </div>
+        {!atEnd && (
+          <button type="button" onClick={() => toEnd(true)} className="absolute right-4 bottom-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 shadow text-[12.5px] font-semibold text-[#071C41]">
+            <ArrowDown className="w-3.5 h-3.5" /> {fresh ? `${fresh} new` : 'Latest'}
+          </button>
         )}
-        <div ref={end} />
       </div>
       <div className="border-t border-slate-200 p-3">
-        <Composer placeholder="Message all admins (Enter to send, Shift+Enter for a new line)" onSent={reload} />
+        <Composer placeholder="Message all admins (Enter to send, Shift+Enter for a new line)" onSent={ctx.reload} />
       </div>
     </div>
+  );
+};
+
+// ---------------- posting a meeting link ----------------
+const CallDialog: React.FC<{ onClose: () => void; onPosted: () => void }> = ({ onClose, onPosted }) => {
+  const [url, setUrl] = useState('');
+  const [topic, setTopic] = useState('');
+  const [openIt, setOpenIt] = useState(true);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const post = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const link = url.trim();
+    if (!/^https:\/\/\S+$/.test(link)) return setErr('Paste the full meeting link, starting with https://');
+    if (openIt) window.open(link, '_blank', 'noopener'); // while the click still counts, so pop-up blockers allow it
+    setBusy(true);
+    const body = `📹 Team call${topic.trim() ? `: ${topic.trim()}` : ''}\n${link}`;
+    const { error } = await supabase!.from('ops_messages').insert({ body, ref_type: '', ref_id: null });
+    setBusy(false);
+    if (error) return setErr(`The link could not be posted in team chat: ${error.message}`);
+    onPosted();
+    onClose();
+  };
+  return (
+    <Drawer title="Start a team call" onClose={onClose}>
+      <form onSubmit={post} className="space-y-4">
+        <p className="text-[13.5px] text-slate-600">Create the meeting in Bringether, then paste its link here. It is posted in team chat with a <b>Join the call</b> button, and everyone sees a "call is on" bar.</p>
+        <div>
+          <label className={lbl} htmlFor="call-url">Meeting link</label>
+          <input id="call-url" autoFocus className={field} value={url} onChange={(e) => { setUrl(e.target.value); setErr(''); }} placeholder="https://brigether.cc.cd/r/?c=…" inputMode="url" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+            <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => setUrl(CALL_URL)}>Use our estemsol room</button>
+            <a href="https://brigether.cc.cd/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0577AD] hover:underline">Open Bringether to create a meeting</a>
+          </div>
+          {url.trim() && /^https:\/\/\S+$/.test(url.trim()) && !isBringether(url.trim()) && <p className="mt-1.5 text-[12px] text-amber-700">This is not a Bringether link. That's fine if you are using another meeting app this time.</p>}
+        </div>
+        <div>
+          <label className={lbl} htmlFor="call-topic">What is it about? (optional)</label>
+          <input id="call-topic" className={field} value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={140} placeholder="e.g. Q1 budget review, at 3 pm" />
+        </div>
+        <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={openIt} onChange={(e) => setOpenIt(e.target.checked)} className="accent-[#0690CF]" /> Open the meeting for me now</label>
+        {err && <p role="alert" className="text-[13px] text-rose-600">{err}</p>}
+        <button type="submit" className={bP} disabled={busy}><Video className="w-4 h-4" /> Post the link</button>
+      </form>
+    </Drawer>
   );
 };
 
@@ -403,7 +553,7 @@ const PdfMenu: React.FC = () => {
 };
 
 // ---------------- the panel ----------------
-export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (n: number) => void }> = ({ me, isOwner, onUnread }) => {
+export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (n: number) => void; online?: string[] | null }> = ({ me, isOwner, onUnread, online = null }) => {
   const { data, loading, error, live, reload } = useOps(true);
   const [sub, setSub] = useState<Sub>(() => {
     const s = new URLSearchParams(window.location.hash.split('?')[1] || '').get('view') as Sub | null;
@@ -411,7 +561,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
   });
   const [openPlan, setOpenPlan] = useState<string | null>(null);
   const [openFile, setOpenFile] = useState<string | null>(null);
-  const [callErr, setCallErr] = useState('');
+  const [calling, setCalling] = useState(false);
   const [seen, setSeen] = useState(() => readSeen(me));
 
   // reading the chat (its own tab, or the overview) marks it read
@@ -430,17 +580,9 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
     if (s === 'plans' && id) setOpenPlan(id);
     if (s === 'files') setOpenFile(id || null);
   };
-  // team call: open the estemsol room on Bringether in a new tab and post the link in team chat
+  // team call: post a meeting link in team chat
   const call = activeCall(data.chat);
-  const startCall = async () => {
-    setCallErr('');
-    const url = newCallUrl();
-    window.open(url, '_blank', 'noopener'); // before any await, so pop-up blockers allow it
-    const { error } = await supabase!.from('ops_messages').insert({ body: `📹 I started a team call. Join here: ${url}`, ref_type: '', ref_id: null });
-    if (error) setCallErr(`The call opened, but the link could not be posted in team chat: ${error.message}`);
-    reload();
-  };
-  const ctx = { data, me, isOwner, reload };
+  const ctx = { data, me, isOwner, reload, online };
   const meName = data.team.find((m) => m.id === me)?.name;
 
   return (
@@ -450,15 +592,16 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
         <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           <div className="flex -space-x-1.5" aria-label="Admin team">
             {data.team.map((m) => (
-              <span key={m.id} title={`${m.name} (${m.role === 'owner' ? 'Owner' : 'Admin'})`}><Avatar team={data.team} id={m.id} size={30} /></span>
+              <span key={m.id} title={`${m.name} (${m.role === 'owner' ? 'Owner' : 'Admin'})${online?.includes(m.id) ? ', online' : ''}`}><Avatar team={data.team} id={m.id} size={30} online={!!online?.includes(m.id)} /></span>
             ))}
           </div>
+          {online && <span className="text-[12px] font-semibold text-emerald-700">{online.filter((id) => data.team.some((m) => m.id === id)).length} online</span>}
           <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${live ? 'text-emerald-700' : 'text-slate-500'}`} title={live ? 'Changes by other admins appear instantly' : 'Refreshing every 15 seconds'}>
             <Radio className="w-3.5 h-3.5" /> {live ? 'Live' : 'Auto refresh'}
           </span>
           {!error && !loading && <PdfMenu />}
           {!error && !loading && (
-            <button type="button" className={bP} onClick={startCall} title="Opens the estemsol call room on Bringether in a new tab and posts the link in team chat">
+            <button type="button" className={bP} onClick={() => setCalling(true)} title="Post a Bringether meeting link in team chat">
               <Video className="w-4 h-4" /> Start team call
             </button>
           )}
@@ -467,11 +610,11 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
       {call && (
         <div className="mb-3 flex flex-wrap items-center gap-3 border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-[13.5px] text-emerald-900" role="status">
           <Video className="w-4 h-4 shrink-0" />
-          <span className="flex-1 min-w-[200px]"><strong>{call.by === me ? 'You' : memberName(data.team, call.by)}</strong> started a team call {ago(call.at)}.</span>
+          <span className="flex-1 min-w-[200px]"><strong>{call.by === me ? 'You' : memberName(data.team, call.by)}</strong> started a team call {ago(call.at)}{call.topic ? `: ${call.topic}` : ''}.</span>
           <a href={call.url} target="_blank" rel="noopener noreferrer" className={`${bP} py-1.5`}>Join the call</a>
         </div>
       )}
-      {callErr && <p role="alert" className="mb-3 text-[13px] text-rose-600">{callErr}</p>}
+      {calling && <CallDialog onClose={() => setCalling(false)} onPosted={reload} />}
 
       <nav className="flex overflow-x-auto border-b border-slate-200 mb-5 -mx-1" aria-label="Operations Plus sections">
         {SUBS.map((s) => {
