@@ -18,7 +18,7 @@ import {
   FIELD_TYPES, SHAPES, VISIBILITY, createDataset, deleteDataset, featuresFromImported, fieldKey, forget, layerIdOf, listMine, listPublic,
   mapInfo, refreshDataset, shareUrl, showOnMap, subscribe, updateDataset,
   type DataField, type Dataset, type FieldType, type Visibility,
-} from './mydata';
+} from './mydataStore';
 
 // =====================================================================
 // The "My data" tab: your own layers (saved in your account), the form

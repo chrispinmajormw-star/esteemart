@@ -23,7 +23,7 @@ import { netError } from '../lib/net';
 import { wmsDef } from './imports';
 import { AiMapPanel, findPlaceIn, type PlanResult } from './AiMap';
 import { MyDataPanel, MyFeatureForm, useMyData } from './MyData';
-import { mapInfo, openShared } from './mydata';
+import { mapInfo, openShared } from './mydataStore';
 import { useAccount } from '../../site/useAccount';
 import { AccountMenu } from '../ui/AccountMenu';
 import { readGisPrefs } from '../../site/AccountSettings';
