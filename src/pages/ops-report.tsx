@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { mountPage } from '../site/mount';
 import { supabase } from '../lib/supabase';
 import {
-  AREAS, GOAL_STATUS, POINT_KIND, PRIORITY, TASK_STATUS, fmtDay, goalProgress, isOverdue, today, useOps,
+  AREAS, GOAL_STATUS, POINT_KIND, PRIORITY, QUARTERS, TASK_STATUS, fmtDay, goalProgress, goalYears, isOverdue, quarterLabel, today, useOps, yearPos,
   type Goal, type Point, type Task, type TaskStatus,
 } from '../admin/ops/data';
 import { Markdown, memberName } from '../admin/ops/common';
@@ -33,45 +33,56 @@ const ago30 = () => new Date(Date.now() - 30 * 86_400_000).toISOString();
 const th = 'text-left text-[8pt] font-semibold text-slate-500 border-b border-slate-300 py-[1.5mm] pr-[2mm]';
 const td = 'align-top border-b border-slate-100 py-[1.8mm] pr-[2mm]';
 
-const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
+/** goals across each year in four quarters (Q1 Jan–Mar … Q4 Oct–Dec) */
 const Timeline: React.FC<{ goals: Goal[]; tasks: Task[] }> = ({ goals, tasks }) => {
   const dated = goals.filter((g) => g.start_date || g.target_date);
-  if (!dated.length) return null;
-  const dates = dated.flatMap((g) => [g.start_date, g.target_date]).filter(Boolean) as string[];
-  const min = new Date(`${dates.reduce((a, b) => (a < b ? a : b))}T12:00:00`);
-  const max = new Date(`${dates.reduce((a, b) => (a > b ? a : b))}T12:00:00`);
-  const start = addMonths(min, 0);
-  const months = Math.min(18, Math.max(3, (max.getFullYear() - start.getFullYear()) * 12 + max.getMonth() - start.getMonth() + 1));
-  const end = addMonths(start, months);
-  const span = end.getTime() - start.getTime();
-  const x = (d: string) => Math.max(0, Math.min(100, ((new Date(`${d}T12:00:00`).getTime() - start.getTime()) / span) * 100));
-  const now = x(today());
+  const years = goalYears(dated).slice(0, 3);
+  if (!years.length) return null;
+  const clip = (v: number) => Math.max(0, Math.min(100, v));
+  const span = (g: Goal) => {
+    const a = quarterLabel(g.start_date || g.target_date);
+    const b = quarterLabel(g.target_date || g.start_date);
+    return a === b ? a : `${a} – ${b}`;
+  };
   return (
-    <div className="keep border border-slate-200 mt-[3mm]">
-      <div className="grid grid-cols-[48mm_1fr] text-[7.5pt] font-semibold text-slate-500 border-b border-slate-200">
-        <div className="px-[2mm] py-[1.5mm]">Goal</div>
-        <div className="flex">{Array.from({ length: months }, (_, i) => <div key={i} className="flex-1 border-l border-slate-100 px-[1mm] py-[1.5mm] overflow-hidden whitespace-nowrap">{addMonths(start, i).toLocaleDateString('en-GB', { month: 'short' })}</div>)}</div>
-      </div>
-      {dated.map((g) => {
-        const s = g.start_date || g.target_date!;
-        const e = g.target_date || g.start_date!;
-        const pct = goalProgress(g, tasks);
+    <>
+      {years.map((year) => {
+        const rows = dated.filter((g) => yearPos((g.target_date || g.start_date)!, year) >= 0 && yearPos((g.start_date || g.target_date)!, year) <= 100);
+        const now = yearPos(today(), year);
         return (
-          <div key={g.id} className="grid grid-cols-[48mm_1fr] border-b border-slate-100 last:border-0">
-            <div className="px-[2mm] py-[1.8mm] text-[8.5pt] font-semibold leading-tight" style={{ color: NAVY }}>{g.title}</div>
-            <div className="relative h-[9mm]">
-              {Array.from({ length: months }, (_, i) => <div key={i} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${(i / months) * 100}%` }} />)}
-              {now > 0 && now < 100 && <div className="absolute inset-y-0 w-px bg-rose-400" style={{ left: `${now}%` }} />}
-              <div className="absolute top-[2.3mm] h-[4.4mm]" style={{ left: `${x(s)}%`, width: `${Math.max(1.5, x(e) - x(s))}%`, background: '#BFE3F5' }}>
-                <div className="h-full" style={{ width: `${pct}%`, background: BLUE }} />
+          <div key={year} className="keep border border-slate-200 mt-[3mm]">
+            <div className="grid grid-cols-[48mm_1fr] border-b border-slate-200">
+              <div className="px-[2mm] py-[1.5mm] font-display font-bold text-[10pt] self-end" style={{ color: NAVY }}>{year}</div>
+              <div>
+                <div className="grid grid-cols-4">{QUARTERS.map((q) => <div key={q.q} className="border-l border-slate-200 px-[1.5mm] py-[1mm]"><b className="text-[8.5pt]" style={{ color: NAVY }}>{q.label}</b> <span className="text-[7pt] text-slate-500">{q.months}</span></div>)}</div>
+                <div className="grid grid-cols-12 border-t border-slate-100">{MONTHS.map((m, i) => <div key={i} className={`text-[6.5pt] text-slate-400 px-[1mm] ${i % 3 === 0 ? 'border-l border-slate-200' : 'border-l border-slate-100'}`}>{m}</div>)}</div>
               </div>
             </div>
+            {rows.map((g) => {
+              const s = yearPos((g.start_date || g.target_date)!, year);
+              const e = yearPos((g.target_date || g.start_date)!, year);
+              const pct = goalProgress(g, tasks);
+              const left = clip(s);
+              return (
+                <div key={g.id} className="grid grid-cols-[48mm_1fr] border-b border-slate-100 last:border-0">
+                  <div className="px-[2mm] py-[1.5mm] text-[8.3pt] font-semibold leading-tight" style={{ color: NAVY }}>{g.title}<span className="block font-normal text-[7pt] text-slate-500">{span(g)} · {pct}%</span></div>
+                  <div className="relative h-[10mm]">
+                    {[0, 1, 2, 3].map((i) => <div key={i} className="absolute inset-y-0 border-l border-slate-200" style={{ left: `${i * 25}%` }} />)}
+                    {now >= 0 && now <= 100 && <div className="absolute inset-y-0 w-px bg-rose-400" style={{ left: `${now}%` }} />}
+                    <div className="absolute top-[2.8mm] h-[4.4mm]" style={{ left: `${left}%`, width: `${Math.max(1, clip(e + 100 / 365) - left)}%`, background: '#BFE3F5' }}>
+                      <div className="h-full" style={{ width: `${pct}%`, background: BLUE }} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         );
       })}
-      <p className="px-[2mm] py-[1.5mm] text-[7.5pt] text-slate-500 border-t border-slate-200">Bars run from start to target date; the darker part is progress. The red line is today ({fmtDay(today())}).</p>
-    </div>
+      <p className="mt-[1.5mm] text-[7.5pt] text-slate-500">Q1 January–March, Q2 April–June, Q3 July–September, Q4 October–December. Bars run from start to target date; the darker part is progress. The red line is today ({fmtDay(today())}).</p>
+    </>
   );
 };
 
@@ -183,7 +194,7 @@ const Report: React.FC<{ me: string }> = ({ me }) => {
                           </div>
                           <p className="text-[8.5pt] text-slate-500 mt-[0.5mm]">
                             {AREAS[g.area]}{g.lead_id ? ` · lead: ${memberName(team, g.lead_id)}` : ''}
-                            {g.start_date || g.target_date ? ` · ${fmtDay(g.start_date) || '…'} – ${fmtDay(g.target_date) || '…'}` : ''}
+                            {g.start_date || g.target_date ? ` · ${fmtDay(g.start_date) || '…'} – ${fmtDay(g.target_date) || '…'}` : ''}{g.target_date ? ` (target ${quarterLabel(g.target_date)})` : ''}
                             {` · ${ts.filter((t) => t.status === 'done').length}/${ts.length} tasks done`}
                           </p>
                           {g.description && <p className="mt-[1.5mm] text-[9pt] whitespace-pre-line">{g.description}</p>}

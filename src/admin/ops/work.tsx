@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, Flag, Plus, Search, Target, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Flag, Plus, Search, Target, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
-  AREAS, GOAL_STATUS, PRIORITY, TASK_STATUS, fmtDay, goalProgress, isOverdue, today,
+  AREAS, GOAL_STATUS, PRIORITY, QUARTERS, TASK_STATUS, fmtDay, goalProgress, goalYears, isOverdue, quarterLabel, quarterOf, today, yearPos,
   type Goal, type OpsArea, type OpsData, type Task, type TaskStatus,
 } from './data';
 import { Avatar, Comments, Drawer, bG, bP, field, fieldAuto, lbl, memberName } from './common';
@@ -336,23 +336,27 @@ export const GoalDrawer: React.FC<Ctx & { goal: Partial<Goal>; onClose: () => vo
   );
 };
 
-// ---------------- goals and timeline ----------------
-const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+// ---------------- goals and timeline (a calendar year in four quarters) ----------------
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const Goals: React.FC<Ctx> = (ctx) => {
   const { data } = ctx;
   const [open, setOpen] = useState<Partial<Goal> | null>(null);
   const [task, setTask] = useState<Partial<Task> | null>(null);
-  const [months, setMonths] = useState(6);
   const [showDone, setShowDone] = useState(false);
-
   const goals = data.goals.filter((g) => showDone || (g.status !== 'done' && g.status !== 'dropped'));
-  const start = useMemo(() => addMonths(new Date(), -1), []);
-  const end = addMonths(start, months);
-  const span = end.getTime() - start.getTime();
-  const x = (d: string) => Math.max(0, Math.min(100, ((new Date(`${d}T12:00:00`).getTime() - start.getTime()) / span) * 100));
-  const monthsList = Array.from({ length: months }, (_, i) => addMonths(start, i));
-  const todayX = x(today());
+
+  // open on this year, or on next year when more of the goals fall there
+  const thisYear = new Date().getFullYear();
+  const [year, setYear] = useState<number | null>(null);
+  const shownYear = useMemo(() => {
+    if (year != null) return year;
+    const count = (y: number) => goals.filter((g) => goalYears([g]).includes(y)).length;
+    return count(thisYear + 1) > count(thisYear) ? thisYear + 1 : thisYear;
+  }, [year, goals, thisYear]);
+  const clip = (v: number) => Math.max(0, Math.min(100, v));
+  const todayPos = yearPos(today(), shownYear);
+  const nowQ = quarterOf(today());
 
   return (
     <div className="space-y-6">
@@ -361,23 +365,35 @@ export const Goals: React.FC<Ctx> = (ctx) => {
         <label className="flex items-center gap-1.5 text-[13px] text-slate-600 mr-2">
           <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-[#0690CF]" /> Show finished
         </label>
-        <select value={months} onChange={(e) => setMonths(+e.target.value)} className={`${fieldAuto}`} aria-label="Timeline length">
-          <option value={3}>3 months</option>
-          <option value={6}>6 months</option>
-          <option value={12}>12 months</option>
-        </select>
+        <div className="flex items-center border border-slate-300 bg-white" role="group" aria-label="Year">
+          <button type="button" className="px-2.5 py-2 hover:bg-slate-50" onClick={() => setYear(shownYear - 1)} aria-label="Previous year"><ChevronLeft className="w-4 h-4" /></button>
+          <span className="px-2 text-[13.5px] font-bold text-[#071C41] min-w-[48px] text-center" aria-live="polite">{shownYear}</span>
+          <button type="button" className="px-2.5 py-2 hover:bg-slate-50" onClick={() => setYear(shownYear + 1)} aria-label="Next year"><ChevronRight className="w-4 h-4" /></button>
+        </div>
+        {shownYear !== thisYear && <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => setYear(thisYear)}>This year</button>}
         <button type="button" className={bP} onClick={() => setOpen({})}><Plus className="w-4 h-4" /> New goal</button>
       </div>
 
-      {/* timeline */}
+      {/* timeline: four quarters */}
       <div className="bg-white border border-slate-200 overflow-x-auto">
-        <div className="min-w-[720px]">
-          <div className="grid grid-cols-[220px_1fr] border-b border-slate-200 text-[11.5px] font-semibold text-slate-500">
-            <div className="px-3 py-2">Goal</div>
-            <div className="relative flex">
-              {monthsList.map((m) => (
-                <div key={m.toISOString()} className="flex-1 px-2 py-2 border-l border-slate-100">{m.toLocaleDateString('en-GB', { month: 'short', year: months > 6 ? '2-digit' : undefined })}</div>
-              ))}
+        <div className="min-w-[760px]">
+          <div className="grid grid-cols-[220px_1fr] border-b border-slate-200">
+            <div className="px-3 py-2 text-[11.5px] font-semibold text-slate-500 self-end">Goal</div>
+            <div>
+              <div className="grid grid-cols-4">
+                {QUARTERS.map((q) => {
+                  const now = nowQ.year === shownYear && nowQ.q === q.q;
+                  return (
+                    <div key={q.q} className={`px-2 py-1.5 border-l border-slate-200 ${now ? 'bg-sky-50' : ''}`}>
+                      <span className="text-[12.5px] font-bold text-[#071C41]">{q.label}</span>
+                      <span className="ml-1.5 text-[11px] text-slate-500">{q.months}{now ? ' · now' : ''}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="grid grid-cols-12 border-t border-slate-100">
+                {MONTHS.map((m, i) => <div key={m} className={`px-1.5 py-1 text-[10.5px] text-slate-400 ${i % 3 === 0 ? 'border-l border-slate-200' : 'border-l border-slate-100'}`}>{m}</div>)}
+              </div>
             </div>
           </div>
           {goals.length === 0 && <p className="px-3 py-8 text-center text-[13.5px] text-slate-400">No goals yet. Add your first goal to see it on the timeline.</p>}
@@ -385,41 +401,50 @@ export const Goals: React.FC<Ctx> = (ctx) => {
             const pct = goalProgress(g, data.tasks);
             const s = g.start_date || g.target_date;
             const e = g.target_date || g.start_date;
-            const left = s ? x(s) : null;
-            const right = e ? x(e) : null;
-            const dueTasks = data.tasks.filter((t) => t.goal_id === g.id && t.due_date);
+            const ls = s ? yearPos(s, shownYear) : null;
+            const le = e ? yearPos(e, shownYear) : null;
+            const inYear = ls != null && le != null && le >= 0 && ls <= 100;
+            const left = ls != null ? clip(ls) : 0;
+            const width = le != null ? Math.max(1, clip(le + 100 / 365) - left) : 0;
+            const dueTasks = data.tasks.filter((t) => t.goal_id === g.id && t.due_date && +t.due_date.slice(0, 4) === shownYear);
             return (
               <div key={g.id} className="grid grid-cols-[220px_1fr] border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
                 <button type="button" onClick={() => setOpen(g)} className="text-left px-3 py-2.5 min-w-0">
                   <p className="text-[13px] font-semibold text-[#0B1220] truncate">{g.title}</p>
-                  <p className="text-[11.5px] text-slate-500 truncate">{GOAL_STATUS[g.status][0]} · {pct}%{g.lead_id ? ` · ${memberName(data.team, g.lead_id)}` : ''}</p>
+                  <p className="text-[11.5px] text-slate-500 truncate">{GOAL_STATUS[g.status][0]} · {pct}%{s && e ? ` · ${quarterLabel(s) === quarterLabel(e) ? quarterLabel(e) : `${quarterLabel(s)} – ${quarterLabel(e)}`}` : ''}</p>
                 </button>
                 <div className="relative h-[52px]">
-                  {monthsList.map((_, i) => <div key={i} className="absolute top-0 bottom-0 border-l border-slate-100" style={{ left: `${(i / months) * 100}%` }} />)}
-                  <div className="absolute top-0 bottom-0 w-px bg-rose-400" style={{ left: `${todayX}%` }} title="Today" />
-                  {left != null && right != null && (
+                  {QUARTERS.map((q, i) => <div key={q.q} className={`absolute top-0 bottom-0 border-l border-slate-200 ${nowQ.year === shownYear && nowQ.q === q.q ? 'bg-sky-50/60' : ''}`} style={{ left: `${i * 25}%`, width: '25%' }} />)}
+                  {[1, 2, 4, 5, 7, 8, 10, 11].map((m) => <div key={m} className="absolute top-0 bottom-0 border-l border-dashed border-slate-100" style={{ left: `${(m / 12) * 100}%` }} />)}
+                  {todayPos >= 0 && todayPos <= 100 && <div className="absolute top-0 bottom-0 w-px bg-rose-400" style={{ left: `${todayPos}%` }} title="Today" />}
+                  {inYear && (
                     <button
                       type="button"
                       onClick={() => setOpen(g)}
                       title={`${g.title}: ${fmtDay(g.start_date)} – ${fmtDay(g.target_date)}`}
                       className={`absolute top-[14px] h-6 overflow-hidden ${g.status === 'at_risk' ? 'bg-amber-200' : g.status === 'off_track' ? 'bg-rose-200' : g.status === 'done' ? 'bg-sky-200' : 'bg-[#BFE3F5]'}`}
-                      style={{ left: `${left}%`, width: `${Math.max(1.2, right - left)}%` }}
+                      style={{ left: `${left}%`, width: `${width}%` }}
                     >
                       <span className="absolute inset-y-0 left-0 bg-[#0690CF]/70" style={{ width: `${pct}%` }} />
-                      <span className="relative px-1.5 text-[11px] font-semibold text-[#071C41] whitespace-nowrap leading-6">{pct}%</span>
+                      <span className="relative px-1.5 text-[11px] font-semibold text-[#071C41] whitespace-nowrap leading-6">{ls! < 0 ? '◀ ' : ''}{pct}%{le! > 100 ? ' ▶' : ''}</span>
                     </button>
                   )}
                   {dueTasks.map((t) => (
-                    <button key={t.id} type="button" onClick={() => setTask(t)} title={`${t.title} · due ${fmtDay(t.due_date)}`} className={`absolute top-[40px] w-2.5 h-2.5 -ml-1 rotate-45 ${t.status === 'done' ? 'bg-emerald-500' : isOverdue(t) ? 'bg-rose-500' : 'bg-[#071C41]'}`} style={{ left: `${x(t.due_date!)}%` }} aria-label={`Task ${t.title}`} />
+                    <button key={t.id} type="button" onClick={() => setTask(t)} title={`${t.title} · due ${fmtDay(t.due_date)}`} className={`absolute top-[40px] w-2.5 h-2.5 -ml-1 rotate-45 ${t.status === 'done' ? 'bg-emerald-500' : isOverdue(t) ? 'bg-rose-500' : 'bg-[#071C41]'}`} style={{ left: `${clip(yearPos(t.due_date!, shownYear))}%` }} aria-label={`Task ${t.title}`} />
                   ))}
-                  {left == null && <span className="absolute left-2 top-4 text-[11.5px] text-slate-400">Add dates to show this goal on the timeline</span>}
+                  {ls == null && <span className="absolute left-2 top-4 text-[11.5px] text-slate-400">Add dates to show this goal on the timeline</span>}
+                  {ls != null && !inYear && (
+                    <button type="button" className="absolute left-2 top-4 text-[11.5px] text-[#0577AD] hover:underline" onClick={() => setYear(+(le! < 0 ? e! : s!).slice(0, 4))}>
+                      Runs {quarterLabel(s!)}{quarterLabel(s!) !== quarterLabel(e!) ? ` – ${quarterLabel(e!)}` : ''}: show {(le! < 0 ? e! : s!).slice(0, 4)}
+                    </button>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
       </div>
-      <p className="text-[12px] text-slate-500 -mt-4">Bars run from start to target date; the dark part is progress. Diamonds are task due dates (red: late, green: done). The red line is today.</p>
+      <p className="text-[12px] text-slate-500 -mt-4">The year in four quarters: Q1 January–March, Q2 April–June, Q3 July–September, Q4 October–December. Bars run from start to target date; the dark part is progress; ◀ ▶ mean the goal carries on into another year. Diamonds are task due dates (red: late, green: done). The red line is today.</p>
 
       {/* goal cards */}
       <ul className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -433,7 +458,7 @@ export const Goals: React.FC<Ctx> = (ctx) => {
                   <p className="font-semibold text-[14.5px] text-[#0B1220] leading-snug">{g.title}</p>
                   <span className={`px-2 py-0.5 text-[11px] font-bold shrink-0 ${GOAL_STATUS[g.status][1]}`}>{GOAL_STATUS[g.status][0]}</span>
                 </div>
-                <p className="mt-1 text-[12px] text-slate-500">{AREAS[g.area]}{g.target_date ? ` · target ${fmtDay(g.target_date)}` : ''}</p>
+                <p className="mt-1 text-[12px] text-slate-500">{AREAS[g.area]}{g.target_date ? ` · target ${quarterLabel(g.target_date)} (${fmtDay(g.target_date)})` : ''}</p>
                 <div className="mt-3 h-1.5 bg-slate-100"><div className="h-1.5 bg-[#0690CF]" style={{ width: `${pct}%` }} /></div>
                 <div className="mt-2 flex items-center justify-between text-[12px] text-slate-500">
                   <span>{pct}% · {ts.filter((t) => t.status === 'done').length}/{ts.length} tasks</span>

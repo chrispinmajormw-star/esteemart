@@ -74,6 +74,34 @@ export const ago = (d: string) => {
   if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
   return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 };
+// ---------------- quarters: Q1 Jan–Mar, Q2 Apr–Jun, Q3 Jul–Sep, Q4 Oct–Dec ----------------
+export const QUARTERS = [
+  { q: 1, label: 'Q1', months: 'Jan–Mar', first: 'January' },
+  { q: 2, label: 'Q2', months: 'Apr–Jun', first: 'April' },
+  { q: 3, label: 'Q3', months: 'Jul–Sep', first: 'July' },
+  { q: 4, label: 'Q4', months: 'Oct–Dec', first: 'October' },
+];
+export const quarterOf = (d: string) => ({ q: Math.floor((+d.slice(5, 7) - 1) / 3) + 1, year: +d.slice(0, 4) });
+export const quarterLabel = (d: string | null) => (d ? `Q${quarterOf(d).q} ${quarterOf(d).year}` : '');
+/** position of a date across a calendar year, 0–100 (outside the year: below 0 or above 100) */
+export const yearPos = (d: string, year: number) => {
+  const t = new Date(`${d.slice(0, 10)}T12:00:00`).getTime();
+  const a = new Date(year, 0, 1).getTime();
+  const b = new Date(year + 1, 0, 1).getTime();
+  return ((t - a) / (b - a)) * 100;
+};
+/** which years a set of goals touches */
+export const goalYears = (goals: Goal[]) => {
+  const ys = new Set<number>();
+  for (const g of goals) {
+    const s = g.start_date || g.target_date;
+    const e = g.target_date || g.start_date;
+    if (!s || !e) continue;
+    for (let y = +s.slice(0, 4); y <= +e.slice(0, 4) && ys.size < 10; y++) ys.add(y);
+  }
+  return Array.from(ys).sort();
+};
+
 /** a goal's progress: set by hand, or the share of its tasks that are done */
 export const goalProgress = (g: Goal, tasks: Task[]) => {
   if (g.status === 'done') return 100;
