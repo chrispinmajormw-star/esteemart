@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowDown, Building2, CheckCircle2, ChevronDown, Pencil, FileDown, FileText, Flag, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowDown, Building2, CheckCircle2, ChevronDown, Pencil, FileDown, FileText, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
-  AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, CALL_URL, activeCall, ago, fmtDay, goalProgress, isBringether, isOverdue, today, useOps,
+  AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, CALL_URL, activeCall, ago, fmtDay, goalProgress, isBringether, isOverdue, quarterLabel, today, useOps,
   type OpsArea, type OpsData, type Point, type Task,
 } from './data';
 import { Avatar, Comments, Composer, Drawer, MessageBody, bG, bP, colorOf, field, fieldAuto, lbl, memberName } from './common';
@@ -269,7 +269,7 @@ const Chat: React.FC<Ctx & { full?: boolean }> = (ctx) => {
     };
   }, [full, data.chat.length]);
   return (
-    <div ref={wrap} className={`bg-white border border-slate-200 flex flex-col ${full ? '' : 'h-[440px]'}`} style={full ? { height: height ?? 'calc(100vh - 250px)' } : undefined}>
+    <div ref={wrap} className={`bg-white border border-slate-200 flex flex-col ${full ? '' : 'h-[360px]'}`} style={full ? { height: height ?? 'calc(100vh - 250px)' } : undefined}>
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200">
         <MessagesSquare className="w-4 h-4 text-[#0690CF] shrink-0" />
         <div className="min-w-0">
@@ -279,7 +279,7 @@ const Chat: React.FC<Ctx & { full?: boolean }> = (ctx) => {
         <div className="ml-auto flex -space-x-1">{data.team.map((m) => <Avatar key={m.id} team={data.team} id={m.id} size={24} online={!!online?.includes(m.id)} />)}</div>
       </div>
       <div className="relative flex-1 min-h-0">
-        <div ref={box} onScroll={onScroll} className="absolute inset-0 overflow-y-auto flex flex-col-reverse px-3 sm:px-4 py-3 bg-[#EEF3F8]" style={{ overscrollBehavior: 'contain' }}>
+        <div ref={box} onScroll={onScroll} className="absolute inset-0 overflow-y-auto flex flex-col-reverse px-3 sm:px-4 py-3 bg-[#EEF3F8]">
           <div>
             {data.chat.length === 0 ? (
               <p className="text-center text-[13.5px] text-slate-400 py-10">No messages yet. Say hello to the team.</p>
@@ -358,157 +358,171 @@ const describe = (v: string, ref: string): { verb: string; to?: string } => {
 };
 const REF: Record<string, string> = { task: 'task', goal: 'goal', doc: 'plan', point: 'point', file: 'file' };
 
+/** one Overview card: a fixed height, the title on top, the list scrolls inside */
+const Card: React.FC<{ title: React.ReactNode; action?: React.ReactNode; tone?: string; children: React.ReactNode; className?: string }> = ({ title, action, tone = '', children, className = '' }) => (
+  <section className={`bg-white border border-slate-200 flex flex-col h-[360px] min-w-0 ${className}`}>
+    <h3 className={`flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220] shrink-0 ${tone}`}>
+      <span className="flex items-center gap-2 min-w-0 truncate">{title}</span>
+      {action}
+    </h3>
+    <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+  </section>
+);
+const CardLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+  <button type="button" className="shrink-0 text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={onClick}>{children}</button>
+);
+const Quiet: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="px-4 py-6 text-[13.5px] text-slate-400">{children}</p>;
+
 const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) => {
   const { data, me, go } = ctx;
   const [task, setTask] = useState<Partial<Task> | null>(null);
-  const mine = data.tasks.filter((t) => t.assignee === me && t.status !== 'done').sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'));
-  const overdue = data.tasks.filter(isOverdue);
+  const mine = data.tasks.filter((t) => t.assignee === me && t.status !== 'done' && !isOverdue(t)).sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'));
+  const overdue = data.tasks.filter(isOverdue).sort((a, b) => (a.due_date || '').localeCompare(b.due_date || ''));
+  const myOpen = data.tasks.filter((t) => t.assignee === me && t.status !== 'done').length;
   const weekAhead = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
   const dueSoon = data.tasks.filter((t) => t.status !== 'done' && t.due_date && t.due_date >= today() && t.due_date <= weekAhead);
-  const activeGoals = data.goals.filter((g) => g.status !== 'done' && g.status !== 'dropped');
-  const pinned = data.points.filter((p) => p.pinned && !p.resolved).slice(0, 4);
+  const activeGoals = data.goals.filter((g) => g.status !== 'done' && g.status !== 'dropped').sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999'));
+  const pinned = data.points.filter((p) => !p.resolved && (p.pinned || p.kind === 'issue')).sort((a, b) => Number(b.pinned) - Number(a.pinned));
   const openIssues = data.points.filter((p) => p.kind === 'issue' && !p.resolved).length;
+  const files = [...data.files].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 12);
+
   const stat = (label: string, value: number, s: Sub, tone = 'text-[#0B1220]') => (
-    <button type="button" onClick={() => go(s)} className="bg-white border border-slate-200 hover:border-[#0690CF] p-4 text-left">
+    <button type="button" onClick={() => go(s)} className="bg-white border border-slate-200 hover:border-[#0690CF] px-4 py-3.5 text-left">
       <span className={`block text-[26px] font-bold leading-none ${tone}`}>{value}</span>
       <span className="block mt-1.5 text-[12.5px] text-slate-500">{label}</span>
     </button>
   );
+  const taskRow = (t: Task, late: boolean) => (
+    <li key={t.id}>
+      <button type="button" onClick={() => setTask(t)} className="w-full text-left flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
+        <span className={`w-2 h-2 shrink-0 ${late ? 'bg-rose-500' : t.status === 'todo' ? 'bg-slate-300' : 'bg-sky-500'}`} aria-hidden="true" />
+        <span className="flex-1 min-w-0">
+          <span className="block text-[13.5px] text-[#0B1220] truncate">{t.title}</span>
+          <span className="block text-[11.5px] text-slate-500 truncate">{TASK_STATUS[t.status]}{t.assignee && t.assignee !== me ? ` · ${memberName(data.team, t.assignee)}` : ''}</span>
+        </span>
+        {t.due_date && <span className={`text-[12px] shrink-0 ${late ? 'text-rose-600 font-semibold' : 'text-slate-500'}`}>{fmtDay(t.due_date)}</span>}
+      </button>
+    </li>
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        {stat('My open tasks', mine.length, 'tasks')}
-        {stat('Overdue tasks', overdue.length, 'tasks', overdue.length ? 'text-rose-600' : undefined)}
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {stat('My open tasks', myOpen, 'tasks')}
+        {stat('Late tasks', overdue.length, 'tasks', overdue.length ? 'text-rose-600' : undefined)}
         {stat('Due in the next 7 days', dueSoon.length, 'tasks')}
         {stat('Active goals', activeGoals.length, 'goals')}
         {stat('Open issues', openIssues, 'points', openIssues ? 'text-amber-700' : undefined)}
       </div>
 
-      <div className="grid xl:grid-cols-[1.3fr_1fr] gap-5">
-        <div className="space-y-5 min-w-0">
-          <section className="bg-white border border-slate-200">
-            <h3 className="flex items-center justify-between px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">
-              My tasks
-              <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => setTask({ assignee: me })}>+ Add</button>
-            </h3>
-            <ul className="divide-y divide-slate-100">
-              {mine.slice(0, 8).map((t) => (
-                <li key={t.id}>
-                  <button type="button" onClick={() => setTask(t)} className="w-full text-left flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
-                    <span className={`w-2 h-2 shrink-0 ${t.status === 'todo' ? 'bg-slate-300' : 'bg-sky-500'}`} aria-hidden="true" />
-                    <span className="flex-1 text-[13.5px] text-[#0B1220] truncate">{t.title}</span>
-                    <span className="text-[12px] text-slate-500 shrink-0">{TASK_STATUS[t.status]}</span>
-                    {t.due_date && <span className={`text-[12px] shrink-0 ${isOverdue(t) ? 'text-rose-600 font-semibold' : 'text-slate-500'}`}>{fmtDay(t.due_date)}</span>}
-                  </button>
-                </li>
-              ))}
-              {mine.length === 0 && <li className="px-4 py-5 text-[13.5px] text-slate-400">Nothing assigned to you. Pick something from the board.</li>}
-            </ul>
-          </section>
-
-          {overdue.length > 0 && (
-            <section className="bg-rose-50/60 border border-rose-200">
-              <h3 className="flex items-center gap-2 px-4 py-3 border-b border-rose-200 text-[14px] font-bold text-rose-800"><AlertTriangle className="w-4 h-4" /> Late</h3>
-              <ul className="divide-y divide-rose-100">
-                {overdue.slice(0, 6).map((t) => (
-                  <li key={t.id}>
-                    <button type="button" onClick={() => setTask(t)} className="w-full text-left flex items-center gap-3 px-4 py-2.5 hover:bg-rose-50">
-                      <span className="flex-1 text-[13.5px] truncate">{t.title}</span>
-                      <Avatar team={data.team} id={t.assignee} size={20} />
-                      <span className="text-[12px] text-rose-700 font-semibold">{fmtDay(t.due_date)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <Card title="Tasks to look at" action={<CardLink onClick={() => setTask({ assignee: me })}>+ Add</CardLink>}>
+          {overdue.length === 0 && mine.length === 0 ? (
+            <Quiet>Nothing late and nothing assigned to you. Pick something from the board.</Quiet>
+          ) : (
+            <>
+              {overdue.length > 0 && (
+                <>
+                  <p className="flex items-center gap-1.5 px-4 pt-3 pb-1 text-[11.5px] font-bold text-rose-700"><AlertTriangle className="w-3.5 h-3.5" /> Late ({overdue.length})</p>
+                  <ul className="divide-y divide-slate-100">{overdue.map((t) => taskRow(t, true))}</ul>
+                </>
+              )}
+              {mine.length > 0 && (
+                <>
+                  <p className="px-4 pt-3 pb-1 text-[11.5px] font-bold text-slate-500">Assigned to me ({mine.length})</p>
+                  <ul className="divide-y divide-slate-100">{mine.map((t) => taskRow(t, false))}</ul>
+                </>
+              )}
+            </>
           )}
+        </Card>
 
-          <section className="bg-white border border-slate-200">
-            <h3 className="flex items-center justify-between px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">
-              Goals
-              <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => go('goals')}>Timeline</button>
-            </h3>
+        <Card title="Goals" action={<CardLink onClick={() => go('goals')}>Timeline</CardLink>}>
+          {activeGoals.length === 0 ? <Quiet>No goals yet. Set the team's first goal.</Quiet> : (
             <ul className="divide-y divide-slate-100">
-              {activeGoals.slice(0, 6).map((g) => {
+              {activeGoals.map((g) => {
                 const pct = goalProgress(g, data.tasks);
                 return (
-                  <li key={g.id} className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <Flag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="flex-1 text-[13.5px] font-semibold truncate">{g.title}</span>
-                      <span className={`px-1.5 py-0.5 text-[11px] font-bold ${GOAL_STATUS[g.status][1]}`}>{GOAL_STATUS[g.status][0]}</span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <div className="flex-1 h-1.5 bg-slate-100"><div className="h-1.5 bg-[#0690CF]" style={{ width: `${pct}%` }} /></div>
-                      <span className="text-[12px] text-slate-500 w-24 text-right">{pct}%{g.target_date ? ` · ${fmtDay(g.target_date).replace(/ \d{4}$/, '')}` : ''}</span>
-                    </div>
+                  <li key={g.id}>
+                    <button type="button" onClick={() => go('goals')} className="w-full text-left px-4 py-3 hover:bg-slate-50">
+                      <span className="flex items-center gap-2">
+                        <span className="flex-1 min-w-0 text-[13.5px] font-semibold text-[#0B1220] truncate">{g.title}</span>
+                        <span className={`px-1.5 py-0.5 text-[11px] font-bold shrink-0 ${GOAL_STATUS[g.status][1]}`}>{GOAL_STATUS[g.status][0]}</span>
+                      </span>
+                      <span className="mt-2 flex items-center gap-2">
+                        <span className="flex-1 h-1.5 bg-slate-100"><span className="block h-1.5 bg-[#0690CF]" style={{ width: `${pct}%` }} /></span>
+                        <span className="text-[12px] text-slate-500 shrink-0 w-[92px] text-right">{pct}%{g.target_date ? ` · ${quarterLabel(g.target_date)}` : ''}</span>
+                      </span>
+                    </button>
                   </li>
                 );
               })}
-              {activeGoals.length === 0 && <li className="px-4 py-5 text-[13.5px] text-slate-400">No goals yet. Set the team's first goal.</li>}
             </ul>
-          </section>
-
-          {pinned.length > 0 && (
-            <section className="bg-white border border-slate-200">
-              <h3 className="px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">Pinned points</h3>
-              <ul className="divide-y divide-slate-100">
-                {pinned.map((p) => (
-                  <li key={p.id}>
-                    <button type="button" onClick={() => go('points')} className="w-full text-left flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50">
-                      <span className={`px-1.5 py-0.5 text-[11px] font-bold ${POINT_KIND[p.kind][1]}`}>{POINT_KIND[p.kind][0]}</span>
-                      <span className="text-[13.5px] truncate">{p.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
-        </div>
+        </Card>
 
-        <div className="space-y-5 min-w-0">
+        <div className="md:col-span-2 xl:col-span-1 min-w-0">
           <Chat {...ctx} full={false} />
-          {data.files.length > 0 && (
-            <section className="bg-white border border-slate-200">
-              <h3 className="flex items-center justify-between px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">
-                Recent files
-                <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => go('files')}>All files</button>
-              </h3>
-              <ul className="divide-y divide-slate-100">
-                {[...data.files].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 5).map((f) => (
-                  <li key={f.id}>
-                    <button type="button" onClick={() => go('files', f.id)} className="w-full text-left flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50">
-                      <FileBadge f={f} size={28} />
-                      <span className="flex-1 min-w-0 text-[13.5px] truncate">{f.title}</span>
-                      <span className="text-[11.5px] text-slate-500 shrink-0">{ago(f.updated_at)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <section className="bg-white border border-slate-200">
-            <h3 className="px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">Recent activity</h3>
-            <ul className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
-              {data.activity.slice(0, 30).map((a) => { const act = describe(a.verb, a.ref_type); return (
-                <li key={a.id} className="flex items-start gap-2.5 px-4 py-2.5">
-                  <Avatar team={data.team} id={a.actor_id} size={22} />
-                  <p className="flex-1 text-[13px] text-slate-700 leading-snug">
-                    <strong className="font-semibold">{memberName(data.team, a.actor_id)}</strong> {act.verb} {REF[a.ref_type] ? `the ${REF[a.ref_type]}` : ''}{' '}
-                    {(a.ref_type === 'doc' || (a.ref_type === 'file' && data.files.some((f) => f.id === a.ref_id))) && a.verb !== 'deleted' && a.ref_id ? (
-                      <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => go(a.ref_type === 'doc' ? 'plans' : 'files', a.ref_id!)}>{a.title}</button>
-                    ) : (
-                      <span className="font-semibold">{a.title}</span>
-                    )}
-                    {act.to && <> to <strong className="font-semibold">{act.to}</strong></>}
-                    <span className="block text-[11.5px] text-slate-400">{ago(a.created_at)}</span>
-                  </p>
-                </li>
-              ); })}
-              {data.activity.length === 0 && <li className="px-4 py-5 text-[13.5px] text-slate-400">Changes by any admin show up here.</li>}
-            </ul>
-          </section>
         </div>
+
+        <Card title="Pinned points and open issues" action={<CardLink onClick={() => go('points')}>All points</CardLink>}>
+          {pinned.length === 0 ? <Quiet>Pin important decisions and announcements so everyone sees them here.</Quiet> : (
+            <ul className="divide-y divide-slate-100">
+              {pinned.map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => go('points')} className="w-full text-left flex items-start gap-2 px-4 py-2.5 hover:bg-slate-50">
+                    <span className={`px-1.5 py-0.5 text-[11px] font-bold shrink-0 ${POINT_KIND[p.kind][1]}`}>{POINT_KIND[p.kind][0]}</span>
+                    <span className="min-w-0 text-[13.5px] text-[#0B1220] leading-snug">{p.title}</span>
+                    {p.pinned && <Pin className="w-3.5 h-3.5 ml-auto mt-0.5 shrink-0 text-[#0690CF]" aria-label="Pinned" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card title="Recent files" action={<CardLink onClick={() => go('files')}>All files</CardLink>}>
+          {files.length === 0 ? <Quiet>No files yet. Share PDFs, Word, PowerPoint or Drive links under Files.</Quiet> : (
+            <ul className="divide-y divide-slate-100">
+              {files.map((f) => (
+                <li key={f.id}>
+                  <button type="button" onClick={() => go('files', f.id)} className="w-full text-left flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50">
+                    <FileBadge f={f} size={28} />
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13.5px] truncate">{f.title}</span>
+                      <span className="block text-[11.5px] text-slate-500 truncate">{memberName(data.team, f.updated_by)} · {ago(f.updated_at)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card title="Recent activity" className="md:col-span-2 xl:col-span-1">
+          {data.activity.length === 0 ? <Quiet>Changes by any admin show up here.</Quiet> : (
+            <ul className="divide-y divide-slate-100">
+              {data.activity.slice(0, 40).map((a) => {
+                const act = describe(a.verb, a.ref_type);
+                return (
+                  <li key={a.id} className="flex items-start gap-2.5 px-4 py-2.5">
+                    <Avatar team={data.team} id={a.actor_id} size={22} />
+                    <p className="flex-1 min-w-0 text-[13px] text-slate-700 leading-snug">
+                      <strong className="font-semibold">{memberName(data.team, a.actor_id)}</strong> {act.verb} {REF[a.ref_type] ? `the ${REF[a.ref_type]}` : ''}{' '}
+                      {(a.ref_type === 'doc' || (a.ref_type === 'file' && data.files.some((f) => f.id === a.ref_id))) && a.verb !== 'deleted' && a.ref_id ? (
+                        <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => go(a.ref_type === 'doc' ? 'plans' : 'files', a.ref_id!)}>{a.title}</button>
+                      ) : (
+                        <span className="font-semibold">{a.title}</span>
+                      )}
+                      {act.to && <> to <strong className="font-semibold">{act.to}</strong></>}
+                      <span className="block text-[11.5px] text-slate-400">{ago(a.created_at)}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
       </div>
       {task && <TaskDrawer {...ctx} task={task} onClose={() => setTask(null)} />}
     </div>
