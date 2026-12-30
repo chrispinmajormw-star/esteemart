@@ -104,9 +104,9 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
   return (
     <div>
       <section className="p-4 border-b border-[#E3EBF5]">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <h3 className="text-[13px] font-bold text-[#071C41]">On the map ({states.length})</h3>
-          <div className="flex gap-1">
+        <div className="mb-2">
+          <h3 className="text-[13px] font-bold text-[#071C41] mb-2">On the map ({states.length})</h3>
+          <div className="grid grid-cols-2 gap-1 [&>button]:justify-center [&>button]:whitespace-nowrap">
             <button type="button" onClick={onAddData} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-[#0690CF]" title="Add shapefiles, GeoJSON, KML, CSV or a web service">
               <Upload className="w-3.5 h-3.5" /> Add data
             </button>

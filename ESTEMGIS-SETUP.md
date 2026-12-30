@@ -177,3 +177,33 @@ New package: `jspdf` (run `npm install`).
   - Without a .prj, coordinates are read as WGS 1984 longitude/latitude.
 
 **SQL:** run `supabase/estemgis.sql` again, then `lms-phase4.sql`. This raises the saved-map size limit for drawn layers.
+
+## 11. Account menu and settings
+
+Clicking your name in any header opens your account menu. It shows:
+- your name and email;
+- your area's own page;
+- **Account settings**;
+- your other areas;
+- Sign out.
+
+Account settings open in the look of the area you are in:
+
+| Area | Address |
+|---|---|
+| estemsol | `settings.html` |
+| estemsol edu | `settings.html?side=edu` |
+| estemart | `settings.html?side=market` |
+| EstemGIS | `/estemgis/account/#settings` |
+
+Settings contain:
+- your details (name, phone, and a bio for instructors and freelancers);
+- password;
+- a section for that area:
+  - estemsol edu: course links;
+  - estemart: WhatsApp updates and the freelancer profile;
+  - EstemGIS: the starting basemap, coordinate format and map export defaults, kept on the device;
+- links to your other areas;
+- sign out, or sign out on every device.
+
+No SQL changes. This uses the existing `update_my_profile` function.

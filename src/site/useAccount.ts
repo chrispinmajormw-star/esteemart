@@ -9,6 +9,9 @@ export interface AccountInfo {
   label: string;
   /** the name given when the account was made (empty if not known yet) */
   name?: string;
+  email?: string;
+  /** account settings in this area */
+  settingsHref?: string;
 }
 
 /** the areas of estemsol: each has its own sign-in page and "my" area */
@@ -42,22 +45,36 @@ export const forRole = (role: string, area: Area = 'main'): AccountInfo => {
   return { signedIn: true, role, href: 'account.html', label: 'My account' };
 };
 
+export const ACCOUNT_CHANGED = 'estemsol:account-changed';
+/** account settings for each area, in that area's look */
+export const SETTINGS: Record<Area, string> = {
+  main: 'settings.html',
+  edu: 'settings.html?side=edu',
+  market: 'settings.html?side=market',
+  gis: '/estemgis/account/#settings',
+};
+
 /** Who is signed in, and where their own area is. Shared by every header. */
 export const useAccount = (area: Area = 'main'): AccountInfo => {
   const [info, setInfo] = useState<AccountInfo>(signedOut(area));
   useEffect(() => {
     let alive = true;
-    const sync = async (uid?: string) => {
+    const sync = async (uid?: string, email?: string) => {
       if (!uid) return alive && setInfo(signedOut(area));
-      setInfo(forRole('', area));
+      const extra = { email: email || '', settingsHref: SETTINGS[area] };
+      setInfo({ ...forRole('', area), ...extra });
       const { data } = await supabase!.from('profiles').select('role, full_name').eq('id', uid).maybeSingle();
       const row = data as { role?: string; full_name?: string } | null;
-      if (alive) setInfo({ ...forRole(row?.role ?? '', area), name: (row?.full_name || '').trim() });
+      if (alive) setInfo({ ...forRole(row?.role ?? '', area), ...extra, name: (row?.full_name || '').trim() });
     };
-    supabase?.auth.getSession().then(({ data }) => sync(data.session?.user.id));
-    const sub = supabase?.auth.onAuthStateChange((_e, s) => sync(s?.user.id));
+    const refresh = () => supabase?.auth.getSession().then(({ data }) => sync(data.session?.user.id, data.session?.user.email));
+    refresh();
+    const sub = supabase?.auth.onAuthStateChange((_e, s) => sync(s?.user.id, s?.user.email));
+    // the settings page announces a changed name so every header updates
+    window.addEventListener(ACCOUNT_CHANGED, refresh);
     return () => {
       alive = false;
+      window.removeEventListener(ACCOUNT_CHANGED, refresh);
       sub?.data.subscription.unsubscribe();
     };
   }, [area]);

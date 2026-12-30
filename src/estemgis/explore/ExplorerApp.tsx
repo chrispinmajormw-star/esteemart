@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Layers, Library, Upload, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, User, X,
+  Layers, Library, Upload, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
   LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2,
 } from 'lucide-react';
 import type Feature from 'ol/Feature';
@@ -22,6 +22,8 @@ import { toUtm36S, toDms, fmtArea, fmtLength } from '../lib/analysis';
 import { netError } from '../lib/net';
 import { wmsDef } from './imports';
 import { useAccount } from '../../site/useAccount';
+import { AccountMenu } from '../ui/AccountMenu';
+import { readGisPrefs } from '../../site/AccountSettings';
 import { supabase } from '../../lib/supabase';
 import { btn, btnPrimary, input, Msg, Field, downloadText, toCsv, type Result } from './ui';
 
@@ -67,10 +69,10 @@ export const ExplorerApp: React.FC = () => {
   const [version, setVersion] = useState(0);
   const [left, setLeft] = useState<LeftTab>('layers');
   const [leftOpen, setLeftOpen] = useState(() => window.innerWidth >= 900);
-  const [rightOpen, setRightOpen] = useState(() => window.innerWidth >= 1200);
+  const [rightOpen, setRightOpen] = useState(false); // opens when there is something to show
   const [right, setRight] = useState<Right>({ kind: 'welcome' });
   const [pointer, setPointer] = useState<[number, number] | null>(null);
-  const [coordFmt, setCoordFmt] = useState<'dd' | 'dms' | 'utm'>('dd');
+  const [coordFmt, setCoordFmt] = useState<'dd' | 'dms' | 'utm'>(() => readGisPrefs().coords);
   const [basemap, setBasemap] = useState('light');
   const [selected, setSelected] = useState<Feature<Geometry> | null>(null);
   const [toast, setToast] = useState<{ m: string; tone: 'ok' | 'error' } | null>(null);
@@ -198,7 +200,15 @@ export const ExplorerApp: React.FC = () => {
     const qs = new URLSearchParams(location.search);
     const fromHash = decodeState(location.hash);
     if (fromHash?.l || fromHash?.c) applyState(e, fromHash);
-    else if (!(qs.get('preset') && applyPreset(e, qs.get('preset')!))) applyPreset(e, 'malawi');
+    else if (!(qs.get('preset') && applyPreset(e, qs.get('preset')!))) {
+      applyPreset(e, 'malawi');
+      // the basemap chosen in EstemGIS settings
+      const pref = readGisPrefs().basemap;
+      if (BASEMAPS.some((b) => b.id === pref)) {
+        e.setBasemap(pref);
+        setBasemap(pref);
+      }
+    }
     // a MASDAP or other WMS layer opened from the Data page
     const wms = qs.get('wms');
     const lyr = qs.get('layers');
@@ -478,9 +488,7 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
-          <a href={account.signedIn ? account.href : '/account.html?side=gis&next=/estemgis/explore/'} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px] max-w-[220px]" aria-label={account.signedIn ? `${account.name || 'My EstemGIS'}: open My EstemGIS` : 'Sign in'} title={account.signedIn ? 'Open My EstemGIS' : undefined}>
-            <User className="w-4.5 h-4.5 shrink-0" /><span className="hidden lg:inline truncate font-semibold">{account.signedIn ? account.name || account.label : 'Sign in'}</span>
-          </a>
+          <AccountMenu account={account} dark next="/estemgis/explore/" />
           <button type="button" onClick={() => setRightOpen(!rightOpen)} className="p-2 hover:bg-white/10" aria-label={rightOpen ? 'Hide details panel' : 'Show details panel'} aria-expanded={rightOpen}>
             {rightOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
           </button>
@@ -489,7 +497,7 @@ export const ExplorerApp: React.FC = () => {
 
       <div className="flex-1 flex min-h-0 relative">
         {/* ---------- left sidebar ---------- */}
-        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
+        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[288px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
           <div role="tablist" aria-label="Side panel" className="grid grid-cols-4 border-b border-[#D6E4F3] bg-white shrink-0">
             {TABS.map(([t, l, Icon]) => (
               <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11.5px] font-semibold border-b-2 ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
@@ -518,9 +526,9 @@ export const ExplorerApp: React.FC = () => {
         </aside>
 
         {/* ---------- map ---------- */}
-        <main className="flex-1 relative min-w-0">
+        <main className={`flex-1 relative min-w-0 ${rightOpen ? 'gis-right-open' : ''}`}>
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
-          <div className="absolute top-2 right-2 flex flex-col gap-1 z-10 print:hidden">
+          <div className={`absolute top-2 right-2 ${rightOpen ? 'md:right-[308px]' : ''} flex flex-col gap-1 z-10 print:hidden`}>
             <div className="flex flex-col border border-[#D6E4F3] bg-white mb-1" role="radiogroup" aria-label="Map tool">
               <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`w-8 h-8 flex items-center justify-center ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-[#F2F6FB]'}`} title="Hand: drag to move the map (H)" aria-label="Hand tool: move the map">
                 <Hand className="w-4 h-4" />
@@ -561,7 +569,7 @@ export const ExplorerApp: React.FC = () => {
         </main>
 
         {/* ---------- right sidebar ---------- */}
-        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[340px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-l border-[#D6E4F3] absolute lg:relative inset-y-0 right-0 z-20 shadow-xl lg:shadow-none print:hidden`} aria-label="Details and results">
+        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[300px] max-w-[88vw] bg-[#F7FAFD] border-l border-[#D6E4F3] absolute inset-y-0 right-0 z-20 shadow-[-12px_0_32px_-16px_rgba(7,28,65,0.35)] print:hidden`} aria-label="Details and results">
           <div className="flex items-center justify-between px-4 h-11 border-b border-[#D6E4F3] bg-white shrink-0">
             <h2 className="text-[14px] font-bold text-[#071C41] truncate">
               {right.kind === 'identify' ? 'What is here' : right.kind === 'props' ? (states.find((s) => s.def.id === right.id)?.def.title || layerById(right.id)?.title || 'Layer') : right.kind === 'shape' ? 'Shape' : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}

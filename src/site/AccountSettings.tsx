@@ -1,0 +1,318 @@
+import React, { useEffect, useState } from 'react';
+import { Check, ExternalLink, KeyRound, Loader2, LogOut, Settings2, UserRound } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { authError, rpcError, signOut, useAccount as useProfile } from '../lib/auth';
+import { PasswordField } from './authFields';
+import { ACCOUNT_CHANGED, type Area } from './useAccount';
+import { WhatsAppOptIn } from '../components/market/WhatsAppOptIn';
+
+// =====================================================================
+// Account settings, shared by estemsol, estemsol edu, estemart and
+// EstemGIS. The same account everywhere; each area adds its own section.
+// =====================================================================
+
+const field = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] text-[#0B1220] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/25';
+const lbl = 'block text-[13.5px] font-semibold text-[#1F2E4A] mb-1.5';
+const btnP = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057BB1] disabled:opacity-50 cursor-pointer';
+const btnL = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-[#0690CF] disabled:opacity-50 cursor-pointer';
+
+const ROLE: Record<string, string> = { student: 'Student', instructor: 'Instructor', freelancer: 'Freelancer', client: 'Client' };
+const AREA_NAME: Record<Area, string> = { main: 'estemsol', edu: 'estemsol edu', market: 'estemart', gis: 'EstemGIS' };
+
+const Card: React.FC<{ id: string; title: string; icon: React.ElementType; children: React.ReactNode }> = ({ id, title, icon: Icon, children }) => (
+  <section id={id} aria-labelledby={`${id}-h`} className="bg-white border border-[#D6E4F3] scroll-mt-28">
+    <h2 id={`${id}-h`} className="flex items-center gap-2 px-5 py-3.5 border-b border-[#E3EBF5] font-display font-bold text-[17px] text-[#071C41]">
+      <Icon className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
+      {title}
+    </h2>
+    <div className="p-5">{children}</div>
+  </section>
+);
+
+const Done: React.FC<{ text: string }> = ({ text }) => (
+  <p role="status" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0F7A5C]">
+    <Check className="w-4 h-4" /> {text}
+  </p>
+);
+const Err: React.FC<{ text: string }> = ({ text }) => (
+  <p role="alert" className="border border-[#F1B0A8] bg-[#FDECEA] text-[#8A1C12] px-3 py-2 text-[14px]">{text}</p>
+);
+
+// ---------------- EstemGIS preferences (kept on this device) ----------------
+export const GIS_PREFS_KEY = 'estemgis.prefs';
+export interface GisPrefs { basemap: string; coords: 'dd' | 'dms' | 'utm' }
+export const readGisPrefs = (): GisPrefs => {
+  try {
+    return { basemap: 'osm', coords: 'dd', ...JSON.parse(localStorage.getItem(GIS_PREFS_KEY) || '{}') };
+  } catch {
+    return { basemap: 'osm', coords: 'dd' };
+  }
+};
+const EXPORT_KEY = 'estemgis.export-options';
+
+const GisSettings: React.FC = () => {
+  const [p, setP] = useState<GisPrefs>(readGisPrefs);
+  const [exp, setExp] = useState<{ projection?: string; paper?: string; format?: string; dpi?: number }>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(EXPORT_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [saved, setSaved] = useState(false);
+  const save = () => {
+    try {
+      localStorage.setItem(GIS_PREFS_KEY, JSON.stringify(p));
+      localStorage.setItem(EXPORT_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(EXPORT_KEY) || '{}'), ...exp }));
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 3000);
+    } catch {
+      /* storage not available */
+    }
+  };
+  return (
+    <div className="space-y-4">
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label className={lbl} htmlFor="gp-base">Basemap when the explorer opens</label>
+          <select id="gp-base" className={field} value={p.basemap} onChange={(e) => setP({ ...p, basemap: e.target.value })}>
+            <option value="osm">Streets (OpenStreetMap)</option>
+            <option value="hot">Humanitarian (OSM)</option>
+            <option value="light">Light grey (Esri)</option>
+            <option value="dark">Dark grey (Esri)</option>
+            <option value="topo">Terrain (OpenTopoMap)</option>
+            <option value="imagery">Satellite (Esri World Imagery)</option>
+          </select>
+        </div>
+        <div>
+          <label className={lbl} htmlFor="gp-coord">Coordinates under the pointer</label>
+          <select id="gp-coord" className={field} value={p.coords} onChange={(e) => setP({ ...p, coords: e.target.value as GisPrefs['coords'] })}>
+            <option value="dd">Decimal degrees (-15.78600, 35.00500)</option>
+            <option value="dms">Degrees, minutes, seconds</option>
+            <option value="utm">UTM zone 36S (metres)</option>
+          </select>
+        </div>
+        <div>
+          <label className={lbl} htmlFor="gp-proj">Map export coordinate system</label>
+          <select id="gp-proj" className={field} value={exp.projection || 'utm36s'} onChange={(e) => setExp({ ...exp, projection: e.target.value })}>
+            <option value="utm36s">WGS 1984 UTM Zone 36S (EPSG:32736)</option>
+            <option value="webmercator">Web Mercator, degree grid (EPSG:3857)</option>
+          </select>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className={lbl} htmlFor="gp-paper">Export paper</label>
+            <select id="gp-paper" className={field} value={exp.paper || 'A4'} onChange={(e) => setExp({ ...exp, paper: e.target.value })}>
+              {['A4', 'A3', 'A2', 'Letter'].map((x) => <option key={x}>{x}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className={lbl} htmlFor="gp-fmt">Export format</label>
+            <select id="gp-fmt" className={field} value={exp.format || 'pdf'} onChange={(e) => setExp({ ...exp, format: e.target.value })}>
+              <option value="pdf">PDF</option>
+              <option value="png">PNG</option>
+              <option value="jpeg">JPEG</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className={btnP} onClick={save}>Save EstemGIS settings</button>
+        {saved && <Done text="Saved on this device" />}
+      </div>
+      <p className="text-[13px] text-[#52627A]">These settings are kept in this browser. Saved maps and project requests are kept in your account and appear on every device.</p>
+    </div>
+  );
+};
+
+// ---------------- the page body ----------------
+export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
+  const { session, profile, loading } = useProfile();
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bio, setBio] = useState('');
+  const [busy, setBusy] = useState('');
+  const [ok, setOk] = useState('');
+  const [err, setErr] = useState('');
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+
+  useEffect(() => {
+    if (!profile) return;
+    setName(profile.full_name || '');
+    setPhone(profile.phone || '');
+    setBio(profile.bio || '');
+  }, [profile]);
+
+  const saveDetails = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr('');
+    setOk('');
+    if (name.trim().length < 2) return setErr('Please enter your full name.');
+    setBusy('details');
+    const { error } = await supabase!.rpc('update_my_profile', { p_full_name: name.trim(), p_phone: phone.trim(), p_bio: bio });
+    setBusy('');
+    if (error) return setErr(rpcError(error.message));
+    setOk('details');
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+  };
+
+  const savePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr('');
+    setOk('');
+    if (pw.length < 8) return setErr('Use at least 8 characters for your new password.');
+    if (pw !== pw2) return setErr('The two passwords are not the same.');
+    setBusy('password');
+    const { error } = await supabase!.auth.updateUser({ password: pw });
+    setBusy('');
+    if (error) return setErr(authError(error.message));
+    setPw('');
+    setPw2('');
+    setOk('password');
+  };
+
+  if (loading)
+    return (
+      <div className="py-20 flex justify-center" role="status">
+        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+      </div>
+    );
+  if (!session || !profile) return null;
+
+  const isTeacher = profile.role === 'instructor';
+  const isSeller = profile.role === 'freelancer';
+  const areas: [string, string, string][] = [
+    [isTeacher ? '/teach.html' : '/learn.html', isTeacher ? 'My classroom' : 'My learning', 'estemsol edu'],
+    ['/market.html', 'My marketplace', 'estemart'],
+    ['/estemgis/account/', 'My EstemGIS', 'Saved maps and GIS requests'],
+  ];
+  if (profile.is_admin) areas.unshift(['/admin.html', 'Admin dashboard', 'estemsol'] as [string, string, string]);
+
+  return (
+    <div className="space-y-6">
+      {err && <Err text={err} />}
+      <Card id="details" title="Your details" icon={UserRound}>
+        <form onSubmit={saveDetails} className="space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className={lbl} htmlFor="as-name">Full name</label>
+              <input id="as-name" className={field} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} required />
+              <p className="mt-1 text-[12.5px] text-[#52627A]">Shown on certificates, quotes and at the top of {AREA_NAME[area]}.</p>
+            </div>
+            <div>
+              <label className={lbl} htmlFor="as-phone">Phone or WhatsApp</label>
+              <input id="as-phone" className={field} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={40} placeholder="+265" />
+            </div>
+            <div>
+              <span className={lbl}>Email</span>
+              <p className="px-3 py-2.5 bg-[#F2F6FB] border border-[#E3EBF5] text-[15px] text-[#1F2E4A] break-all">{profile.email || session.user.email}</p>
+              <p className="mt-1 text-[12.5px] text-[#52627A]">To change your sign-in email, contact estemsol.</p>
+            </div>
+            <div>
+              <span className={lbl}>Account type</span>
+              <p className="px-3 py-2.5 bg-[#F2F6FB] border border-[#E3EBF5] text-[15px] text-[#1F2E4A]">
+                {ROLE[profile.role] || 'Member'}
+                {isTeacher && profile.instructor_status ? ` (${profile.instructor_status === 'approved' ? 'approved' : profile.instructor_status === 'pending' ? 'waiting for approval' : 'not approved'})` : ''}
+                {profile.is_admin ? ' · Administrator' : ''}
+              </p>
+            </div>
+          </div>
+          {(isTeacher || isSeller) && (
+            <div>
+              <label className={lbl} htmlFor="as-bio">About you</label>
+              <textarea id="as-bio" rows={4} className={field} value={bio} onChange={(e) => setBio(e.target.value)} maxLength={2000} placeholder={isTeacher ? 'Your experience and what you teach' : 'Your skills and the work you do'} />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" className={btnP} disabled={busy === 'details'}>
+              {busy === 'details' && <Loader2 className="w-4 h-4 animate-spin" />} Save details
+            </button>
+            {ok === 'details' && <Done text="Your details are saved" />}
+          </div>
+        </form>
+      </Card>
+
+      <Card id="password" title="Password" icon={KeyRound}>
+        <form onSubmit={savePassword} className="space-y-4 max-w-md">
+          <div>
+            <label className={lbl} htmlFor="as-pw">New password</label>
+            <PasswordField id="as-pw" value={pw} onChange={setPw} className={field} autoComplete="new-password" minLength={8} showStrength />
+          </div>
+          <div>
+            <label className={lbl} htmlFor="as-pw2">Type it again</label>
+            <PasswordField id="as-pw2" value={pw2} onChange={setPw2} className={field} autoComplete="new-password" minLength={8} />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" className={btnP} disabled={busy === 'password' || !pw}>
+              {busy === 'password' && <Loader2 className="w-4 h-4 animate-spin" />} Change password
+            </button>
+            {ok === 'password' && <Done text="Password changed" />}
+          </div>
+        </form>
+      </Card>
+
+      {area === 'gis' && (
+        <Card id="gis" title="EstemGIS settings" icon={Settings2}>
+          <GisSettings />
+        </Card>
+      )}
+      {area === 'market' && (
+        <Card id="market" title="estemart settings" icon={Settings2}>
+          <div className="space-y-4">
+            <WhatsAppOptIn side={isSeller ? 'freelancer' : 'client'} />
+            <div className="flex flex-wrap gap-2">
+              <a href="/market.html#profile" className={btnL}>{isSeller ? 'Edit my freelancer profile' : 'Become a freelancer'}</a>
+              <a href="/market.html#requests" className={btnL}>My requests and quotes</a>
+            </div>
+          </div>
+        </Card>
+      )}
+      {area === 'edu' && (
+        <Card id="edu" title="estemsol edu" icon={Settings2}>
+          <div className="flex flex-wrap gap-2">
+            <a href={isTeacher ? '/teach.html' : '/learn.html'} className={btnL}>{isTeacher ? 'My classroom' : 'My courses and certificates'}</a>
+            <a href="/training.html" className={btnL}>Browse courses</a>
+            {isTeacher && profile.courses?.length ? <span className="self-center text-[13.5px] text-[#52627A]">Teaching {profile.courses.length} course{profile.courses.length === 1 ? '' : 's'}</span> : null}
+          </div>
+          <p className="mt-3 text-[13px] text-[#52627A]">Class announcements and messages appear under the bell at the top of estemsol edu.</p>
+        </Card>
+      )}
+
+      <Card id="areas" title="Your estemsol areas" icon={ExternalLink}>
+        <p className="text-[14px] text-[#52627A] mb-3">One account works everywhere. Open any of your areas:</p>
+        <ul className="grid sm:grid-cols-2 gap-2">
+          {areas.map(([href, l, sub]) => (
+            <li key={href}>
+              <a href={href} className="block border border-[#D6E4F3] px-4 py-3 hover:border-[#0690CF]">
+                <span className="block font-semibold text-[15px] text-[#071C41]">{l}</span>
+                <span className="block text-[13px] text-[#52627A]">{sub}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card id="security" title="Signing out" icon={LogOut}>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={btnL} onClick={() => signOut(area === 'gis' ? '/estemgis/' : area === 'main' ? 'account.html' : `account.html?side=${area}`)}>
+            <LogOut className="w-4 h-4" /> Sign out
+          </button>
+          <button
+            type="button"
+            className={btnL}
+            onClick={async () => {
+              await supabase?.auth.signOut({ scope: 'global' });
+              window.location.href = area === 'gis' ? '/estemgis/' : 'account.html';
+            }}
+          >
+            Sign out on every device
+          </button>
+        </div>
+        <p className="mt-3 text-[13px] text-[#52627A]">
+          Use "every device" if you signed in on a shared or lost computer or phone. To close your account and remove your details, <a href="/contact.html" className="underline">contact estemsol</a>.
+        </p>
+      </Card>
+    </div>
+  );
+};

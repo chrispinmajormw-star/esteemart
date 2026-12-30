@@ -17,8 +17,7 @@ import {
   ShieldCheck,
   Tag,
   Users,
-  X,
-} from 'lucide-react';
+  X, Settings } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { NAV_MENU, NavChild, NavItem, PageKey } from '../site/pages';
 import { supabase } from '../lib/supabase';
@@ -250,13 +249,17 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                     : 'text-white hover:bg-white/15'
                 }`}
               >
-                <CircleUserRound className="w-4.5 h-4.5" aria-hidden="true" />
-                <span>Account</span>
+                <CircleUserRound className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
+                <span className="max-w-[170px] truncate">{account.name || 'Account'}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountMenuOpen ? 'rotate-180' : ''}`} />
               </button>
               {accountMenuOpen && (
                 <div className="absolute right-0 top-full pt-3">
-                  <div className="w-60 bg-white shadow-float border border-slate-100 p-2">
+                  <div className="w-64 bg-white shadow-float border border-slate-100 p-2">
+                    <div className="px-3 py-2.5 -mx-2 -mt-2 mb-2 bg-[#071C41] text-white">
+                      <p className="font-semibold text-[14.5px] truncate">{account.name || 'Your account'}</p>
+                      {account.email && <p className="text-[12.5px] text-[#9FB6D6] truncate">{account.email}</p>}
+                    </div>
                     <a
                       href={accountHref}
                       onClick={() => setAccountMenuOpen(false)}
@@ -265,6 +268,25 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       <ShieldCheck className="w-4 h-4 text-[#0690CF]" />
                       <span>{accountLabel}</span>
                     </a>
+                    <a
+                      href="settings.html"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
+                    >
+                      <Settings className="w-4 h-4 text-[#0690CF]" />
+                      <span>Account settings</span>
+                    </a>
+                    <div className="my-1.5 border-t border-slate-100" />
+                    <p className="px-3 pt-0.5 pb-1 text-[11.5px] font-semibold text-slate-500">Your areas</p>
+                    {[
+                      [account.role === 'instructor' ? 'teach.html' : 'learn.html', 'estemsol edu'],
+                      ['market.html', 'estemart'],
+                      ['estemgis/account/', 'EstemGIS'],
+                    ].map(([href, l]) => (
+                      <a key={href} href={href} onClick={() => setAccountMenuOpen(false)} className="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]">
+                        {l}
+                      </a>
+                    ))}
                     <div className="my-1.5 border-t border-slate-100" />
                     <a
                       href="freelancers.html"
@@ -390,6 +412,11 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           <a href={accountHref} className="mt-2 block w-full py-2.5 border border-[#D6E4F3] text-center text-sm font-semibold text-[#071C41]">
             {accountLabel}
           </a>
+          {signedIn && (
+            <a href="settings.html" className="mt-2 block w-full py-2.5 border border-[#D6E4F3] text-center text-sm font-semibold text-[#071C41]">
+              Account settings{account.name ? ` (${account.name})` : ''}
+            </a>
+          )}
           {signedIn && (
             <button
               type="button"

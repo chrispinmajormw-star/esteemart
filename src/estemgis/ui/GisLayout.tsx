@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, CircleUserRound, ExternalLink, Menu, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
 import { GisWordmark } from './Logo';
+import { AccountMenu } from './AccountMenu';
 import { TAGLINE } from '../brand';
 import { useAccount } from '../../site/useAccount';
 
@@ -105,10 +106,9 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-[#0690CF] text-white hover:bg-[#057BB1] transition-colors">
             Open the explorer
           </a>
-          <a href={account.href} className="hidden xl:inline-flex items-center gap-1.5 px-2 text-[14px] font-semibold text-[#33415C] hover:text-[#071C41]">
-            <CircleUserRound className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
-            <span className="max-w-[160px] truncate">{account.signedIn ? account.name || account.label : account.label}</span>
-          </a>
+          <div className="hidden xl:block">
+            <AccountMenu account={account} next={typeof location !== 'undefined' ? location.pathname : '/estemgis/account/'} />
+          </div>
           <button type="button" onClick={() => setOpen(true)} className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#DCE6F2] cursor-pointer" aria-label="Open the menu" aria-expanded={open}>
             <Menu className="w-5 h-5" />
           </button>
@@ -139,9 +139,17 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
               <a href="/estemgis/contact/" className="block mt-5 mx-3 px-4 py-3 text-center text-[15px] font-semibold bg-[#071C41] text-white">
                 Start a project
               </a>
-              <a href={account.href} className="block mt-2 mx-3 px-4 py-3 text-center text-[15px] font-semibold border border-[#D6E4F3] text-[#071C41]">
-                {account.label}
-              </a>
+              {account.signedIn ? (
+                <div className="mt-3 mx-3 border border-[#D6E4F3]">
+                  <p className="px-4 py-2.5 bg-[#F2F6FB] text-[14px] font-semibold text-[#071C41] truncate">{account.name || account.email}</p>
+                  <a href="/estemgis/account/" className="block px-4 py-2.5 text-[15px] text-[#071C41] border-t border-[#E3EBF5]">My maps and requests</a>
+                  <a href="/estemgis/account/#settings" className="block px-4 py-2.5 text-[15px] text-[#071C41] border-t border-[#E3EBF5]">Account settings</a>
+                </div>
+              ) : (
+                <a href={account.href} className="block mt-2 mx-3 px-4 py-3 text-center text-[15px] font-semibold border border-[#D6E4F3] text-[#071C41]">
+                  {account.label}
+                </a>
+              )}
             </nav>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { GisLayout, btnGreen } from '../ui/GisLayout';
 import { supabase } from '../../lib/supabase';
 import { signOut, useAccount } from '../../lib/auth';
 import { encodeState, type ViewState } from '../explore/state';
+import { AccountSettings } from '../../site/AccountSettings';
 
 // =====================================================================
 // /estemgis/account/: My EstemGIS. Saved maps and the GIS project
@@ -39,6 +40,12 @@ const MyGis: React.FC = () => {
   const [requests, setRequests] = useState<Request[] | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
+  const [view, setView] = useState<'overview' | 'settings'>(location.hash === '#settings' ? 'settings' : 'overview');
+  useEffect(() => {
+    const onHash = () => setView(location.hash === '#settings' ? 'settings' : 'overview');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -55,7 +62,7 @@ const MyGis: React.FC = () => {
   useEffect(() => {
     if (loading) return;
     if (!session) {
-      window.location.replace('/account.html?side=gis&next=/estemgis/account/');
+      window.location.replace(`/account.html?side=gis&next=${encodeURIComponent(`/estemgis/account/${location.hash}`)}`);
       return;
     }
     load();
@@ -92,14 +99,30 @@ const MyGis: React.FC = () => {
       <section className="bg-[#071C41] text-white">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[14px] text-[#9FB6D6]">Signed in as {profile?.email || session.user.email}</p>
-            <h1 className="mt-1 font-display font-extrabold text-[30px] sm:text-[38px] leading-tight">My EstemGIS</h1>
+            <p className="text-[14px] text-[#9FB6D6]">{profile?.email || session.user.email}</p>
+            <h1 className="mt-1 font-display font-extrabold text-[30px] sm:text-[38px] leading-tight">{profile?.full_name || 'My EstemGIS'}</h1>
           </div>
           <button type="button" onClick={() => signOut('/estemgis/')} className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/30 text-[14px] font-semibold hover:bg-white hover:text-[#071C41] cursor-pointer">
             <LogOut className="w-4 h-4" /> Sign out
           </button>
         </div>
+        <nav aria-label="My EstemGIS" className="max-w-6xl mx-auto px-5 sm:px-8 flex gap-1">
+          {([['overview', 'Maps and requests'], ['settings', 'Account settings']] as const).map(([v, l]) => (
+            <a
+              key={v}
+              href={v === 'overview' ? '#' : '#settings'}
+              onClick={(e) => { e.preventDefault(); setView(v); history.replaceState(null, '', v === 'overview' ? location.pathname : '#settings'); }}
+              aria-current={view === v ? 'page' : undefined}
+              className={`px-4 py-3 text-[14.5px] font-semibold ${view === v ? 'bg-[#F7FAFD] text-[#071C41]' : 'text-[#C9D7E8] hover:text-white'}`}
+            >
+              {l}
+            </a>
+          ))}
+        </nav>
       </section>
+      {view === 'settings' ? (
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10"><AccountSettings area="gis" /></div>
+      ) : (
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 grid lg:grid-cols-[1fr_320px] gap-10">
         <div className="space-y-10 min-w-0">
           {error && <p role="alert" className="border border-[#F1B0A8] bg-[#FDECEA] text-[#8A1C12] px-3 py-2 text-[14px]">{error}</p>}
@@ -184,6 +207,7 @@ const MyGis: React.FC = () => {
           </div>
         </aside>
       </div>
+      )}
     </>
   );
 };

@@ -21,7 +21,7 @@ import {
   Sprout,
   Users,
   X,
-} from 'lucide-react';
+ Settings } from 'lucide-react';
 import { assetUrl } from '../utils/assets';
 import { COURSE_CATEGORIES, DEFAULT_COURSES } from '../data/courses';
 import { MARKET_CATEGORIES } from '../lib/market';
@@ -283,15 +283,24 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   onClick={() => setAccountOpen((o) => !o)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:bg-[#F2F6FB] cursor-pointer"
                 >
-                  <CircleUserRound className="w-5 h-5 text-[#0690CF]" />
-                  {account.label}
+                  <CircleUserRound className="w-5 h-5 text-[#0690CF] shrink-0" />
+                  <span className="max-w-[180px] truncate">{account.name || account.label}</span>
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {accountOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] p-2">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#D6E4F3] shadow-[0_24px_60px_-24px_rgba(7,28,65,0.45)] p-2">
+                    <div className="px-3 py-2.5 -mx-2 -mt-2 mb-2 bg-[#071C41] text-white">
+                      <p className="font-semibold text-[14.5px] truncate">{account.name || 'Your account'}</p>
+                      {account.email && <p className="text-[12.5px] text-[#9FB6D6] truncate">{account.email}</p>}
+                    </div>
                     <a href={account.href} className="block px-3 py-2.5 text-[14px] font-semibold text-[#071C41] bg-[#EBF4FF]">
                       {account.label}
                     </a>
+                    <a href={account.settingsHref || `settings.html?side=${side}`} className="mt-1 flex items-center gap-2 px-3 py-2 text-[14px] text-slate-700 hover:bg-slate-50">
+                      <Settings className="w-4 h-4 text-[#0690CF]" />
+                      Account settings
+                    </a>
+                    <div className="my-1.5 border-t border-slate-100" />
                     {[
                       ['edu', 'estemsol edu', SIDE_HOME.edu.href],
                       ['market', 'estemart', SIDE_HOME.market.href],
@@ -377,8 +386,12 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           <div className="mt-2 pt-3 border-t border-slate-100 grid gap-2">
             {account.signedIn ? (
               <>
+                <p className="text-center text-[13px] text-slate-500 truncate">{account.name || account.email}</p>
                 <a href={account.href} className="block py-2.5 bg-[#071C41] text-white text-center text-[14px] font-semibold">
                   {account.label}
+                </a>
+                <a href={account.settingsHref || `settings.html?side=${side}`} className="block py-2.5 border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
+                  Account settings
                 </a>
                 <button type="button" onClick={() => signOut()} className="py-2.5 text-rose-600 text-[14px] font-semibold hover:bg-rose-50 cursor-pointer">
                   Sign out
