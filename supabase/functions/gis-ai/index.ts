@@ -120,27 +120,55 @@ const withTimeout = async (url: string, init: RequestInit) => {
 };
 
 // ---------- providers: each returns the plan as plain JSON ----------
+/** Google's own reason for a refusal (never contains what was typed); keys are masked just in case */
+const reasonOf = async (r: Response) => {
+  const d = await r.json().catch(() => null);
+  const m = String(d?.error?.message || d?.error?.status || '').replace(/AIza[\w-]{10,}/g, '[key]').replace(/\s+/g, ' ').trim();
+  return m.slice(0, 220);
+};
+
 async function askGemini(prompt: string, cat: CatalogueItem[], bases: BasemapItem[]): Promise<unknown> {
   const base = env('GEMINI_API_BASE') || 'https://generativelanguage.googleapis.com';
-  const models = [env('GEMINI_MODEL') || 'gemini-flash-latest', 'gemini-2.5-flash'];
+  // several models: if one is overloaded, out of free allowance or retired, the next one is tried
+  const models = Array.from(new Set([env('GEMINI_MODEL') || 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']));
+  const tried: string[] = [];
+  let busy = true;
   for (const model of models) {
-    const r = await withTimeout(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions(cat, bases) }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1200, responseMimeType: 'application/json', responseSchema: schema(cat, bases) },
-      }),
-    });
-    if (r.status === 404 && model !== models[models.length - 1]) continue; // model name retired: try the next one
-    if (r.status === 429 || r.status >= 500) throw new Busy(`gemini ${r.status}`);
-    if (!r.ok) throw new Error(`gemini ${r.status}`);
-    const d = await r.json();
-    const text = d?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
-    return JSON.parse(text);
+    let r: Response;
+    try {
+      r = await withTimeout(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instructions(cat, bases) }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          // newer models "think" first and that counts towards the length, so leave plenty of room
+          generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: schema(cat, bases) },
+        }),
+      });
+    } catch {
+      tried.push(`${model}: no answer in time`);
+      continue;
+    }
+    if (r.ok) {
+      const d = await r.json();
+      const text = d?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+      try {
+        return JSON.parse(text);
+      } catch {
+        tried.push(`${model}: answer not in the map format (${d?.candidates?.[0]?.finishReason || 'unknown'})`);
+        busy = false;
+        continue;
+      }
+    }
+    const why = await reasonOf(r);
+    tried.push(`${model}: ${r.status}${why ? ` ${why}` : ''}`);
+    if (r.status === 404 || r.status === 429 || r.status >= 500) continue; // try the next model
+    busy = false; // 400/401/403: a setup problem (key, project, region); another model will not help
+    break;
   }
-  throw new Error('gemini: no model available');
+  const detail = `Gemini: ${tried.join(' | ')}`;
+  throw busy ? new Busy(detail) : new Error(detail);
 }
 
 async function askAnthropic(prompt: string, cat: CatalogueItem[], bases: BasemapItem[]): Promise<unknown> {
@@ -257,10 +285,13 @@ Deno.serve(async (req) => {
   } catch (e) {
     await rpc('gis_ai_refund', auth); // it did not work, so it does not count
     // the request text is deliberately not logged
-    console.error('gis-ai', provider, e instanceof Error ? e.message : 'error');
+    const detail = e instanceof Error ? e.message.slice(0, 900) : 'error';
+    console.error('gis-ai', provider, detail);
     return json(503, {
       error: e instanceof Busy ? 'The AI assistant is busy right now (its free allowance may be used up for the moment).' : 'The AI assistant could not make that map.',
       fallback: true,
+      // admins (50 a day) see Google's reason, to help fix the setup; it never contains what was typed
+      ...(take.body?.limit >= 50 ? { detail } : {}),
     });
   }
 });

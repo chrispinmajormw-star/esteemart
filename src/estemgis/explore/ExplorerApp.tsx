@@ -211,7 +211,7 @@ export const ExplorerApp: React.FC = () => {
     e.map.getView().setZoom(s.z);
     setMapTitle(s.title);
   };
-  const applyPlan = async ({ plan, by, note }: PlanResult) => {
+  const applyPlan = async ({ plan, by, note, detail }: PlanResult) => {
     const e = engine;
     if (!e) return;
     // remember the map as it was, for Undo (your drawn and imported layers are kept as they are)
@@ -265,6 +265,12 @@ export const ExplorerApp: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5" /> {by === 'ai' ? 'Made with AI from EstemGIS layers' : 'Matched from your words (no AI)'}
             </p>
             {note && <Msg tone="info">{note}</Msg>}
+            {detail && (
+              <details className="text-[11.5px] text-[#5A6B85]">
+                <summary className="cursor-pointer font-semibold">Technical detail (shown to admins)</summary>
+                <p className="mt-1 break-words font-mono">{detail}</p>
+              </details>
+            )}
             {plan.explanation && <p className="leading-relaxed">{plan.explanation}</p>}
             {found && <p className="text-[12.5px] text-[#5A6B85]">Area: <b className="text-[#071C41]">{found.name}</b> ({found.kind})</p>}
             {placeNote && <Msg tone="info">{placeNote}</Msg>}

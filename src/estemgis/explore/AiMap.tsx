@@ -22,7 +22,7 @@ export interface MapPlan {
   explanation: string;
   unavailable: string[];
 }
-export interface PlanResult { plan: MapPlan; by: 'ai' | 'words'; provider?: string; note?: string }
+export interface PlanResult { plan: MapPlan; by: 'ai' | 'words'; provider?: string; note?: string; detail?: string }
 
 const FN_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/$/, '') + '/functions/v1/gis-ai';
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -82,7 +82,7 @@ export const findPlaceIn = async (text: string, local: (q: string, limit?: numbe
 };
 
 // ---------- asking our gis-ai function ----------
-type Ask = { ok: true; plan: MapPlan; provider: string; remaining?: number; limit?: number } | { ok: false; fallback: boolean; message: string; remaining?: number };
+type Ask = { ok: true; plan: MapPlan; provider: string; remaining?: number; limit?: number } | { ok: false; fallback: boolean; message: string; remaining?: number; detail?: string };
 
 const askAi = async (prompt: string): Promise<Ask> => {
   if (!supabase || !ANON) return { ok: false, fallback: true, message: 'The AI map maker is not set up on this site.' };
@@ -107,7 +107,7 @@ const askAi = async (prompt: string): Promise<Ask> => {
   if (r.ok && b.plan) return { ok: true, plan: b.plan, provider: b.provider, remaining: b.remaining, limit: b.limit };
   if (r.status === 429) return { ok: false, fallback: true, message: b.error || 'You have used today’s AI maps.', remaining: 0 };
   if (r.status === 400) return { ok: false, fallback: false, message: b.error || 'Describe the map you want.' };
-  return { ok: false, fallback: true, message: `${b.error || 'The AI assistant is not available right now.'} Your words were matched to layers instead.` };
+  return { ok: false, fallback: true, message: `${b.error || 'The AI assistant is not available right now.'} Your words were matched to layers instead.`, detail: typeof b.detail === 'string' ? b.detail : undefined };
 };
 
 // ---------- the panel ----------
@@ -148,7 +148,7 @@ export const AiMapPanel: React.FC<{
       } else if (a.fallback) {
         if (a.remaining === 0 && left) setLeft({ ...left, remaining: 0 });
         const place = await findPlace(t);
-        await onPlan({ plan: planFromWords(t, place), by: 'words', note: a.message });
+        await onPlan({ plan: planFromWords(t, place), by: 'words', note: a.message, detail: a.detail });
       } else setMsg({ m: a.message, tone: 'error' });
     } finally {
       setBusy(false);
