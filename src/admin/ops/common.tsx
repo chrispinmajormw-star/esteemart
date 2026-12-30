@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, Pencil, Send, Trash2, Video, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { CALL_RE, ago, type Member, type Message, type OpsData } from './data';
+import { ago, callLink, type Member, type Message, type OpsData } from './data';
 
 // =====================================================================
 // Pieces shared across Operations Plus.
@@ -17,14 +17,18 @@ export const bG = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 bor
 const COLORS = ['#0690CF', '#7C3AED', '#0F9D76', '#E11D48', '#F59E0B', '#071C41', '#DB2777', '#0891B2'];
 export const memberName = (team: Member[], id: string | null | undefined) => (id ? team.find((m) => m.id === id)?.name || 'Former admin' : 'Nobody');
 
-export const Avatar: React.FC<{ team: Member[]; id: string | null | undefined; size?: number }> = ({ team, id, size = 26 }) => {
+/** the colour each admin gets (same order as the team list) */
+export const colorOf = (team: Member[], id: string | null | undefined) => COLORS[Math.max(0, team.findIndex((m) => m.id === id)) % COLORS.length];
+
+export const Avatar: React.FC<{ team: Member[]; id: string | null | undefined; size?: number; online?: boolean }> = ({ team, id, size = 26, online }) => {
   if (!id) return <span className="inline-flex items-center justify-center rounded-full border border-dashed border-slate-300 text-slate-400 text-[10px]" style={{ width: size, height: size }} title="Not assigned">?</span>;
   const i = Math.max(0, team.findIndex((m) => m.id === id));
   const name = memberName(team, id);
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <span title={name} className="inline-flex items-center justify-center rounded-full text-white font-bold shrink-0" style={{ width: size, height: size, background: COLORS[i % COLORS.length], fontSize: size * 0.4 }}>
+    <span title={online ? `${name} (online)` : name} className="relative inline-flex items-center justify-center rounded-full text-white font-bold shrink-0" style={{ width: size, height: size, background: COLORS[i % COLORS.length], fontSize: size * 0.4 }}>
       {initials}
+      {online && <span className="absolute -bottom-px -right-px rounded-full bg-emerald-500 ring-2 ring-white" style={{ width: Math.max(8, size * 0.32), height: Math.max(8, size * 0.32) }} aria-label="online" />}
     </span>
   );
 };
@@ -50,23 +54,23 @@ export const Drawer: React.FC<{ title: string; onClose: () => void; children: Re
   );
 };
 
-/** message text with clickable https links; a team-call link gets a Join button */
-const MessageBody: React.FC<{ body: string }> = ({ body }) => {
+/** message text with clickable https links; a team-call message gets a Join button */
+export const MessageBody: React.FC<{ body: string; light?: boolean }> = ({ body, light }) => {
   const parts = body.split(/(https:\/\/[^\s<>"]+)/g);
-  const call = CALL_RE.test(body);
+  const call = callLink(body);
   return (
     <div>
-      <p className="text-[14px] text-slate-800 whitespace-pre-wrap break-words">
+      <p className={`text-[14px] whitespace-pre-wrap break-words ${light ? 'text-white' : 'text-slate-800'}`}>
         {parts.map((p, i) =>
           i % 2 ? (
-            <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="text-[#0577AD] underline break-all">{p}</a>
+            <a key={i} href={p} target="_blank" rel="noopener noreferrer" className={`underline break-all ${light ? 'text-white' : 'text-[#0577AD]'}`}>{p}</a>
           ) : (
             p
           )
         )}
       </p>
       {call && (
-        <a href={body.match(CALL_RE)![0]} target="_blank" rel="noopener noreferrer" className={`${bP} mt-1.5 py-1.5`}>
+        <a href={call} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 mt-1.5 px-3 py-1.5 text-[13px] font-semibold ${light ? 'bg-white text-[#0577AD]' : 'bg-[#0690CF] text-white'}`}>
           <Video className="w-4 h-4" /> Join the call
         </a>
       )}

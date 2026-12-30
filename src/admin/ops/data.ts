@@ -188,19 +188,44 @@ export function useOps(enabled: boolean) {
   return { data, setData, loading, error, live, reload: load };
 }
 
-// ---------------- team calls: the estemsol room on Bringether ----------------
-/** the admin team's call room; change it here if the room ever moves */
+// ---------------- team calls: a meeting link posted in team chat ----------------
+/** the estemsol room on Bringether, offered as a quick choice */
 export const CALL_URL = 'https://brigether.cc.cd/r/?c=ESTEMSOL';
-// also recognises older Jitsi call links already in the chat
-export const CALL_RE = /https:\/\/brigether\.cc\.cd\/r\/\?c=ESTEMSOL\b|https:\/\/meet\.jit\.si\/estemsol-ops-[a-z0-9]{12}/;
-export const newCallUrl = () => CALL_URL;
+/** a call message starts with 📹 and holds the meeting link (older Jitsi links too) */
+export const CALL_RE = /https:\/\/[^\s<>"]+/;
+export const callLink = (body: string) => (body.startsWith('📹') ? body.match(CALL_RE)?.[0] || null : null);
+export const isBringether = (url: string) => /^https:\/\/([a-z0-9-]+\.)?brigether\.cc\.cd(\/|$)/i.test(url);
 /** the most recent call started in team chat in the last 90 minutes */
 export const activeCall = (chat: Message[]) => {
   for (let i = chat.length - 1; i >= 0; i--) {
     const m = chat[i];
     if (Date.now() - new Date(m.created_at).getTime() > 90 * 60_000) return null;
-    const u = m.body.match(CALL_RE);
-    if (u) return { url: u[0], by: m.author_id, at: m.created_at };
+    const u = callLink(m.body);
+    if (u) return { url: u, by: m.author_id, at: m.created_at, topic: m.body.split('\n')[0].replace(/^📹\s*(Team call|I started a team call\.?)\s*:?\s*/i, '').replace(CALL_RE, '').replace(/Join here:?\s*$/i, '').trim() };
   }
   return null;
+};
+
+// ---------------- who is online (Supabase Realtime presence) ----------------
+/** admins with the admin dashboard open right now; null when presence is not available */
+export const useOnline = (me: string | null, enabled: boolean) => {
+  const [online, setOnline] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!supabase || !enabled || !me) return;
+    let ch: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+    try {
+      ch = supabase.channel('ops-online', { config: { presence: { key: me } } });
+      ch.on('presence' as never, { event: 'sync' } as never, (() => setOnline(Object.keys(ch!.presenceState()))) as never);
+      ch.subscribe((status: string) => {
+        if (status === 'SUBSCRIBED') ch!.track({ since: new Date().toISOString() });
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setOnline(null);
+      });
+    } catch {
+      setOnline(null);
+    }
+    return () => {
+      if (ch) supabase?.removeChannel(ch);
+    };
+  }, [me, enabled]);
+  return online;
 };

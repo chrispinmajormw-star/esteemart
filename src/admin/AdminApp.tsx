@@ -54,6 +54,7 @@ import { RatingsPanel } from './RatingsPanel';
 import { PartnersPanel } from './PartnersPanel';
 import { EstemGisPanel } from './EstemGisPanel';
 import { CHAT_SEEN_KEY, OpsPlusPanel } from './ops/OpsPlus';
+import { useOnline } from './ops/data';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -565,6 +566,8 @@ export const AdminApp: React.FC = () => {
   const [newPartners, setNewPartners] = useState(0);
   const [newGis, setNewGis] = useState(0);
   const [opsUnread, setOpsUnread] = useState(0);
+  // admins with the dashboard open (shown in Operations Plus)
+  const opsOnline = useOnline(session?.user.id ?? null, !!isAdmin);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -955,7 +958,7 @@ export const AdminApp: React.FC = () => {
 
         <main className={`flex-1 p-4 sm:p-8 w-full mx-auto ${tab === 'opsplus' ? 'max-w-[1480px]' : 'max-w-6xl'}`}>
           {tab === 'overview' && <OverviewPanel stats={overviewStats} onNavigate={navigate} />}
-          {tab === 'opsplus' && <OpsPlusPanel me={session.user.id} isOwner={isOwner} onUnread={setOpsUnread} />}
+          {tab === 'opsplus' && <OpsPlusPanel me={session.user.id} isOwner={isOwner} onUnread={setOpsUnread} online={opsOnline} />}
 
           {tab === 'settings' && isOwner && (
             <SettingsEditor initialGroup={settingsGroup} onGroupChange={setSettingsGroup} />
