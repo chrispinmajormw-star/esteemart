@@ -28,7 +28,7 @@ import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import Draw from 'ol/interaction/Draw';
 import Modify from 'ol/interaction/Modify';
 import Snap from 'ol/interaction/Snap';
-import type { Geometry, LineString, Polygon, Point } from 'ol/geom';
+import { Polygon as OlPolygon, type MultiPolygon, type Geometry, type LineString, type Polygon, type Point } from 'ol/geom';
 import type BaseLayer from 'ol/layer/Base';
 import type { Coordinate } from 'ol/coordinate';
 import type { Extent } from 'ol/extent';
@@ -177,6 +177,26 @@ const hoverStyle = new Style({
   image: new CircleStyle({ radius: 8, fill: new Fill({ color: 'rgba(245,158,11,0.25)' }), stroke: new Stroke({ color: '#F59E0B', width: 2.5 }) }),
 });
 
+// ---------------- focus area: everything outside the area under study is whitened ----------------
+export interface Focus { name: string; strength: number; ref?: string }
+export const FOCUS_STRENGTHS: [number, string][] = [[0.55, 'Light'], [0.8, 'Strong'], [0.96, 'White']];
+const focusEdge = [
+  new Style({ stroke: new Stroke({ color: 'rgba(255,255,255,0.95)', width: 5 }) }),
+  new Style({ stroke: new Stroke({ color: '#071C41', width: 2.2 }) }),
+];
+/** a big frame around southern and eastern Africa (works in Web Mercator and UTM 36S), with the area cut out */
+function focusMask(area: Geometry): OlPolygon | null {
+  const polys: Polygon[] = area.getType() === 'Polygon' ? [area as Polygon] : area.getType() === 'MultiPolygon' ? (area as MultiPolygon).getPolygons() : [];
+  if (!polys.length) return null;
+  const frame: number[][] = [];
+  const [w, s, e, n] = [0, -50, 75, 25];
+  for (let x = w; x <= e; x += 1) frame.push(fromLonLat([x, s]));
+  for (let y = s; y <= n; y += 1) frame.push(fromLonLat([e, y]));
+  for (let x = e; x >= w; x -= 1) frame.push(fromLonLat([x, n]));
+  for (let y = n; y >= s; y -= 1) frame.push(fromLonLat([w, y]));
+  return new OlPolygon([frame, ...polys.map((p) => p.getLinearRing(0)!.getCoordinates())]);
+}
+
 // ---------------- layer filters ----------------
 export type FilterOp = 'is' | 'isnot' | 'contains' | 'gt' | 'lt';
 export interface LayerFilter { field: string; op: FilterOp; value: string }
@@ -248,6 +268,8 @@ export interface EngineEvents {
   onShape?: (info: { layerId: string; feature: Feature<Geometry>; isNew: boolean }) => void;
   onEdit?: (e: EditState | null) => void;
   onClick?: (info: { coordinate: Coordinate; lonlat: [number, number]; features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] }) => void;
+  /** the focus area changed (set or cleared) */
+  onFocus?: (f: Focus | null) => void;
   /** the pointer is over a feature (for the hover label), or left it */
   onHover?: (info: { name: string; layerTitle: string; pixel: [number, number] } | null) => void;
 }
@@ -266,6 +288,9 @@ export class MapEngine {
   readonly results = new VectorSource();
   readonly highlight = new VectorSource();
   private hoverSrc = new VectorSource();
+  private focusSrc = new VectorSource();
+  private focusLayer: VectorLayer<VectorSource>;
+  focus: Focus | null = null;
   private hovered: Feature<Geometry> | null = null;
   private hoverFrame = 0;
   private sketchLayer: VectorLayer<VectorSource>;
@@ -288,9 +313,15 @@ export class MapEngine {
     this.resultLayer = new VectorLayer({ source: this.results, style: resultStyle, zIndex: 901, properties: { id: 'results', title: 'Analysis results' } });
     this.highlightLayer = new VectorLayer({ source: this.highlight, style: highlightStyle, zIndex: 902, properties: { id: 'highlight' } });
     this.hoverLayer = new VectorLayer({ source: this.hoverSrc, style: hoverStyle, zIndex: 903, properties: { id: 'hover' } });
+    this.focusLayer = new VectorLayer({
+      source: this.focusSrc,
+      zIndex: 850, // above every data layer, below drawings, results and highlights
+      properties: { id: 'focus', title: 'Focus area' },
+      style: (f) => (f.get('role') === 'mask' ? new Style({ fill: new Fill({ color: `rgba(255,255,255,${this.focus?.strength ?? 0.8})` }) }) : focusEdge),
+    });
     this.map = new OlMap({
       target,
-      layers: [this.base, this.sketchLayer, this.resultLayer, this.highlightLayer, this.hoverLayer],
+      layers: [this.base, this.focusLayer, this.sketchLayer, this.resultLayer, this.highlightLayer, this.hoverLayer],
       view: new View({ center: fromLonLat([34.3, -13.25]), zoom: 6.6, maxZoom: 20, constrainResolution: false }),
       controls: [
         new Zoom({ zoomInTipLabel: 'Zoom in', zoomOutTipLabel: 'Zoom out' }),
@@ -342,7 +373,7 @@ export class MapEngine {
         e.pixel,
         (f, layer) => {
           const id = layer?.get('id');
-          if (id && id !== 'highlight' && id !== 'hover' && f instanceof Feature) features.push({ layerId: id, layerTitle: layer.get('title') || id, feature: f as Feature<Geometry> });
+          if (id && id !== 'highlight' && id !== 'hover' && id !== 'focus' && f instanceof Feature) features.push({ layerId: id, layerTitle: layer.get('title') || id, feature: f as Feature<Geometry> });
         },
         { hitTolerance: 5 }
       );
@@ -364,7 +395,7 @@ export class MapEngine {
       pixel,
       (f, layer) => {
         const id = layer?.get('id');
-        if (!id || id === 'highlight' || id === 'hover' || id === 'sketch' || id === 'results' || !(f instanceof Feature)) return undefined;
+        if (!id || id === 'highlight' || id === 'hover' || id === 'focus' || id === 'sketch' || id === 'results' || !(f instanceof Feature)) return undefined;
         hit = { f: f as Feature<Geometry>, title: layer.get('title') || id };
         return true;
       },
@@ -393,6 +424,28 @@ export class MapEngine {
       this.hoverSrc.clear();
     }
     this.events.onHover?.(null);
+  }
+
+  // ---------------- focus area ----------------
+  /** whiten everything outside an area (a polygon in map coordinates); null clears it */
+  setFocus(area: Geometry | null, name = '', opts: { strength?: number; ref?: string; zoom?: boolean } = {}) {
+    this.focusSrc.clear();
+    const mask = area ? focusMask(area) : null;
+    if (!area || !mask) {
+      this.focus = null;
+      this.events.onFocus?.(null);
+      return;
+    }
+    this.focus = { name, strength: opts.strength ?? this.focus?.strength ?? 0.8, ref: opts.ref };
+    this.focusSrc.addFeatures([new Feature({ geometry: mask, role: 'mask' }), new Feature({ geometry: area.clone(), role: 'edge' })]);
+    if (opts.zoom !== false) this.map.getView().fit(area.getExtent(), { padding: [70, 70, 70, 70], duration: 500, maxZoom: 14 });
+    this.events.onFocus?.(this.focus);
+  }
+  setFocusStrength(a: number) {
+    if (!this.focus) return;
+    this.focus = { ...this.focus, strength: Math.max(0.2, Math.min(1, a)) };
+    this.focusLayer.changed();
+    this.events.onFocus?.(this.focus);
   }
 
   // ---------------- filters ----------------
@@ -972,6 +1025,7 @@ export class MapEngine {
     for (const m of this.managed) if (m.layer.getVisible() && m.layer.getOpacity() > 0) out.push({ def: m.def, layer: m.layer, title: m.def.title });
     if (this.sketch.getFeatures().length) out.push({ def: null, layer: this.sketchLayer, title: 'My drawings' });
     if (this.results.getFeatures().length) out.push({ def: null, layer: this.resultLayer, title: 'Analysis results' });
+    if (this.focus) out.push({ def: null, layer: this.focusLayer, title: 'Focus area' });
     return out;
   }
   basemapInfo() {

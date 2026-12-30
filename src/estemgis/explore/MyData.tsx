@@ -481,6 +481,7 @@ export const MyFeatureForm: React.FC<{ engine: MapEngine; layerId: string; featu
       {measure && <p className="text-[11.5px] text-[#5A6B85] font-mono">{measure}</p>}
       <div className="flex gap-1.5">
         <button type="submit" className={btnPrimary}>Done</button>
+        {g && (t === 'Polygon' || t === 'MultiPolygon') && <button type="button" className={btn} onClick={() => engine.setFocus(g, v.name || 'Selected area')} title="Whiten everything outside this area">Focus here</button>}
         <button type="button" className={`${btn} text-[#B42318]`} onClick={del}><Trash2 className="w-3.5 h-3.5" /> Delete</button>
       </div>
       <p className="text-[11px] text-[#7A8AA3]">Changes save to your account by themselves. To move it, use “Edit shapes” in the layer.</p>

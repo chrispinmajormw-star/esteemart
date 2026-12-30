@@ -6,6 +6,8 @@ export interface ViewState {
   b?: string; // basemap
   l?: { id: string; o?: number; v?: boolean }[];
   d?: string; // NASA imagery date
+  f?: string; // focus area: "District:Zomba" or "Traditional Authority:…"
+  fs?: number; // how strongly the outside is whitened (0–1)
   /** drawn layers (saved maps only, never put in share links) */
   u?: { name: string; type: 'Point' | 'LineString' | 'Polygon'; color: string; geojson: object }[];
 }
@@ -17,6 +19,8 @@ export function encodeState(s: ViewState): string {
   if (s.b) p.set('b', s.b);
   if (s.l?.length) p.set('l', s.l.map((x) => `${x.id}${x.o !== undefined && x.o !== 1 ? `~${Math.round(x.o * 100)}` : ''}${x.v === false ? '~h' : ''}`).join('|'));
   if (s.d) p.set('d', s.d);
+  if (s.f) p.set('f', s.f);
+  if (s.f && s.fs !== undefined) p.set('fs', s.fs.toFixed(2));
   return p.toString();
 }
 
@@ -31,6 +35,9 @@ export function decodeState(hash: string): ViewState | null {
   if (p.has('z') && Number.isFinite(z)) s.z = Math.max(1, Math.min(20, z));
   if (p.get('b')) s.b = p.get('b')!;
   if (p.get('d') && /^\d{4}-\d{2}-\d{2}$/.test(p.get('d')!)) s.d = p.get('d')!;
+  if (/^(District|Traditional Authority):.{1,80}$/.test(p.get('f') || '')) s.f = p.get('f')!;
+  const fs = Number(p.get('fs'));
+  if (p.has('fs') && Number.isFinite(fs)) s.fs = Math.max(0.2, Math.min(1, fs));
   const l = p.get('l');
   if (l)
     s.l = l.split('|').filter(Boolean).map((part) => {

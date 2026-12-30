@@ -274,3 +274,12 @@ Admins: Admin → EstemGIS → **Community data** lists public layers with **Hid
 Limits: 50 layers per person, 5000 features per layer, 30 fields. Export: CSV (points) or GeoJSON. The database keeps the rules (owner, shape type, counts, hiding) whatever the browser sends.
 
 Setup: run `supabase/gis-mydata.sql`, then `supabase/lms-phase4.sql` last. No function to deploy.
+
+## 16. Focus area
+
+Whitens everything outside the area being studied, so it stands out:
+- search for a district or Traditional Authority and click **Focus on this area**;
+- or click any area on the map (a district, a TA, an imported or drawn polygon, a My data area) and click **Focus here**;
+- or, after an AI map, click **Focus on [place]**.
+
+The bar at the top of the map names the focus area, sets how strongly the outside is whitened (Light, Strong, White) and clears it. A district or TA focus is kept in the map address, share links and saved maps; exports (PDF, PNG, JPEG) include the whitening.

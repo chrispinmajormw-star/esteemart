@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, Library, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
-  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database,
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon,
 } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
 import { fromLonLat } from 'ol/proj';
 import type { Polygon, LineString } from 'ol/geom';
-import { MapEngine, BASEMAPS, FMT, featureName, type EditState, type LayerState, type Tool } from './engine';
+import { MapEngine, BASEMAPS, FMT, FOCUS_STRENGTHS, featureName, type EditState, type Focus, type LayerState, type Tool } from './engine';
 import { LayersPanel, CataloguePanel, AddDataPanel, DatasetDetails } from './panels';
 import { LayerProperties, ShapeEditor } from './layerprops';
 import { ToolsPanel } from './Tools';
 import { ExportDialog } from './ExportDialog';
-import { localPlaces } from './gazetteer';
+import { localPlaces, placeShape } from './gazetteer';
 import { decodeState, encodeState, PRESETS, type ViewState } from './state';
 import { layerById } from '../data/layers';
 import type { Dataset } from '../lib/connectors/catalogue';
@@ -88,6 +88,8 @@ export const ExplorerApp: React.FC = () => {
   const [exportOpen, setExportOpen] = useState(false);
   const [mapTitle, setMapTitle] = useState('Map of Malawi');
   const [hover, setHover] = useState<{ name: string; layerTitle: string; pixel: [number, number] } | null>(null);
+  const [focus, setFocusS] = useState<Focus | null>(null);
+  const [suggest, setSuggest] = useState<Place | null>(null);
   const account = useAccount('gis');
   const my = useMyData(engine, account.signedIn);
   const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
@@ -114,6 +116,11 @@ export const ExplorerApp: React.FC = () => {
       },
       onDrawEnd: () => setVersion((v) => v + 1),
       onHover: setHover,
+      onFocus: (f) => {
+        setFocusS(f);
+        if (f) setSuggest(null);
+        if (!restoring.current) window.setTimeout(() => history.replaceState(null, '', `${location.pathname}${location.search}#${encodeState(stateOf(e))}`), 0);
+      },
       onTool: setTool,
       onEdit: setEditing,
       onShape: ({ layerId, feature, isNew }) => {
@@ -157,7 +164,25 @@ export const ExplorerApp: React.FC = () => {
     b: e.basemap,
     l: e.states().filter((s) => layerById(s.def.id)).map((s) => ({ id: s.def.id, o: s.opacity, v: s.visible })),
     d: e.states().some((s) => s.def.spec.kind === 'gibs') ? e.gibsDate : undefined,
+    f: e.focus?.ref,
+    fs: e.focus?.ref ? e.focus.strength : undefined,
   });
+
+  // ---------- focus area ----------
+  const focusPlace = async (e: MapEngine, kind: string, name: string, opts: { strength?: number; zoom?: boolean } = {}) => {
+    const g = await placeShape(kind, name);
+    if (!g) return false;
+    e.setFocus(FMT.readGeometry(g) as Geometry, name, { ...opts, ref: `${kind}:${name}` });
+    return true;
+  };
+  const focusFeature = (feature: Feature<Geometry>, layerId?: string) => {
+    if (!engine) return;
+    const g = feature.getGeometry();
+    if (!g) return;
+    const name = featureName(feature) || 'Selected area';
+    const kind = layerId === 'mwi-adm2' ? 'District' : layerId === 'mwi-adm3' ? 'Traditional Authority' : '';
+    engine.setFocus(g, name, kind ? { ref: `${kind}:${name}` } : {});
+  };
 
   const applyState = (e: MapEngine, s: ViewState) => {
     e.states().forEach((x) => e.remove(x.def.id));
@@ -173,6 +198,10 @@ export const ExplorerApp: React.FC = () => {
       const def = layerById(x.id);
       if (def) e.add(def, { opacity: x.o, visible: x.v });
     });
+    if (s.f) {
+      const [kind, ...rest] = s.f.split(':');
+      focusPlace(e, kind, rest.join(':'), { strength: s.fs, zoom: false });
+    } else e.setFocus(null);
     s.u?.forEach((d) => {
       try {
         e.addDrawLayer(d.name, d.type, d.color, FMT.readFeatures(d.geojson) as Feature<Geometry>[]);
@@ -278,6 +307,9 @@ export const ExplorerApp: React.FC = () => {
             )}
             {plan.explanation && <p className="leading-relaxed">{plan.explanation}</p>}
             {found && <p className="text-[12.5px] text-[#5A6B85]">Area: <b className="text-[#071C41]">{found.name}</b> ({found.kind})</p>}
+            {found && (found.kind === 'District' || found.kind === 'Traditional Authority') && (
+              <button type="button" className={btn} onClick={() => focusPlace(e, found!.kind, found!.name)}><FocusIcon className="w-3.5 h-3.5" /> Focus on {found.name} (whiten the rest)</button>
+            )}
             {placeNote && <Msg tone="info">{placeNote}</Msg>}
             {used.length > 0 && (
               <div>
@@ -395,6 +427,7 @@ export const ExplorerApp: React.FC = () => {
   };
   const goPlace = (p: Place) => {
     if (!engine) return;
+    setSuggest(p.kind === 'District' || p.kind === 'Traditional Authority' ? p : null);
     if (p.bbox) engine.zoomToLonLatExtent(p.bbox, 14);
     else engine.zoomToPoint(p.lon, p.lat, 13);
     setSearchOpen(false);
@@ -674,6 +707,29 @@ export const ExplorerApp: React.FC = () => {
         {/* ---------- map ---------- */}
         <main className={`flex-1 relative min-w-0 ${rightOpen ? 'gis-right-open' : ''}`}>
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
+          {(focus || suggest) && (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-120px)] bg-white border border-[#C9D8EA] shadow-lg flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-[12.5px] print:hidden" role="region" aria-label="Focus area">
+              <FocusIcon className="w-4 h-4 text-[#0690CF] shrink-0" aria-hidden="true" />
+              {focus ? (
+                <>
+                  <span className="font-semibold text-[#071C41] truncate max-w-[180px]" title={focus.name}>Focus: {focus.name}</span>
+                  <span className="text-[#5A6B85]">Outside:</span>
+                  <div className="flex border border-[#D6E4F3]" role="radiogroup" aria-label="How strongly the outside is whitened">
+                    {FOCUS_STRENGTHS.map(([v, l]) => (
+                      <button key={l} type="button" role="radio" aria-checked={Math.abs(focus.strength - v) < 0.01} onClick={() => engine?.setFocusStrength(v)} className={`px-2 py-0.5 font-semibold ${Math.abs(focus.strength - v) < 0.01 ? 'bg-[#071C41] text-white' : 'text-[#33415C] hover:bg-[#F2F6FB]'}`}>{l}</button>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => engine?.setFocus(null)} className="font-semibold text-[#0577AD] hover:underline">Clear</button>
+                </>
+              ) : suggest ? (
+                <>
+                  <span className="text-[#071C41]"><b>{suggest.name}</b> <span className="text-[#5A6B85]">({suggest.kind})</span></span>
+                  <button type="button" onClick={() => engine && focusPlace(engine, suggest.kind, suggest.name)} className="font-semibold text-[#0577AD] hover:underline">Focus on this area</button>
+                  <button type="button" onClick={() => setSuggest(null)} className="p-0.5 text-[#5A6B85]" aria-label="Dismiss"><X className="w-3.5 h-3.5" /></button>
+                </>
+              ) : null}
+            </div>
+          )}
           {hover && (
             <div className="pointer-events-none absolute z-20 max-w-[260px] bg-[#071C41]/95 text-white px-2.5 py-1.5 shadow-lg print:hidden" style={{ left: hover.pixel[0] + 14, top: hover.pixel[1] + 14 }} role="status" aria-live="off">
               <span className="block text-[12.5px] font-semibold leading-tight truncate">{hover.name || 'Feature'}</span>
@@ -763,7 +819,7 @@ export const ExplorerApp: React.FC = () => {
                 {right.r.note && <Msg tone="info">{right.r.note}</Msg>}
               </div>
             )}
-            {right.kind === 'identify' && <Identify r={right} engine={engine} />}
+            {right.kind === 'identify' && <Identify r={right} engine={engine} onFocus={focusFeature} />}
           </div>
         </aside>
       </div>
@@ -790,7 +846,7 @@ const Welcome: React.FC = () => (
   </div>
 );
 
-const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapEngine | null }> = ({ r, engine }) => {
+const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapEngine | null; onFocus: (f: Feature<Geometry>, layerId?: string) => void }> = ({ r, engine, onFocus }) => {
   const [lon, lat] = r.lonlat;
   const u = toUtm36S(lon, lat);
   return (
@@ -814,7 +870,10 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
                 <div className="text-[11.5px] text-[#5A6B85]">{layerTitle}</div>
                 <div className="text-[14px] font-semibold truncate">{featureName(feature) || t || 'Feature'}</div>
               </div>
-              {engine && <button type="button" className={btn} onClick={() => engine.zoomToFeature(feature)}>Zoom</button>}
+              <div className="flex gap-1 shrink-0">
+                {engine && t?.includes('Polygon') && <button type="button" className={btn} onClick={() => onFocus(feature, layerId)} title="Whiten everything outside this area">Focus here</button>}
+                {engine && <button type="button" className={btn} onClick={() => engine.zoomToFeature(feature)}>Zoom</button>}
+              </div>
             </div>
             <dl className="px-3 py-1">
               {t?.includes('Polygon') && g && <Field label="Area (computed)">{fmtArea(getArea(g as Polygon) / 1e6)}</Field>}

@@ -251,6 +251,7 @@ export const ShapeEditor: React.FC<{ engine: MapEngine; layerId: string; feature
       <div className="flex flex-wrap gap-2">
         <button type="submit" className={btnPrimary}>Save</button>
         <button type="button" className={btn} onClick={() => engine.zoomToFeature(feature)}>Zoom to it</button>
+        {g && t === 'Polygon' && <button type="button" className={btn} onClick={() => engine.setFocus(g, name.trim() || 'Selected area')} title="Whiten everything outside this area">Focus here</button>}
         <button type="button" className={`${btn} text-[#B42318]`} onClick={() => { engine.removeShape(layerId, feature); onDone(); }}>
           <Trash2 className="w-3.5 h-3.5" /> Delete
         </button>
