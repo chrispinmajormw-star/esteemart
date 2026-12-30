@@ -207,3 +207,32 @@ Settings contain:
 - sign out, or sign out on every device.
 
 No SQL changes. This uses the existing `update_my_profile` function.
+
+## 12. One account, a role in each area
+
+Each account now has roles per area, kept in the `memberships` table:
+
+| Area | Roles |
+|---|---|
+| estemsol edu | student, instructor |
+| estemart | client, freelancer |
+| EstemGIS | member |
+
+- `profiles.role` is still stored as the type chosen at sign-up, but access now follows the roles.
+- **Instructor approval works as before** (Admin → Instructors).
+  - Approving no longer changes the person's sign-up type, so a freelancer who becomes an instructor stays a freelancer.
+  - Their estemsol edu instructor role becomes active automatically.
+- **Adding a role:** Account settings → **Your roles**.
+  - Applying to teach waits for approval.
+  - Becoming a freelancer opens the freelancer profile form.
+  - Opening My learning, My marketplace or My EstemGIS for the first time adds that area's basic role.
+- **Existing accounts** get their roles from what they have already done: sign-up type, enrolments, freelancer profile, hire requests and job posts, saved maps and GIS requests.
+- **Admin → People** shows every role a person has.
+
+**SQL order:**
+1. `supabase/memberships.sql`, after `estemgis.sql`.
+2. `lms-phase4.sql` last.
+
+`memberships.sql` is safe to run more than once.
+
+**Not yet split by area:** admin rights. Any admin can still manage every area. Area-specific admins (for example an EstemGIS-only admin) are the next step.

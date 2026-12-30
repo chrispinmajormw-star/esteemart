@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, History, Loader2, Search, ShieldCheck, ShieldOff, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react';
+import { AREA_LABEL, ROLE_LABEL as ROLES_LABEL, type Membership } from '../lib/roles';
 import { supabase } from '../lib/supabase';
 import { btnDanger, btnGhost, btnPrimary, inputCls, Notice } from './ui';
 
@@ -17,6 +18,8 @@ interface Person {
   phone: string;
   role: Role;
   instructor_status: string | null;
+  /** roles in each area (after memberships.sql) */
+  memberships?: Membership[];
   created_at: string;
   last_sign_in_at: string | null;
   active: boolean;
@@ -265,6 +268,15 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
                       {p.email}
                       {p.phone ? ` • ${p.phone}` : ''}
                     </p>
+                    {!!p.memberships?.length && (
+                      <p className="mt-1 flex flex-wrap gap-1">
+                        {p.memberships.map((m) => (
+                          <span key={`${m.area}:${m.role}`} className={`px-1.5 py-0.5 text-[10.5px] font-semibold ${m.status === 'active' ? 'bg-slate-100 text-slate-700' : m.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-50 text-rose-700 line-through'}`} title={`${AREA_LABEL[m.area]}: ${m.status}`}>
+                            {AREA_LABEL[m.area]} · {ROLES_LABEL[`${m.area}:${m.role}`] || m.role}{m.status === 'pending' ? ' (waiting)' : ''}
+                          </span>
+                        ))}
+                      </p>
+                    )}
                   </div>
                   <span className="text-xs text-slate-500 whitespace-nowrap" title={p.last_sign_in_at ? exact(p.last_sign_in_at) : ''}>
                     Last login: <b className="text-slate-700 font-semibold">{ago(p.last_sign_in_at)}</b>

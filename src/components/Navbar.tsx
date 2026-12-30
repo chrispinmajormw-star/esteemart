@@ -22,6 +22,7 @@ import { useSiteContent } from '../lib/SiteContentContext';
 import { NAV_MENU, NavChild, NavItem, PageKey } from '../site/pages';
 import { supabase } from '../lib/supabase';
 import { useAccount } from '../site/useAccount';
+import { hasRole, teaches } from '../lib/roles';
 import { SmartSearch } from './SmartSearch';
 import { assetUrl } from '../utils/assets';
 
@@ -279,7 +280,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                     <div className="my-1.5 border-t border-slate-100" />
                     <p className="px-3 pt-0.5 pb-1 text-[11.5px] font-semibold text-slate-500">Your areas</p>
                     {[
-                      [account.role === 'instructor' ? 'teach.html' : 'learn.html', 'estemsol edu'],
+                      [account.role === 'instructor' || (teaches(account.roles) && !hasRole(account.roles, 'edu', 'student')) ? 'teach.html' : 'learn.html', 'estemsol edu'],
                       ['market.html', 'estemart'],
                       ['estemgis/account/', 'EstemGIS'],
                     ].map(([href, l]) => (

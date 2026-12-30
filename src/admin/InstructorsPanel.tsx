@@ -60,7 +60,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
       setError('');
       const list = (p.data as Account[]) || [];
       setAccounts(list);
-      if (!list.some((a) => a.role === 'instructor' && a.instructor_status === 'pending')) setFilter((f) => (f === 'pending' ? 'instructors' : f));
+      if (!list.some((a) => (a.role === 'instructor' || a.instructor_status != null) && a.instructor_status === 'pending')) setFilter((f) => (f === 'pending' ? 'instructors' : f));
     }
     setLinks((l.data as Link[]) || []);
     setCourses((c.data as CourseRow[]) || []);
@@ -71,7 +71,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
     load();
   }, [load]);
 
-  const pendingCount = accounts.filter((a) => a.role === 'instructor' && a.instructor_status === 'pending').length;
+  const pendingCount = accounts.filter((a) => (a.role === 'instructor' || a.instructor_status != null) && a.instructor_status === 'pending').length;
   useEffect(() => onCount?.(pendingCount), [pendingCount, onCount]);
 
   const title = (id: string) => courses.find((c) => c.id === id)?.title || id;
@@ -80,8 +80,8 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
     const t = q.trim().toLowerCase();
     return accounts.filter((a) => {
       if (t && !`${a.full_name} ${a.email} ${a.phone}`.toLowerCase().includes(t)) return false;
-      if (filter === 'pending') return a.role === 'instructor' && a.instructor_status === 'pending';
-      if (filter === 'instructors') return a.role === 'instructor';
+      if (filter === 'pending') return (a.role === 'instructor' || a.instructor_status != null) && a.instructor_status === 'pending';
+      if (filter === 'instructors') return (a.role === 'instructor' || a.instructor_status != null);
       return a.role === 'student';
     });
   }, [accounts, filter, q]);
@@ -98,7 +98,8 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
 
   const approveAll = (a: Account) =>
     run(`p-${a.id}`, async () => {
-      const r1 = await supabase!.from('profiles').update({ role: 'instructor', instructor_status: 'approved' }).eq('id', a.id);
+      // approving teaching adds the instructor role; the person keeps any other roles (freelancer, student)
+      const r1 = await supabase!.from('profiles').update({ instructor_status: 'approved' }).eq('id', a.id);
       if (r1.error) return r1;
       return supabase!.from('course_instructors').update({ status: 'approved' }).eq('instructor_id', a.id);
     });
@@ -152,7 +153,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
           {(
             [
               ['pending', `Waiting for approval`, pendingCount],
-              ['instructors', 'Instructors', accounts.filter((a) => a.role === 'instructor').length],
+              ['instructors', 'Instructors', accounts.filter((a) => (a.role === 'instructor' || a.instructor_status != null)).length],
               ['students', 'Student accounts', accounts.filter((a) => a.role === 'student').length],
             ] as [Filter, string, number][]
           ).map(([id, label, n]) => (
@@ -193,7 +194,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                       {a.phone ? ` • ${a.phone}` : ''} • joined {date(a.created_at)}
                     </p>
                   </div>
-                  {a.role === 'instructor' && (
+                  {(a.role === 'instructor' || a.instructor_status != null) && (
                     <span
                       className={`px-2.5 py-1 text-[11px] font-bold ${
                         a.instructor_status === 'approved'
@@ -208,11 +209,11 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                   )}
                 </div>
 
-                {a.role === 'instructor' && a.bio && (
+                {(a.role === 'instructor' || a.instructor_status != null) && a.bio && (
                   <p className="text-sm text-slate-600 whitespace-pre-line bg-slate-50 p-3">{a.bio}</p>
                 )}
 
-                {a.role === 'instructor' && (
+                {(a.role === 'instructor' || a.instructor_status != null) && (
                   <div>
                     <p className="text-xs font-bold text-slate-700">Courses</p>
                     {mine.length === 0 && <p className="mt-1 text-sm text-slate-500">No courses yet.</p>}
@@ -260,13 +261,13 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                 )}
 
                 <div className="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
-                  {a.role === 'instructor' && a.instructor_status !== 'approved' && (
+                  {(a.role === 'instructor' || a.instructor_status != null) && a.instructor_status !== 'approved' && (
                     <button type="button" className={btnPrimary} disabled={isBusy} onClick={() => approveAll(a)}>
                       {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />} Approve instructor
                       {mine.some((l) => l.status === 'pending') ? ' and courses' : ''}
                     </button>
                   )}
-                  {a.role === 'instructor' && a.instructor_status !== 'rejected' && (
+                  {(a.role === 'instructor' || a.instructor_status != null) && a.instructor_status !== 'rejected' && (
                     <button
                       type="button"
                       className={btnDanger}
@@ -276,7 +277,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                       <UserX className="w-4 h-4" /> {a.instructor_status === 'approved' ? 'Suspend' : 'Reject'}
                     </button>
                   )}
-                  {a.role === 'instructor' && a.instructor_status === 'rejected' && (
+                  {(a.role === 'instructor' || a.instructor_status != null) && a.instructor_status === 'rejected' && (
                     <button type="button" className={btnGhost} disabled={isBusy} onClick={() => setProfile(a, { instructor_status: 'approved' })}>
                       <UserCheck className="w-4 h-4" /> Re-approve
                     </button>
@@ -288,13 +289,13 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
                       disabled={isBusy}
                       onClick={() =>
                         window.confirm(`Make ${a.full_name || a.email} an approved instructor? Then assign their courses.`) &&
-                        run(`p-${a.id}`, () => supabase!.from('profiles').update({ role: 'instructor', instructor_status: 'approved' }).eq('id', a.id)).then(() => setFilter('instructors'))
+                        run(`p-${a.id}`, () => supabase!.from('profiles').update({ instructor_status: 'approved' }).eq('id', a.id)).then(() => setFilter('instructors'))
                       }
                     >
                       <UserCheck className="w-4 h-4" /> Make instructor
                     </button>
                   )}
-                  {a.role === 'instructor' && (
+                  {(a.role === 'instructor' || a.instructor_status != null) && (
                     <button
                       type="button"
                       className={btnGhost}

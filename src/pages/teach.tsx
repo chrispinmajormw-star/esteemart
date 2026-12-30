@@ -461,7 +461,7 @@ const TeachPage: React.FC = () => {
   useEffect(() => {
     if (loading) return;
     if (!session) window.location.href = 'account.html?as=instructor';
-    else if (profile && profile.role !== 'instructor' && !profile.is_admin) window.location.href = 'learn.html';
+    else if (profile && !profile.is_admin && !profile.instructor_status && profile.role !== 'instructor') window.location.href = 'settings.html?side=edu#roles';
   }, [loading, session, profile]);
 
   useEffect(() => {

@@ -234,7 +234,7 @@ const AccountPage: React.FC = () => {
           password: f.password,
           options: {
             emailRedirectTo: window.location.href.split('?')[0] + (claimToken ? `?claim=${claimToken}` : ''),
-            data: { role, full_name: f.full_name.trim(), phone: f.phone.trim(), bio: f.bio.trim(), courses: role === 'instructor' ? picked : [] },
+            data: { role, area: pageSide, full_name: f.full_name.trim(), phone: f.phone.trim(), bio: f.bio.trim(), courses: role === 'instructor' ? picked : [] },
           },
         });
         if (err) throw err;

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, CircleUserRound, LogOut, Map as MapIcon, Settings, User } from 'lucide-react';
 import type { AccountInfo } from '../../site/useAccount';
 import { signOut } from '../../lib/auth';
+import { hasRole, teaches } from '../../lib/roles';
 
 // =====================================================================
 // The signed-in person's name in EstemGIS headers. Clicking it opens
@@ -58,7 +59,7 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
             <a role="menuitem" href="/estemgis/account/#settings" className={item}><Settings className="w-4 h-4 text-[#0690CF]" /> Account settings</a>
             <div className="my-1.5 border-t border-[#E3EBF5]" />
             <p className="px-3 pt-1 pb-0.5 text-[11.5px] font-semibold text-[#5A6B85]">Your other areas</p>
-            <a role="menuitem" href={account.role === 'instructor' ? '/teach.html' : '/learn.html'} className={item}>estemsol edu</a>
+            <a role="menuitem" href={account.role === 'instructor' || (teaches(account.roles) && !hasRole(account.roles, 'edu', 'student')) ? '/teach.html' : '/learn.html'} className={item}>estemsol edu</a>
             <a role="menuitem" href="/market.html" className={item}>estemart</a>
             <a role="menuitem" href="/" className={item}>estemsol</a>
             <div className="my-1.5 border-t border-[#E3EBF5]" />

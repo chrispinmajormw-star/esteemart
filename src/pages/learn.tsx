@@ -21,6 +21,7 @@ import { PageHeader } from '../site/PageHeader';
 import { supabase } from '../lib/supabase';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { fmtDate, Profile, rpcError, signOut, useAccount } from '../lib/auth';
+import { hasRole, teaches } from '../lib/roles';
 import { certificateUrl } from '../lib/courses';
 import { courseUrl } from '../lib/lms';
 import { StudentDashboard } from '../components/lms/StudentDashboard';
@@ -461,10 +462,12 @@ const LearnPage: React.FC = () => {
       window.location.href = 'account.html';
       return;
     }
-    if (profile?.role === 'instructor' && !profile.is_admin) {
+    // instructors land in their classroom, unless they also study here
+    if (profile && !profile.is_admin && teaches(profile.memberships) && !hasRole(profile.memberships, 'edu', 'student')) {
       window.location.href = 'teach.html';
       return;
     }
+    if (profile && !profile.memberships?.some((m) => m.area === 'edu')) supabase?.rpc('join_area', { p_area: 'edu', p_role: 'student' }).then(() => undefined, () => undefined);
     load();
     const q = new URLSearchParams(window.location.search);
     if (q.get('saved')) setBanner({ ok: true, text: 'Your registration is now saved to your account.' });

@@ -1342,7 +1342,7 @@ const BuilderPage: React.FC = () => {
         <a href={`account.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search)}`} className="mt-4 inline-flex px-5 py-2.5 bg-[#0690CF] text-white font-semibold">Sign in</a>
       </div>
     );
-  else if (!profile?.is_admin && !(profile?.role === 'instructor' && profile.instructor_status === 'approved'))
+  else if (!profile?.is_admin && profile?.instructor_status !== 'approved')
     body = <p className="text-slate-600">The course builder is for approved instructors and estemsol admins.</p>;
   else body = courseId ? <Builder courseId={courseId} /> : <CourseList />;
   return (

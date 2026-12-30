@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { hasRole, teaches, type Membership } from './roles';
 
 // =====================================================================
 // Student & instructor accounts (Supabase Auth + public.profiles)
@@ -22,14 +23,22 @@ export interface Profile {
   instructor_status: 'pending' | 'approved' | 'rejected' | null;
   is_admin: boolean;
   courses: CourseLink[];
+  /** the roles this account has in each area */
+  memberships?: Membership[];
 }
 
 /** where each kind of account lands after signing in */
 export const homeFor = (p: Profile | null) => {
   if (!p) return 'account.html';
   if (p.is_admin) return 'admin.html';
-  if (p.role === 'instructor') return 'teach.html';
+  const ms = p.memberships;
+  // the type chosen at sign-up first, then whatever roles the account has
+  if (p.role === 'instructor' && p.instructor_status !== 'rejected') return 'teach.html';
   if (p.role === 'freelancer' || p.role === 'client') return 'market.html';
+  if (p.role === 'student' && (!ms?.length || hasRole(ms, 'edu', 'student'))) return 'learn.html';
+  if (teaches(ms)) return 'teach.html';
+  if (hasRole(ms, 'market', 'client') || hasRole(ms, 'market', 'freelancer')) return 'market.html';
+  if (hasRole(ms, 'gis', 'member')) return '/estemgis/account/';
   return 'learn.html';
 };
 

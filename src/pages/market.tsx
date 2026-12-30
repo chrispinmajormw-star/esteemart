@@ -5,6 +5,7 @@ import { Layout } from '../site/Layout';
 import { PageHeader } from '../site/PageHeader';
 import { supabase } from '../lib/supabase';
 import { signOut, useAccount } from '../lib/auth';
+import { hasRole } from '../lib/roles';
 import { Freelancer, loadDirectory, MyFreelancer } from '../lib/market';
 import { ProfileEditor } from '../components/market/ProfileEditor';
 import { RequestsList } from '../components/market/Requests';
@@ -53,7 +54,8 @@ const Market: React.FC = () => {
     }
     loadMine();
     loadDirectory().then(setDirectory);
-  }, [loading, session, loadMine]);
+    if (profile && !profile.memberships?.some((m) => m.area === 'market')) supabase?.rpc('join_area', { p_area: 'market', p_role: 'client' }).then(() => undefined, () => undefined);
+  }, [loading, session, loadMine, profile]);
 
   // badges: new requests for freelancers, quotes waiting for clients
   const refreshCounts = useCallback(async () => {
@@ -93,9 +95,9 @@ const Market: React.FC = () => {
         return;
       }
       // freelancers land on their requests, everyone else on what they hired
-      setTab(mine ? (mine.status === 'approved' ? 'incoming' : 'profile') : profile?.role === 'freelancer' ? 'profile' : 'requests');
+      setTab(mine ? (mine.status === 'approved' ? 'incoming' : 'profile') : profile?.role === 'freelancer' || hasRole(profile?.memberships, 'market', 'freelancer') ? 'profile' : 'requests');
     })();
-  }, [mine, meId, profile?.role, hashTick, refreshCounts]);
+  }, [mine, meId, profile?.role, profile?.memberships, hashTick, refreshCounts]);
 
   const names = useMemo(() => Object.fromEntries(directory.map((f) => [f.id, f.display_name])), [directory]);
 

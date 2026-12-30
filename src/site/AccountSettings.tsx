@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ExternalLink, KeyRound, Loader2, LogOut, Settings2, UserRound } from 'lucide-react';
+import { BadgeCheck, Check, ExternalLink, KeyRound, Loader2, LogOut, Settings2, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { authError, rpcError, signOut, useAccount as useProfile } from '../lib/auth';
 import { PasswordField } from './authFields';
 import { ACCOUNT_CHANGED, type Area } from './useAccount';
 import { WhatsAppOptIn } from '../components/market/WhatsAppOptIn';
+import { hasRole, teaches, type Membership, type RoleArea } from '../lib/roles';
 
 // =====================================================================
 // Account settings, shared by estemsol, estemsol edu, estemart and
@@ -125,9 +126,80 @@ const GisSettings: React.FC = () => {
   );
 };
 
+// ---------------- roles in each area ----------------
+const ROLE_ROWS: { area: RoleArea; role: string; title: string; what: string; join: string }[] = [
+  { area: 'edu', role: 'student', title: 'Student', what: 'Take courses and earn certificates on estemsol edu.', join: 'Start learning' },
+  { area: 'edu', role: 'instructor', title: 'Instructor', what: 'Teach courses on estemsol edu. estemsol checks and approves instructors.', join: 'Apply to teach' },
+  { area: 'market', role: 'client', title: 'Client', what: 'Hire reviewed freelancers and post jobs on estemart.', join: 'Hire on estemart' },
+  { area: 'market', role: 'freelancer', title: 'Freelancer', what: 'Sell your services on estemart. Your profile is reviewed before clients see it.', join: 'Become a freelancer' },
+  { area: 'gis', role: 'member', title: 'EstemGIS', what: 'Save maps and follow GIS project requests.', join: 'Use EstemGIS' },
+];
+const AREA_TITLE: Record<RoleArea, string> = { edu: 'estemsol edu', market: 'estemart', gis: 'EstemGIS' };
+
+const Roles: React.FC<{ memberships: Membership[]; onChanged: () => void }> = ({ memberships, onChanged }) => {
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const join = async (area: RoleArea, role: string) => {
+    setErr('');
+    setMsg('');
+    // becoming a freelancer means filling in a profile for clients
+    if (area === 'market' && role === 'freelancer') {
+      window.location.href = '/market.html#profile';
+      return;
+    }
+    setBusy(`${area}:${role}`);
+    const { data, error } = await supabase!.rpc('join_area', { p_area: area, p_role: role });
+    setBusy('');
+    if (error) return setErr(/join_area|function/i.test(error.message) ? 'Adding roles is being set up. Please try again later.' : rpcError(error.message));
+    setMsg(data === 'pending' ? 'Thank you. estemsol will review your application to teach. Choose the courses you want to teach in My classroom.' : 'Added to your account.');
+    onChanged();
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+  };
+  return (
+    <div className="space-y-4">
+      <p className="text-[14px] text-[#52627A]">Your one account can have a role in each area. Add a role any time; you keep the ones you have.</p>
+      {(['edu', 'market', 'gis'] as RoleArea[]).map((area) => (
+        <div key={area}>
+          <h3 className="text-[13px] font-bold text-[#071C41] mb-1.5">{AREA_TITLE[area]}</h3>
+          <ul className="border border-[#E3EBF5] divide-y divide-[#E3EBF5]">
+            {ROLE_ROWS.filter((r) => r.area === area).map((r) => {
+              const m = memberships.find((x) => x.area === r.area && x.role === r.role);
+              const key = `${r.area}:${r.role}`;
+              return (
+                <li key={key} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <div className="flex-1 min-w-[200px]">
+                    <p className="font-semibold text-[15px] text-[#071C41]">{r.title}</p>
+                    <p className="text-[13px] text-[#52627A]">{r.what}</p>
+                  </div>
+                  {m?.status === 'active' ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[12.5px] font-bold bg-[#E7F5EF] text-[#0F7A5C]"><BadgeCheck className="w-4 h-4" /> {r.role === 'instructor' ? 'Approved' : 'You have this role'}</span>
+                  ) : m?.status === 'pending' ? (
+                    <span className="px-2.5 py-1 text-[12.5px] font-bold bg-[#FBF3E2] text-[#7A4D06]">Waiting for approval</span>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      {m?.status === 'rejected' && <span className="text-[12.5px] text-[#B42318]">Not approved last time</span>}
+                      <button type="button" className={btnL} onClick={() => join(r.area, r.role)} disabled={busy === key}>
+                        {busy === key && <Loader2 className="w-4 h-4 animate-spin" />}
+                        {m?.status === 'rejected' ? 'Apply again' : r.join}
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      {msg && <Done text={msg} />}
+      {err && <Err text={err} />}
+    </div>
+  );
+};
+
 // ---------------- the page body ----------------
 export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
-  const { session, profile, loading } = useProfile();
+  const { session, profile, loading, refresh } = useProfile();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [bio, setBio] = useState('');
@@ -180,8 +252,9 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
     );
   if (!session || !profile) return null;
 
-  const isTeacher = profile.role === 'instructor';
-  const isSeller = profile.role === 'freelancer';
+  const ms = profile.memberships || [];
+  const isTeacher = teaches(ms) || (profile.role === 'instructor' && profile.instructor_status !== 'rejected');
+  const isSeller = hasRole(ms, 'market', 'freelancer') || profile.role === 'freelancer';
   const areas: [string, string, string][] = [
     [isTeacher ? '/teach.html' : '/learn.html', isTeacher ? 'My classroom' : 'My learning', 'estemsol edu'],
     ['/market.html', 'My marketplace', 'estemart'],
@@ -210,12 +283,15 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
               <p className="mt-1 text-[12.5px] text-[#52627A]">To change your sign-in email, contact estemsol.</p>
             </div>
             <div>
-              <span className={lbl}>Account type</span>
+              <span className={lbl}>Your roles</span>
               <p className="px-3 py-2.5 bg-[#F2F6FB] border border-[#E3EBF5] text-[15px] text-[#1F2E4A]">
-                {ROLE[profile.role] || 'Member'}
-                {isTeacher && profile.instructor_status ? ` (${profile.instructor_status === 'approved' ? 'approved' : profile.instructor_status === 'pending' ? 'waiting for approval' : 'not approved'})` : ''}
-                {profile.is_admin ? ' · Administrator' : ''}
+                {[
+                  ...ms.filter((m) => m.status !== 'rejected').map((m) => `${ROLE[m.role] || 'EstemGIS'}${m.status === 'pending' ? ' (waiting)' : ''}`),
+                  ...(ms.length ? [] : [ROLE[profile.role] || 'Member']),
+                  ...(profile.is_admin ? ['Administrator'] : []),
+                ].join(' · ')}
               </p>
+              <a href="#roles" className="mt-1 inline-block text-[12.5px] font-semibold text-[#0577AD] hover:underline">Add a role</a>
             </div>
           </div>
           {(isTeacher || isSeller) && (
@@ -231,6 +307,10 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
             {ok === 'details' && <Done text="Your details are saved" />}
           </div>
         </form>
+      </Card>
+
+      <Card id="roles" title="Your roles" icon={BadgeCheck}>
+        <Roles memberships={ms} onChanged={refresh} />
       </Card>
 
       <Card id="password" title="Password" icon={KeyRound}>

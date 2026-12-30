@@ -61,12 +61,13 @@ const MyGis: React.FC = () => {
 
   useEffect(() => {
     if (loading) return;
+    if (session && profile && !profile.memberships?.some((m) => m.area === 'gis')) supabase?.rpc('join_area', { p_area: 'gis', p_role: 'member' }).then(() => undefined, () => undefined);
     if (!session) {
       window.location.replace(`/account.html?side=gis&next=${encodeURIComponent(`/estemgis/account/${location.hash}`)}`);
       return;
     }
     load();
-  }, [loading, session, load]);
+  }, [loading, session, load, profile]);
 
   const remove = async (m: SavedMap) => {
     if (!window.confirm(`Delete the saved map "${m.title}"?`)) return;
