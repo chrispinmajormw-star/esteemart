@@ -26,13 +26,20 @@ export interface Point {
   id: string; kind: 'decision' | 'idea' | 'issue' | 'announcement'; title: string; body: string; area: OpsArea;
   pinned: boolean; resolved: boolean; created_by: string | null; created_at: string; updated_at: string;
 }
-export interface Message { id: string; ref_type: '' | 'task' | 'goal' | 'doc' | 'point'; ref_id: string | null; body: string; author_id: string | null; edited_at: string | null; created_at: string }
+export interface Message { id: string; ref_type: '' | 'task' | 'goal' | 'doc' | 'point' | 'file'; ref_id: string | null; body: string; author_id: string | null; edited_at: string | null; created_at: string }
+export interface FileItem {
+  id: string; kind: 'upload' | 'link'; title: string; notes: string; area: OpsArea; url: string | null;
+  path: string | null; file_name: string | null; mime: string | null; size: number | null; version: number;
+  pinned: boolean; locked_by: string | null; locked_at: string | null;
+  created_by: string | null; updated_by: string | null; created_at: string; updated_at: string;
+}
+export interface FileVersion { id: number; file_id: string; version: number; path: string; file_name: string; mime: string; size: number; note: string; uploaded_by: string | null; uploaded_at: string }
 export interface Activity { id: number; actor_id: string | null; verb: string; ref_type: string; ref_id: string | null; title: string; created_at: string }
 
 export interface OpsData {
-  team: Member[]; goals: Goal[]; tasks: Task[]; docs: DocMeta[]; points: Point[]; chat: Message[]; comments: Message[]; activity: Activity[];
+  team: Member[]; goals: Goal[]; tasks: Task[]; docs: DocMeta[]; points: Point[]; files: FileItem[]; chat: Message[]; comments: Message[]; activity: Activity[];
 }
-const EMPTY: OpsData = { team: [], goals: [], tasks: [], docs: [], points: [], chat: [], comments: [], activity: [] };
+const EMPTY: OpsData = { team: [], goals: [], tasks: [], docs: [], points: [], files: [], chat: [], comments: [], activity: [] };
 
 export const TASK_STATUS: Record<TaskStatus, string> = { todo: 'To do', doing: 'In progress', review: 'Review', done: 'Done' };
 export const GOAL_STATUS: Record<Goal['status'], [string, string]> = {
@@ -84,12 +91,13 @@ export function useOps(enabled: boolean) {
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const [team, goals, tasks, docs, points, chat, comments, activity] = await Promise.all([
+    const [team, goals, tasks, docs, points, files, chat, comments, activity] = await Promise.all([
       supabase.rpc('ops_team'),
       supabase.from('ops_goals').select('*').order('target_date', { ascending: true, nullsFirst: false }),
       supabase.from('ops_tasks').select('*').order('position'),
       supabase.from('ops_docs').select('id,title,version,pinned,archived,updated_by,updated_at,created_by').order('pinned', { ascending: false }).order('updated_at', { ascending: false }),
       supabase.from('ops_points').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false }),
+      supabase.from('ops_files').select('*').order('pinned', { ascending: false }).order('updated_at', { ascending: false }),
       supabase.from('ops_messages').select('*').eq('ref_type', '').order('created_at', { ascending: false }).limit(300),
       supabase.from('ops_messages').select('*').neq('ref_type', '').order('created_at', { ascending: true }).limit(2000),
       supabase.from('ops_activity').select('*').order('created_at', { ascending: false }).limit(60),
@@ -107,6 +115,7 @@ export function useOps(enabled: boolean) {
       tasks: (tasks.data as Task[]) || [],
       docs: (docs.data as DocMeta[]) || [],
       points: (points.data as Point[]) || [],
+      files: (files.error ? [] : (files.data as FileItem[])) || [],
       chat: ((chat.data as Message[]) || []).reverse(),
       comments: (comments.data as Message[]) || [],
       activity: (activity.data as Activity[]) || [],
@@ -126,7 +135,7 @@ export function useOps(enabled: boolean) {
     let channel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
     try {
       channel = supabase.channel('ops-plus');
-      for (const table of ['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points', 'ops_messages', 'ops_activity'])
+      for (const table of ['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points', 'ops_files', 'ops_messages', 'ops_activity'])
         channel.on('postgres_changes' as never, { event: '*', schema: 'public', table } as never, soon as never);
       channel.subscribe((status: string) => setLive(status === 'SUBSCRIBED'));
     } catch {
@@ -150,3 +159,21 @@ export function useOps(enabled: boolean) {
 
   return { data, setData, loading, error, live, reload: load };
 }
+
+// ---------------- team calls (Jitsi Meet, free, no account keys) ----------------
+export const CALL_RE = /https:\/\/meet\.jit\.si\/estemsol-ops-[a-z0-9]{12}/;
+export const newCallUrl = () => {
+  const a = new Uint8Array(12);
+  crypto.getRandomValues(a);
+  return `https://meet.jit.si/estemsol-ops-${Array.from(a, (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('')}`;
+};
+/** the most recent call started in team chat in the last 90 minutes */
+export const activeCall = (chat: Message[]) => {
+  for (let i = chat.length - 1; i >= 0; i--) {
+    const m = chat[i];
+    if (Date.now() - new Date(m.created_at).getTime() > 90 * 60_000) return null;
+    const u = m.body.match(CALL_RE);
+    if (u) return { url: u[0], by: m.author_id, at: m.created_at };
+  }
+  return null;
+};

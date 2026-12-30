@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, FileText, Flag, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, Flag, FolderOpen, Video, KanbanSquare, LayoutDashboard, Lightbulb, Loader2, MessagesSquare, Pin, PinOff, Plus, Radio, Target, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
-  AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, ago, fmtDay, goalProgress, isOverdue, today, useOps,
+  AREAS, GOAL_STATUS, POINT_KIND, TASK_STATUS, activeCall, ago, fmtDay, goalProgress, isOverdue, newCallUrl, today, useOps,
   type OpsArea, type OpsData, type Point, type Task,
 } from './data';
 import { Avatar, Comments, Composer, Drawer, MessageList, bG, bP, field, fieldAuto, lbl, memberName } from './common';
 import { Goals, TaskBoard, TaskDrawer } from './work';
 import { Plans } from './plans';
+import { FileBadge, Files } from './files';
 
 // =====================================================================
 // Operations Plus: the shared workspace for every estemsol admin
@@ -15,12 +16,13 @@ import { Plans } from './plans';
 // timeline, shared plans, key points and team chat.
 // =====================================================================
 
-type Sub = 'overview' | 'tasks' | 'goals' | 'plans' | 'points' | 'chat';
+type Sub = 'overview' | 'tasks' | 'goals' | 'plans' | 'files' | 'points' | 'chat';
 const SUBS: { id: Sub; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'tasks', label: 'Tasks', icon: KanbanSquare },
   { id: 'goals', label: 'Goals & timeline', icon: Target },
   { id: 'plans', label: 'Plans', icon: FileText },
+  { id: 'files', label: 'Files', icon: FolderOpen },
   { id: 'points', label: 'Points', icon: Lightbulb },
   { id: 'chat', label: 'Team chat', icon: MessagesSquare },
 ];
@@ -195,7 +197,7 @@ const Chat: React.FC<Ctx & { full?: boolean }> = ({ data, me, isOwner, reload, f
 };
 
 // ---------------- overview ----------------
-const VERB: Record<string, string> = { created: 'added', edited: 'edited', deleted: 'deleted', assigned: 'reassigned', resolved: 'resolved' };
+const VERB: Record<string, string> = { created: 'added', edited: 'edited', deleted: 'deleted', assigned: 'reassigned', resolved: 'resolved', version: 'uploaded a new version of' };
 /** "moved the task X to Review", "completed the task X", "added the goal X" */
 const describe = (v: string, ref: string): { verb: string; to?: string } => {
   if (!v.startsWith('status:')) return { verb: VERB[v] || v };
@@ -204,7 +206,7 @@ const describe = (v: string, ref: string): { verb: string; to?: string } => {
   const label = ref === 'goal' ? GOAL_STATUS[st as keyof typeof GOAL_STATUS]?.[0] : TASK_STATUS[st as keyof typeof TASK_STATUS];
   return { verb: ref === 'goal' ? 'set' : 'moved', to: label || st };
 };
-const REF: Record<string, string> = { task: 'task', goal: 'goal', doc: 'plan', point: 'point' };
+const REF: Record<string, string> = { task: 'task', goal: 'goal', doc: 'plan', point: 'point', file: 'file' };
 
 const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) => {
   const { data, me, go } = ctx;
@@ -316,6 +318,25 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
 
         <div className="space-y-5 min-w-0">
           <Chat {...ctx} full={false} />
+          {data.files.length > 0 && (
+            <section className="bg-white border border-slate-200">
+              <h3 className="flex items-center justify-between px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">
+                Recent files
+                <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => go('files')}>All files</button>
+              </h3>
+              <ul className="divide-y divide-slate-100">
+                {[...data.files].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 5).map((f) => (
+                  <li key={f.id}>
+                    <button type="button" onClick={() => go('files', f.id)} className="w-full text-left flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50">
+                      <FileBadge f={f} size={28} />
+                      <span className="flex-1 min-w-0 text-[13.5px] truncate">{f.title}</span>
+                      <span className="text-[11.5px] text-slate-500 shrink-0">{ago(f.updated_at)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="bg-white border border-slate-200">
             <h3 className="px-4 py-3 border-b border-slate-200 text-[14px] font-bold text-[#0B1220]">Recent activity</h3>
             <ul className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
@@ -324,8 +345,8 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
                   <Avatar team={data.team} id={a.actor_id} size={22} />
                   <p className="flex-1 text-[13px] text-slate-700 leading-snug">
                     <strong className="font-semibold">{memberName(data.team, a.actor_id)}</strong> {act.verb} {REF[a.ref_type] ? `the ${REF[a.ref_type]}` : ''}{' '}
-                    {a.ref_type === 'doc' && a.verb !== 'deleted' && a.ref_id ? (
-                      <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => go('plans', a.ref_id!)}>{a.title}</button>
+                    {(a.ref_type === 'doc' || (a.ref_type === 'file' && data.files.some((f) => f.id === a.ref_id))) && a.verb !== 'deleted' && a.ref_id ? (
+                      <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => go(a.ref_type === 'doc' ? 'plans' : 'files', a.ref_id!)}>{a.title}</button>
                     ) : (
                       <span className="font-semibold">{a.title}</span>
                     )}
@@ -352,6 +373,8 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
     return s && SUBS.some((x) => x.id === s) ? s : 'overview';
   });
   const [openPlan, setOpenPlan] = useState<string | null>(null);
+  const [openFile, setOpenFile] = useState<string | null>(null);
+  const [callErr, setCallErr] = useState('');
   const [seen, setSeen] = useState(() => readSeen(me));
 
   // reading the chat (its own tab, or the overview) marks it read
@@ -368,6 +391,17 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
   const go = (s: Sub, id?: string) => {
     setSub(s);
     if (s === 'plans' && id) setOpenPlan(id);
+    if (s === 'files') setOpenFile(id || null);
+  };
+  // team call: open a Jitsi room in a new tab and post the link in team chat
+  const call = activeCall(data.chat);
+  const startCall = async () => {
+    setCallErr('');
+    const url = newCallUrl();
+    window.open(url, '_blank', 'noopener'); // before any await, so pop-up blockers allow it
+    const { error } = await supabase!.from('ops_messages').insert({ body: `📹 I started a team call. Join here: ${url}`, ref_type: '', ref_id: null });
+    if (error) setCallErr(`The call opened, but the link could not be posted in team chat: ${error.message}`);
+    reload();
   };
   const ctx = { data, me, isOwner, reload };
   const meName = data.team.find((m) => m.id === me)?.name;
@@ -385,8 +419,21 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
           <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${live ? 'text-emerald-700' : 'text-slate-500'}`} title={live ? 'Changes by other admins appear instantly' : 'Refreshing every 15 seconds'}>
             <Radio className="w-3.5 h-3.5" /> {live ? 'Live' : 'Auto refresh'}
           </span>
+          {!error && !loading && (
+            <button type="button" className={bP} onClick={startCall} title="Opens a free Jitsi video call in a new tab and posts the link in team chat">
+              <Video className="w-4 h-4" /> Start team call
+            </button>
+          )}
         </div>
       </div>
+      {call && (
+        <div className="mb-3 flex flex-wrap items-center gap-3 border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-[13.5px] text-emerald-900" role="status">
+          <Video className="w-4 h-4 shrink-0" />
+          <span className="flex-1 min-w-[200px]"><strong>{call.by === me ? 'You' : memberName(data.team, call.by)}</strong> started a team call {ago(call.at)}.</span>
+          <a href={call.url} target="_blank" rel="noopener noreferrer" className={`${bP} py-1.5`}>Join the call</a>
+        </div>
+      )}
+      {callErr && <p role="alert" className="mb-3 text-[13px] text-rose-600">{callErr}</p>}
 
       <nav className="flex overflow-x-auto border-b border-slate-200 mb-5 -mx-1" aria-label="Operations Plus sections">
         {SUBS.map((s) => {
@@ -417,6 +464,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
           {sub === 'tasks' && <TaskBoard {...ctx} />}
           {sub === 'goals' && <Goals {...ctx} />}
           {sub === 'plans' && <Plans {...ctx} openId={openPlan} />}
+          {sub === 'files' && <Files {...ctx} openId={openFile} />}
           {sub === 'points' && <Points {...ctx} />}
           {sub === 'chat' && <Chat {...ctx} />}
         </>

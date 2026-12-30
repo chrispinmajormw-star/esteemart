@@ -63,6 +63,55 @@ check('The owner may delete any message', (as_(OWNER,"delete from ops_messages w
 check('A secondary admin cannot delete the owner\'s task', (as_(ADM2,"delete from ops_tasks where id=%s returning 1",t) or [])==[])
 check('The owner can delete any task', (as_(OWNER,"delete from ops_tasks where id=%s returning 1",t) or [])==[(1,)])
 
+# shared files
+# like Supabase: signed-in users reach storage.objects, limited by its policies (local copy setup)
+sql("grant usage on schema storage to authenticated; grant select, insert, update, delete on storage.objects to authenticated")
+sql("delete from ops_files where title like 'T %%'; delete from storage.objects where bucket_id='ops-files'")
+check('The private ops-files storage exists', sql("select public from storage.buckets where id='ops-files'")[0][0] is False)
+f=as_(ADM2,"insert into ops_files(title,kind,version,path,locked_by) values ('T Q1 budget','upload',9,'x/evil.pdf',%s) returning id::text",OWNER)[0][0]
+row=sql("select version,path,locked_by from ops_files where id=%s",f)[0]
+check('A new file cannot fake its version, location or lock', row==(0,None,None), row)
+def put(uid,path):
+    as_(uid,"insert into storage.objects(bucket_id,name) values ('ops-files',%s)",path)
+put(ADM2,f+'/1-budget.xlsx')
+v=rpc(ADM2,'ops_file_version',f,f+'/1-budget.xlsx','budget.xlsx','application/vnd.ms-excel',1200,'')
+check('Recording an upload makes version 1', v==1 and sql("select path from ops_files where id=%s",f)[0][0]==f+'/1-budget.xlsx')
+check('An upload that never arrived is refused', 'did not arrive' in err(ADM2,"select public.ops_file_version(%s,%s,'a','b',1,'')",f,f+'/2-missing.xlsx'))
+check('A file cannot point outside its own folder', 'Wrong file location' in err(ADM2,"select public.ops_file_version(%s,'other/x.pdf','a','b',1,'')",f))
+as_(ADM2,"update ops_files set path='hack', version=99, locked_by=%s where id=%s",OWNER,f)
+check('Location, version and lock cannot be changed directly', sql("select version,path from ops_files where id=%s",f)[0]==(1,f+'/1-budget.xlsx'))
+before=sql("select updated_by::text, updated_at from ops_files where id=%s",f)[0]
+rpc(ADM2,'ops_file_lock',f,True)
+check('Taking the lock does not count as an update', sql("select updated_by::text, updated_at from ops_files where id=%s",f)[0]==before)
+check('"I am editing this" locks the file to that admin', sql("select locked_by::text from ops_files where id=%s",f)[0][0]==ADM2)
+put(OWNER,f+'/2-owner.xlsx')
+check('The owner can still upload over a lock (to unblock the team)', rpc(OWNER,'ops_file_version',f,f+'/2-owner.xlsx','budget.xlsx','x',1300,'fixed totals')==2)
+check('A new version releases the lock', sql("select locked_by from ops_files where id=%s",f)[0][0] is None)
+rpc(OWNER,'ops_file_lock',f,True)
+e=err(ADM2,"select public.ops_file_lock(%s,true)",f)
+check('Someone else cannot take a file another admin is editing', 'locked' in e, e)
+put(ADM2,f+'/3-adm.xlsx')
+check('...nor upload a new version over the lock', 'locked' in err(ADM2,"select public.ops_file_version(%s,%s,'b','x',1,'')",f,f+'/3-adm.xlsx'))
+sql("select set_config('ops.file_internal','1',false), (select 1 from (select 1) x); update ops_files set locked_at=now()-interval '25 hours' where id=%s",f)
+check('A lock older than 24 hours no longer blocks', rpc(ADM2,'ops_file_version',f,f+'/3-adm.xlsx','budget.xlsx','x',1,'')==3)
+check('Every version is kept with who uploaded it', [r[0] for r in sql("select uploaded_by::text from ops_file_versions where file_id=%s order by version",f)]==[ADM2,OWNER,ADM2])
+check('Non-admins cannot see files or their versions', (as_(STU,"select count(*) from ops_files") or [[0]])[0][0]==0 and (as_(STU,"select count(*) from ops_file_versions") or [[0]])[0][0]==0)
+check('Non-admins cannot upload into ops-files', bool(err(STU,"insert into storage.objects(bucket_id,name) values ('ops-files',%s)",f+'/x.pdf')))
+check('Non-admins cannot read stored files', (as_(STU,"select count(*) from storage.objects where bucket_id='ops-files'") or [[0]])[0][0]==0)
+lk=as_(OWNER,"insert into ops_files(title,kind,url) values ('T Budget in Google Sheets','link','https://docs.google.com/spreadsheets/d/abc/edit') returning id::text")[0][0]
+check('A Google Drive link can be shared', bool(lk))
+check('Links must be https', bool(err(OWNER,"insert into ops_files(title,kind,url) values ('T bad','link','javascript:alert(1)')")))
+put(OWNER,lk+'/x.pdf')
+check('Links have no uploaded versions', 'no versions' in err(OWNER,"select public.ops_file_version(%s,%s,'a','b',1,'')",lk,lk+'/x.pdf'))
+check('A secondary admin cannot remove the owner\'s stored copies', (as_(ADM2,"delete from storage.objects where bucket_id='ops-files' and name=%s returning 1",lk+'/x.pdf') or [])==[])
+as_(OWNER,"insert into ops_messages(ref_type,ref_id,body) values ('file',%s,'Please check the totals')",f)
+check('Files can have comments', sql("select count(*) from ops_messages where ref_type='file'")[0][0]==1)
+check('A secondary admin cannot delete the owner\'s file', (as_(ADM2,"delete from ops_files where id=%s returning 1",lk) or [])==[])
+check('Deleting a file removes its version list too', (as_(ADM2,"delete from ops_files where id=%s returning 1",f) or [])==[(1,)] and sql("select count(*) from ops_file_versions where file_id=%s",f)[0][0]==0)
+fa=[r[0] for r in sql("select verb from ops_activity where ref_type='file' order by id")]
+check('The activity feed records new files and new versions', {'created','version','deleted'} <= set(fa), fa)
+sql("delete from ops_files where title like 'T %%'; delete from storage.objects where bucket_id='ops-files'")
+
 acts=[r[0] for r in sql("select verb from ops_activity order by id")]
 check('The activity feed records what happened', {'created','status:done','edited','resolved','deleted'} <= set(acts), acts)
 sql("delete from ops_messages; delete from ops_tasks; delete from ops_goals; delete from ops_points; delete from ops_activity; delete from ops_docs where title like 'T %%'")

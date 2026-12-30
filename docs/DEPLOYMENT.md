@@ -50,7 +50,7 @@ Run each file in **Supabase → SQL Editor → New query** (paste the whole file
 | 13 | `lms-phase2.sql` | Live classes, notifications, announcements, discussions |
 | 14 | `lms-phase3.sql` | Certificates, coupons, class groups, bundles, payments, refunds, audit log |
 | 15 | `lms-starter-content.sql` | Starter lessons and quiz questions for every draft course, written from the curriculum |
-| 16 | `estemgis.sql`, `memberships.sql`, `ops-plus.sql` | EstemGIS; one account with a role in each area; Operations Plus (the admin team workspace) |
+| 16 | `estemgis.sql`, `memberships.sql`, `ops-plus.sql` | EstemGIS; one account with a role in each area; Operations Plus (the admin team workspace, including its private `ops-files` storage) |
 | 17 | `lms-phase4.sql` | **Always last.** Locks internal functions, rate limits, error log, backup record, System health |
 
 The remaining files (`logo-strips.sql`, `portfolio-details.sql`, `posts-to-portfolio.sql`, `move-flyers-and-rename.sql`, `update-contact-details.sql`) are one-time content updates. They are already applied to the live project.

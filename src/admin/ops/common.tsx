@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Loader2, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Loader2, Pencil, Send, Trash2, Video, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { ago, type Member, type Message, type OpsData } from './data';
+import { CALL_RE, ago, type Member, type Message, type OpsData } from './data';
 
 // =====================================================================
 // Pieces shared across Operations Plus.
@@ -30,7 +30,7 @@ export const Avatar: React.FC<{ team: Member[]; id: string | null | undefined; s
 };
 
 /** a side drawer used for editing tasks, goals and points */
-export const Drawer: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => {
+export const Drawer: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', esc);
@@ -39,13 +39,37 @@ export const Drawer: React.FC<{ title: string; onClose: () => void; children: Re
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <button type="button" aria-label="Close" className="absolute inset-0 bg-[#040E24]/40 cursor-default" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} className="relative w-full max-w-xl h-full bg-white shadow-2xl flex flex-col">
+      <div role="dialog" aria-modal="true" aria-label={title} className={`relative w-full ${wide ? 'max-w-4xl' : 'max-w-xl'} h-full bg-white shadow-2xl flex flex-col`}>
         <div className="flex items-center justify-between px-5 h-14 border-b border-slate-200 shrink-0">
           <h2 className="font-bold text-[16px] text-[#0B1220] truncate">{title}</h2>
           <button type="button" onClick={onClose} className="p-1.5 text-slate-500 hover:text-[#0B1220]" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
       </div>
+    </div>
+  );
+};
+
+/** message text with clickable https links; a team-call link gets a Join button */
+const MessageBody: React.FC<{ body: string }> = ({ body }) => {
+  const parts = body.split(/(https:\/\/[^\s<>"]+)/g);
+  const call = CALL_RE.test(body);
+  return (
+    <div>
+      <p className="text-[14px] text-slate-800 whitespace-pre-wrap break-words">
+        {parts.map((p, i) =>
+          i % 2 ? (
+            <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="text-[#0577AD] underline break-all">{p}</a>
+          ) : (
+            p
+          )
+        )}
+      </p>
+      {call && (
+        <a href={body.match(CALL_RE)![0]} target="_blank" rel="noopener noreferrer" className={`${bP} mt-1.5 py-1.5`}>
+          <Video className="w-4 h-4" /> Join the call
+        </a>
+      )}
     </div>
   );
 };
@@ -88,7 +112,7 @@ export const MessageList: React.FC<{ msgs: Message[]; team: Member[]; me: string
                     <button type="button" className={bG} onClick={() => setEditing(null)}>Cancel</button>
                   </form>
                 ) : (
-                  <p className="text-[14px] text-slate-800 whitespace-pre-wrap break-words">{m.body}</p>
+                  <MessageBody body={m.body} />
                 )}
               </div>
               {(mine || isOwner) && editing !== m.id && (

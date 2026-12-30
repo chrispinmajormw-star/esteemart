@@ -117,6 +117,9 @@ create table if not exists public.ops_messages (
   created_at timestamptz not null default now(),
   check ((ref_type = '') = (ref_id is null))
 );
+-- comments may also be on a shared file (added later; safe to run again)
+alter table public.ops_messages drop constraint if exists ops_messages_ref_type_check;
+alter table public.ops_messages add constraint ops_messages_ref_type_check check (ref_type in ('', 'task', 'goal', 'doc', 'point', 'file'));
 create index if not exists ops_messages_ref_idx on public.ops_messages (ref_type, ref_id, created_at desc);
 
 -- ---------- activity feed ----------
@@ -131,17 +134,55 @@ create table if not exists public.ops_activity (
 );
 create index if not exists ops_activity_idx on public.ops_activity (created_at desc);
 
+-- ---------- shared files: uploads (private "ops-files" storage) and links (e.g. Google Drive) ----------
+create table if not exists public.ops_files (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null default 'upload' check (kind in ('upload', 'link')),
+  title text not null check (length(trim(title)) between 2 and 200),
+  notes text not null default '' check (length(notes) <= 4000),
+  area text not null default 'general' check (area in ('general', 'edu', 'market', 'gis', 'consultancy', 'website')),
+  url text check (url is null or url ~* '^https://[^ ]+$'),        -- links only
+  path text,                                                         -- uploads: the current version in storage
+  file_name text,
+  mime text,
+  size bigint,
+  version int not null default 0,
+  pinned boolean not null default false,
+  locked_by uuid references auth.users (id) on delete set null,      -- "I'm editing this"
+  locked_at timestamptz,
+  created_by uuid default auth.uid() references auth.users (id) on delete set null,
+  updated_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (kind <> 'link' or url is not null)
+);
+create index if not exists ops_files_updated_idx on public.ops_files (pinned desc, updated_at desc);
+
+create table if not exists public.ops_file_versions (
+  id bigserial primary key,
+  file_id uuid not null references public.ops_files (id) on delete cascade,
+  version int not null,
+  path text not null,
+  file_name text not null,
+  mime text not null default '',
+  size bigint not null default 0,
+  note text not null default '' check (length(note) <= 500),
+  uploaded_by uuid references auth.users (id) on delete set null,
+  uploaded_at timestamptz not null default now(),
+  unique (file_id, version)
+);
+
 -- ---------- access: every admin, nobody else ----------
 do $$
 declare t text;
 begin
-  foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_doc_versions', 'ops_points', 'ops_messages', 'ops_activity'] loop
+  foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_doc_versions', 'ops_points', 'ops_messages', 'ops_activity', 'ops_files', 'ops_file_versions'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "ops admin read" on public.%I', t);
     execute format('create policy "ops admin read" on public.%I for select using (public.is_admin())', t);
     execute format('revoke all on public.%I from anon', t);
   end loop;
-  foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points'] loop
+  foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points', 'ops_files'] loop
     execute format('drop policy if exists "ops admin write" on public.%I', t);
     execute format('create policy "ops admin write" on public.%I for insert with check (public.is_admin())', t);
     execute format('drop policy if exists "ops admin update" on public.%I', t);
@@ -162,7 +203,7 @@ drop policy if exists "ops msg delete" on public.ops_messages;
 create policy "ops msg delete" on public.ops_messages for delete using (public.is_admin() and (author_id = auth.uid() or public.is_owner()));
 grant select, insert, update, delete on public.ops_messages to authenticated;
 -- history and activity are written by the database only
-grant select on public.ops_doc_versions, public.ops_activity to authenticated;
+grant select on public.ops_doc_versions, public.ops_activity, public.ops_file_versions to authenticated;
 
 -- ---------- triggers: who changed what, history, activity ----------
 create or replace function public._ops_stamp()
@@ -228,7 +269,7 @@ $$;
 create or replace function public._ops_log()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  kind text := case tg_table_name when 'ops_tasks' then 'task' when 'ops_goals' then 'goal' when 'ops_docs' then 'doc' when 'ops_points' then 'point' end;
+  kind text := case tg_table_name when 'ops_tasks' then 'task' when 'ops_goals' then 'goal' when 'ops_docs' then 'doc' when 'ops_points' then 'point' when 'ops_files' then 'file' end;
   n jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) end;
   o jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end;
   rid uuid := coalesce((n ->> 'id')::uuid, (o ->> 'id')::uuid);
@@ -240,6 +281,7 @@ begin
   elsif kind = 'task' and (n ->> 'assignee') is distinct from (o ->> 'assignee') then v_verb := 'assigned';
   elsif kind = 'doc' and (n ->> 'version') is distinct from (o ->> 'version') then v_verb := 'edited';
   elsif kind = 'point' and (n ->> 'resolved') = 'true' and (o ->> 'resolved') = 'false' then v_verb := 'resolved';
+  elsif kind = 'file' and (n ->> 'version') is distinct from (o ->> 'version') and (o ->> 'version')::int > 0 then v_verb := 'version';
   else
     return coalesce(new, old);
   end if;
@@ -259,7 +301,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points'] loop
+  foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points', 'ops_files'] loop
     execute format('drop trigger if exists ops_stamp on public.%I', t);
     execute format('create trigger ops_stamp before insert or update on public.%I for each row execute function public._ops_stamp()', t);
     execute format('drop trigger if exists ops_log on public.%I', t);
@@ -298,12 +340,119 @@ $$;
 revoke all on function public.ops_save_doc(uuid, text, text, int, boolean) from public, anon;
 grant execute on function public.ops_save_doc(uuid, text, text, int, boolean) to authenticated;
 
+-- ---------- shared files: versions and the "I'm editing this" lock ----------
+-- the file's storage path, version and lock change only through the two functions below
+create or replace function public._ops_file_guard()
+returns trigger language plpgsql as $$
+begin
+  if coalesce(current_setting('ops.file_internal', true), '') = '1' then return new; end if;
+  if tg_op = 'INSERT' then
+    new.version := 0; new.path := null; new.file_name := null; new.mime := null; new.size := null;
+    new.locked_by := null; new.locked_at := null;
+  else
+    new.kind := old.kind; new.version := old.version; new.path := old.path; new.file_name := old.file_name;
+    new.mime := old.mime; new.size := old.size; new.locked_by := old.locked_by; new.locked_at := old.locked_at;
+  end if;
+  if new.kind = 'upload' then new.url := null; end if;
+  return new;
+end;
+$$;
+drop trigger if exists ops_file_guard on public.ops_files;
+create trigger ops_file_guard before insert or update on public.ops_files for each row execute function public._ops_file_guard();
+revoke all on function public._ops_file_guard() from public, anon, authenticated;
+-- taking or releasing the lock alone is not an update (runs after ops_stamp: triggers fire by name)
+create or replace function public._ops_file_lock_only()
+returns trigger language plpgsql as $$
+begin
+  if new.version = old.version and new.title = old.title and new.notes = old.notes and new.area = old.area
+     and new.pinned = old.pinned and new.url is not distinct from old.url then
+    new.updated_by := old.updated_by;
+    new.updated_at := old.updated_at;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists ops_stamp_zlock on public.ops_files;
+create trigger ops_stamp_zlock before update on public.ops_files for each row execute function public._ops_file_lock_only();
+revoke all on function public._ops_file_lock_only() from public, anon, authenticated;
+
+-- a lock older than 24 hours no longer blocks anyone
+create or replace function public.ops_file_lock(p_file uuid, p_lock boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare f record;
+begin
+  if not public.is_admin() then raise exception 'Only admins can do this.'; end if;
+  select * into f from public.ops_files where id = p_file for update;
+  if not found then raise exception 'This file no longer exists.'; end if;
+  if f.kind <> 'upload' then raise exception 'Only uploaded files can be locked.'; end if;
+  if f.locked_by is not null and f.locked_by <> auth.uid() and f.locked_at > now() - interval '24 hours' and not public.is_owner() then
+    raise exception 'locked: someone else is editing this file' using hint = f.locked_by::text;
+  end if;
+  perform set_config('ops.file_internal', '1', true);
+  if p_lock then
+    update public.ops_files set locked_by = auth.uid(), locked_at = now() where id = p_file;
+  else
+    update public.ops_files set locked_by = null, locked_at = null where id = p_file;
+  end if;
+  perform set_config('ops.file_internal', '', true);
+  return jsonb_build_object('locked_by', case when p_lock then auth.uid() end);
+end;
+$$;
+revoke all on function public.ops_file_lock(uuid, boolean) from public, anon;
+grant execute on function public.ops_file_lock(uuid, boolean) to authenticated;
+
+-- record an uploaded file as the next version (the file must already be in storage under <file id>/)
+create or replace function public.ops_file_version(p_file uuid, p_path text, p_name text, p_mime text, p_size bigint, p_note text default '')
+returns int language plpgsql security definer set search_path = public as $$
+declare f record; nv int;
+begin
+  if not public.is_admin() then raise exception 'Only admins can upload files.'; end if;
+  select * into f from public.ops_files where id = p_file for update;
+  if not found then raise exception 'This file no longer exists.'; end if;
+  if f.kind <> 'upload' then raise exception 'Links have no versions.'; end if;
+  if p_path is null or p_path not like p_file::text || '/%' or p_path like '%..%' then raise exception 'Wrong file location.'; end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'ops-files' and name = p_path) then
+    raise exception 'The upload did not arrive. Try again.';
+  end if;
+  if f.locked_by is not null and f.locked_by <> auth.uid() and f.locked_at > now() - interval '24 hours' and not public.is_owner() then
+    raise exception 'locked: someone else is editing this file' using hint = f.locked_by::text;
+  end if;
+  nv := f.version + 1;
+  insert into public.ops_file_versions (file_id, version, path, file_name, mime, size, note, uploaded_by)
+  values (p_file, nv, p_path, left(coalesce(nullif(trim(p_name), ''), 'file'), 200), left(coalesce(p_mime, ''), 120), coalesce(p_size, 0), left(coalesce(p_note, ''), 500), auth.uid());
+  perform set_config('ops.file_internal', '1', true);
+  update public.ops_files set version = nv, path = p_path, file_name = left(coalesce(nullif(trim(p_name), ''), 'file'), 200),
+    mime = left(coalesce(p_mime, ''), 120), size = coalesce(p_size, 0), locked_by = null, locked_at = null
+  where id = p_file;
+  perform set_config('ops.file_internal', '', true);
+  return nv;
+end;
+$$;
+revoke all on function public.ops_file_version(uuid, text, text, text, bigint, text) from public, anon;
+grant execute on function public.ops_file_version(uuid, text, text, text, bigint, text) to authenticated;
+
+-- private storage for the files: admins only, 50 MB per file (the free plan's limit)
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('ops-files', 'ops-files', false, 52428800)
+on conflict (id) do update set public = false, file_size_limit = 52428800;
+drop policy if exists "ops files read" on storage.objects;
+create policy "ops files read" on storage.objects for select using (bucket_id = 'ops-files' and public.is_admin());
+drop policy if exists "ops files upload" on storage.objects;
+create policy "ops files upload" on storage.objects for insert with check (bucket_id = 'ops-files' and public.is_admin());
+-- removing stored copies: whoever added the file, or the owner (or leftovers whose file is gone)
+drop policy if exists "ops files delete" on storage.objects;
+create policy "ops files delete" on storage.objects for delete using (
+  bucket_id = 'ops-files' and public.is_admin() and (
+    public.is_owner()
+    or not exists (select 1 from public.ops_files f where f.id::text = split_part(name, '/', 1))
+    or exists (select 1 from public.ops_files f where f.id::text = split_part(name, '/', 1) and f.created_by = auth.uid())));
+
 -- ---------- live updates (Supabase Realtime), where available ----------
 do $$
 declare t text;
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
-    foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points', 'ops_messages', 'ops_activity'] loop
+    foreach t in array array['ops_goals', 'ops_tasks', 'ops_docs', 'ops_points', 'ops_messages', 'ops_activity', 'ops_files'] loop
       begin
         execute format('alter publication supabase_realtime add table public.%I', t);
       exception when duplicate_object then null;
