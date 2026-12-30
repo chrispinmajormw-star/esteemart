@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, Library, Upload, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
-  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2,
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2,
 } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
@@ -21,6 +21,7 @@ import { elevationAt, searchPlaces, type Place } from '../lib/connectors/live';
 import { toUtm36S, toDms, fmtArea, fmtLength } from '../lib/analysis';
 import { netError } from '../lib/net';
 import { wmsDef } from './imports';
+import { AiMapPanel, findPlaceIn, type PlanResult } from './AiMap';
 import { useAccount } from '../../site/useAccount';
 import { AccountMenu } from '../ui/AccountMenu';
 import { readGisPrefs } from '../../site/AccountSettings';
@@ -33,7 +34,7 @@ import { btn, btnPrimary, input, Msg, Field, downloadText, toCsv, type Result } 
 // Top: search, basemap, coordinates, save, share, export and account.
 // =====================================================================
 
-type LeftTab = 'layers' | 'catalogue' | 'add' | 'tools';
+type LeftTab = 'ai' | 'layers' | 'catalogue' | 'add' | 'tools';
 type Right =
   | { kind: 'welcome' }
   | { kind: 'identify'; lonlat: [number, number]; features: { layerTitle: string; feature: Feature<Geometry> }[]; elevation: number | null | 'loading'; wms: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] | 'loading' }
@@ -194,6 +195,105 @@ export const ExplorerApp: React.FC = () => {
     if (p.bbox) e.zoomToLonLatExtent(p.bbox, 13);
     else e.zoomToMalawi();
     return true;
+  };
+
+  // ---------- AI map maker: turn a plan into the map ----------
+  interface Snapshot { basemap: string; layers: { id: string; o: number; v: boolean }[]; c: [number, number]; z: number; title: string }
+  const restoreSnapshot = (e: MapEngine, s: Snapshot) => {
+    e.states().filter((x) => layerById(x.def.id)).forEach((x) => e.remove(x.def.id));
+    e.setBasemap(s.basemap);
+    setBasemap(s.basemap);
+    s.layers.forEach((x) => {
+      const def = layerById(x.id);
+      if (def) e.add(def, { opacity: x.o, visible: x.v });
+    });
+    e.map.getView().setCenter(fromLonLat(s.c));
+    e.map.getView().setZoom(s.z);
+    setMapTitle(s.title);
+  };
+  const applyPlan = async ({ plan, by, note }: PlanResult) => {
+    const e = engine;
+    if (!e) return;
+    // remember the map as it was, for Undo (your drawn and imported layers are kept as they are)
+    const before: Snapshot = {
+      basemap: e.basemap,
+      layers: e.states().filter((x) => layerById(x.def.id)).map((x) => ({ id: x.def.id, o: x.opacity, v: x.visible })),
+      c: e.centerLonLat(),
+      z: e.zoom(),
+      title: mapTitle,
+    };
+    e.states().filter((x) => layerById(x.def.id)).forEach((x) => e.remove(x.def.id));
+    if (BASEMAPS.some((b) => b.id === plan.basemap)) {
+      e.setBasemap(plan.basemap);
+      setBasemap(plan.basemap);
+    }
+    const used = plan.layers.map((l) => ({ ...l, def: layerById(l.id) })).filter((l) => l.def);
+    // add the most important last, so it sits on top
+    [...used].reverse().forEach((l) => e.add(l.def!));
+    // the place: our own Malawi place list first, then OpenStreetMap
+    let placeNote = '';
+    let found: Place | null = null;
+    if (plan.place) {
+      const local = await localPlaces(plan.place, 3);
+      found = local.find((p) => p.name.toLowerCase() === plan.place!.toLowerCase()) || local[0] || null;
+      if (!found) {
+        try {
+          found = (await searchPlaces(plan.place, true))[0] || null;
+        } catch {
+          found = null;
+        }
+      }
+      if (!found) placeNote = `“${plan.place}” was not found in Malawi, so the map shows the whole country.`;
+    }
+    if (found) {
+      if (found.bbox) e.zoomToLonLatExtent(found.bbox, 13);
+      else e.zoomToPoint(found.lon, found.lat, 12);
+    } else e.zoomToMalawi();
+    setMapTitle(plan.title);
+    const undo = () => {
+      restoreSnapshot(e, before);
+      setRightOpen(false);
+      notify('The map is back as it was.');
+    };
+    openRight({
+      kind: 'result',
+      r: {
+        title: plan.title,
+        body: (
+          <div className="space-y-3 text-[13px]">
+            <p className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px] font-semibold ${by === 'ai' ? 'bg-[#E6F4FB] text-[#0577AD]' : 'bg-[#F1F5F9] text-[#475569]'}`}>
+              <Sparkles className="w-3.5 h-3.5" /> {by === 'ai' ? 'Made with AI from EstemGIS layers' : 'Matched from your words (no AI)'}
+            </p>
+            {note && <Msg tone="info">{note}</Msg>}
+            {plan.explanation && <p className="leading-relaxed">{plan.explanation}</p>}
+            {found && <p className="text-[12.5px] text-[#5A6B85]">Area: <b className="text-[#071C41]">{found.name}</b> ({found.kind})</p>}
+            {placeNote && <Msg tone="info">{placeNote}</Msg>}
+            {used.length > 0 && (
+              <div>
+                <p className="font-bold text-[#071C41] mb-1">Layers on this map</p>
+                <ul className="space-y-1.5">
+                  {used.map((l) => (
+                    <li key={l.id} className="border border-[#E3EBF5] bg-white px-2.5 py-1.5">
+                      <span className="block font-semibold text-[#071C41]">{l.def!.title}</span>
+                      {l.why && <span className="block text-[12px] text-[#33415C]">{l.why}</span>}
+                      <span className="block text-[11px] text-[#7A8AA3]">{l.def!.nature} · {l.def!.attribution}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {plan.unavailable.length > 0 && (
+              <div className="border border-amber-300 bg-amber-50 px-3 py-2">
+                <p className="font-bold text-amber-900 text-[12.5px]">Not available in EstemGIS</p>
+                <ul className="list-disc pl-4 text-[12.5px] text-amber-900">{plan.unavailable.map((u) => <li key={u}>{u}</li>)}</ul>
+              </div>
+            )}
+            <button type="button" className={btn} onClick={undo}><Undo2 className="w-3.5 h-3.5" /> Undo: put the map back</button>
+          </div>
+        ),
+        note: 'Check each layer’s details (i) in Layers for its source, date, licence and limitations. AI can make mistakes; the layers themselves are unchanged.',
+      },
+    });
   };
 
   const applyStart = (e: MapEngine) => {
@@ -375,6 +475,7 @@ export const ExplorerApp: React.FC = () => {
   })();
 
   const TABS: [LeftTab, string, React.ElementType][] = [
+    ['ai', 'AI map', Sparkles],
     ['layers', 'Layers', Layers],
     ['catalogue', 'Catalogue', Library],
     ['add', 'Add data', Upload],
@@ -429,6 +530,9 @@ export const ExplorerApp: React.FC = () => {
             </div>
           )}
         </div>
+        <button type="button" onClick={() => { setLeft('ai'); setLeftOpen(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-[#0690CF] hover:bg-[#0577AD] text-white text-[13px] font-semibold shrink-0" title="Describe a map and EstemGIS makes it">
+          <Sparkles className="w-4 h-4" /> Make a map
+        </button>
         <label className="sr-only" htmlFor="basemap">Basemap</label>
         <select id="basemap" value={basemap} onChange={(e) => { setBasemap(e.target.value); engine?.setBasemap(e.target.value); }} className="hidden sm:block bg-[#040E24] text-white border border-white/20 px-2 py-2 text-[13px] max-w-[190px]">
           {BASEMAPS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
@@ -498,9 +602,9 @@ export const ExplorerApp: React.FC = () => {
       <div className="flex-1 flex min-h-0 relative">
         {/* ---------- left sidebar ---------- */}
         <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[288px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
-          <div role="tablist" aria-label="Side panel" className="grid grid-cols-4 border-b border-[#D6E4F3] bg-white shrink-0">
+          <div role="tablist" aria-label="Side panel" className="grid grid-cols-5 border-b border-[#D6E4F3] bg-white shrink-0">
             {TABS.map(([t, l, Icon]) => (
-              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11.5px] font-semibold border-b-2 ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
+              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold border-b-2 whitespace-nowrap ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
                 <Icon className="w-4 h-4" aria-hidden="true" />
                 {l}
               </button>
@@ -519,6 +623,7 @@ export const ExplorerApp: React.FC = () => {
                 <LayersPanel engine={engine} states={states} editing={editing} onProps={(id) => openRight({ kind: 'props', id })} onAddData={() => setLeft('add')} />
               </>
             )}
+            {engine && left === 'ai' && <AiMapPanel signedIn={account.signedIn} onPlan={applyPlan} findPlace={(t) => findPlaceIn(t, localPlaces)} />}
             {engine && left === 'catalogue' && <CataloguePanel engine={engine} onDataset={(d) => openRight({ kind: 'dataset', d })} initialQuery={catalogueQuery.current} />}
             {engine && left === 'add' && <AddDataPanel engine={engine} notify={notify} />}
             {engine && left === 'tools' && <ToolsPanel engine={engine} selected={selected} version={version + states.length} show={(r) => openRight({ kind: 'result', r })} />}

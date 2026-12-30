@@ -236,3 +236,20 @@ Each account now has roles per area, kept in the `memberships` table:
 `memberships.sql` is safe to run more than once.
 
 **Not yet split by area:** admin rights. Any admin can still manage every area. Area-specific admins (for example an EstemGIS-only admin) are the next step.
+
+## 13. AI map maker ("Describe your map")
+
+Explorer → **Make a map** (top bar) or the **AI map** tab. A person describes the map they want; EstemGIS builds it from its own curated layers and basemaps, zooms to the place named, explains each layer with its source, and lists anything it does not have. **Undo** puts the previous map back (drawn and imported layers are never touched).
+
+How it works:
+- `supabase/functions/gis-ai` sends the request to the AI with the list of EstemGIS layer names, and checks the answer again: any layer or basemap that is not on the list is dropped.
+- Privacy: only the typed request is sent, with email addresses and phone numbers removed. No account, client or saved-map data. The request text is never stored or logged; `supabase/gis-ai.sql` keeps only a daily count per person.
+- Allowance: signed-in people get 10 AI maps a day, admins 50. Failed AI answers do not count.
+- When the AI is busy, over its free allowance, not set up, or the person is not signed in, Explorer matches the words to layers itself and says so.
+
+Setup:
+1. Supabase → Edge Functions → Secrets: `GEMINI_API_KEY` (Google AI Studio, free tier).
+2. Run `supabase/gis-ai.sql`, then `supabase/lms-phase4.sql` last.
+3. `npx supabase functions deploy gis-ai --no-verify-jwt` (with your project ref).
+
+Switching provider later: add `ANTHROPIC_API_KEY` (Claude) or `GROQ_API_KEY` as a secret and set `AI_PROVIDER` to `anthropic` or `groq`. Optional: `GEMINI_MODEL`, `ANTHROPIC_MODEL`, `GROQ_MODEL` to choose models. No website change is needed.
