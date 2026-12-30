@@ -393,7 +393,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
     if (s === 'plans' && id) setOpenPlan(id);
     if (s === 'files') setOpenFile(id || null);
   };
-  // team call: open a Jitsi room in a new tab and post the link in team chat
+  // team call: open the estemsol room on Bringether in a new tab and post the link in team chat
   const call = activeCall(data.chat);
   const startCall = async () => {
     setCallErr('');
@@ -420,7 +420,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
             <Radio className="w-3.5 h-3.5" /> {live ? 'Live' : 'Auto refresh'}
           </span>
           {!error && !loading && (
-            <button type="button" className={bP} onClick={startCall} title="Opens a free Jitsi video call in a new tab and posts the link in team chat">
+            <button type="button" className={bP} onClick={startCall} title="Opens the estemsol call room on Bringether in a new tab and posts the link in team chat">
               <Video className="w-4 h-4" /> Start team call
             </button>
           )}

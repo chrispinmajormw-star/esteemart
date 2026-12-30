@@ -160,13 +160,12 @@ export function useOps(enabled: boolean) {
   return { data, setData, loading, error, live, reload: load };
 }
 
-// ---------------- team calls (Jitsi Meet, free, no account keys) ----------------
-export const CALL_RE = /https:\/\/meet\.jit\.si\/estemsol-ops-[a-z0-9]{12}/;
-export const newCallUrl = () => {
-  const a = new Uint8Array(12);
-  crypto.getRandomValues(a);
-  return `https://meet.jit.si/estemsol-ops-${Array.from(a, (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('')}`;
-};
+// ---------------- team calls: the estemsol room on Bringether ----------------
+/** the admin team's call room; change it here if the room ever moves */
+export const CALL_URL = 'https://brigether.cc.cd/r/?c=ESTEMSOL';
+// also recognises older Jitsi call links already in the chat
+export const CALL_RE = /https:\/\/brigether\.cc\.cd\/r\/\?c=ESTEMSOL\b|https:\/\/meet\.jit\.si\/estemsol-ops-[a-z0-9]{12}/;
+export const newCallUrl = () => CALL_URL;
 /** the most recent call started in team chat in the last 90 minutes */
 export const activeCall = (chat: Message[]) => {
   for (let i = chat.length - 1; i >= 0; i--) {
