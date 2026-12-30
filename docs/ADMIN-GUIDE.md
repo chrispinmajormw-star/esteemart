@@ -2,6 +2,19 @@
 
 For the owner (Chrispin) and secondary admins (for example Alexander). Open the dashboard at `estemsol.cc.cd/admin.html`. Things only the owner can do are marked **(owner)**.
 
+## Operations Plus: working together as admins
+
+**Admin → Operations Plus** (second in the sidebar) is one shared workspace for every admin. The owner and secondary admins see and edit the same things; nobody outside the admin team can open it.
+
+- **Overview:** your open tasks, late tasks, goals and their progress, pinned points, the team chat and a feed of what each admin changed.
+- **Tasks:** a board with four columns (To do, In progress, Review, Done). Type in the box at the top of To do and press Enter to add a task. Drag cards between columns (on a phone, use the menu under each card). Open a card to assign it, set a due date, priority, area and goal, and to comment. Late tasks turn red.
+- **Goals & timeline:** goals with a start and target date, a lead, a status (on track, at risk…) and progress. Progress is worked out from the goal's tasks unless you set it by hand. The timeline shows each goal as a bar, task due dates as diamonds, and today as a red line.
+- **Plans:** shared documents everyone writes in, such as the operations plan, a budget note or a launch checklist. They save by themselves as you type (Ctrl+S saves at once). If another admin saved the same plan while you were writing, you are asked whether to load their version or keep yours; nothing is lost either way, because every save is kept under **History**, where any earlier version can be viewed, copied or brought back. Pin the plans you use most; archive old ones.
+- **Points:** decisions, ideas, issues and announcements. Pin the important ones so they show on the Overview; mark issues resolved when they are fixed.
+- **Team chat:** one conversation for all admins. Enter sends, Shift+Enter starts a new line. The sidebar shows how many messages you have not read.
+
+Who can remove what: anyone can add and edit; you can delete what you added, and the owner can delete anything. Activity older than 180 days is cleared automatically. Changes from other admins appear instantly when Supabase Realtime is on, otherwise within 15 seconds (the top right says **Live** or **Auto refresh**).
+
 ## Every day: Admin → Academy → To do
 
 | You see | What to do |

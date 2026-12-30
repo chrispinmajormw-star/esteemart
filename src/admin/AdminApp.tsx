@@ -32,6 +32,7 @@ import {
   Sparkles,
   Tag,
   Map as MapIcon,
+  Users2,
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { PROJECT_CATEGORIES } from '../lib/content';
@@ -52,6 +53,7 @@ import { WhatsAppPanel } from './WhatsAppPanel';
 import { RatingsPanel } from './RatingsPanel';
 import { PartnersPanel } from './PartnersPanel';
 import { EstemGisPanel } from './EstemGisPanel';
+import { CHAT_SEEN_KEY, OpsPlusPanel } from './ops/OpsPlus';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
@@ -61,6 +63,7 @@ import { EmailField, PasswordField } from '../site/authFields';
 
 type Tab =
   | 'overview'
+  | 'opsplus'
   | 'portfolio'
   | 'logos'
   | 'posts'
@@ -86,6 +89,7 @@ const OWNER_TABS: Tab[] = ['people', 'settings', 'instructors', 'whatsapp'];
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Summary & quick actions' },
+  { id: 'opsplus', label: 'Operations Plus', icon: Users2, hint: 'The admin team workspace: tasks, goals and timeline, shared plans, key points and team chat' },
   { id: 'inquiries', label: 'Inquiries & Bookings', icon: Inbox, hint: 'Client messages & corporate training bookings' },
   { id: 'academy', label: 'Academy', icon: GraduationCap, hint: 'Analytics, payments to confirm, refunds, certificates, coupons, bundles, group enrolment, audit log' },
   { id: 'enrolments', label: 'Course Registrations', icon: GraduationCap, hint: 'Students, payments, training links & certificates' },
@@ -109,7 +113,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; hint: string }[] 
 
 /** the sidebar, grouped by area of the business */
 const NAV_GROUPS: { title: string; tabs: Tab[] }[] = [
-  { title: '', tabs: ['overview'] },
+  { title: '', tabs: ['overview', 'opsplus'] },
   { title: 'Clients and projects', tabs: ['inquiries', 'documents', 'reviews', 'partners'] },
   { title: 'estemsol edu', tabs: ['academy', 'enrolments', 'courses', 'instructors'] },
   { title: 'estemart', tabs: ['marketplace', 'ratings'] },
@@ -560,6 +564,7 @@ export const AdminApp: React.FC = () => {
   const [pendingFreelancers, setPendingFreelancers] = useState(0);
   const [newPartners, setNewPartners] = useState(0);
   const [newGis, setNewGis] = useState(0);
+  const [opsUnread, setOpsUnread] = useState(0);
   const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
   const [alsoFacebook, setAlsoFacebook] = useState(true);
   const [fbMsg, setFbMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -609,6 +614,27 @@ export const AdminApp: React.FC = () => {
       document.body.style.overflow = prev;
     };
   }, [menuOpen]);
+
+  // Operations Plus: unread team-chat messages, for the sidebar badge
+  useEffect(() => {
+    if (!supabase || !isAdmin || !session || tab === 'opsplus') return;
+    const me = session.user.id;
+    const check = async () => {
+      let seen = '';
+      try {
+        seen = localStorage.getItem(CHAT_SEEN_KEY(me)) || '';
+      } catch {
+        /* private mode */
+      }
+      let q = supabase!.from('ops_messages').select('id', { count: 'exact', head: true }).eq('ref_type', '').neq('author_id', me);
+      if (seen) q = q.gt('created_at', seen);
+      const { count, error } = await q;
+      setOpsUnread(error ? 0 : count || 0);
+    };
+    check();
+    const t = window.setInterval(check, 60_000);
+    return () => window.clearInterval(t);
+  }, [isAdmin, session, tab]);
 
   // a secondary admin never lands on an owner-only tab
   useEffect(() => {
@@ -779,7 +805,7 @@ export const AdminApp: React.FC = () => {
   const activeMeta = TABS.find((t) => t.id === tab)!;
   const visible = (id: Tab) => isOwner || !OWNER_TABS.includes(id);
   const badge = (id: Tab) =>
-    ({ inquiries: newInquiries, enrolments: newEnrolments, instructors: pendingInstructors, marketplace: pendingFreelancers, partners: newPartners, estemgis: newGis } as Partial<Record<Tab, number>>)[id] || 0;
+    ({ inquiries: newInquiries, enrolments: newEnrolments, instructors: pendingInstructors, marketplace: pendingFreelancers, partners: newPartners, estemgis: newGis, opsplus: opsUnread } as Partial<Record<Tab, number>>)[id] || 0;
   const navList = (
     <div className="space-y-5">
       {NAV_GROUPS.map((g) => {
@@ -927,8 +953,9 @@ export const AdminApp: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
+        <main className={`flex-1 p-4 sm:p-8 w-full mx-auto ${tab === 'opsplus' ? 'max-w-[1480px]' : 'max-w-6xl'}`}>
           {tab === 'overview' && <OverviewPanel stats={overviewStats} onNavigate={navigate} />}
+          {tab === 'opsplus' && <OpsPlusPanel me={session.user.id} isOwner={isOwner} onUnread={setOpsUnread} />}
 
           {tab === 'settings' && isOwner && (
             <SettingsEditor initialGroup={settingsGroup} onGroupChange={setSettingsGroup} />
