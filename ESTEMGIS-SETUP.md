@@ -253,3 +253,9 @@ Setup:
 3. `npx supabase functions deploy gis-ai --no-verify-jwt` (with your project ref).
 
 Switching provider later: add `ANTHROPIC_API_KEY` (Claude) or `GROQ_API_KEY` as a secret and set `AI_PROVIDER` to `anthropic` or `groq`. Optional: `GEMINI_MODEL`, `ANTHROPIC_MODEL`, `GROQ_MODEL` to choose models. No website change is needed.
+
+## 14. Interactive maps
+
+- **Hover:** moving over a feature highlights it in orange and shows its name and layer; the pointer becomes a hand.
+- **Click:** opens a details card with readable field names (for example "Run by" instead of `operator`), clickable phone numbers, emails and websites, computed area or length, and a Zoom button.
+- **Show only:** in a layer's properties (i), filter any layer with features by one of its fields (is, is not, contains, more than, less than). The layer list marks filtered layers; "Show all" removes the filter. OpenStreetMap layers that load as you move stay filtered.

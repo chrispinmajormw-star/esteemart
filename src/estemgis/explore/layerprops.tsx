@@ -7,11 +7,11 @@ import type VectorSource from 'ol/source/Vector';
 import KML from 'ol/format/KML';
 import { getArea, getLength } from 'ol/sphere';
 import { toLonLat } from 'ol/proj';
-import { FMT, type EditState, type LayerState, type MapEngine } from './engine';
+import { FMT, FILTER_OPS, type EditState, type FilterOp, type LayerState, type MapEngine } from './engine';
 import { Legend, LayerDetails, DRAW_COLORS } from './panels';
 import { layerById } from '../data/layers';
 import { fmtArea, fmtLength, toUtm36S } from '../lib/analysis';
-import { btn, btnPrimary, downloadText, input, label, Msg, Nature, StatusText } from './ui';
+import { btn, btnPrimary, downloadText, input, label, Msg, Nature, StatusText, prettyKey } from './ui';
 
 // =====================================================================
 // Right-panel views for one layer (all its settings, kept out of the
@@ -177,6 +177,8 @@ export const LayerProperties: React.FC<{
         <Legend def={def} />
       </section>
 
+      {vector && (st.count ?? 0) > 0 && <FilterForm engine={engine} id={id} state={st} />}
+
       {/* save and remove */}
       <section className="flex flex-wrap gap-1.5">
         {vector && (st.count ?? 0) > 0 && (
@@ -251,5 +253,64 @@ export const ShapeEditor: React.FC<{ engine: MapEngine; layerId: string; feature
         </button>
       </div>
     </form>
+  );
+};
+
+
+// ---------- "Show only": filter a layer by one of its fields ----------
+const FilterForm: React.FC<{ engine: MapEngine; id: string; state: LayerState }> = ({ engine, id, state }) => {
+  const fields = React.useMemo(() => engine.fields(id), [engine, id, state.count]);
+  const [field, setField] = useState(state.filter?.field || '');
+  const [op, setOp] = useState<FilterOp>(state.filter?.op || 'is');
+  const [value, setValue] = useState(state.filter?.value || '');
+  useEffect(() => {
+    setField(state.filter?.field || '');
+    setOp(state.filter?.op || 'is');
+    setValue(state.filter?.value || '');
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const f = fields.find((x) => x.field === field);
+  if (!fields.length) return null;
+  const apply = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (field && value.trim()) engine.setFilter(id, { field, op, value });
+  };
+  return (
+    <section className="bg-white border border-[#E3EBF5] p-3 space-y-2">
+      <p className="text-[13px] font-bold text-[#071C41]">Show only</p>
+      <form onSubmit={apply} className="space-y-2">
+        <label className="sr-only" htmlFor="flt-field">Field</label>
+        <select id="flt-field" className={input} value={field} onChange={(e) => { setField(e.target.value); setValue(''); }}>
+          <option value="">Choose a field…</option>
+          {fields.map((x) => <option key={x.field} value={x.field}>{prettyKey(x.field)}</option>)}
+        </select>
+        {field && (
+          <div className="grid grid-cols-[auto_1fr] gap-1.5">
+            <label className="sr-only" htmlFor="flt-op">Condition</label>
+            <select id="flt-op" className={`${input} w-auto`} value={op} onChange={(e) => setOp(e.target.value as FilterOp)}>
+              {(Object.keys(FILTER_OPS) as FilterOp[]).filter((o) => f?.numeric || (o !== 'gt' && o !== 'lt')).map((o) => <option key={o} value={o}>{FILTER_OPS[o]}</option>)}
+            </select>
+            <label className="sr-only" htmlFor="flt-value">Value</label>
+            {f && f.values.length > 0 && f.values.length <= 40 && (op === 'is' || op === 'isnot') ? (
+              <select id="flt-value" className={input} value={value} onChange={(e) => setValue(e.target.value)}>
+                <option value="">Choose…</option>
+                {f.values.map((v) => <option key={v} value={v}>{v.replace(/_/g, ' ')}</option>)}
+              </select>
+            ) : (
+              <input id="flt-value" className={input} value={value} onChange={(e) => setValue(e.target.value)} inputMode={f?.numeric ? 'decimal' : undefined} placeholder={f?.numeric ? 'a number' : 'text'} />
+            )}
+          </div>
+        )}
+        <div className="flex gap-1.5">
+          <button type="submit" className={btnPrimary} disabled={!field || !value.trim()}>Apply</button>
+          {state.filter && <button type="button" className={btn} onClick={() => { engine.setFilter(id, null); setValue(''); }}>Show all</button>}
+        </div>
+      </form>
+      {state.filter && (
+        <p className="text-[12px] text-[#5A6B85]">
+          Showing <b className="text-[#071C41]">{(state.shown ?? 0).toLocaleString()}</b> of {(state.count ?? 0).toLocaleString()} features where {prettyKey(state.filter.field)} {FILTER_OPS[state.filter.op]} “{state.filter.value}”.
+          {state.def.spec.kind === 'overpass' ? ' New areas you move to are filtered too.' : ''}
+        </p>
+      )}
+    </section>
   );
 };

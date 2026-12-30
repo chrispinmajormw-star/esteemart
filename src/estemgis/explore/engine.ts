@@ -171,6 +171,37 @@ const highlightStyle = new Style({
   image: new CircleStyle({ radius: 8, fill: new Fill({ color: 'rgba(14,165,233,0.25)' }), stroke: new Stroke({ color: '#0EA5E9', width: 3 }) }),
 });
 
+const hoverStyle = new Style({
+  stroke: new Stroke({ color: '#F59E0B', width: 3 }),
+  fill: new Fill({ color: 'rgba(245,158,11,0.10)' }),
+  image: new CircleStyle({ radius: 8, fill: new Fill({ color: 'rgba(245,158,11,0.25)' }), stroke: new Stroke({ color: '#F59E0B', width: 2.5 }) }),
+});
+
+// ---------------- layer filters ----------------
+export type FilterOp = 'is' | 'isnot' | 'contains' | 'gt' | 'lt';
+export interface LayerFilter { field: string; op: FilterOp; value: string }
+export const FILTER_OPS: Record<FilterOp, string> = { is: 'is', isnot: 'is not', contains: 'contains', gt: 'is more than', lt: 'is less than' };
+export const passes = (f: FeatureLike, flt: LayerFilter) => {
+  const raw = f.get(flt.field);
+  const v = raw === null || raw === undefined ? '' : String(raw);
+  const want = flt.value.trim();
+  switch (flt.op) {
+    case 'is': return v.toLowerCase() === want.toLowerCase();
+    case 'isnot': return v.toLowerCase() !== want.toLowerCase();
+    case 'contains': return v.toLowerCase().includes(want.toLowerCase());
+    case 'gt': return v !== '' && Number(v) > Number(want);
+    case 'lt': return v !== '' && Number(v) < Number(want);
+  }
+};
+/** a readable name for a feature: its name, or a common naming field */
+export const featureName = (f: FeatureLike) => {
+  for (const k of ['name', 'NAME', 'Name', 'title', 'label', 'ADM2_EN', 'ADM3_EN', 'ADM1_EN', 'shapeName', 'district', 'DISTRICT', 'amenity']) {
+    const v = f.get(k);
+    if (v !== undefined && v !== null && String(v).trim()) return String(v);
+  }
+  return '';
+};
+
 // ---------------- layer runtime state ----------------
 export type LayerStatus = 'idle' | 'loading' | 'ok' | 'partial' | 'error' | 'zoom-in' | 'empty';
 export interface LayerState {
@@ -180,6 +211,9 @@ export interface LayerState {
   status: LayerStatus;
   message?: string;
   count?: number;
+  /** a filter is on: how many features show */
+  filter?: LayerFilter;
+  shown?: number;
 }
 
 interface Managed {
@@ -190,6 +224,8 @@ interface Managed {
   message?: string;
   count?: number;
   load?: () => void; // for area-dependent layers
+  filter?: LayerFilter;
+  baseStyle?: unknown;
 }
 
 /** select: click for details; pan: hand tool, only moves the map; the rest draw */
@@ -212,6 +248,8 @@ export interface EngineEvents {
   onShape?: (info: { layerId: string; feature: Feature<Geometry>; isNew: boolean }) => void;
   onEdit?: (e: EditState | null) => void;
   onClick?: (info: { coordinate: Coordinate; lonlat: [number, number]; features: { layerId: string; layerTitle: string; feature: Feature<Geometry> }[] }) => void;
+  /** the pointer is over a feature (for the hover label), or left it */
+  onHover?: (info: { name: string; layerTitle: string; pixel: [number, number] } | null) => void;
 }
 
 const DATE = () => {
@@ -227,9 +265,13 @@ export class MapEngine {
   readonly sketch = new VectorSource();
   readonly results = new VectorSource();
   readonly highlight = new VectorSource();
+  private hoverSrc = new VectorSource();
+  private hovered: Feature<Geometry> | null = null;
+  private hoverFrame = 0;
   private sketchLayer: VectorLayer<VectorSource>;
   private resultLayer: VectorLayer<VectorSource>;
   private highlightLayer: VectorLayer<VectorSource>;
+  private hoverLayer: VectorLayer<VectorSource>;
   private draw: Draw | null = null;
   tool: Tool = 'select';
   editing: EditState | null = null;
@@ -245,9 +287,10 @@ export class MapEngine {
     this.sketchLayer = new VectorLayer({ source: this.sketch, style: sketchStyle, zIndex: 900, properties: { id: 'sketch', title: 'My drawings' } });
     this.resultLayer = new VectorLayer({ source: this.results, style: resultStyle, zIndex: 901, properties: { id: 'results', title: 'Analysis results' } });
     this.highlightLayer = new VectorLayer({ source: this.highlight, style: highlightStyle, zIndex: 902, properties: { id: 'highlight' } });
+    this.hoverLayer = new VectorLayer({ source: this.hoverSrc, style: hoverStyle, zIndex: 903, properties: { id: 'hover' } });
     this.map = new OlMap({
       target,
-      layers: [this.base, this.sketchLayer, this.resultLayer, this.highlightLayer],
+      layers: [this.base, this.sketchLayer, this.resultLayer, this.highlightLayer, this.hoverLayer],
       view: new View({ center: fromLonLat([34.3, -13.25]), zoom: 6.6, maxZoom: 20, constrainResolution: false }),
       controls: [
         new Zoom({ zoomInTipLabel: 'Zoom in', zoomOutTipLabel: 'Zoom out' }),
@@ -264,8 +307,16 @@ export class MapEngine {
       if (e.dragging) return;
       const [lon, lat] = toLonLat(e.coordinate);
       this.events.onPointer?.([lon, lat]);
+      // hover: highlight the feature under the pointer (once per frame)
+      const pixel = e.pixel as [number, number];
+      cancelAnimationFrame(this.hoverFrame);
+      this.hoverFrame = requestAnimationFrame(() => this.hoverAt(pixel));
     });
-    this.map.getViewport()?.addEventListener('mouseleave', () => this.events.onPointer?.(null));
+    this.map.getViewport()?.addEventListener('mouseleave', () => {
+      this.events.onPointer?.(null);
+      cancelAnimationFrame(this.hoverFrame);
+      this.clearHover();
+    });
     this.map.on('moveend', () => {
       window.clearTimeout(this.moveTimer);
       this.moveTimer = window.setTimeout(() => {
@@ -303,6 +354,88 @@ export class MapEngine {
 
   destroy() {
     this.map.setTarget(undefined);
+  }
+
+  // ---------------- hover ----------------
+  private hoverAt(pixel: [number, number]) {
+    if (this.tool !== 'select' || this.editing) return this.clearHover();
+    let hit: { f: Feature<Geometry>; title: string } | null = null;
+    this.map.forEachFeatureAtPixel(
+      pixel,
+      (f, layer) => {
+        const id = layer?.get('id');
+        if (!id || id === 'highlight' || id === 'hover' || id === 'sketch' || id === 'results' || !(f instanceof Feature)) return undefined;
+        hit = { f: f as Feature<Geometry>, title: layer.get('title') || id };
+        return true;
+      },
+      { hitTolerance: 4 }
+    );
+    const el = this.map.getViewport();
+    if (!hit) {
+      this.clearHover();
+      return;
+    }
+    const { f, title } = hit as { f: Feature<Geometry>; title: string };
+    if (el) el.style.cursor = 'pointer';
+    if (this.hovered !== f) {
+      this.hovered = f;
+      this.hoverSrc.clear();
+      const g = f.getGeometry();
+      if (g) this.hoverSrc.addFeature(new Feature(g.clone()));
+    }
+    this.events.onHover?.({ name: featureName(f), layerTitle: title, pixel });
+  }
+  private clearHover() {
+    const el = this.map.getViewport();
+    if (el && el.style.cursor === 'pointer') el.style.cursor = '';
+    if (this.hovered) {
+      this.hovered = null;
+      this.hoverSrc.clear();
+    }
+    this.events.onHover?.(null);
+  }
+
+  // ---------------- filters ----------------
+  /** fields of a vector layer, with up to 40 distinct values each (for the filter form) */
+  fields(id: string): { field: string; values: string[]; numeric: boolean }[] {
+    const m = this.get(id);
+    const src = m?.layer instanceof VectorLayer ? (m.layer.getSource() as VectorSource | null) : null;
+    if (!src) return [];
+    const seen = new Map<string, Set<string>>();
+    const numeric = new Map<string, boolean>();
+    for (const f of src.getFeatures().slice(0, 3000)) {
+      for (const [k, v] of Object.entries(f.getProperties())) {
+        if (k === 'geometry' || v === null || v === undefined || typeof v === 'object' || String(v).trim() === '') continue;
+        if (!seen.has(k)) seen.set(k, new Set());
+        const set = seen.get(k)!;
+        if (set.size < 41) set.add(String(v));
+        if (numeric.get(k) !== false) numeric.set(k, Number.isFinite(Number(v)));
+      }
+    }
+    return Array.from(seen.entries())
+      .filter(([k]) => !['measure', 'kind', 'id', '@id', 'osm_id', 'fid'].includes(k))
+      .map(([field, vals]) => ({ field, values: Array.from(vals).sort().slice(0, 40), numeric: !!numeric.get(field) }))
+      .sort((a, b) => a.field.localeCompare(b.field));
+  }
+  setFilter(id: string, flt: LayerFilter | null) {
+    const m = this.get(id);
+    if (!m || !(m.layer instanceof VectorLayer)) return;
+    const layer = m.layer as VectorLayer<VectorSource>;
+    if (m.baseStyle === undefined) m.baseStyle = layer.getStyle();
+    const base = m.baseStyle as ((f: FeatureLike, r: number) => Style | Style[] | void) | Style | Style[];
+    m.filter = flt && flt.field && flt.value.trim() !== '' ? flt : undefined;
+    if (!m.filter) layer.setStyle(base as never);
+    else {
+      const f0 = m.filter;
+      layer.setStyle(((f: FeatureLike, r: number) => (passes(f, f0) ? (typeof base === 'function' ? base(f, r) : base) : undefined)) as never);
+    }
+    this.clearHover();
+    this.emit();
+  }
+  private shownCount(m: Managed) {
+    if (!m.filter || !(m.layer instanceof VectorLayer)) return undefined;
+    const fs = (m.layer.getSource() as VectorSource | null)?.getFeatures() || [];
+    return fs.filter((f) => passes(f, m.filter!)).length;
   }
 
   // ---------------- view ----------------
@@ -353,6 +486,8 @@ export class MapEngine {
       status: m.status,
       message: m.message,
       count: m.count,
+      filter: m.filter,
+      shown: this.shownCount(m),
     }));
   }
   private emit() {

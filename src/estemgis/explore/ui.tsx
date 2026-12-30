@@ -85,3 +85,28 @@ export const Profile: React.FC<{ kms: number[]; hs: (number | null)[] }> = ({ km
     </svg>
   );
 };
+
+// ---------- feature details: readable field names and clickable values ----------
+const KEY_NAMES: Record<string, string> = {
+  amenity: 'Type', healthcare: 'Health care', 'healthcare:speciality': 'Speciality', operator: 'Run by', 'operator:type': 'Operator type',
+  opening_hours: 'Opening hours', 'addr:city': 'City', 'addr:street': 'Street', 'addr:district': 'District', 'addr:full': 'Address',
+  'contact:phone': 'Phone', 'contact:email': 'Email', 'contact:website': 'Website', beds: 'Beds', emergency: 'Emergency',
+  'isced:level': 'School level', highway: 'Road type', surface: 'Surface', lanes: 'Lanes', ref: 'Reference', building: 'Building type',
+  'building:levels': 'Floors', ADM2_EN: 'District', ADM3_EN: 'Traditional Authority', ADM1_EN: 'Region', shapeName: 'Name', name_en: 'English name',
+  'name:ny': 'Chichewa name', population: 'Population', ele: 'Elevation (m)', waterway: 'Waterway type', natural: 'Natural feature',
+};
+export const prettyKey = (k: string) => KEY_NAMES[k] || (k.replace(/[_:]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()));
+
+export const FieldValue: React.FC<{ k: string; v: unknown }> = ({ k, v }) => {
+  const s = String(v);
+  const key = k.toLowerCase();
+  if (/^https?:\/\/\S+$/i.test(s) || ((key.includes('website') || key === 'url') && /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(s)))
+    return <a href={/^https?:/i.test(s) ? s : `https://${s}`} target="_blank" rel="noopener noreferrer nofollow" className="text-[#0577AD] underline break-all">{s.replace(/^https?:\/\//i, '')}</a>;
+  if ((key.includes('phone') || key.includes('mobile') || key === 'tel') && /^[+\d][\d\s()-]{5,}$/.test(s))
+    return <a href={`tel:${s.replace(/[^\d+]/g, '')}`} className="text-[#0577AD] underline">{s}</a>;
+  if ((key.includes('email') || key === 'mail') && /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(s))
+    return <a href={`mailto:${s}`} className="text-[#0577AD] underline">{s}</a>;
+  if (s === 'yes' || s === 'true') return <>Yes</>;
+  if (s === 'no' || s === 'false') return <>No</>;
+  return <>{s.replace(/_/g, ' ')}</>;
+};

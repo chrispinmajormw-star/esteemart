@@ -152,6 +152,11 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
                 {(s.status === 'error' || s.status === 'partial') && <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${s.status === 'error' ? 'text-[#B42318]' : 'text-[#9A6400]'}`} aria-label={s.message || 'Problem loading'} />}
                 {s.status === 'zoom-in' && <ZoomIn className="w-3.5 h-3.5 shrink-0 text-[#5A6B85]" aria-label="Zoom in to load" />}
                 {isEditing && <PenLine className="w-3.5 h-3.5 shrink-0 text-[#0690CF]" aria-label="Being edited" />}
+                {s.filter && (
+                  <button type="button" onClick={() => onProps(s.def.id)} className="shrink-0 px-1.5 py-0.5 text-[10.5px] font-bold bg-[#FEF3C7] text-[#92400E]" title={`Filtered: showing ${s.shown ?? 0} of ${s.count ?? 0}`}>
+                    Filtered
+                  </button>
+                )}
                 <button type="button" onClick={() => onProps(s.def.id)} aria-label={`Properties of ${s.def.title}`} title="Layer properties" className="p-1 text-[#5A6B85] hover:text-[#071C41]">
                   <Info className="w-4 h-4" />
                 </button>

@@ -8,7 +8,7 @@ import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
 import { fromLonLat } from 'ol/proj';
 import type { Polygon, LineString } from 'ol/geom';
-import { MapEngine, BASEMAPS, FMT, type EditState, type LayerState, type Tool } from './engine';
+import { MapEngine, BASEMAPS, FMT, featureName, type EditState, type LayerState, type Tool } from './engine';
 import { LayersPanel, CataloguePanel, AddDataPanel, DatasetDetails } from './panels';
 import { LayerProperties, ShapeEditor } from './layerprops';
 import { ToolsPanel } from './Tools';
@@ -26,7 +26,7 @@ import { useAccount } from '../../site/useAccount';
 import { AccountMenu } from '../ui/AccountMenu';
 import { readGisPrefs } from '../../site/AccountSettings';
 import { supabase } from '../../lib/supabase';
-import { btn, btnPrimary, input, Msg, Field, downloadText, toCsv, type Result } from './ui';
+import { btn, btnPrimary, input, Msg, Field, FieldValue, prettyKey, downloadText, toCsv, type Result } from './ui';
 
 // =====================================================================
 // The Malawi GIS Explorer. Left: search, layers, catalogue, add data,
@@ -85,6 +85,7 @@ export const ExplorerApp: React.FC = () => {
   const [editing, setEditing] = useState<EditState | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [mapTitle, setMapTitle] = useState('Map of Malawi');
+  const [hover, setHover] = useState<{ name: string; layerTitle: string; pixel: [number, number] } | null>(null);
   const account = useAccount('gis');
   const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
 
@@ -109,6 +110,7 @@ export const ExplorerApp: React.FC = () => {
         if (!restoring.current) history.replaceState(null, '', `${location.pathname}${location.search}#${encodeState(stateOf(e))}`);
       },
       onDrawEnd: () => setVersion((v) => v + 1),
+      onHover: setHover,
       onTool: setTool,
       onEdit: setEditing,
       onShape: ({ layerId, feature, isNew }) => {
@@ -639,6 +641,12 @@ export const ExplorerApp: React.FC = () => {
         {/* ---------- map ---------- */}
         <main className={`flex-1 relative min-w-0 ${rightOpen ? 'gis-right-open' : ''}`}>
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
+          {hover && (
+            <div className="pointer-events-none absolute z-20 max-w-[260px] bg-[#071C41]/95 text-white px-2.5 py-1.5 shadow-lg print:hidden" style={{ left: hover.pixel[0] + 14, top: hover.pixel[1] + 14 }} role="status" aria-live="off">
+              <span className="block text-[12.5px] font-semibold leading-tight truncate">{hover.name || 'Feature'}</span>
+              <span className="block text-[11px] text-white/70 truncate">{hover.layerTitle} · click for details</span>
+            </div>
+          )}
           <div className={`absolute top-2 right-2 ${rightOpen ? 'md:right-[308px]' : ''} flex flex-col gap-1 z-10 print:hidden`}>
             <div className="flex flex-col border border-[#D6E4F3] bg-white mb-1" role="radiogroup" aria-label="Map tool">
               <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`w-8 h-8 flex items-center justify-center ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-[#F2F6FB]'}`} title="Hand: drag to move the map (H)" aria-label="Hand tool: move the map">
@@ -768,7 +776,7 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
             <div className="px-3 py-2 border-b border-[#E3EBF5] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11.5px] text-[#5A6B85]">{layerTitle}</div>
-                <div className="text-[14px] font-semibold truncate">{String(feature.get('name') || feature.get('NAME') || t || 'Feature')}</div>
+                <div className="text-[14px] font-semibold truncate">{featureName(feature) || t || 'Feature'}</div>
               </div>
               {engine && <button type="button" className={btn} onClick={() => engine.zoomToFeature(feature)}>Zoom</button>}
             </div>
@@ -776,7 +784,7 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
               {t?.includes('Polygon') && g && <Field label="Area (computed)">{fmtArea(getArea(g as Polygon) / 1e6)}</Field>}
               {t?.includes('LineString') && g && <Field label="Length (computed)">{fmtLength(getLength(g as LineString) / 1000)}</Field>}
               {a.slice(0, 40).map(([k, v]) => (
-                <Field key={k} label={k}>{String(v)}</Field>
+                <Field key={k} label={prettyKey(k)}><FieldValue k={k} v={v} /></Field>
               ))}
               {a.length === 0 && <p className="py-1.5 text-[12.5px] text-[#5A6B85]">No attributes.</p>}
             </dl>
@@ -791,7 +799,7 @@ const Identify: React.FC<{ r: Extract<Right, { kind: 'identify' }>; engine: MapE
             <div className="px-3 py-1">
               {w.error ? <p className="py-1.5 text-[12.5px] text-[#B42318]">The service did not answer: {w.error}</p> : w.properties.length === 0 ? <p className="py-1.5 text-[12.5px] text-[#5A6B85]">Nothing from this layer here.</p> : w.properties.map((p, j) => (
                 <dl key={j} className="py-1 border-b border-[#EEF3F9] last:border-0">
-                  {Object.entries(p).filter(([, v]) => v !== null && typeof v !== 'object').slice(0, 30).map(([k, v]) => <Field key={k} label={k}>{String(v)}</Field>)}
+                  {Object.entries(p).filter(([, v]) => v !== null && typeof v !== 'object').slice(0, 30).map(([k, v]) => <Field key={k} label={prettyKey(k)}><FieldValue k={k} v={v} /></Field>)}
                 </dl>
               ))}
             </div>
