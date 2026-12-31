@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { BadgeCheck, Check, ExternalLink, KeyRound, Loader2, LogOut, Settings2, UserRound } from 'lucide-react';
+import { BadgeCheck, Check, ExternalLink, KeyRound, Loader2, LogOut, Settings2, SunMoon, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { authError, rpcError, signOut, useAccount as useProfile } from '../lib/auth';
 import { PasswordField } from './authFields';
 import { ACCOUNT_CHANGED, type Area } from './useAccount';
 import { WhatsAppOptIn } from '../components/market/WhatsAppOptIn';
 import { hasRole, teaches, type Membership, type RoleArea } from '../lib/roles';
+import { ThemeChooser } from './ThemeChooser';
 
 // =====================================================================
 // Account settings, shared by estemsol, estemsol edu, estemart and
@@ -358,6 +359,10 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
           <p className="mt-3 text-[13px] text-[#52627A]">Class announcements and messages appear under the bell at the top of estemsol edu.</p>
         </Card>
       )}
+
+      <Card id="look" title="Look" icon={SunMoon}>
+        <ThemeChooser variant="page" />
+      </Card>
 
       <Card id="areas" title="Your estemsol areas" icon={ExternalLink}>
         <p className="text-[14px] text-[#52627A] mb-3">One account works everywhere. Open any of your areas:</p>

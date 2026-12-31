@@ -71,7 +71,20 @@ export interface LayoutOptions {
   area?: number[] | null;
   /** a full map sheet, or just the map picture (like a screenshot) */
   sheet?: 'layout' | 'map';
+  /** where the legend, locator maps, about box and scale go */
+  panel?: 'bottom' | 'left' | 'right';
 }
+
+/** "1:234,000", "234000", "1:250k", "1 : 1.5m" → 234000 / 250000 / 1500000; 0 if not a scale */
+export function parseScale(text: string): number {
+  const t = text.trim().toLowerCase().replace(/\s+/g, '').replace(/^1:/, '').replace(/,/g, '');
+  const m = t.match(/^(\d+(?:\.\d+)?)([km]?)$/);
+  if (!m) return 0;
+  const v = Number(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
+  return Math.round(v);
+}
+export const SCALE_MIN = 100;
+export const SCALE_MAX = 50_000_000;
 
 export type GridKind = 'none' | 'latlon' | 'utm' | 'both';
 export type GridLabels = 'dms' | 'dd';
@@ -483,10 +496,14 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
   const gridOn = o.grid !== 'none';
   const gutter = gridOn ? 5.5 : 1.5;
   const portrait = o.orientation === 'portrait';
-  const panelH = o.legend || o.locator || o.about || o.north || o.scaleBar ? (portrait ? 58 : 42) : 0;
-  const frameX = margin + gutter;
+  const hasPanel = o.legend || o.locator || o.about || o.north || o.scaleBar;
+  const side = hasPanel && (o.panel === 'left' || o.panel === 'right') ? o.panel : null;
+  // bottom: a band under the map; left or right: a column beside it, on either orientation
+  const panelH = hasPanel && !side ? (portrait ? 58 : 42) : 0;
+  const panelW = side ? Math.min(95, Math.max(52, pw * (portrait ? 0.3 : 0.24))) : 0;
+  const frameX = margin + gutter + (side === 'left' ? panelW + 3 : 0);
   const frameY = margin + titleH + 2 + gutter;
-  const frameW = pw - 2 * margin - 2 * gutter;
+  const frameW = pw - 2 * margin - 2 * gutter - (side ? panelW + 3 : 0);
   const frameH = ph - frameY - gutter - (panelH ? panelH + 3 : 0) - margin - 3;
 
   // 1. the map
@@ -560,8 +577,8 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
     return Math.round(exactDenom / p) * p;
   })();
 
-  // 5. bottom panel
-  if (panelH) {
+  // 5. the panel: a band at the bottom, or a column on the left or right
+  if (panelH || side) {
     const py = mm(ph - margin - panelH);
     const phh = mm(panelH);
     const left = mm(margin);
@@ -577,11 +594,26 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
     let x = left;
     const avail = totalW - gap * (parts.length - 1);
     const boxes: Record<string, [number, number, number, number]> = {};
-    for (const p of parts) {
-      const w = (p.w / sum) * avail;
-      boxes[p.key] = [x, py, w, phh];
-      x += w + gap;
-    }
+    if (side) {
+      // stacked top to bottom beside the map, from the top of the map frame (with its grid) to its bottom
+      const cx = side === 'left' ? mm(margin) : mm(pw - margin - panelW);
+      const top = mm(frameY - gutter);
+      const colH = mm(frameH + 2 * gutter);
+      const heights: Record<string, number> = { legend: 0.36, locator: portrait ? 0.2 : 0.24, about: 0.26, scale: 0.16 };
+      const hs = parts.reduce((a, p) => a + heights[p.key], 0);
+      const availH = colH - gap * (parts.length - 1);
+      let y = top;
+      for (const p of parts) {
+        const h = (heights[p.key] / hs) * availH;
+        boxes[p.key] = [cx, y, mm(panelW), h];
+        y += h + gap;
+      }
+    } else
+      for (const p of parts) {
+        const w = (p.w / sum) * avail;
+        boxes[p.key] = [x, py, w, phh];
+        x += w + gap;
+      }
 
     // legend
     if (boxes.legend) {

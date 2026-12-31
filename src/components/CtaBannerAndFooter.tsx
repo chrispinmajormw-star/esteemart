@@ -5,6 +5,7 @@ import { useSiteContent } from '../lib/SiteContentContext';
 import { whatsappLink } from '../lib/content';
 import { FOOTER_GROUPS, PageKey } from '../site/pages';
 import { LEGAL_PAGES } from '../data/legal';
+import { ThemeChooser } from '../site/ThemeChooser';
 
 interface CtaBannerAndFooterProps {
   onOpenInquiry: (presetPackage?: string) => void;
@@ -230,7 +231,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
         </div>
 
         <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span>&copy; {new Date().getFullYear()} {settings.brandName}. All rights reserved.</span>
+          <span className="flex items-center gap-3">&copy; {new Date().getFullYear()} {settings.brandName}. All rights reserved. <ThemeChooser variant="footer" /></span>
           <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {LEGAL_PAGES.map((p) => (
               <a key={p.key} href={p.href} className="hover:text-slate-300 transition-colors">

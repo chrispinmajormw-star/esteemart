@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/dark-theme.css";
 
 /* ---------- Corner geometry: sharp, squared-off edges everywhere ----------
    Every Tailwind radius size resolves to the one design token, so rounded-*

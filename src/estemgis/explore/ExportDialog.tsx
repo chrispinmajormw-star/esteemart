@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Crop, Download, Loader2, RefreshCw, X } from 'lucide-react';
 import type { MapEngine } from './engine';
-import { GRID_STEPS_DEG, GRID_STEPS_M, MAX_MEGAPIXELS, PAPERS, normaliseGrid, pagePixels, pictureSize, renderLayout, saveLayout, type GridKind, type LayoutOptions, type Paper } from './layout';
+import { GRID_STEPS_DEG, GRID_STEPS_M, MAX_MEGAPIXELS, PAPERS, SCALE_MAX, SCALE_MIN, normaliseGrid, pagePixels, parseScale, pictureSize, renderLayout, saveLayout, type GridKind, type LayoutOptions, type Paper } from './layout';
 import { SnipOverlay, extentSize } from './Snip';
 import { btn, btnPrimary, input, label, Msg } from './ui';
 
@@ -47,6 +47,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
       grid: normaliseGrid(saved.grid, projection),
       area: null,
       sheet: saved.sheet === 'map' ? 'map' : 'layout',
+      panel: saved.panel === 'left' || saved.panel === 'right' ? saved.panel : 'bottom',
     };
   });
   const [preview, setPreview] = useState('');
@@ -75,6 +76,24 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
   };
 
   const [picking, setPicking] = useState(snipFirst);
+  // the scale as typed ("1:234,000"); empty means fit the area or the screen
+  const [scaleText, setScaleText] = useState(() => (o.scale ? `1:${o.scale.toLocaleString('en-US')}` : ''));
+  const [scaleErr, setScaleErr] = useState('');
+  const commitScale = (text: string) => {
+    if (!text.trim()) {
+      setScaleErr('');
+      set('scale', 0);
+      return;
+    }
+    const v = parseScale(text);
+    if (!v || v < SCALE_MIN || v > SCALE_MAX) {
+      setScaleErr(`Type a scale like 1:234,000 (between 1:${SCALE_MIN} and 1:${SCALE_MAX.toLocaleString('en-US')}), or leave it empty to fit.`);
+      return;
+    }
+    setScaleErr('');
+    setScaleText(`1:${v.toLocaleString('en-US')}`);
+    set('scale', v);
+  };
   const makePreview = async (opts: LayoutOptions = o) => {
     setBusy('preview');
     setErr('');
@@ -219,6 +238,14 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
                   <option value="portrait">Portrait</option>
                 </select>
               </div>
+              <div className={o.sheet === 'map' ? 'hidden' : 'col-span-2'}>
+                <label className={label} htmlFor="ex-panel">Legend and map details</label>
+                <select id="ex-panel" className={input} value={o.panel || 'bottom'} onChange={(e) => set('panel', e.target.value as LayoutOptions['panel'])}>
+                  <option value="bottom">Along the bottom</option>
+                  <option value="right">Down the right side</option>
+                  <option value="left">Down the left side</option>
+                </select>
+              </div>
               <div>
                 <label className={label} htmlFor="ex-dpi">Resolution</label>
                 <select id="ex-dpi" className={input} value={o.dpi} onChange={(e) => set('dpi', +e.target.value)}>
@@ -241,12 +268,32 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
             </div>
             <div>
               <label className={label} htmlFor="ex-scale">Scale</label>
-              <select id="ex-scale" className={input} value={o.scale} onChange={(e) => set('scale', +e.target.value)}>
-                {SCALES.map((s) => (
-                  <option key={s} value={s}>{s ? `1:${s.toLocaleString('en-US')}` : o.area ? 'Fit the area you drew' : 'Fit what is on screen now'}</option>
-                ))}
-              </select>
-              <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.area ? 'A fixed scale is centred on the area you drew.' : 'A fixed scale keeps the current centre.'}</p>
+              <input
+                id="ex-scale"
+                className={input}
+                list="ex-scales"
+                inputMode="text"
+                autoComplete="off"
+                value={scaleText}
+                placeholder={o.area ? 'Fit the area you snipped' : 'Fit what is on screen now'}
+                aria-describedby="ex-scale-help"
+                aria-invalid={!!scaleErr}
+                onChange={(e) => {
+                  setScaleText(e.target.value);
+                  // a choice from the list applies at once
+                  if (SCALES.some((v) => v && `1:${v.toLocaleString('en-US')}` === e.target.value)) commitScale(e.target.value);
+                }}
+                onBlur={(e) => commitScale(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && commitScale((e.target as HTMLInputElement).value)}
+              />
+              <datalist id="ex-scales">
+                {SCALES.filter(Boolean).map((v) => <option key={v} value={`1:${v.toLocaleString('en-US')}`} />)}
+              </datalist>
+              {scaleErr ? (
+                <p className="mt-1 text-[11.5px] font-semibold text-[#B42318]" role="alert">{scaleErr}</p>
+              ) : (
+                <p id="ex-scale-help" className="mt-1 text-[11.5px] text-[#5A6B85]">Type any scale, e.g. 1:234,000, or pick one. Leave empty to fit. {o.area ? 'A typed scale is centred on your area.' : 'A typed scale keeps the current centre.'}</p>
+              )}
             </div>
             <div className={o.sheet === 'map' ? 'hidden' : 'space-y-4'}>
             <fieldset>

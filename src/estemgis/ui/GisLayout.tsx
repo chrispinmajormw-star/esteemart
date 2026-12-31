@@ -4,6 +4,7 @@ import { GisWordmark } from './Logo';
 import { AccountMenu } from './AccountMenu';
 import { TAGLINE } from '../brand';
 import { useAccount } from '../../site/useAccount';
+import { ThemeChooser } from '../../site/ThemeChooser';
 
 // =====================================================================
 // EstemGIS site frame: its own header and footer, tied to estemsol by a
@@ -189,6 +190,7 @@ export const GisFooter: React.FC = () => (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row gap-3 md:items-center justify-between text-[12px]">
         <span className="flex items-center gap-2">
           © {new Date().getFullYear()} estemsol. EstemGIS maps use open data; each layer shows its source and licence.
+          <ThemeChooser variant="footer" />
         </span>
         <span className="flex flex-wrap gap-4">
           <a href="/terms.html" className="hover:text-white">Terms</a>

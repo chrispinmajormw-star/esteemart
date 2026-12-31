@@ -29,6 +29,7 @@ import { useAccount, signOut } from '../site/useAccount';
 import { SIDE_HOME } from '../site/side';
 import { SmartSearch } from './SmartSearch';
 import { NotificationsBell } from './lms/NotificationsBell';
+import { ThemeChooser } from '../site/ThemeChooser';
 
 // =====================================================================
 // Header for the two sub-brands: estemsol edu (training) and estemart
@@ -205,7 +206,8 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
       <div className={`bg-white border-b border-[#E3EBF5] transition-shadow ${scrolled ? 'shadow-[0_6px_20px_-12px_rgba(7,28,65,0.35)]' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2.5 sm:gap-4 lg:gap-5">
           <a href={SIDE_HOME[side].href} className="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label={SIDE_HOME[side].label}>
-            <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt="estemsol" className="h-7 sm:h-9 w-auto" />
+            <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt="estemsol" className="logo-on-light h-7 sm:h-9 w-auto" />
+            <img src={assetUrl('images/brand/logo-horizontal-white.png')} alt="estemsol" className="logo-on-dark h-7 sm:h-9 w-auto" />
             <span className={`${cfg.tagClass} text-white text-[11px] sm:text-[13px] font-bold leading-none px-2 py-1 sm:py-1.5 `}>{cfg.tag}</span>
           </a>
 
@@ -313,6 +315,8 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                           Go to {l}
                         </a>
                       ))}
+                    <div className="my-1.5 border-t border-slate-100" />
+                    <ThemeChooser />
                     <button
                       type="button"
                       onClick={() => {
@@ -393,6 +397,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 <a href={account.settingsHref || `settings.html?side=${side}`} className="block py-2.5 border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
                   Account settings
                 </a>
+                <ThemeChooser />
                 <button type="button" onClick={() => signOut()} className="py-2.5 text-rose-600 text-[14px] font-semibold hover:bg-rose-50 cursor-pointer">
                   Sign out
                 </button>

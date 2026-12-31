@@ -675,16 +675,46 @@ export const ExplorerApp: React.FC = () => {
       </header>
 
       <div className="flex-1 flex min-h-0 relative">
+        {/* ---------- vertical tab bar: always there, icons centred top to bottom ---------- */}
+        <nav
+          role="tablist"
+          aria-label="Side panel"
+          aria-orientation="vertical"
+          className="flex flex-col justify-center gap-1 w-[64px] shrink-0 bg-[#071C41] border-r border-white/10 z-30 print:hidden"
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            e.preventDefault();
+            const i = TABS.findIndex(([t]) => t === left);
+            const next = TABS[(i + (e.key === 'ArrowDown' ? 1 : TABS.length - 1)) % TABS.length][0];
+            setLeft(next);
+            setLeftOpen(true);
+            document.getElementById(`tabbtn-${next}`)?.focus();
+          }}
+        >
+          {TABS.map(([t, l, Icon]) => (
+            <button
+              key={t}
+              role="tab"
+              type="button"
+              aria-selected={left === t}
+              aria-controls={`tab-${t}`}
+              id={`tabbtn-${t}`}
+              tabIndex={left === t ? 0 : -1}
+              title={l}
+              onClick={() => {
+                setLeft(t);
+                setLeftOpen(true);
+              }}
+              className={`relative flex flex-col items-center gap-1 py-2.5 text-[10.5px] leading-tight font-semibold ${left === t && leftOpen ? 'bg-white/10 text-white' : 'text-[#9FB6D6] hover:text-white hover:bg-white/5'}`}
+            >
+              {left === t && leftOpen && <span className="absolute left-0 inset-y-1.5 w-[3px] bg-[#5CD6FF]" aria-hidden="true" />}
+              <Icon className="w-5 h-5" aria-hidden="true" />
+              {l}
+            </button>
+          ))}
+        </nav>
         {/* ---------- left sidebar ---------- */}
-        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[288px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
-          <div role="tablist" aria-label="Side panel" className="grid grid-cols-6 border-b border-[#D6E4F3] bg-white shrink-0">
-            {TABS.map(([t, l, Icon]) => (
-              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] tracking-tight font-semibold border-b-2 whitespace-nowrap ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
-                <Icon className="w-4 h-4" aria-hidden="true" />
-                {l}
-              </button>
-            ))}
-          </div>
+        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[288px] max-w-[calc(88vw-64px)] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-[64px] md:left-auto z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
           <div className="flex-1 overflow-y-auto" role="tabpanel" id={`tab-${left}`} aria-labelledby={`tabbtn-${left}`}>
             {engine && left === 'layers' && (
               <>

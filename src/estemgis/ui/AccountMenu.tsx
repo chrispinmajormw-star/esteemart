@@ -3,6 +3,7 @@ import { ChevronDown, CircleUserRound, LogOut, Map as MapIcon, Settings, User } 
 import type { AccountInfo } from '../../site/useAccount';
 import { signOut } from '../../lib/auth';
 import { hasRole, teaches } from '../../lib/roles';
+import { ThemeChooser } from '../../site/ThemeChooser';
 
 // =====================================================================
 // The signed-in person's name in EstemGIS headers. Clicking it opens
@@ -62,6 +63,8 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
             <a role="menuitem" href={account.role === 'instructor' || (teaches(account.roles) && !hasRole(account.roles, 'edu', 'student')) ? '/teach.html' : '/learn.html'} className={item}>estemsol edu</a>
             <a role="menuitem" href="/market.html" className={item}>estemart</a>
             <a role="menuitem" href="/" className={item}>estemsol</a>
+            <div className="my-1.5 border-t border-[#E3EBF5]" />
+            <ThemeChooser />
             <div className="my-1.5 border-t border-[#E3EBF5]" />
             <button role="menuitem" type="button" onClick={() => signOut('/estemgis/')} className={`${item} w-full text-[#B42318] hover:bg-[#FDECEA]`}>
               <LogOut className="w-4 h-4" /> Sign out

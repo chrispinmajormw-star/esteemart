@@ -288,6 +288,10 @@ The bar at the top of the map names the focus area, sets how strongly the outsid
 
 **Area to export (snip).** Export → **Snip an area…** (or **Snip an area** inside Map layout) dims the map: press and drag a box over what you want, like a screenshot. The size shows while you drag; Esc or Cancel stops. The export is fitted to that box, north up, and the orientation switches to suit its shape. **What's on screen** goes back to the whole view.
 
+**Scale.** Type any scale in the Scale box, for example `1:234,000`, `234000` or `250k`, or pick a common one from the list; the map is drawn at exactly that scale, centred on the snipped area or the current view. Leave it empty to fit.
+
+**Legend and map details.** On a map sheet the legend, locator maps, About the map and the scale box can go along the bottom, down the right side or down the left side, on landscape or portrait paper.
+
 **What to export.** **Map sheet** gives the full layout (title, legend, north arrow, scale, grid, locator maps, About the map). **Map picture only** gives just the map in the shape of the snipped area, with a line of source credits along the bottom (the data licences ask for it); the paper size sets how big the picture is.
 
 **Coordinate grid.** Choose none, latitude and longitude, UTM metres (Zone 36S), or both. Latitude and longitude can be shown as degrees and minutes (15°30′S) or decimal degrees (15.50°S). Spacing is automatic or chosen (from 1° to 10″, or from 100 km to 100 m). The grid can be drawn as ticks and crosses, or as full lines. With both grids, latitude and longitude are labelled on the top and left, and UTM in blue on the bottom and right. Grid lines follow the true shape of each system, so latitude/longitude lines on a UTM map, and UTM lines on a Web Mercator map, are exact.
@@ -309,3 +313,14 @@ Every result states its limits: distances are straight lines, not along roads; c
 ## 19. Home page map
 
 The map at the top of the EstemGIS home page shows the 28 districts over the background video. Pointing at a district fills the card beside the map with its region, area and share of Malawi; clicking it, or choosing it from the list in the card, opens the explorer focused on that district with its Traditional Authorities, district boundaries and towns. On phones the card sits under the map. Links of the form `/estemgis/explore/#f=District%3AZomba` open the explorer zoomed to and focused on that district.
+
+
+## 20. Explorer tab bar
+
+The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a slim vertical bar down the left edge, centred top to bottom. Clicking one opens its panel beside the bar; the button at the top left hides or shows the panel, and the bar stays so the tools are one click away. The up and down arrow keys move between tabs.
+
+## 21. Light and dark look (all of estemsol)
+
+Everyone can choose **Light**, **Dark** or **System** (follows the device): in every account menu (estemsol, estemsol edu, estemart, EstemGIS and the admin dashboard), on the account settings page (Look), and with the three small buttons in each site footer. One choice covers all four areas and is kept on that device. Light is the default.
+
+How it works: `src/lib/theme.ts` holds the setting; the build (`vite.config.ts`) adds a tiny script to every page's `<head>` so the choice is applied before the page draws, and writes `src/styles/dark-theme.css` from the colour classes used in `src/` (`scripts/dark-theme.mjs`). Light backgrounds and borders become dark, dark text becomes light, brand and accent colours stay, and text on accent buttons keeps its colour. New pages get the dark look automatically at the next build; commit the regenerated `src/styles/dark-theme.css` with them. Documents meant to be printed or saved (certificate, company profile, document, ops report, portfolio book), printing in general, maps and map exports always stay light. Logos that come as images use the white version in dark: give the light-background image `logo-on-light` and add the white image with `logo-on-dark`.

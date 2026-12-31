@@ -25,6 +25,7 @@ import { useAccount } from '../site/useAccount';
 import { hasRole, teaches } from '../lib/roles';
 import { SmartSearch } from './SmartSearch';
 import { assetUrl } from '../utils/assets';
+import { ThemeChooser } from '../site/ThemeChooser';
 
 interface NavbarProps {
   active: PageKey;
@@ -149,9 +150,11 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             src={assetUrl(scrolled ? 'images/brand/logo-horizontal-color.png' : 'images/brand/logo-horizontal-white.png')}
             alt={`${content.settings.brandName} — Digital ideas. practical solutions`}
             className={`h-9 sm:h-10 w-auto object-contain transition-all duration-300 ${
-              scrolled ? '' : 'drop-shadow-[0_2px_10px_rgba(7,28,65,0.25)]'
+              scrolled ? 'logo-on-light' : 'drop-shadow-[0_2px_10px_rgba(7,28,65,0.25)]'
             }`}
           />
+          {/* on the light (scrolled) header in the dark look, the white logo */}
+          {scrolled && <img src={assetUrl('images/brand/logo-horizontal-white.png')} alt="" aria-hidden="true" className="logo-on-dark h-9 sm:h-10 w-auto object-contain" />}
         </a>
 
         {/* Desktop menu */}
@@ -306,6 +309,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       <span>Joboard</span>
                     </a>
                     <div className="my-1.5 border-t border-slate-100" />
+                    <ThemeChooser />
+                    <div className="my-1.5 border-t border-slate-100" />
                     <button
                       type="button"
                       onClick={async () => {
@@ -418,6 +423,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               Account settings{account.name ? ` (${account.name})` : ''}
             </a>
           )}
+          {signedIn && <ThemeChooser className="mt-2 border-t border-slate-100 pt-2" />}
           {signedIn && (
             <button
               type="button"
