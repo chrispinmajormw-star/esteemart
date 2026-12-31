@@ -25,7 +25,7 @@ import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
 import { getArea, getLength } from 'ol/sphere';
 import { ScaleLine, Zoom, Rotate, Attribution, FullScreen } from 'ol/control';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
-import Draw, { createBox } from 'ol/interaction/Draw';
+import Draw from 'ol/interaction/Draw';
 import Modify from 'ol/interaction/Modify';
 import Snap from 'ol/interaction/Snap';
 import { Polygon as OlPolygon, type MultiPolygon, type Geometry, type LineString, type Polygon, type Point } from 'ol/geom';
@@ -356,7 +356,6 @@ export class MapEngine {
       }, 500);
     });
     this.map.on('singleclick', (e) => {
-      if (this.picking || Date.now() < this.pickQuietUntil) return; // the click that finished an export box
       if (this.editing?.mode === 'delete') {
         const m = this.get(this.editing.layerId);
         const src = (m?.layer as VectorLayer<VectorSource> | undefined)?.getSource();
@@ -781,44 +780,6 @@ export class MapEngine {
     });
   }
 
-  // ---------------- choosing an area (export) ----------------
-  picking: (() => void) | null = null;
-  private pickQuietUntil = 0;
-  /** the person drags or clicks two corners of a box; resolves with its extent (EPSG:3857), or null if cancelled */
-  pickArea(): Promise<Extent | null> {
-    this.picking?.();
-    const prev = this.tool;
-    this.setTool('select');
-    const box = new Style({ stroke: new Stroke({ color: '#0690CF', width: 2, lineDash: [6, 4] }), fill: new Fill({ color: 'rgba(6,144,207,0.10)' }) });
-    const src = new VectorSource();
-    const layer = new VectorLayer({ source: src, zIndex: 990, style: box });
-    layer.set('id', 'pick-area');
-    const d = new Draw({ source: src, type: 'Circle', geometryFunction: createBox(), style: [box, new Style({ image: new CircleStyle({ radius: 5, fill: new Fill({ color: '#0690CF' }), stroke: new Stroke({ color: '#fff', width: 1.5 }) }) })] });
-    this.map.addLayer(layer);
-    this.map.addInteraction(d);
-    this.map.getViewport()?.classList.add('gis-draw');
-    return new Promise((res) => {
-      const done = (ext: Extent | null) => {
-        window.removeEventListener('keydown', key);
-        this.map.removeInteraction(d);
-        this.map.removeLayer(layer);
-        this.picking = null;
-        this.pickQuietUntil = Date.now() + 700;
-        this.setTool(prev);
-        res(ext);
-      };
-      const key = (e: KeyboardEvent) => e.key === 'Escape' && done(null);
-      window.addEventListener('keydown', key);
-      d.on('drawend', (e) => {
-        const ext = e.feature.getGeometry()!.getExtent();
-        const [a, b] = [this.map.getPixelFromCoordinate([ext[0], ext[1]]), this.map.getPixelFromCoordinate([ext[2], ext[3]])];
-        const tiny = !a || !b || Math.abs(a[0] - b[0]) < 12 || Math.abs(a[1] - b[1]) < 12;
-        window.setTimeout(() => done(tiny ? null : ext), 0);
-      });
-      this.picking = () => done(null);
-    });
-  }
-
   // ---------------- drawing and measuring ----------------
   setTool(tool: Tool) {
     if (this.editing) this.stopEditing();
@@ -873,6 +834,66 @@ export class MapEngine {
     this.addCustom(def, layer, 'ok', features.length);
     return id;
   }
+  /**
+   * A layer made by an analysis: plain (one colour) or graded (colour by a number field,
+   * with the classes in the legend). Marked "Derived in your browser" with its method and limits.
+   */
+  addAnalysisLayer(
+    name: string,
+    features: Feature<Geometry>[],
+    o: { color?: string; graded?: { field: string; breaks: number[]; colors: string[]; labels: string[] }; description: string; limitations: string; label?: boolean }
+  ): string {
+    const id = `analysis:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    const color = o.color || '#C2410C';
+    const g = o.graded;
+    const classOf = (v: number) => {
+      if (!g) return -1;
+      let i = 0;
+      while (i < g.breaks.length && v > g.breaks[i]) i++;
+      return Math.min(i, g.colors.length - 1);
+    };
+    const cache = new Map<string, Style>();
+    const style = (feature: FeatureLike) => {
+      const type = feature.getGeometry()?.getType() || '';
+      const c = g ? g.colors[classOf(Number(feature.get(g.field)) || 0)] : color;
+      const pointLike = type === 'Point' || type === 'MultiPoint';
+      const lineLike = type === 'LineString' || type === 'MultiLineString';
+      const key = `${c}|${type}`;
+      let st = cache.get(key);
+      if (!st) {
+        st = new Style({
+          stroke: new Stroke({ color: g ? 'rgba(255,255,255,0.7)' : c, width: pointLike ? 1 : lineLike ? 2 : g ? 0.6 : 2 }),
+          fill: new Fill({ color: g ? `${c}CC` : `${c}2E` }),
+          image: new CircleStyle({ radius: 5.5, fill: new Fill({ color: c }), stroke: new Stroke({ color: '#FFFFFF', width: 1.5 }) }),
+        });
+        cache.set(key, st);
+      }
+      const name = o.label ? String(feature.get('name') || '') : '';
+      if (!name) return st;
+      return [st, new Style({ text: new Text({ text: name, font: '600 11px "IBM Plex Sans", sans-serif', fill: new Fill({ color: '#0B1220' }), stroke: new Stroke({ color: 'rgba(255,255,255,0.95)', width: 3 }), offsetY: pointLike ? -12 : 0, overflow: false }) })];
+    };
+    const first = features[0]?.getGeometry()?.getType() || 'Polygon';
+    const shape: 'point' | 'line' | 'fill' = first.includes('Point') ? 'point' : first.includes('Line') ? 'line' : 'fill';
+    const def: LayerDef = {
+      id,
+      title: name,
+      category: 'Places',
+      source: 'user',
+      description: o.description,
+      nature: 'Derived in your browser',
+      period: new Date().toISOString().slice(0, 10),
+      licence: 'Derived from the layers used; their licences apply',
+      attribution: 'Analysis in EstemGIS',
+      limitations: o.limitations,
+      spec: { kind: 'geojson', url: '', style: { stroke: color, fill: `${color}2E`, point: shape === 'point' ? { radius: 5.5, fill: color, stroke: '#FFFFFF' } : undefined }, nameField: 'name' },
+      dynamic: true,
+      legend: g ? g.colors.map((c, i) => ({ color: c, label: g.labels[i], shape: 'fill' as const })) : [{ color, label: name, shape }],
+    };
+    const layer = new VectorLayer({ source: new VectorSource({ features }), style });
+    this.addCustom(def, layer, 'ok', features.length);
+    return id;
+  }
+
   updateDrawLayer(id: string, patch: { title?: string; color?: string }) {
     const m = this.get(id);
     if (!m?.def.draw) return;

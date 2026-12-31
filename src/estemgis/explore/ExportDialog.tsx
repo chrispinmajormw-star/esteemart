@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Loader2, RefreshCw, SquareDashedMousePointer, X } from 'lucide-react';
+import { Crop, Download, Loader2, RefreshCw, X } from 'lucide-react';
 import type { MapEngine } from './engine';
-import { GRID_STEPS_DEG, GRID_STEPS_M, MAX_MEGAPIXELS, PAPERS, normaliseGrid, pagePixels, renderLayout, saveLayout, type GridKind, type LayoutOptions, type Paper } from './layout';
-import { getDistance } from 'ol/sphere';
-import { toLonLat } from 'ol/proj';
+import { GRID_STEPS_DEG, GRID_STEPS_M, MAX_MEGAPIXELS, PAPERS, normaliseGrid, pagePixels, pictureSize, renderLayout, saveLayout, type GridKind, type LayoutOptions, type Paper } from './layout';
+import { SnipOverlay, extentSize } from './Snip';
 import { btn, btnPrimary, input, label, Msg } from './ui';
 
 // =====================================================================
@@ -16,7 +15,7 @@ const SCALES = [0, 2500, 5000, 8000, 10000, 25000, 50000, 100000, 250000, 500000
 const DPIS = [96, 150, 200, 300];
 const LS = 'estemgis.export-options';
 
-export const ExportDialog: React.FC<{ engine: MapEngine; author: string; defaultTitle: string; onClose: () => void }> = ({ engine, author, defaultTitle, onClose }) => {
+export const ExportDialog: React.FC<{ engine: MapEngine; author: string; defaultTitle: string; onClose: () => void; snipFirst?: boolean }> = ({ engine, author, defaultTitle, onClose, snipFirst = false }) => {
   const [o, setO] = useState<LayoutOptions>(() => {
     let saved: Partial<LayoutOptions> = {};
     try {
@@ -47,6 +46,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
       ...saved,
       grid: normaliseGrid(saved.grid, projection),
       area: null,
+      sheet: saved.sheet === 'map' ? 'map' : 'layout',
     };
   });
   const [preview, setPreview] = useState('');
@@ -58,7 +58,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
   const dialog = useRef<HTMLDivElement>(null);
 
   const set = <K extends keyof LayoutOptions>(k: K, v: LayoutOptions[K]) => setO((x) => ({ ...x, [k]: v }));
-  const [pxW, pxH] = pagePixels(o);
+  const [pxW, pxH] = o.sheet === 'map' ? pictureSize(engine, o).map((v) => Math.round((v * o.dpi) / 96)) : pagePixels(o);
   const mp = (pxW * pxH) / 1e6;
 
   const remember = (x: LayoutOptions) => {
@@ -74,7 +74,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
     }
   };
 
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState(snipFirst);
   const makePreview = async (opts: LayoutOptions = o) => {
     setBusy('preview');
     setErr('');
@@ -102,7 +102,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
       await saveLayout(r, o);
       setPreview(r.canvas.toDataURL('image/jpeg', 0.6));
       setNotes(r.notes);
-      setDone(`Saved: ${o.paper} ${o.orientation}, ${o.dpi} dpi, ${o.format.toUpperCase()}, scale 1:${r.scaleDenominator.toLocaleString('en-US')}.`);
+      setDone(o.sheet === 'map' ? `Saved: map picture, ${r.canvas.width.toLocaleString()} × ${r.canvas.height.toLocaleString()} pixels, ${o.format.toUpperCase()}.` : `Saved: ${o.paper} ${o.orientation}, ${o.dpi} dpi, ${o.format.toUpperCase()}, scale 1:${r.scaleDenominator.toLocaleString('en-US')}.`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -111,12 +111,15 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
     }
   };
 
-  // draw the area to export: the dialog steps aside while the person draws on the map
-  const pickArea = async () => {
-    setPicking(true);
-    const ext = await engine.pickArea();
+  // snip the area to export: the dialog steps aside while the person drags a box on the map
+  const first = useRef(snipFirst);
+  const snipped = (ext: number[] | null) => {
     setPicking(false);
-    if (!ext) return;
+    if (!ext) {
+      if (first.current) onClose(); // "Snip an area" was cancelled before the dialog was ever shown
+      return;
+    }
+    first.current = false;
     const next = { ...o, area: ext, orientation: (ext[2] - ext[0] >= ext[3] - ext[1] ? 'landscape' : 'portrait') as LayoutOptions['orientation'], scale: 0 };
     setO(next);
     makePreview(next);
@@ -126,18 +129,16 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
     setO(next);
     makePreview(next);
   };
-  const areaSize = (() => {
-    const a = o.area;
-    if (!a) return '';
-    const sw = toLonLat([a[0], a[1]]);
-    const km = (m: number) => (m >= 10000 ? `${Math.round(m / 1000)} km` : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
-    return `${km(getDistance(sw, toLonLat([a[2], a[1]])))} × ${km(getDistance(sw, toLonLat([a[0], a[3]])))}`;
-  })();
+  const setSheet = (sheet: 'layout' | 'map') => {
+    const next = { ...o, sheet };
+    setO(next);
+    makePreview(next);
+  };
 
   useEffect(() => {
-    makePreview();
+    if (!snipFirst) makePreview();
     dialog.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !busy && !engine.picking && onClose();
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !busy && !document.querySelector('[aria-label^="Drag a box"]') && onClose();
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -150,14 +151,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
     </label>
   );
 
-  if (picking)
-    return (
-      <div role="status" className="fixed left-1/2 top-20 z-[70] -translate-x-1/2 flex items-center gap-3 bg-[#071C41] text-white px-4 py-2.5 shadow-xl text-[13.5px] max-w-[92vw]">
-        <SquareDashedMousePointer className="w-4 h-4 shrink-0 text-[#5CD6FF]" aria-hidden="true" />
-        <span>Click one corner of the area to export, then the opposite corner.</span>
-        <button type="button" className="font-semibold underline underline-offset-2" onClick={() => engine.picking?.()}>Cancel</button>
-      </div>
-    );
+  if (picking) return <SnipOverlay engine={engine} onDone={snipped} />;
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4">
@@ -187,11 +181,19 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               <legend className={label}>Area to export</legend>
               <div className="flex gap-2">
                 <button type="button" aria-pressed={!o.area} className={`${btn} flex-1 justify-center ${!o.area ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={useScreen} disabled={!!busy}>What's on screen</button>
-                <button type="button" aria-pressed={!!o.area} className={`${btn} flex-1 justify-center ${o.area ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={pickArea} disabled={!!busy}>
-                  <SquareDashedMousePointer className="w-3.5 h-3.5" aria-hidden="true" /> {o.area ? 'Draw again' : 'Draw an area'}
+                <button type="button" aria-pressed={!!o.area} className={`${btn} flex-1 justify-center ${o.area ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={() => setPicking(true)} disabled={!!busy}>
+                  <Crop className="w-3.5 h-3.5" aria-hidden="true" /> {o.area ? 'Snip again' : 'Snip an area'}
                 </button>
               </div>
-              <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.area ? `Your area: about ${areaSize}. The map is fitted to it, north up.` : 'Or draw a box on the map around exactly what you want on the sheet.'}</p>
+              <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.area ? `Your area: about ${extentSize(o.area)}, printed north up.` : 'Or drag a box over exactly what you want, like a screenshot.'}</p>
+            </fieldset>
+            <fieldset>
+              <legend className={label}>What to export</legend>
+              <div className="flex gap-2">
+                <button type="button" aria-pressed={o.sheet !== 'map'} className={`${btn} flex-1 justify-center ${o.sheet !== 'map' ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={() => setSheet('layout')} disabled={!!busy}>Map sheet</button>
+                <button type="button" aria-pressed={o.sheet === 'map'} className={`${btn} flex-1 justify-center ${o.sheet === 'map' ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={() => setSheet('map')} disabled={!!busy}>Map picture only</button>
+              </div>
+              <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.sheet === 'map' ? 'Just the map, the shape of your area, with a line of source credits. Paper size sets how big it is.' : 'Title, legend, north arrow, scale, grid and locator maps.'}</p>
             </fieldset>
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -212,7 +214,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               </div>
               <div>
                 <label className={label} htmlFor="ex-or">Orientation</label>
-                <select id="ex-or" className={input} value={o.orientation} onChange={(e) => set('orientation', e.target.value as LayoutOptions['orientation'])}>
+                <select id="ex-or" className={input} disabled={o.sheet === 'map'} value={o.orientation} onChange={(e) => set('orientation', e.target.value as LayoutOptions['orientation'])}>
                   <option value="landscape">Landscape</option>
                   <option value="portrait">Portrait</option>
                 </select>
@@ -246,6 +248,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               </select>
               <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.area ? 'A fixed scale is centred on the area you drew.' : 'A fixed scale keeps the current centre.'}</p>
             </div>
+            <div className={o.sheet === 'map' ? 'hidden' : 'space-y-4'}>
             <fieldset>
               <legend className={label}>Include</legend>
               <div className="grid grid-cols-2 gap-1.5">
@@ -302,6 +305,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               )}
               {o.grid === 'both' && <p className="text-[11.5px] text-[#5A6B85]">Latitude and longitude are labelled on the top and left, UTM in blue on the bottom and right.</p>}
             </fieldset>
+            </div>
           </div>
           <div className="p-5 bg-[#F2F6FB] flex flex-col gap-3 min-w-0">
             <div className="flex items-center justify-between gap-2">

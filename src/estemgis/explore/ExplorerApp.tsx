@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, Library, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
-  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon,
-} from 'lucide-react';
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon, Crop, ChartNetwork } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
@@ -12,6 +11,7 @@ import { MapEngine, BASEMAPS, FMT, FOCUS_STRENGTHS, featureName, type EditState,
 import { LayersPanel, CataloguePanel, AddDataPanel, DatasetDetails } from './panels';
 import { LayerProperties, ShapeEditor } from './layerprops';
 import { ToolsPanel } from './Tools';
+import { AnalysisPanel } from './Analysis';
 import { ExportDialog } from './ExportDialog';
 import { localPlaces, placeShape } from './gazetteer';
 import { decodeState, encodeState, PRESETS, type ViewState } from './state';
@@ -36,7 +36,7 @@ import { btn, btnPrimary, input, Msg, Field, FieldValue, prettyKey, downloadText
 // Top: search, basemap, coordinates, save, share, export and account.
 // =====================================================================
 
-type LeftTab = 'ai' | 'layers' | 'catalogue' | 'add' | 'tools';
+type LeftTab = 'ai' | 'layers' | 'catalogue' | 'add' | 'analysis' | 'tools';
 type Right =
   | { kind: 'welcome' }
   | { kind: 'identify'; lonlat: [number, number]; features: { layerId?: string; layerTitle: string; feature: Feature<Geometry> }[]; elevation: number | null | 'loading'; wms: { layerTitle: string; properties: Record<string, unknown>[]; error?: string }[] | 'loading' }
@@ -85,7 +85,7 @@ export const ExplorerApp: React.FC = () => {
   const [zoom, setZoom] = useState(6.6);
   const [tool, setTool] = useState<Tool>('select');
   const [editing, setEditing] = useState<EditState | null>(null);
-  const [exportOpen, setExportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState<false | 'layout' | 'snip'>(false);
   const [mapTitle, setMapTitle] = useState('Map of Malawi');
   const [hover, setHover] = useState<{ name: string; layerTitle: string; pixel: [number, number] } | null>(null);
   const [focus, setFocusS] = useState<Focus | null>(null);
@@ -200,7 +200,8 @@ export const ExplorerApp: React.FC = () => {
     });
     if (s.f) {
       const [kind, ...rest] = s.f.split(':');
-      focusPlace(e, kind, rest.join(':'), { strength: s.fs, zoom: false });
+      // a link that names only the area (e.g. from the home page map) zooms to it
+      focusPlace(e, kind, rest.join(':'), { strength: s.fs, zoom: !(s.c && s.z !== undefined) });
     } else e.setFocus(null);
     s.u?.forEach((d) => {
       try {
@@ -366,6 +367,7 @@ export const ExplorerApp: React.FC = () => {
       });
     }
     if (qs.get('tab') === 'catalogue' || qs.get('q')) setLeft('catalogue');
+    else if (qs.get('tab') === 'analysis' || qs.get('tab') === 'tools') setLeft(qs.get('tab') as LeftTab);
     const dataId = qs.get('data');
     if (dataId && /^[0-9a-f-]{36}$/i.test(dataId)) {
       openShared(e, dataId).then((d) => {
@@ -547,6 +549,7 @@ export const ExplorerApp: React.FC = () => {
     ['layers', 'Layers', Layers],
     ['catalogue', 'Catalogue', Library],
     ['add', 'My data', Database],
+    ['analysis', 'Analysis', ChartNetwork],
     ['tools', 'Tools', Wrench],
   ];
 
@@ -641,7 +644,11 @@ export const ExplorerApp: React.FC = () => {
             </button>
             {menu === 'export' && (
               <div role="menu" className="absolute right-0 top-full mt-1 w-64 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl py-1 z-40">
-                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-start gap-2" onClick={() => { setMenu(''); setExportOpen(true); }}>
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-start gap-2" onClick={() => { setMenu(''); setExportOpen('snip'); }}>
+                  <Crop className="w-4 h-4 mt-0.5" />
+                  <span><span className="block font-semibold">Snip an area…</span><span className="block text-[11.5px] text-[#5A6B85]">Drag a box over the map, like a screenshot, then export it</span></span>
+                </button>
+                <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-start gap-2" onClick={() => { setMenu(''); setExportOpen('layout'); }}>
                   <FileImage className="w-4 h-4 mt-0.5" />
                   <span><span className="block font-semibold">Map layout…</span><span className="block text-[11.5px] text-[#5A6B85]">Title, legend, north arrow, scale, grid. PDF, PNG or JPEG</span></span>
                 </button>
@@ -670,9 +677,9 @@ export const ExplorerApp: React.FC = () => {
       <div className="flex-1 flex min-h-0 relative">
         {/* ---------- left sidebar ---------- */}
         <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[288px] max-w-[88vw] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-0 z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
-          <div role="tablist" aria-label="Side panel" className="grid grid-cols-5 border-b border-[#D6E4F3] bg-white shrink-0">
+          <div role="tablist" aria-label="Side panel" className="grid grid-cols-6 border-b border-[#D6E4F3] bg-white shrink-0">
             {TABS.map(([t, l, Icon]) => (
-              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold border-b-2 whitespace-nowrap ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
+              <button key={t} role="tab" type="button" aria-selected={left === t} aria-controls={`tab-${t}`} id={`tabbtn-${t}`} onClick={() => setLeft(t)} className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] tracking-tight font-semibold border-b-2 whitespace-nowrap ${left === t ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-[#5A6B85] hover:text-[#071C41]'}`}>
                 <Icon className="w-4 h-4" aria-hidden="true" />
                 {l}
               </button>
@@ -700,6 +707,7 @@ export const ExplorerApp: React.FC = () => {
                 <AddDataPanel engine={engine} notify={notify} />
               </>
             )}
+            {engine && left === 'analysis' && <AnalysisPanel engine={engine} selected={selected} version={version + states.length} show={(r) => openRight({ kind: 'result', r })} />}
             {engine && left === 'tools' && <ToolsPanel engine={engine} selected={selected} version={version + states.length} show={(r) => openRight({ kind: 'result', r })} />}
           </div>
         </aside>
@@ -823,7 +831,7 @@ export const ExplorerApp: React.FC = () => {
           </div>
         </aside>
       </div>
-      {exportOpen && engine && <ExportDialog engine={engine} author={account.name || ''} defaultTitle={mapTitle} onClose={() => setExportOpen(false)} />}
+      {exportOpen && engine && <ExportDialog engine={engine} author={account.name || ''} defaultTitle={mapTitle} snipFirst={exportOpen === 'snip'} onClose={() => setExportOpen(false)} />}
       {toast && (
         <div role="status" className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-[13px] font-semibold shadow-xl max-w-[92vw] ${toast.tone === 'ok' ? 'bg-[#071C41] text-white' : 'bg-[#B42318] text-white'}`}>
           {toast.m}

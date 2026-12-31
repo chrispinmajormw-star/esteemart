@@ -23,16 +23,16 @@ import { btn, btnPrimary, input, label, Msg, Profile, downloadText, type Result 
 // =====================================================================
 
 export const toGeo = (f: Feature<Geometry>) => FMT.writeFeatureObject(f) as unknown as AnyFeature;
-const fromGeo = (g: GFeature<GGeometry>) => FMT.readFeature(g) as Feature<Geometry>;
+export const fromGeo = (g: GFeature<GGeometry>) => FMT.readFeature(g) as Feature<Geometry>;
 
-interface Props {
+export interface Props {
   engine: MapEngine;
   selected: Feature<Geometry> | null;
   version: number;
   show: (r: Result) => void;
 }
 
-const Section: React.FC<{ title: string; open?: boolean; children: React.ReactNode }> = ({ title, open, children }) => {
+export const Section: React.FC<{ title: string; open?: boolean; children: React.ReactNode }> = ({ title, open, children }) => {
   const [o, setO] = useState(!!open);
   return (
     <section className="border-b border-[#E3EBF5]">
@@ -48,7 +48,7 @@ const Section: React.FC<{ title: string; open?: boolean; children: React.ReactNo
 };
 
 /** the polygon a tool works on: the selected feature, otherwise the newest drawn polygon */
-function targetPolygon(engine: MapEngine, selected: Feature<Geometry> | null): { f: Poly; from: string } | null {
+export function targetPolygon(engine: MapEngine, selected: Feature<Geometry> | null): { f: Poly; from: string } | null {
   if (selected) {
     const g = toGeo(selected);
     if (isPoly(g)) return { f: g, from: `selected: ${String(selected.get('name') || 'feature')}` };
@@ -118,7 +118,7 @@ const MeasureDraw: React.FC<Props> = ({ engine, version }) => {
   );
 };
 
-const BufferTool: React.FC<Props> = ({ engine, selected, show }) => {
+export const BufferTool: React.FC<Props> = ({ engine, selected, show }) => {
   const [km, setKm] = useState('5');
   const [err, setErr] = useState('');
   const run = () => {
@@ -161,7 +161,7 @@ const BufferTool: React.FC<Props> = ({ engine, selected, show }) => {
   );
 };
 
-const PointsInPolygon: React.FC<Props> = ({ engine, selected, show, version }) => {
+export const PointsInPolygon: React.FC<Props> = ({ engine, selected, show, version }) => {
   const layers = engine.vectorLayerIds().filter((l) => l.count > 0);
   const [layerId, setLayerId] = useState('');
   const [err, setErr] = useState('');
@@ -211,7 +211,7 @@ const PointsInPolygon: React.FC<Props> = ({ engine, selected, show, version }) =
   );
 };
 
-const OverlapTool: React.FC<Props> = ({ engine, selected, show }) => {
+export const OverlapTool: React.FC<Props> = ({ engine, selected, show }) => {
   const [err, setErr] = useState('');
   const run = () => {
     setErr('');
@@ -257,7 +257,7 @@ const OverlapTool: React.FC<Props> = ({ engine, selected, show }) => {
   );
 };
 
-const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
+export const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
   const layers = engine.vectorLayerIds().filter((l) => l.count > 0 && !l.id.startsWith('mwi-adm'));
   const [layerId, setLayerId] = useState('');
   const [zones, setZones] = useState<'mwi_adm2' | 'mwi_adm3'>('mwi_adm2');
@@ -337,7 +337,7 @@ const ZoneSummary: React.FC<Props> = ({ engine, show, version }) => {
   );
 };
 
-const ElevationTool: React.FC<Props> = ({ engine, selected, show }) => {
+export const ElevationTool: React.FC<Props> = ({ engine, selected, show }) => {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const run = async () => {
@@ -552,17 +552,8 @@ export const ToolsPanel: React.FC<Props> = (p) => (
   <div>
     <Section title="Measure and draw" open><MeasureDraw {...p} /></Section>
     <Section title="Zoom to a district"><DistrictZoom {...p} /></Section>
-    <Section title="Buffer"><BufferTool {...p} /></Section>
-    <Section title="Count features in an area"><PointsInPolygon {...p} /></Section>
-    <Section title="Summary by district or TA"><ZoneSummary {...p} /></Section>
-    <Section title="Overlap of two areas"><OverlapTool {...p} /></Section>
-    <Section title="Elevation and profile"><ElevationTool {...p} /></Section>
     <Section title="Coordinates"><CoordTool {...p} /></Section>
     <Section title="Sentinel-2 scene search"><SceneSearch {...p} /></Section>
-    <div className="p-4">
-      <button type="button" className={btn} onClick={() => p.engine.results.clear()}>
-        <Trash2 className="w-3.5 h-3.5" /> Clear analysis results
-      </button>
-    </div>
+    <p className="p-4 text-[12.5px] text-[#5A6B85]">Buffers, distances, catchments, density, overlays and statistics are in the Analysis tab.</p>
   </div>
 );

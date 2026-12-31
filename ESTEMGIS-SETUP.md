@@ -286,8 +286,26 @@ The bar at the top of the map names the focus area, sets how strongly the outsid
 
 ## 17. Exporting maps: area, grids and other servers' layers
 
-**Area to export.** In Export → Map layout, choose **What's on screen** or **Draw an area**. Draw an area hides the dialog: click one corner, then the opposite corner (Esc cancels). The sheet is fitted to that box, north up, and the orientation switches to suit its shape.
+**Area to export (snip).** Export → **Snip an area…** (or **Snip an area** inside Map layout) dims the map: press and drag a box over what you want, like a screenshot. The size shows while you drag; Esc or Cancel stops. The export is fitted to that box, north up, and the orientation switches to suit its shape. **What's on screen** goes back to the whole view.
+
+**What to export.** **Map sheet** gives the full layout (title, legend, north arrow, scale, grid, locator maps, About the map). **Map picture only** gives just the map in the shape of the snipped area, with a line of source credits along the bottom (the data licences ask for it); the paper size sets how big the picture is.
 
 **Coordinate grid.** Choose none, latitude and longitude, UTM metres (Zone 36S), or both. Latitude and longitude can be shown as degrees and minutes (15°30′S) or decimal degrees (15.50°S). Spacing is automatic or chosen (from 1° to 10″, or from 100 km to 100 m). The grid can be drawn as ticks and crosses, or as full lines. With both grids, latitude and longitude are labelled on the top and left, and UTM in blue on the bottom and right. Grid lines follow the true shape of each system, so latitude/longitude lines on a UTM map, and UTM lines on a Web Mercator map, are exact.
 
 **Layers from other servers.** A browser only lets a map image be saved when the server that sent it allows it. For export, each layer's images are fetched as files: directly first, then through the gis-proxy for hosts on its allowlist (MASDAP, Terrascope and the others listed in the function). A layer whose server still refuses is left out of that export and named in the notes; the rest of the map is exported, and the legend and sources list only what is on the sheet. To include a service that refuses, add its host to the allowlist in both `supabase/functions/gis-proxy/index.ts` and `src/estemgis/lib/net.ts`, then redeploy gis-proxy.
+
+
+## 18. Analysis tab
+
+The explorer's left panel has an **Analysis** tab (open it directly with `/estemgis/explore/?tab=analysis`). Each analysis uses the layers on the map, runs in the browser, and adds its result as a new layer marked "Derived in your browser" that can be styled, exported in a map, or downloaded as GeoJSON or KML. Results with tables can be downloaded as CSV.
+
+- **Distance and access:** Buffer; Distance to the nearest feature (for example each school to the nearest health facility, with average, median, longest and how many are farther than a chosen distance); Features within a distance (or farther than it) of another layer; Nearest-facility catchments (the land nearest each facility inside Malawi, a district or an area, optionally counting another layer in each).
+- **Areas and overlays:** Count features in an area; Summary by district or TA; Clip a layer to an area; Combine two areas (overlap, merge, or the first minus the second).
+- **Patterns and statistics:** Density map in hexagons of a chosen size; Field statistics (sum, average, median, spread for numbers; counts for categories).
+- **Terrain:** Terrain of an area (lowest, highest, average, share below a chosen height, from evenly spaced samples of Terrain Tiles); Elevation and profile.
+
+Every result states its limits: distances are straight lines, not along roads; catchments assume people use the nearest facility; counts depend on how completely a layer is mapped; and OpenStreetMap layers load only for the area in view. Measuring, coordinates, zoom to a district and Sentinel-2 search stay in the **Tools** tab.
+
+## 19. Home page map
+
+The map at the top of the EstemGIS home page shows the 28 districts over the background video. Pointing at a district fills the card beside the map with its region, area and share of Malawi; clicking it, or choosing it from the list in the card, opens the explorer focused on that district with its Traditional Authorities, district boundaries and towns. On phones the card sits under the map. Links of the form `/estemgis/explore/#f=District%3AZomba` open the explorer zoomed to and focused on that district.

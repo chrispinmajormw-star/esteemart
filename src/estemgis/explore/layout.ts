@@ -69,6 +69,8 @@ export interface LayoutOptions {
   about: boolean;
   /** an area the person drew on the map (EPSG:3857); empty = what is on screen */
   area?: number[] | null;
+  /** a full map sheet, or just the map picture (like a screenshot) */
+  sheet?: 'layout' | 'map';
 }
 
 export type GridKind = 'none' | 'latlon' | 'utm' | 'both';
@@ -430,7 +432,43 @@ export interface LayoutResult {
   notes: string[];
 }
 
+/** size in CSS pixels of a map-picture export: the long side of the paper, the shape of the area (or the screen) */
+export function pictureSize(engine: MapEngine, o: LayoutOptions): [number, number] {
+  const a = o.area && o.area.length === 4 ? o.area : engine.extent3857();
+  const ratio = (a[2] - a[0]) / Math.max(1, a[3] - a[1]);
+  const long = Math.round((Math.max(...PAPERS[o.paper]) / 25.4) * 96);
+  return ratio >= 1 ? [long, Math.max(50, Math.round(long / ratio))] : [Math.max(50, Math.round(long * ratio)), long];
+}
+
+/** the map picture only, with a line of credits along the bottom (the sources' licences ask for them) */
+async function renderPicture(engine: MapEngine, o: LayoutOptions, onStatus?: (s: string) => void): Promise<LayoutResult> {
+  const [cssW, cssH] = pictureSize(engine, o);
+  const pr = o.dpi / 96;
+  if ((cssW * pr * cssH * pr) / 1e6 > MAX_MEGAPIXELS) throw new Error('That picture is larger than a browser can draw safely. Choose a smaller paper size or a lower resolution.');
+  const img = await renderMap(engine, o, cssW, cssH, onStatus);
+  const notes = [...img.notes];
+  if (img.timedOut) notes.push('Some map tiles were still loading after 45 seconds and may be missing.');
+  const canvas = img.canvas;
+  const ctx = canvas.getContext('2d')!;
+  const srcs: string[] = [];
+  const bm = engine.basemapInfo();
+  if (bm?.attributions && engine.printables().some((p) => !p.def && p.title === 'Basemap')) srcs.push(stripHtml(bm.attributions));
+  for (const p of engine.printables()) if (p.def && !img.left.has(p.def.title)) srcs.push(`${p.def.title}: ${stripHtml(p.def.attribution)}`);
+  const size = Math.max(9, Math.round(7 * (o.dpi / 72)));
+  ctx.font = `400 ${size}px "IBM Plex Sans", Arial, sans-serif`;
+  const text = `${srcs.join(' · ')} · Made with EstemGIS`;
+  const lines = wrap(ctx, text, canvas.width - size * 2).slice(0, 4);
+  const h = lines.length * size * 1.35 + size * 0.8;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillRect(0, canvas.height - h, canvas.width, h);
+  ctx.fillStyle = INK;
+  lines.forEach((l, i) => ctx.fillText(l, size, canvas.height - h + size * 1.2 + i * size * 1.35));
+  const groundPerCssPx = img.proj === 'EPSG:3857' ? img.resolution * Math.cos((img.centerLonLat[1] * Math.PI) / 180) : img.resolution;
+  return { canvas, scaleDenominator: o.scale || Math.round((groundPerCssPx * 96) / 0.0254), notes };
+}
+
 export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus?: (s: string) => void): Promise<LayoutResult> {
+  if (o.sheet === 'map') return renderPicture(engine, o, onStatus);
   const [pw, ph] = pageSizeMm(o);
   const [W, H] = pagePixels(o);
   if ((W * H) / 1e6 > MAX_MEGAPIXELS) throw new Error(`That is ${Math.round((W * H) / 1e6)} megapixels, more than a browser can draw safely. Choose a smaller paper size or a lower resolution.`);
@@ -1040,12 +1078,20 @@ function drawGrid(
 // ---------------- saving ----------------
 const slug = (s: string) => (s || 'map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'map';
 
+const r0 = (c: HTMLCanvasElement) => c.width / c.height;
+
 export async function saveLayout(r: LayoutResult, o: LayoutOptions) {
-  const name = `${slug(o.title)}-${o.paper}-${o.orientation}-${o.dpi}dpi`;
+  const name = o.sheet === 'map' ? `${slug(o.title)}-map-${o.dpi}dpi` : `${slug(o.title)}-${o.paper}-${o.orientation}-${o.dpi}dpi`;
   if (o.format === 'pdf') {
     const { jsPDF } = await import('jspdf');
-    const [w, h] = pageSizeMm(o);
-    const pdf = new jsPDF({ orientation: o.orientation, unit: 'mm', format: [w, h], compress: true });
+    let [w, h] = pageSizeMm(o);
+    if (o.sheet === 'map') {
+      // the page takes the picture's shape, with the paper's long side
+      const long = Math.max(...PAPERS[o.paper]);
+      const ratio = r0(r.canvas);
+      [w, h] = ratio >= 1 ? [long, long / ratio] : [long * ratio, long];
+    }
+    const pdf = new jsPDF({ orientation: w >= h ? 'landscape' : 'portrait', unit: 'mm', format: [w, h], compress: true });
     pdf.setProperties({ title: o.title, author: o.author, creator: 'EstemGIS (estemsol)', subject: o.subtitle });
     pdf.addImage(r.canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, w, h, undefined, 'FAST');
     pdf.save(`${name}.pdf`);

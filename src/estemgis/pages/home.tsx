@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Droplets, Layers3, Ruler, Search, Satellite, Mountain } from 'lucide-react';
 import { mountPage } from '../../site/mount';
 import { GisLayout, SectionHead, SOLUTIONS, btnGreen, btnGold, btnLine } from '../ui/GisLayout';
-import { MalawiPreview } from '../ui/blocks';
+import { HeroMap } from '../ui/HeroMap';
 import { TAGLINE } from '../brand';
 
 const CAN_DO = [
@@ -10,7 +10,7 @@ const CAN_DO = [
   { icon: Search, title: 'MASDAP and HDX datasets', text: 'Search Malawi’s national spatial data platform and the Humanitarian Data Exchange, and add their layers to the map.', href: '/estemgis/explore/?tab=catalogue' },
   { icon: Droplets, title: 'Surface water since 1984', text: 'Where Landsat has seen water, how often and in which seasons, from the JRC Global Surface Water record.', href: '/estemgis/explore/?preset=disaster-risk' },
   { icon: Satellite, title: 'Satellite imagery by date', text: 'Sentinel-2 cloudless mosaic, Esri imagery and NASA daily true colour you can step through day by day.', href: '/estemgis/explore/?preset=satellite' },
-  { icon: Ruler, title: 'Measure, buffer, count', text: 'Geodesic distance and area, buffers, features per district, overlaps and CSV exports, all in your browser.', href: '/estemgis/explore/' },
+  { icon: Ruler, title: 'Analyse distance, access and density', text: 'Nearest-facility distances and catchments, features within a distance, density maps, overlays, field and terrain statistics, with CSV exports.', href: '/estemgis/explore/?tab=analysis' },
   { icon: Mountain, title: 'Heights and profiles', text: 'Click for the height above sea level, or draw a line for an elevation profile. Coordinates in UTM 36S too.', href: '/estemgis/explore/?preset=land-planning' },
 ];
 
@@ -167,7 +167,7 @@ const Home: React.FC = () => (
       <HeroVideo />
       {/* keeps the words readable over any video */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#071C41]/90 via-[#071C41]/70 to-[#071C41]/45" aria-hidden="true" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1fr_1.05fr] gap-10 items-center py-12 lg:py-16">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[0.85fr_1.15fr] gap-8 items-center py-10 lg:py-12">
         <div>
           <h1 className="font-display font-extrabold text-[38px] sm:text-[52px] leading-[1.05]">Malawi, mapped and open to explore.</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-[#C9D7E8] max-w-xl">
@@ -179,7 +179,7 @@ const Home: React.FC = () => (
           </div>
           <p className="mt-6 text-[13px] text-[#9FB6D6]">{TAGLINE}</p>
         </div>
-        <MalawiPreview transparent bare layers={['lakes', 'adm2', 'towns']} className="h-[360px] sm:h-[460px]" />
+        <HeroMap />
       </div>
     </section>
 
