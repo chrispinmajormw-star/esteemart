@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Database, Download, ExternalLink, Eye, EyeOff, FolderKanban, History, Link2, Loader2, LogOut, PenLine, Plus, Search, Trash2, Upload, UserMinus, Users, X } from 'lucide-react';
-import type Feature from 'ol/Feature';
+import Feature from 'ol/Feature';
 import type { Geometry, Point } from 'ol/geom';
 import { toLonLat } from 'ol/proj';
 import VectorLayer from 'ol/layer/Vector';
@@ -10,6 +10,7 @@ import type { LineString, Polygon } from 'ol/geom';
 import { FMT, type MapEngine } from './engine';
 import { importFile } from './imports';
 import { DRAW_COLORS } from './panels';
+import { TableImport, type TableImportResult } from './TableImport';
 import { btn, btnPrimary, downloadText, input, label, Msg, toCsv } from './ui';
 import { fmtArea, fmtLength, toUtm36S } from '../lib/analysis';
 import type { DrawType } from '../data/layers';
@@ -331,6 +332,22 @@ const ProjectTeam: React.FC<{ d: Dataset; editor?: boolean; onLeft?: () => void 
   );
 };
 
+/** project sites from a file: match status words in any case; drop values the database would refuse */
+function tidyProject(features: Feature<Geometry>[]) {
+  features.forEach((f) => {
+    const st = String(f.get('status') ?? '').trim().toLowerCase();
+    if (st) { const m = STATUSES.find((x) => x.value.toLowerCase() === st); if (m) f.set('status', m.value); else f.unset('status'); }
+    if (f.get('progress') !== undefined) { const pr = pct(String(f.get('progress')).replace('%', '')); if (pr === null) f.unset('progress'); else f.set('progress', String(pr)); }
+    for (const k of ['start_date', 'end_date']) {
+      const v = String(f.get(k) ?? '').trim();
+      const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(v); // dd/mm/yyyy, as written in Malawi
+      if (m && +m[2] <= 12 && +m[1] <= 31) f.set(k, `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
+      else if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) f.unset(k);
+    }
+    if (f.get('beneficiaries') !== undefined) { const b = String(f.get('beneficiaries') ?? '').replace(/[,\s]/g, '').replace(/\.0+$/, ''); if (/^\d{1,9}$/.test(b)) f.set('beneficiaries', b); else f.unset('beneficiaries'); }
+  });
+}
+
 // ---------- the panel ----------
 export const MyDataPanel: React.FC<{
   engine: MapEngine;
@@ -345,6 +362,7 @@ export const MyDataPanel: React.FC<{
   const [pub, setPub] = useState<Dataset[] | null>(null);
   const [q, setQ] = useState('');
   const fileFor = useRef<Dataset | null>(null);
+  const [table, setTable] = useState<{ d: Dataset; file: File } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -404,6 +422,11 @@ export const MyDataPanel: React.FC<{
   const importInto = async (file: File) => {
     const d = fileFor.current;
     if (!d) return;
+    // spreadsheets: choose the coordinates and the columns first
+    if (/\.(xlsx|xlsm|xls|csv|txt)$/i.test(file.name)) {
+      setTable({ d, file });
+      return;
+    }
     setBusy(d.id);
     try {
       const r = await importFile(file);
@@ -413,15 +436,7 @@ export const MyDataPanel: React.FC<{
       // columns from the file become fields of the layer
       const known = new Set(['name', 'notes', ...d.fields.map((f) => f.key)]);
       const extra = d.role === 'editor' ? [] : got.columns.filter((c) => !known.has(c.key) && !/^(lat|latitude|lon|lng|long|longitude|x|y|_fid|geometry)$/i.test(c.key)).slice(0, 30 - d.fields.length);
-      if (d.kind === 'project') {
-        // match status words in any case ("in progress", "COMPLETED"); drop values the database would refuse
-        got.features.forEach((f) => {
-          const st = String(f.get('status') ?? '').trim().toLowerCase();
-          if (st) { const m = STATUSES.find((x) => x.value.toLowerCase() === st); if (m) f.set('status', m.value); else f.unset('status'); }
-          const pr = pct(f.get('progress')); if (f.get('progress') !== undefined) { if (pr === null) f.unset('progress'); else f.set('progress', String(pr)); }
-          const b = String(f.get('beneficiaries') ?? '').replace(/[,\s]/g, ''); if (f.get('beneficiaries') !== undefined) { if (/^\d{1,9}$/.test(b)) f.set('beneficiaries', b); else f.unset('beneficiaries'); }
-        });
-      }
+      if (d.kind === 'project') tidyProject(got.features);
       let ds = d;
       if (extra.length) {
         ds = await updateDataset(d.id, { fields: [...d.fields, ...extra.map((c) => ({ key: c.key, label: c.key.replace(/[_:]+/g, ' ').replace(/^./, (x) => x.toUpperCase()), type: (c.numeric ? 'number' : 'text') as FieldType }))] });
@@ -438,6 +453,28 @@ export const MyDataPanel: React.FC<{
       notify((e as Error).message, 'error');
     }
     setBusy('');
+  };
+  const applyTable = async (d: Dataset, r: TableImportResult) => {
+    let ds = d;
+    if (r.newFields.length && d.role !== 'editor') {
+      ds = await updateDataset(d.id, { fields: [...d.fields, ...r.newFields] });
+      replace(ds);
+    }
+    const lid = layerIdOf(d.id);
+    if (!engine.has(lid)) await showOnMap(engine, ds);
+    else refreshDataset(engine, ds);
+    const feats = r.features.map((f) => {
+      const x = new Feature<Geometry>({ ...f.props });
+      x.setGeometry(FMT.readGeometry(f.geometry) as Geometry);
+      return x;
+    });
+    if (d.kind === 'project') tidyProject(feats);
+    (engine.get(lid)?.layer as VectorLayer<VectorSource>).getSource()!.addFeatures(feats); // saved to the account by itself
+    setTable(null);
+    const extra = [r.skipped ? `${r.skipped} without coordinates skipped` : '', r.otherShapes ? `${r.otherShapes} of another shape skipped` : ''].filter(Boolean).join(', ');
+    notify(`Added ${feats.length} ${d.kind === 'project' ? 'sites' : 'features'} from ${r.file}${extra ? ` (${extra})` : ''}. Saving… Click any of them for its details.`);
+    engine.zoomToLayer(lid);
+    openLayer(lid);
   };
   const openPublic = async (d: Dataset) => {
     const lid = layerIdOf(d.id, true);
@@ -481,7 +518,9 @@ export const MyDataPanel: React.FC<{
                 const editor = d.role === 'editor';
                 return (
                   <li key={d.id} className="border border-[#D6E4F3] bg-white">
-                    {mode === d.id && editor ? (
+                    {table?.d.id === d.id ? (
+                      <TableImport d={d} file={table.file} onCancel={() => setTable(null)} onImport={(r) => applyTable(d, r)} />
+                    ) : mode === d.id && editor ? (
                       <div className="p-2 space-y-2">
                         <ProjectSharing d={d} />
                         <ProjectTeam d={d} editor onLeft={() => { const lid = layerIdOf(d.id); if (engine.has(lid)) engine.remove(lid); forget(lid); my.setList((l) => (l || []).filter((x) => x.id !== d.id)); setMode(''); notify(`You left “${d.name}”.`); }} />
@@ -520,8 +559,8 @@ export const MyDataPanel: React.FC<{
             </ul>
           )}
           {my.list && mine.length === 0 && mode !== 'new' && <p className="text-[12.5px] text-[#5A6B85]">No layers yet. Make one for your facilities or sites, or import a spreadsheet with latitude and longitude columns.</p>}
-          <input ref={picker} type="file" className="hidden" accept=".csv,.txt,.geojson,.json,.kml,.zip,.gpx" aria-label="Choose a file to import" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importInto(f); }} />
-          <p className="text-[11px] text-[#7A8AA3]">Import: CSV with latitude and longitude columns, GeoJSON, KML or a zipped shapefile. Columns become fields.</p>
+          <input ref={picker} type="file" className="hidden" accept=".xlsx,.xlsm,.xls,.csv,.txt,.geojson,.json,.kml,.zip,.gpx" aria-label="Choose a file to import" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importInto(f); }} />
+          <p className="text-[11px] text-[#7A8AA3]">Import: Excel (.xlsx) or CSV with coordinates (you choose the columns to show), GeoJSON, KML or a zipped shapefile.</p>
         </>
       )}
 

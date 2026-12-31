@@ -62,6 +62,7 @@ import { postToFacebook } from './facebook';
 import { btnGhost, btnPrimary, Notice } from './ui';
 import { authError } from '../lib/auth';
 import { EmailField, PasswordField } from '../site/authFields';
+import { AccountSettings } from '../site/AccountSettings';
 
 type Tab =
   | 'overview'
@@ -84,7 +85,8 @@ type Tab =
   | 'ratings'
   | 'partners'
   | 'estemgis'
-  | 'settings';
+  | 'settings'
+  | 'account';
 
 /** only the owner (primary system admin) sees these */
 const OWNER_TABS: Tab[] = ['people', 'settings', 'instructors', 'whatsapp'];
@@ -806,7 +808,7 @@ export const AdminApp: React.FC = () => {
     );
   }
 
-  const activeMeta = TABS.find((t) => t.id === tab)!;
+  const activeMeta = TABS.find((t) => t.id === tab) || { id: 'account' as Tab, label: 'Account settings', icon: UserCog, hint: 'Your profile, password and look' };
   const visible = (id: Tab) => isOwner || !OWNER_TABS.includes(id);
   const badge = (id: Tab) =>
     ({ inquiries: newInquiries, enrolments: newEnrolments, instructors: pendingInstructors, marketplace: pendingFreelancers, partners: newPartners, estemgis: newGis, opsplus: opsUnread } as Partial<Record<Tab, number>>)[id] || 0;
@@ -887,12 +889,14 @@ export const AdminApp: React.FC = () => {
           >
             <ExternalLink className="w-4 h-4" /> View website
           </a>
-          <a
-            href={`${siteUrl()}settings.html#look`}
-            className="flex items-center gap-2 px-3 py-2 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+          <button
+            type="button"
+            onClick={() => navigate('account')}
+            aria-current={tab === 'account' ? 'page' : undefined}
+            className={`flex items-center gap-2 px-3 py-2 hover:bg-white/10 transition-colors cursor-pointer text-left ${tab === 'account' ? 'bg-white/10 text-white' : 'text-slate-300 hover:text-white'}`}
           >
             <UserCog className="w-4 h-4" /> Account settings
-          </a>
+          </button>
           <button
             type="button"
             onClick={() => supabase!.auth.signOut()}
@@ -923,9 +927,9 @@ export const AdminApp: React.FC = () => {
               <p className="px-3 pb-2 text-[12px] text-slate-400 truncate">
                 {session.user.email} · {isOwner ? 'Owner' : 'Admin'}
               </p>
-              <a href={`${siteUrl()}settings.html#look`} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/10 hover:text-white">
+              <button type="button" onClick={() => { navigate('account'); setMenuOpen(false); }} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/10 hover:text-white cursor-pointer">
                 <UserCog className="w-4 h-4" /> Account settings
-              </a>
+              </button>
               <button type="button" onClick={() => supabase!.auth.signOut()} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/10 hover:text-white cursor-pointer">
                 <LogOut className="w-4 h-4" /> Sign out
               </button>
@@ -967,6 +971,12 @@ export const AdminApp: React.FC = () => {
         </header>
 
         <main className={`flex-1 p-4 sm:p-8 w-full mx-auto ${tab === 'opsplus' ? 'max-w-[1480px]' : 'max-w-6xl'}`}>
+          {tab === 'account' && (
+            <div className="max-w-4xl space-y-4">
+              <p className="text-sm text-slate-500">Your own estemsol account. The website's settings are under Site Settings.</p>
+              <AccountSettings area="admin" onSignOut={() => supabase!.auth.signOut()} />
+            </div>
+          )}
           {tab === 'overview' && <OverviewPanel stats={overviewStats} onNavigate={navigate} />}
           {tab === 'opsplus' && <OpsPlusPanel me={session.user.id} isOwner={isOwner} onUnread={setOpsUnread} online={opsOnline} />}
 

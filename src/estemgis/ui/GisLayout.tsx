@@ -142,7 +142,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
               </a>
               {account.signedIn ? (
                 <div className="mt-3 mx-3 border border-[#D6E4F3]">
-                  <p className="px-4 py-2.5 bg-[#F2F6FB] text-[14px] font-semibold text-[#071C41] truncate">{account.name || account.email}</p>
+                  <p className="px-4 py-2.5 bg-[#F2F6FB] text-[14px] font-semibold text-[#071C41] truncate">{account.name || 'Your account'}</p>
                   <a href="/estemgis/account/" className="block px-4 py-2.5 text-[15px] text-[#071C41] border-t border-[#E3EBF5]">My maps and requests</a>
                   <a href="/estemgis/account/#settings" className="block px-4 py-2.5 text-[15px] text-[#071C41] border-t border-[#E3EBF5]">Account settings</a>
                 </div>

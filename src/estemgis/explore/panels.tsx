@@ -401,10 +401,10 @@ export const AddDataPanel: React.FC<{ engine: MapEngine; notify: (m: string, ton
         >
           <Upload className="w-5 h-5 text-accent-ink" aria-hidden="true" />
           <span className="text-[13px] font-semibold">{busy ? 'Reading…' : 'Choose files or drop them here'}</span>
-          <span className="text-[11.5px] text-[#5A6B85]">Shapefile (.shp + .dbf + .prj, or a .zip), GeoJSON, KML, GPX, CSV, GeoTIFF. Up to {MAX_VECTOR_MB} MB</span>
-          <input type="file" multiple className="sr-only" accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.geojson,.json,.kml,.gpx,.csv,.txt,.tif,.tiff,.kmz,.gpkg" onChange={(e) => { files(e.target.files); e.target.value = ''; }} />
+          <span className="text-[11.5px] text-[#5A6B85]">Shapefile (.shp + .dbf + .prj, or a .zip), GeoJSON, KML, GPX, Excel or CSV, GeoTIFF. Up to {MAX_VECTOR_MB} MB</span>
+          <input type="file" multiple className="sr-only" accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.geojson,.json,.kml,.gpx,.xlsx,.xlsm,.xls,.csv,.txt,.tif,.tiff,.kmz,.gpkg" onChange={(e) => { files(e.target.files); e.target.value = ''; }} />
         </label>
-        <p className="text-[11.5px] text-[#5A6B85] mt-1.5">Files are read in your browser and are not uploaded or stored by EstemGIS. CSV files need latitude and longitude columns in decimal degrees.</p>
+        <p className="text-[11.5px] text-[#5A6B85] mt-1.5">Files are read in your browser and are not uploaded or stored by EstemGIS. Excel and CSV files need latitude and longitude columns in decimal degrees (or WKT in a geometry column). To choose which columns to use, import into a layer in My data.</p>
       </section>
       <section>
         <h3 className="text-[13px] font-bold text-[#071C41] mb-2">From a web service</h3>

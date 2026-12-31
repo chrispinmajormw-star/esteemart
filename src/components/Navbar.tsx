@@ -247,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                 }`}
               >
                 <CircleUserRound className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
-                <span className="max-w-[170px] truncate">{account.name || 'Account'}</span>
+                <span className="max-w-[140px] truncate">{account.first || 'Account'}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountMenuOpen ? 'rotate-180' : ''}`} />
               </button>
               {accountMenuOpen && (

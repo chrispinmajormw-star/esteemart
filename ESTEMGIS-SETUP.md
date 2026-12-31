@@ -321,7 +321,7 @@ The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a
 
 ## 21. Light and dark look (all of estemsol)
 
-Everyone can choose **Light**, **Dark** or **System** (follows the device) in **Account settings → Look** (`/settings.html#look`; on EstemGIS, My EstemGIS → Account settings). It is deliberately only there, not in account menus or footers; the admin menu has an **Account settings** link to it. One choice covers all four areas and is kept on that device. Light is the default.
+Everyone can choose **Light**, **Dark** or **System** (follows the device) in **Account settings → Look**. It is deliberately only there, not in account menus or footers. Each division has its own account settings in its own look (see section 25). One choice covers all four areas and is kept on that device. Light is the default.
 
 How it works: `src/lib/theme.ts` holds the setting; the build (`vite.config.ts`) adds a tiny script to every page's `<head>` so the choice is applied before the page draws, and writes `src/styles/dark-theme.css` from the colour classes used in `src/` (`scripts/dark-theme.mjs`). Light backgrounds and borders become dark, dark text becomes light, brand and accent colours stay, and text on accent buttons keeps its colour. New pages get the dark look automatically at the next build; commit the regenerated `src/styles/dark-theme.css` with them. Documents meant to be printed or saved (certificate, company profile, document, ops report, portfolio book), printing in general, maps and map exports always stay light. Logos that come as images use the white version in dark: give the light-background image `logo-on-light` and add the white image with `logo-on-dark`.
 
@@ -363,7 +363,15 @@ An organisation can show where a programme is working and how far each site has 
 
 **Set up.** Run `supabase/gis-projects.sql` (after `gis-mydata.sql`), then `supabase/lms-phase4.sql` again last. Until it is run, the **Project map** button in My data says it is not set up, and ordinary layers keep working.
 
-**Make one.** Explorer → **My data** → **Project map**. Give it a name, the organisation and the project details (programme, sector, implementing organisation, funders, dates, target sites and beneficiaries, website, a public office contact). Every site gets: status (Planned, In progress, Completed, On hold, Cancelled), progress %, start and end dates, district, beneficiaries, partner or contractor, and a latest update. Extra fields can be added as for any layer. Add sites by clicking the map or importing a CSV, GeoJSON, KML or shapefile (status words in any case are matched; values the database would refuse are left blank). Sites are coloured by status, with the statuses in the legend.
+**Make one.** Explorer → **My data** → **Project map**. Give it a name, the organisation and the project details (programme, sector, implementing organisation, funders, dates, target sites and beneficiaries, website, a public office contact). Every site gets: status (Planned, In progress, Completed, On hold, Cancelled), progress %, start and end dates, district, beneficiaries, partner or contractor, and a latest update. Extra fields can be added as for any layer. Add sites by clicking the map or importing a file (see **Importing a spreadsheet** below), GeoJSON, KML or shapefile. Sites are coloured by status, with the statuses in the legend.
+
+**Importing a spreadsheet (Excel .xlsx or CSV).** In My data, **Import** on a layer or project map and choose the file. An import step opens:
+- **Sheet** (if the workbook has more than one).
+- **Coordinates**: latitude and longitude columns (found by name: lat/latitude/y, lon/long/longitude/x, KoBo's `_..._latitude`), or **one column** holding WKT (`POINT`, `LINESTRING`, `POLYGON`, `MULTI…`), GeoJSON, `lat, lon` in one cell, or KoboToolbox/ODK geopoint, geotrace and geoshape (`lat lon alt acc;…`). Decimal degrees, WGS 84.
+- **Name** column (found by name, or the first column of words), and for project maps the columns for **status, progress, start and end dates, district, beneficiaries, partner and latest update** (matched by name, e.g. Stage, % complete, Households, Contractor, Remarks). Status words are matched in any case; progress is 0–100 (a % sign is fine); dates from Excel or written dd/mm/yyyy become dates; values the database would refuse are left blank.
+- **Other columns to show**: tick the ones to keep (All / None); each becomes a field of the layer and appears in the details when someone clicks the point or area (Explorer, shared links and the project page). Team members can fill only fields the map already has.
+- A count of the rows that will be added, those without usable coordinates and those of another shape (a layer holds one kind: points, lines or areas).
+Old `.xls` files must be saved as `.xlsx` or CSV first. The file is read in the browser; only the chosen values are saved, to the account. **Add data** (this visit only) also opens Excel files with latitude/longitude or WKT columns, keeping every column.
 
 **Team.** In the project map's **Settings → Team**, **Make an invitation link** and send it to field officers and partners. They sign in (or make a free account), open the link and the project appears in their My data as a **Team project**: they can add, move and update sites but cannot change its settings, share it or delete it. A link works for 14 days and up to 25 people; making a new one or **Stop the link** ends the old one. The owner can remove anyone; a member can leave. People are added only through the link, never by matching email addresses.
 
@@ -376,4 +384,21 @@ An organisation can show where a programme is working and how far each site has 
 **Honesty.** Everything on a project map is entered by the organisation; pages say so and that EstemGIS has not checked it. Totals are worked out only from what has been entered ("Not entered yet" otherwise), and nothing is estimated. Ask organisations not to put personal details of beneficiaries in site names or notes.
 
 **Database.** `gis_datasets.kind` ('data' or 'project') and `project` (details); `gis_dataset_members`, `gis_dataset_invites` (not readable from the website), `gis_feature_updates` (written only by a trigger). Functions: `gis_project_invite`, `gis_project_stop_invites`, `gis_project_join`, `gis_project_members`, `gis_project_remove_member`, `gis_project_page`, `gis_public_projects`; `gis_shared_dataset` now also returns the kind. Tests: `/tmp/projtest/db_test.py` (46 checks) against a local database copy.
+
+
+## 25. Account settings in each division
+
+One estemsol account, but each division shows its own short account settings, in its own header, logo and accent colour, one section at a time (a side list of tabs; `#profile`-style addresses such as `#look` open a section directly):
+
+| Where | Address | Sections |
+|---|---|---|
+| estemsol | `/settings.html` | Profile, Password, Look, Roles (all areas), Your areas, Sign out |
+| estemsol edu | `/settings.html?side=edu` | Profile, Password, Look, Learning (student/instructor roles, classroom links), Sign out |
+| estemart | `/settings.html?side=market` | Profile, Password, Look, Marketplace (client/freelancer roles, WhatsApp, profile links), Sign out |
+| EstemGIS | `/estemgis/account/#settings` | Profile, Password, Look, Map settings, Sign out (stays inside EstemGIS) |
+| Admin dashboard | Admin → **Account settings** (bottom of the menu) | Profile, Password, Look, Sign out (inside the dashboard) |
+
+Each division's account menu links to its own page. The component is `src/site/AccountSettings.tsx` (`area` = main, edu, market, gis or admin).
+
+**Name in the top bars.** Headers show the first name only (never the email). The last known name is kept on the device (`estemsol.account-name`) so a reload shows it at once; the account menu still shows the full name and email.
 

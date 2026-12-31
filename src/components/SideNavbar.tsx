@@ -278,7 +278,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:bg-[#F2F6FB] cursor-pointer"
                 >
                   <CircleUserRound className="w-5 h-5 text-accent-ink shrink-0" />
-                  <span className="max-w-[180px] truncate">{account.name || account.label}</span>
+                  <span className="max-w-[140px] truncate">{account.first || account.label}</span>
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {accountOpen && (
@@ -380,7 +380,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
           <div className="mt-2 pt-3 border-t border-slate-100 grid gap-2">
             {account.signedIn ? (
               <>
-                <p className="text-center text-[13px] text-slate-500 truncate">{account.name || account.email}</p>
+                <p className="text-center text-[13px] text-slate-500 truncate">{account.name || 'Your account'}</p>
                 <a href={account.href} className="block py-2.5 bg-[#071C41] text-white text-center text-[14px] font-semibold">
                   {account.label}
                 </a>

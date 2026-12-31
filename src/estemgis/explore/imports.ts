@@ -91,6 +91,16 @@ export async function importFile(file: File): Promise<Imported> {
     features = new KML({ extractStyles: false }).readFeatures(await file.text(), { featureProjection: 'EPSG:3857' }) as Feature<Geometry>[];
   } else if (ext === 'gpx') {
     features = new GPX().readFeatures(await file.text(), { featureProjection: 'EPSG:3857' }) as Feature<Geometry>[];
+  } else if (ext === 'xlsx' || ext === 'xlsm' || ext === 'xls') {
+    const { readTable, guessColumns, buildFeatures } = await import('../lib/table');
+    const t = (await readTable(file)).sheets[0];
+    const g = guessColumns(t.headers);
+    const two = g.lat >= 0 && g.lon >= 0;
+    if (!two && g.geom < 0) throw new Error('Could not find the coordinates. Name the columns "latitude" and "longitude" (or put WKT in a "geometry" column), or import the file into a layer in My data to choose the columns yourself.');
+    const keep = t.headers.map((_, i) => i).filter((i) => (two ? i !== g.lat && i !== g.lon : i !== g.geom));
+    const b = buildFeatures(t.rows, { coords: two ? { mode: 'two', lat: g.lat, lon: g.lon } : { mode: 'one', col: g.geom }, mapped: {}, keep, keys: Object.fromEntries(keep.map((i) => [i, t.headers[i]])) });
+    features = FMT.readFeatures({ type: 'FeatureCollection', features: b.features.map((f) => ({ type: 'Feature', properties: f.props, geometry: f.geometry })) }) as Feature<Geometry>[];
+    note = `Sheet "${t.name}"${two ? `, coordinates from "${t.headers[g.lat]}" and "${t.headers[g.lon]}"` : `, shapes from "${t.headers[g.geom]}"`}.${b.skipped ? ` ${b.skipped} of ${b.total} rows skipped (missing or invalid coordinates).` : ''}`;
   } else if (ext === 'csv' || ext === 'txt') {
     const r = csvToPoints(await file.text());
     features = FMT.readFeatures(r.collection) as Feature<Geometry>[];
@@ -112,7 +122,7 @@ export async function importFile(file: File): Promise<Imported> {
     throw new Error('KMZ is not supported yet. In Google Earth or QGIS, save it as KML and open that.');
   } else if (ext === 'gpkg') {
     throw new Error('GeoPackage is not supported in the browser yet. Export the layer to GeoJSON or a zipped shapefile in QGIS.');
-  } else throw new Error('Supported files: shapefiles (.shp with .dbf and .prj, or a .zip of them), GeoJSON, KML, GPX, CSV with coordinates, GeoTIFF.');
+  } else throw new Error('Supported files: shapefiles (.shp with .dbf and .prj, or a .zip of them), GeoJSON, KML, GPX, Excel (.xlsx) or CSV with coordinates, GeoTIFF.');
   if (!features.length) throw new Error('The file opened but contains no features with geometry.');
   return { def: userDef(id, name, 'Your file', `${features.length} features from ${name}. Read in your browser only.`), layer: vectorLayer(features), count: features.length, note };
 }

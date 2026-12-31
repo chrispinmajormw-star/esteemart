@@ -33,7 +33,7 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
       </a>
     );
 
-  const name = account.name || account.email || 'My account';
+  const name = account.first || 'My account';
   const item = 'flex items-center gap-2.5 px-3 py-2 text-[14px] text-[#1F2E4A] hover:bg-[#F2F6FB]';
   return (
     <div ref={ref} className="relative">
@@ -42,7 +42,7 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`inline-flex items-center gap-1.5 px-2 py-2 text-[14px] font-semibold max-w-[240px] ${dark ? 'text-white hover:bg-white/10' : 'text-[#071C41] hover:bg-[#F2F6FB]'}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-2 text-[14px] font-semibold max-w-[170px] ${dark ? 'text-white hover:bg-white/10' : 'text-[#071C41] hover:bg-[#F2F6FB]'}`}
       >
         {dark ? <User className="w-4.5 h-4.5 shrink-0" /> : <CircleUserRound className="w-5 h-5 text-accent-ink shrink-0" />}
         <span className={`truncate ${dark ? 'hidden lg:inline' : ''}`}>{name}</span>
