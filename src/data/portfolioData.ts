@@ -162,6 +162,11 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I use estemsol in dark mode?",
     answer:
-      "Yes. Choose Light, Dark or System (follows your device) in your account menu, on Account settings, or with the small buttons in the footer. The choice applies to estemsol, estemsol edu, estemart and EstemGIS on that device.",
+      "Yes. Sign in and open Account settings: the Look section lets you choose Light, Dark or System (follows your device). The choice applies to estemsol, estemsol edu, estemart and EstemGIS on that device.",
+  },
+  {
+    question: "Can our NGO or agency show its project on a map?",
+    answer:
+      "Yes. Sign in to EstemGIS, open My data in the explorer and make a Project map. Add your sites with their status, progress, dates and beneficiaries, and invite your field team with a link so they can update sites as they work. Share the project page by link, make it public, or put it on your own website. Everything on it is entered by your organisation and is not checked by EstemGIS.",
   },
 ];

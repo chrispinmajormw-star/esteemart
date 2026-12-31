@@ -40,7 +40,7 @@ begin
   where not exists (select 1 from public.faqs where question = 'Can I put my organisation''s facilities on the map?');
   insert into public.faqs (question, answer, published, sort_order)
   select 'Can I use estemsol in dark mode?',
-         'Yes. Choose Light, Dark or System (follows your device) in your account menu, on Account settings, or with the small buttons in the footer. The choice applies to estemsol, estemsol edu, estemart and EstemGIS on that device.',
+         'Yes. Sign in and open Account settings: the Look section lets you choose Light, Dark or System (follows your device). The choice applies to estemsol, estemsol edu, estemart and EstemGIS on that device.',
          true, base + 7
   where not exists (select 1 from public.faqs where question = 'Can I use estemsol in dark mode?');
   -- the first answer now names all four divisions

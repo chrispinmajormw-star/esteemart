@@ -33,6 +33,7 @@ import {
   Tag,
   Map as MapIcon,
   Users2,
+  UserCog,
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { PROJECT_CATEGORIES } from '../lib/content';
@@ -58,7 +59,6 @@ import { useOnline } from './ops/data';
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../data/courses';
 import { PACKAGE_SERVICES } from '../components/PricingSection';
 import { postToFacebook } from './facebook';
-import { ThemeChooser } from '../site/ThemeChooser';
 import { btnGhost, btnPrimary, Notice } from './ui';
 import { authError } from '../lib/auth';
 import { EmailField, PasswordField } from '../site/authFields';
@@ -887,7 +887,12 @@ export const AdminApp: React.FC = () => {
           >
             <ExternalLink className="w-4 h-4" /> View website
           </a>
-          <ThemeChooser onDark className="-mx-3" />
+          <a
+            href={`${siteUrl()}settings.html#look`}
+            className="flex items-center gap-2 px-3 py-2 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+          >
+            <UserCog className="w-4 h-4" /> Account settings
+          </a>
           <button
             type="button"
             onClick={() => supabase!.auth.signOut()}
@@ -918,7 +923,9 @@ export const AdminApp: React.FC = () => {
               <p className="px-3 pb-2 text-[12px] text-slate-400 truncate">
                 {session.user.email} · {isOwner ? 'Owner' : 'Admin'}
               </p>
-              <ThemeChooser onDark className="-mx-3 mb-1" />
+              <a href={`${siteUrl()}settings.html#look`} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/10 hover:text-white">
+                <UserCog className="w-4 h-4" /> Account settings
+              </a>
               <button type="button" onClick={() => supabase!.auth.signOut()} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/10 hover:text-white cursor-pointer">
                 <LogOut className="w-4 h-4" /> Sign out
               </button>

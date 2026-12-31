@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Database, Download, Eye, EyeOff, Loader2, PenLine, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import { Check, Copy, Database, Download, ExternalLink, Eye, EyeOff, FolderKanban, History, Link2, Loader2, LogOut, PenLine, Plus, Search, Trash2, Upload, UserMinus, Users, X } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry, Point } from 'ol/geom';
 import { toLonLat } from 'ol/proj';
@@ -16,9 +16,11 @@ import type { DrawType } from '../data/layers';
 import { supabase } from '../../lib/supabase';
 import {
   FIELD_TYPES, SHAPES, VISIBILITY, createDataset, deleteDataset, featuresFromImported, fieldKey, forget, layerIdOf, listMine, listPublic,
-  mapInfo, refreshDataset, shareUrl, showOnMap, subscribe, updateDataset,
-  type DataField, type Dataset, type FieldType, type Visibility,
+  mapInfo, refreshDataset, shareUrl, showOnMap, subscribe, updateDataset, projectTeam, projectInvite, projectStopInvites, projectRemoveMember,
+  projectsReady, siteHistory,
+  type DataField, type Dataset, type FieldType, type Visibility, type Team, type SiteUpdate,
 } from './mydataStore';
+import { PROJECT_FIELDS, PROJECT_INFO, PROJECT_KEYS, STATUSES, embedCode, joinUrl, pct, projectPageUrl, statusColor, type ProjectInfo } from '../lib/projects';
 
 // =====================================================================
 // The "My data" tab: your own layers (saved in your account), the form
@@ -57,6 +59,11 @@ export const useMyData = (engine: MapEngine | null, signedIn: boolean) => {
     }
   };
   useEffect(() => {
+    const again = () => reload();
+    window.addEventListener('estemgis:mydata-reload', again);
+    return () => window.removeEventListener('estemgis:mydata-reload', again);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
     if (signedIn) reload();
     else {
       setUid(null);
@@ -81,11 +88,24 @@ export const useMyData = (engine: MapEngine | null, signedIn: boolean) => {
 };
 
 // ---------- the form for a new layer, or a layer's settings ----------
-interface Draft { name: string; org_name: string; description: string; geom_type: DrawType; color: string; fields: DataField[]; visibility: Visibility; auto_show: boolean }
-const blank = (): Draft => ({ name: '', org_name: '', description: '', geom_type: 'Point', color: DRAW_COLORS[0], fields: [], visibility: 'private', auto_show: true });
+interface Draft { name: string; org_name: string; description: string; geom_type: DrawType; color: string; fields: DataField[]; visibility: Visibility; auto_show: boolean; kind: 'data' | 'project'; project: ProjectInfo }
+const blank = (kind: 'data' | 'project' = 'data'): Draft => ({ name: '', org_name: '', description: '', geom_type: 'Point', color: DRAW_COLORS[0], fields: [], visibility: 'private', auto_show: true, kind, project: {} });
 
-const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; onCancel: () => void }> = ({ initial, onSaved, onCancel }) => {
-  const [d, setD] = useState<Draft>(initial ? { ...initial, fields: initial.fields.map((f) => ({ ...f })) } : blank());
+/** copy a text and show "Copied" for a moment */
+const useCopy = () => {
+  const [done, setDone] = useState('');
+  const copy = (what: string, text: string) => navigator.clipboard?.writeText(text).then(() => { setDone(what); setTimeout(() => setDone(''), 2000); });
+  return { done, copy };
+};
+
+const DatasetForm: React.FC<{ initial?: Dataset; startKind?: 'data' | 'project'; onSaved: (d: Dataset) => void; onCancel: () => void }> = ({ initial, startKind, onSaved, onCancel }) => {
+  const [d, setD] = useState<Draft>(
+    initial
+      ? { ...initial, project: { ...initial.project }, fields: initial.fields.filter((f) => initial.kind !== 'project' || !PROJECT_KEYS.has(f.key)).map((f) => ({ ...f })) }
+      : blank(startKind)
+  );
+  const isProject = d.kind === 'project';
+  const setInfo = (k: keyof ProjectInfo, v: string) => setD((x) => ({ ...x, project: { ...x.project, [k]: v } }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);
@@ -94,8 +114,8 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
   const addField = () => set('fields', [...d.fields, { key: '', label: '', type: 'text' }]);
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (d.name.trim().length < 2) return setErr('Give the layer a name, for example “Our clinics”.');
-    const fields: DataField[] = [];
+    if (d.name.trim().length < 2) return setErr(isProject ? 'Give the project map a name, for example “Borehole rehabilitation, Chikwawa”.' : 'Give the layer a name, for example “Our clinics”.');
+    const fields: DataField[] = isProject ? PROJECT_FIELDS.map((f) => { const x = f as DataField; return x.options ? { ...x, options: [...x.options] } : { ...x }; }) : [];
     for (const f of d.fields) {
       if (!f.label.trim()) continue;
       const key = f.key || fieldKey(f.label, fields.map((x) => x.key));
@@ -106,8 +126,11 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
     setBusy(true);
     setErr('');
     try {
-      const base = { name: d.name.trim(), org_name: d.org_name.trim(), description: d.description.trim(), color: d.color, fields };
-      const saved = initial ? await updateDataset(initial.id, { ...base, visibility: d.visibility, auto_show: d.auto_show }) : await createDataset({ ...base, geom_type: d.geom_type });
+      const project: ProjectInfo = {};
+      if (isProject) for (const { key } of PROJECT_INFO) { const v = String(d.project[key] || '').trim().slice(0, 300); if (v) project[key] = v; }
+      if (project.website && !/^https?:\/\//i.test(project.website)) project.website = `https://${project.website}`;
+      const base = { name: d.name.trim(), org_name: d.org_name.trim(), description: d.description.trim(), color: d.color, fields, ...(isProject ? { project } : {}) };
+      const saved = initial ? await updateDataset(initial.id, { ...base, visibility: d.visibility, auto_show: d.auto_show }) : await createDataset({ ...base, geom_type: d.geom_type, kind: d.kind });
       onSaved(saved);
     } catch (x) {
       setErr((x as Error).message);
@@ -116,15 +139,40 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
   };
   return (
     <form onSubmit={save} className="space-y-3 border border-[#C9D8EA] bg-white p-3">
-      <p className="text-[13px] font-bold text-[#071C41]">{initial ? 'Layer settings' : 'New layer'}</p>
+      <p className="text-[13px] font-bold text-[#071C41]">{initial ? (isProject ? 'Project map settings' : 'Layer settings') : isProject ? 'New project map' : 'New layer'}</p>
+      {!initial && (
+        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Kind of layer">
+          {([['data', 'Data layer', 'Facilities, sites, your own fields'], ['project', 'Project map', 'Status, progress, team updates, a project page']] as const).map(([k, t, sub]) => (
+            <label key={k} className={`border p-2 cursor-pointer text-[12.5px] leading-snug ${d.kind === k ? 'border-[var(--accent-ink)] bg-accent-soft' : 'border-[#D6E4F3]'}`}>
+              <input type="radio" name="ds-kind" className="sr-only" checked={d.kind === k} onChange={() => set('kind', k)} disabled={k === 'project' && !projectsReady()} />
+              <b className="block text-[#071C41]">{t}</b>
+              <span className="text-[11.5px] text-[#5A6B85]">{k === 'project' && !projectsReady() ? 'Needs supabase/gis-projects.sql' : sub}</span>
+            </label>
+          ))}
+        </div>
+      )}
       <div>
         <label className={label} htmlFor="ds-name">Name</label>
-        <input id="ds-name" autoFocus={!initial} className={input} value={d.name} onChange={(e) => set('name', e.target.value)} maxLength={120} placeholder="e.g. Our clinics" />
+        <input id="ds-name" autoFocus={!initial} className={input} value={d.name} onChange={(e) => set('name', e.target.value)} maxLength={120} placeholder={isProject ? 'e.g. Borehole rehabilitation, Chikwawa' : 'e.g. Our clinics'} />
       </div>
       <div>
-        <label className={label} htmlFor="ds-org">Organisation or name shown as “Added by”</label>
+        <label className={label} htmlFor="ds-org">{isProject ? 'Organisation (shown on the project page)' : 'Organisation or name shown as “Added by”'}</label>
         <input id="ds-org" className={input} value={d.org_name} onChange={(e) => set('org_name', e.target.value)} maxLength={120} placeholder="e.g. Kalibu Health Trust" />
       </div>
+      {isProject && (
+        <fieldset className="border border-[#E3EBF5] p-2 space-y-2">
+          <legend className="px-1 text-[12px] font-semibold text-[#33415C]">Project details</legend>
+          {PROJECT_INFO.map((f) => (
+            <div key={f.key}>
+              <label className={label} htmlFor={`pi-${f.key}`}>{f.label}</label>
+              <input id={`pi-${f.key}`} className={input} type={f.type === 'date' ? 'date' : 'text'} inputMode={f.type === 'number' ? 'numeric' : f.type === 'url' ? 'url' : undefined}
+                value={d.project[f.key] || ''} maxLength={300} placeholder={f.hint}
+                onChange={(e) => setInfo(f.key, f.type === 'number' ? e.target.value.replace(/[^\d]/g, '') : e.target.value)} />
+            </div>
+          ))}
+          <p className="text-[11.5px] text-[#5A6B85]">Every site gets: {PROJECT_FIELDS.map((f) => f.label.replace(' (%)', '')).join(', ').toLowerCase()}. Changes to status, progress and the latest update are kept as the site’s history.</p>
+        </fieldset>
+      )}
       {!initial ? (
         <div>
           <span className={label}>What it holds</span>
@@ -144,7 +192,7 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
         </div>
       </div>
       <div>
-        <span className={label}>Fields (every feature gets a name and notes; add your own)</span>
+        <span className={label}>{isProject ? 'Extra fields for each site (optional)' : 'Fields (every feature gets a name and notes; add your own)'}</span>
         <ul className="space-y-2">
           {d.fields.map((f, i) => (
             <li key={i} className="border border-[#E3EBF5] p-2 space-y-1.5">
@@ -193,14 +241,93 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
             {initial.hidden_by_admin && <Msg tone="error">An EstemGIS admin has hidden this layer from others. You still see it; contact EstemGIS if you think this is a mistake.</Msg>}
           </div>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={d.auto_show} onChange={(e) => set('auto_show', e.target.checked)} className="accent-[var(--accent-ink)]" /> Show on the map when Explorer opens</label>
+          {initial.kind === 'project' && <ProjectSharing d={initial} />}
+          {initial.kind === 'project' && <ProjectTeam d={initial} />}
         </>
       )}
       {err && <Msg tone="error">{err}</Msg>}
       <div className="flex gap-1.5">
-        <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}{initial ? 'Save settings' : 'Create layer'}</button>
+        <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}{initial ? 'Save settings' : isProject ? 'Create project map' : 'Create layer'}</button>
         <button type="button" className={btn} onClick={onCancel}>Cancel</button>
       </div>
     </form>
+  );
+};
+
+// ---------- project maps: page, embed and team ----------
+const ProjectSharing: React.FC<{ d: Dataset }> = ({ d }) => {
+  const { done, copy } = useCopy();
+  return (
+    <div className="border border-[#E3EBF5] p-2 space-y-1.5">
+      <p className="text-[12px] font-semibold text-[#33415C]">Project page</p>
+      <p className="text-[11.5px] text-[#5A6B85] leading-relaxed">
+        Your project on its own map, with a status legend, totals, a site list and recent updates. It refreshes by itself as your team updates sites.
+        {d.visibility === 'private' ? ' While the map is private only you and your team can open it; choose “Anyone with the link” or “Public” to share it.' : ''}
+      </p>
+      <div className="flex flex-wrap gap-1">
+        <a className={`${btn} px-2 py-1 text-[12px]`} href={projectPageUrl(d.id)} target="_blank" rel="noopener"><ExternalLink className="w-3.5 h-3.5" /> Open</a>
+        {d.visibility !== 'private' && (
+          <>
+            <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => copy('page', projectPageUrl(d.id))}>{done === 'page' ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />} {done === 'page' ? 'Copied' : 'Copy link'}</button>
+            <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => copy('embed', embedCode(d.id, d.name))}>{done === 'embed' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {done === 'embed' ? 'Copied' : 'Copy embed code'}</button>
+          </>
+        )}
+      </div>
+      {d.visibility !== 'private' && <p className="text-[11px] text-[#7A8AA3]">The embed code shows the map on your own website, without the EstemGIS menus.</p>}
+    </div>
+  );
+};
+
+const ProjectTeam: React.FC<{ d: Dataset; editor?: boolean; onLeft?: () => void }> = ({ d, editor, onLeft }) => {
+  const [team, setTeam] = useState<Team | null | undefined>(undefined);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { done, copy } = useCopy();
+  const load = () => projectTeam(d.id).then(setTeam, (e) => { setErr((e as Error).message); setTeam(null); });
+  useEffect(() => { load(); }, [d.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setErr('');
+    try { await fn(); await load(); } catch (e) { setErr((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <div className="border border-[#E3EBF5] p-2 space-y-1.5">
+      <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#33415C]"><Users className="w-3.5 h-3.5" /> Team</p>
+      {team === undefined && <p className="text-[12px] text-[#5A6B85]"><Loader2 className="inline w-3.5 h-3.5 animate-spin mr-1" /> Loading…</p>}
+      {team && (
+        <ul className="text-[12.5px] space-y-1">
+          {team.owner && <li className="flex justify-between gap-2"><span className="truncate">{team.owner.name}</span><span className="text-[11px] text-[#5A6B85]">Owner</span></li>}
+          {team.members.map((m) => (
+            <li key={m.user_id} className="flex items-center justify-between gap-2">
+              <span className="truncate">{m.name}</span>
+              {!editor && <button type="button" className="p-1 text-[#B42318]" aria-label={`Remove ${m.name} from the team`} disabled={busy} onClick={() => window.confirm(`Remove ${m.name}? They will no longer be able to update sites.`) && run(() => projectRemoveMember(d.id, m.user_id))}><UserMinus className="w-3.5 h-3.5" /></button>}
+            </li>
+          ))}
+          {team.members.length === 0 && <li className="text-[11.5px] text-[#5A6B85]">No one else yet.</li>}
+        </ul>
+      )}
+      {!editor && team && (
+        team.invite ? (
+          <div className="space-y-1">
+            <p className="text-[11.5px] text-[#5A6B85]">Send this link to field officers and partners. They sign in (or make a free account), open it and can then add and update sites. It works until {new Date(team.invite.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, for up to 25 people.</p>
+            <div className="flex flex-wrap gap-1">
+              <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => copy('inv', joinUrl(team.invite!.token))}>{done === 'inv' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {done === 'inv' ? 'Copied' : 'Copy invitation link'}</button>
+              <button type="button" className={`${btn} px-2 py-1 text-[12px]`} disabled={busy} onClick={() => run(() => projectStopInvites(d.id))}>Stop the link</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className={`${btn} px-2 py-1 text-[12px]`} disabled={busy} onClick={() => run(() => projectInvite(d.id))}>{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Link2 className="w-3.5 h-3.5" />} Make an invitation link</button>
+        )
+      )}
+      {editor && (
+        <button type="button" className={`${btn} px-2 py-1 text-[12px] text-[#B42318]`} disabled={busy} onClick={async () => {
+          if (!window.confirm(`Leave “${d.name}”? You will no longer be able to update its sites.`)) return;
+          try { const { data } = await supabase!.auth.getSession(); await projectRemoveMember(d.id, data.session!.user.id); onLeft?.(); } catch (e) { setErr((e as Error).message); }
+        }}><LogOut className="w-3.5 h-3.5" /> Leave this project</button>
+      )}
+      {err && <Msg tone="error">{err}</Msg>}
+    </div>
   );
 };
 
@@ -213,7 +340,7 @@ export const MyDataPanel: React.FC<{
   notify: (m: string, tone?: 'ok' | 'error') => void;
 }> = ({ engine, signedIn, my, openLayer, notify }) => {
   useTick();
-  const [mode, setMode] = useState<'' | 'new' | string>('');
+  const [mode, setMode] = useState<'' | 'new' | 'new-project' | string>('');
   const [busy, setBusy] = useState('');
   const [pub, setPub] = useState<Dataset[] | null>(null);
   const [q, setQ] = useState('');
@@ -285,7 +412,16 @@ export const MyDataPanel: React.FC<{
       if (d.feature_count + got.features.length > 5000) throw new Error(`That would take the layer over 5000 features (it has ${d.feature_count}).`);
       // columns from the file become fields of the layer
       const known = new Set(['name', 'notes', ...d.fields.map((f) => f.key)]);
-      const extra = got.columns.filter((c) => !known.has(c.key) && !/^(lat|latitude|lon|lng|long|longitude|x|y|_fid|geometry)$/i.test(c.key)).slice(0, 30 - d.fields.length);
+      const extra = d.role === 'editor' ? [] : got.columns.filter((c) => !known.has(c.key) && !/^(lat|latitude|lon|lng|long|longitude|x|y|_fid|geometry)$/i.test(c.key)).slice(0, 30 - d.fields.length);
+      if (d.kind === 'project') {
+        // match status words in any case ("in progress", "COMPLETED"); drop values the database would refuse
+        got.features.forEach((f) => {
+          const st = String(f.get('status') ?? '').trim().toLowerCase();
+          if (st) { const m = STATUSES.find((x) => x.value.toLowerCase() === st); if (m) f.set('status', m.value); else f.unset('status'); }
+          const pr = pct(f.get('progress')); if (f.get('progress') !== undefined) { if (pr === null) f.unset('progress'); else f.set('progress', String(pr)); }
+          const b = String(f.get('beneficiaries') ?? '').replace(/[,\s]/g, ''); if (f.get('beneficiaries') !== undefined) { if (/^\d{1,9}$/.test(b)) f.set('beneficiaries', b); else f.unset('beneficiaries'); }
+        });
+      }
       let ds = d;
       if (extra.length) {
         ds = await updateDataset(d.id, { fields: [...d.fields, ...extra.map((c) => ({ key: c.key, label: c.key.replace(/[_:]+/g, ' ').replace(/^./, (x) => x.toUpperCase()), type: (c.numeric ? 'number' : 'text') as FieldType }))] });
@@ -321,7 +457,7 @@ export const MyDataPanel: React.FC<{
     <div className="p-4 space-y-4 border-b border-[#E3EBF5]">
       <div>
         <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Database className="w-4 h-4 text-accent-ink" /> My data</h2>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-[#5A6B85]">Your own layers (facilities, boreholes, project sites…) with your own fields. Saved in your account and shown every time you open Explorer. Private unless you share them.</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-[#5A6B85]">Your own layers (facilities, boreholes, sites…) with your own fields, and project maps that show where a programme is working and how far each site has got. Saved in your account and private unless you share them.</p>
       </div>
       {!signedIn ? (
         <Msg tone="info"><a href="/account.html?side=gis" className="font-semibold underline">Sign in</a> to keep your own layers in My data.</Msg>
@@ -329,19 +465,29 @@ export const MyDataPanel: React.FC<{
         <>
           {my.error && <Msg tone="error">{my.error}</Msg>}
           {my.list === null && <p className="text-[12.5px] text-[#5A6B85]"><Loader2 className="inline w-3.5 h-3.5 animate-spin mr-1" /> Loading your layers…</p>}
-          {mode === 'new' ? (
-            <DatasetForm onCancel={() => setMode('')} onSaved={async (d) => { replace(d); setMode(''); await addFeatures(d); notify(`Created “${d.name}”. Click the map to add ${d.geom_type === 'Point' ? 'points' : 'shapes'}.`); }} />
+          {mode === 'new' || mode === 'new-project' ? (
+            <DatasetForm startKind={mode === 'new-project' ? 'project' : 'data'} onCancel={() => setMode('')} onSaved={async (d) => { replace(d); setMode(''); await addFeatures(d); notify(`Created “${d.name}”. Click the map to add ${d.kind === 'project' ? 'project sites' : d.geom_type === 'Point' ? 'points' : 'shapes'}.`); }} />
           ) : (
-            <button type="button" className={`${btnPrimary} w-full justify-center`} onClick={() => setMode('new')}><Plus className="w-4 h-4" /> New layer</button>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button type="button" className={`${btnPrimary} justify-center`} onClick={() => setMode('new')}><Plus className="w-4 h-4" /> New layer</button>
+              <button type="button" className={`${btn} justify-center`} onClick={() => setMode('new-project')} title="For NGOs, government and companies: show where your project is working and how far each site has got"><FolderKanban className="w-4 h-4" /> Project map</button>
+            </div>
           )}
           {mine.length > 0 && (
             <ul className="space-y-2">
               {mine.map((d) => {
                 const info = mapInfo(layerIdOf(d.id));
                 const shown = onMap(d);
+                const editor = d.role === 'editor';
                 return (
                   <li key={d.id} className="border border-[#D6E4F3] bg-white">
-                    {mode === d.id ? (
+                    {mode === d.id && editor ? (
+                      <div className="p-2 space-y-2">
+                        <ProjectSharing d={d} />
+                        <ProjectTeam d={d} editor onLeft={() => { const lid = layerIdOf(d.id); if (engine.has(lid)) engine.remove(lid); forget(lid); my.setList((l) => (l || []).filter((x) => x.id !== d.id)); setMode(''); notify(`You left “${d.name}”.`); }} />
+                        <button type="button" className={btn} onClick={() => setMode('')}>Close</button>
+                      </div>
+                    ) : mode === d.id ? (
                       <DatasetForm initial={d} onCancel={() => setMode('')} onSaved={(n) => { replace(n); refreshDataset(engine, n); setMode(''); notify('Layer settings saved.'); }} />
                     ) : (
                       <>
@@ -353,7 +499,8 @@ export const MyDataPanel: React.FC<{
                           </button>
                         </div>
                         <p className="px-2.5 text-[11.5px] text-[#5A6B85]">
-                          {(() => { const n = Number(info?.dataset.feature_count ?? d.feature_count ?? 0); return `${n.toLocaleString()} ${n === 1 ? 'feature' : 'features'}`; })()} · {VISIBILITY[d.visibility][0]}
+                          {d.kind === 'project' && <span className="font-semibold text-accent-ink">{editor ? 'Team project' : 'Project'} · </span>}
+                          {(() => { const n = Number(info?.dataset.feature_count ?? d.feature_count ?? 0); const w = d.kind === 'project' ? 'site' : 'feature'; return `${n.toLocaleString()} ${n === 1 ? w : `${w}s`}`; })()} · {editor ? `by ${d.org_name || 'the owner'}` : VISIBILITY[d.visibility][0]}
                           {d.hidden_by_admin && <span className="text-[#B42318]"> · hidden by an admin</span>}
                           {info && !info.readOnly && <span className={info.state === 'error' ? 'text-[#B42318]' : ''}> · {info.state === 'saving' ? 'Saving…' : info.state === 'error' ? `Not saved: ${info.error}` : 'Saved'}</span>}
                         </p>
@@ -361,8 +508,9 @@ export const MyDataPanel: React.FC<{
                           <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => addFeatures(d)}><PenLine className="w-3.5 h-3.5" /> Add</button>
                           <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => { fileFor.current = d; picker.current?.click(); }}><Upload className="w-3.5 h-3.5" /> Import</button>
                           <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => exportAs(d, d.geom_type === 'Point' ? 'csv' : 'geojson')}><Download className="w-3.5 h-3.5" /> {d.geom_type === 'Point' ? 'CSV' : 'GeoJSON'}</button>
-                          <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => setMode(d.id)}>Settings</button>
-                          <button type="button" className={`${btn} px-2 py-1 text-[12px] text-[#B42318]`} onClick={() => remove(d)} aria-label={`Delete ${d.name}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                          {d.kind === 'project' && <a className={`${btn} px-2 py-1 text-[12px]`} href={projectPageUrl(d.id)} target="_blank" rel="noopener"><ExternalLink className="w-3.5 h-3.5" /> Page</a>}
+                          <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => setMode(d.id)}>{editor ? 'Team' : 'Settings'}</button>
+                          {!editor && <button type="button" className={`${btn} px-2 py-1 text-[12px] text-[#B42318]`} onClick={() => remove(d)} aria-label={`Delete ${d.name}`}><Trash2 className="w-3.5 h-3.5" /></button>}
                         </div>
                       </>
                     )}
@@ -394,8 +542,9 @@ export const MyDataPanel: React.FC<{
                   <span className="w-2.5 h-2.5 shrink-0" style={{ background: d.color }} aria-hidden="true" />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[12.5px] font-semibold truncate">{d.name}</span>
-                    <span className="block text-[11px] text-[#5A6B85] truncate">{d.org_name || 'An EstemGIS user'} · {d.feature_count} {d.feature_count === 1 ? 'feature' : 'features'}</span>
+                    <span className="block text-[11px] text-[#5A6B85] truncate">{d.kind === 'project' ? 'Project · ' : ''}{d.org_name || 'An EstemGIS user'} · {d.feature_count} {d.kind === 'project' ? (d.feature_count === 1 ? 'site' : 'sites') : d.feature_count === 1 ? 'feature' : 'features'}</span>
                   </span>
+                  {d.kind === 'project' && <a className={`${btn} px-2 py-1 text-[12px]`} href={projectPageUrl(d.id)} target="_blank" rel="noopener" aria-label={`Project page of ${d.name}`}><ExternalLink className="w-3.5 h-3.5" /></a>}
                   <button type="button" className={`${btn} px-2 py-1 text-[12px]`} onClick={() => openPublic(d)}>{engine.has(layerIdOf(d.id, true)) ? 'Open' : 'Add'}</button>
                 </li>
               ))}
@@ -412,8 +561,16 @@ export const MyDataPanel: React.FC<{
 export const MyFeatureForm: React.FC<{ engine: MapEngine; layerId: string; feature: Feature<Geometry>; isNew: boolean; onDone: () => void }> = ({ engine, layerId, feature, isNew, onDone }) => {
   useTick();
   const info = mapInfo(layerId);
-  const fields = info?.dataset.fields || [];
-  const read = () => Object.fromEntries(['name', 'notes', ...fields.map((f) => f.key)].map((k) => [k, String(feature.get(k) ?? '')]));
+  const ds = info?.dataset;
+  const isProject = ds?.kind === 'project';
+  const fields = (ds?.fields || []).filter((f) => !isProject || !PROJECT_KEYS.has(f.key) || ['start_date', 'end_date', 'district', 'beneficiaries', 'partner'].includes(f.key));
+  const [hist, setHist] = useState<SiteUpdate[] | null>(null);
+  const fid = feature.get('_fid') as string | undefined;
+  useEffect(() => {
+    setHist(null);
+    if (isProject && fid) siteHistory(fid).then(setHist, () => setHist([]));
+  }, [fid, isProject, info?.state === 'saved']); // eslint-disable-line react-hooks/exhaustive-deps
+  const read = () => Object.fromEntries(['name', 'notes', 'status', 'progress', 'update_note', ...fields.map((f) => f.key)].map((k) => [k, String(feature.get(k) ?? '')]));
   const [v, setV] = useState<Record<string, string>>(read);
   useEffect(() => {
     setV(read());
@@ -468,6 +625,31 @@ export const MyFeatureForm: React.FC<{ engine: MapEngine; layerId: string; featu
         <label className={label} htmlFor="mf-name">Name</label>
         <input id="mf-name" autoFocus={isNew} className={input} value={v.name} maxLength={120} onChange={(e) => change('name', e.target.value)} onBlur={(e) => commit('name', e.target.value.trim())} placeholder="Shown as a label on the map" />
       </div>
+      {isProject && (
+        <>
+          <div>
+            <span className={label}>Status</span>
+            <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Status">
+              {STATUSES.map((st) => (
+                <button key={st.value} type="button" role="radio" aria-checked={v.status === st.value} onClick={() => { const next = v.status === st.value ? '' : st.value; if (next === 'Completed' && pct(v.progress) !== 100) change('progress', '100', true); change('status', next, true); }}
+                  className={`inline-flex items-center gap-1.5 px-2 py-1 text-[12px] border ${v.status === st.value ? 'border-[#0B1220] font-semibold' : 'border-[#D6E4F3]'}`}>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: st.color }} aria-hidden="true" /> {st.value}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className={label} htmlFor="mf-progress">Progress: {pct(v.progress) ?? '—'}{pct(v.progress) !== null ? '%' : ''}</label>
+            <input id="mf-progress" type="range" min={0} max={100} step={5} value={pct(v.progress) ?? 0} className="w-full accent-[var(--accent-ink)]"
+              onChange={(e) => change('progress', e.target.value)} onPointerUp={(e) => commit('progress', (e.target as HTMLInputElement).value)} onKeyUp={(e) => commit('progress', (e.target as HTMLInputElement).value)} onBlur={(e) => commit('progress', e.target.value)} />
+          </div>
+          <div>
+            <label className={label} htmlFor="mf-update_note">Latest update</label>
+            <textarea id="mf-update_note" rows={2} className={input} value={v.update_note} maxLength={1000} placeholder="e.g. Drilling finished; pump to be installed next week"
+              onChange={(e) => change('update_note', e.target.value)} onBlur={(e) => commit('update_note', e.target.value.trim())} />
+          </div>
+        </>
+      )}
       {fields.map((f) => (
         <div key={f.key}>
           <label className={label} htmlFor={`mf-${f.key}`}>{f.label}</label>
@@ -479,6 +661,22 @@ export const MyFeatureForm: React.FC<{ engine: MapEngine; layerId: string; featu
         <textarea id="mf-notes" rows={3} className={input} value={v.notes} maxLength={2000} onChange={(e) => change('notes', e.target.value)} onBlur={(e) => commit('notes', e.target.value.trim())} />
       </div>
       {measure && <p className="text-[11.5px] text-[#5A6B85] font-mono">{measure}</p>}
+      {isProject && fid && (
+        <div>
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#33415C]"><History className="w-3.5 h-3.5" /> History</p>
+          {hist === null ? <p className="text-[11.5px] text-[#5A6B85]">Loading…</p> : hist.length === 0 ? <p className="text-[11.5px] text-[#5A6B85]">No updates recorded yet.</p> : (
+            <ol className="mt-1 space-y-1.5 border-l-2 border-[#E3EBF5] pl-2.5">
+              {hist.map((h, i) => (
+                <li key={i} className="text-[12px] leading-snug">
+                  <span className="text-[11px] text-[#5A6B85]">{new Date(h.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="block"><span className="inline-block w-2 h-2 rounded-full mr-1" style={{ background: statusColor(h.status) }} aria-hidden="true" />{h.status || 'No status'}{h.progress !== null ? ` · ${h.progress}%` : ''}</span>
+                  {h.note && <span className="block text-[#33415C]">{h.note}</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
       <div className="flex gap-1.5">
         <button type="submit" className={btnPrimary}>Done</button>
         {g && (t === 'Polygon' || t === 'MultiPolygon') && <button type="button" className={btn} onClick={() => engine.setFocus(g, v.name || 'Selected area')} title="Whiten everything outside this area">Focus here</button>}

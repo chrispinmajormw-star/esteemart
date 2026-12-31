@@ -321,7 +321,7 @@ The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a
 
 ## 21. Light and dark look (all of estemsol)
 
-Everyone can choose **Light**, **Dark** or **System** (follows the device): in every account menu (estemsol, estemsol edu, estemart, EstemGIS and the admin dashboard), on the account settings page (Look), and with the three small buttons in each site footer. One choice covers all four areas and is kept on that device. Light is the default.
+Everyone can choose **Light**, **Dark** or **System** (follows the device) in **Account settings → Look** (`/settings.html#look`; on EstemGIS, My EstemGIS → Account settings). It is deliberately only there, not in account menus or footers; the admin menu has an **Account settings** link to it. One choice covers all four areas and is kept on that device. Light is the default.
 
 How it works: `src/lib/theme.ts` holds the setting; the build (`vite.config.ts`) adds a tiny script to every page's `<head>` so the choice is applied before the page draws, and writes `src/styles/dark-theme.css` from the colour classes used in `src/` (`scripts/dark-theme.mjs`). Light backgrounds and borders become dark, dark text becomes light, brand and accent colours stay, and text on accent buttons keeps its colour. New pages get the dark look automatically at the next build; commit the regenerated `src/styles/dark-theme.css` with them. Documents meant to be printed or saved (certificate, company profile, document, ops report, portfolio book), printing in general, maps and map exports always stay light. Logos that come as images use the white version in dark: give the light-background image `logo-on-light` and add the white image with `logo-on-dark`.
 
@@ -355,3 +355,25 @@ The Terms page (`/terms.html`) has a part for each division: **General terms** (
 The EstemGIS part covers: what EstemGIS is for, not for emergencies or forecasts, open data sources and licences (including non-commercial layers), how analysis results are worked out, the AI map maker (what is sent, not stored, daily limit), My data and community data (responsibility, other people's personal information, sharing), saved maps and exports, fair use of the services it connects to, and no guarantee for the free tools. The Privacy Policy explains the AI map maker, map services and location, and the Refund Policy notes that the free EstemGIS tools involve no payment.
 
 Edit every part, plus Privacy and Refund, in **Admin → Site Settings → Legal Pages**. Have a Malawian lawyer review the texts.
+
+
+## 24. Project maps (NGOs, government and companies)
+
+An organisation can show where a programme is working and how far each site has got, on its own map, kept up to date by its field team.
+
+**Set up.** Run `supabase/gis-projects.sql` (after `gis-mydata.sql`), then `supabase/lms-phase4.sql` again last. Until it is run, the **Project map** button in My data says it is not set up, and ordinary layers keep working.
+
+**Make one.** Explorer → **My data** → **Project map**. Give it a name, the organisation and the project details (programme, sector, implementing organisation, funders, dates, target sites and beneficiaries, website, a public office contact). Every site gets: status (Planned, In progress, Completed, On hold, Cancelled), progress %, start and end dates, district, beneficiaries, partner or contractor, and a latest update. Extra fields can be added as for any layer. Add sites by clicking the map or importing a CSV, GeoJSON, KML or shapefile (status words in any case are matched; values the database would refuse are left blank). Sites are coloured by status, with the statuses in the legend.
+
+**Team.** In the project map's **Settings → Team**, **Make an invitation link** and send it to field officers and partners. They sign in (or make a free account), open the link and the project appears in their My data as a **Team project**: they can add, move and update sites but cannot change its settings, share it or delete it. A link works for 14 days and up to 25 people; making a new one or **Stop the link** ends the old one. The owner can remove anyone; a member can leave. People are added only through the link, never by matching email addresses.
+
+**History.** Each time a site's status, progress or latest update changes, the database records it (the latest 100 per site). The site form in Explorer shows its history.
+
+**Project page.** `/estemgis/project/?id=<id>` shows the project on its own map: organisation, details, totals (sites against target, completed, in progress, average progress, beneficiaries), status buttons that filter the map and list, search, a district filter, a card for each site, and recent updates. It checks for changes every minute while open (and on returning to the tab), with a **Refresh now** button. Who can open it follows the layer's sharing: private (owner and team only), anyone with the link, or public. Public project maps are listed under **Live project maps** on `/estemgis/projects/` and in Community data. Admins can hide one from the EstemGIS tab as for any community layer; the team still sees it. Visitors never see team members' names; the team and admins do.
+
+**On another website.** For maps shared by link or public, **Copy embed code** gives an `<iframe>` with `&embed=1`: just the map, totals, status buttons and site list, with a "Map by EstemGIS" link. The page is `noindex`.
+
+**Honesty.** Everything on a project map is entered by the organisation; pages say so and that EstemGIS has not checked it. Totals are worked out only from what has been entered ("Not entered yet" otherwise), and nothing is estimated. Ask organisations not to put personal details of beneficiaries in site names or notes.
+
+**Database.** `gis_datasets.kind` ('data' or 'project') and `project` (details); `gis_dataset_members`, `gis_dataset_invites` (not readable from the website), `gis_feature_updates` (written only by a trigger). Functions: `gis_project_invite`, `gis_project_stop_invites`, `gis_project_join`, `gis_project_members`, `gis_project_remove_member`, `gis_project_page`, `gis_public_projects`; `gis_shared_dataset` now also returns the kind. Tests: `/tmp/projtest/db_test.py` (46 checks) against a local database copy.
+

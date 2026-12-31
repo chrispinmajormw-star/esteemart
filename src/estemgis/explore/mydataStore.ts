@@ -5,6 +5,7 @@ import VectorLayer from 'ol/layer/Vector';
 import { supabase } from '../../lib/supabase';
 import { FMT, type MapEngine } from './engine';
 import type { DrawType } from '../data/layers';
+import { projectStyle, statusLegend, type ProjectInfo } from '../lib/projects';
 
 // =====================================================================
 // "My data": layers people and organisations keep in their EstemGIS
@@ -30,6 +31,11 @@ export interface Dataset {
   hidden_by_admin: boolean;
   feature_count: number;
   updated_at: string;
+  /** 'project' layers are implementation maps: status, progress, team, history and a project page */
+  kind: 'data' | 'project';
+  project: ProjectInfo;
+  /** set on the client: 'editor' for project maps you were invited to */
+  role?: 'owner' | 'editor';
 }
 
 export const FIELD_TYPES: Record<FieldType, string> = {
@@ -51,31 +57,88 @@ export const fieldKey = (label: string, taken: string[]) => {
 };
 export const shareUrl = (id: string) => `${location.origin}/estemgis/explore/?data=${id}`;
 
-const COLS = 'id,owner,name,description,org_name,geom_type,color,fields,visibility,auto_show,hidden_by_admin,feature_count,updated_at';
+const COLS = 'id,owner,name,description,org_name,geom_type,color,fields,visibility,auto_show,hidden_by_admin,feature_count,updated_at,kind,project';
+const COLS_OLD = 'id,owner,name,description,org_name,geom_type,color,fields,visibility,auto_show,hidden_by_admin,feature_count,updated_at';
+let hasProjects: boolean | null = null; // false until supabase/gis-projects.sql has been run
+const norm = (d: Dataset): Dataset => ({ ...d, kind: d.kind === 'project' ? 'project' : 'data', project: d.project && typeof d.project === 'object' ? d.project : {} });
+const cols = () => (hasProjects === false ? COLS_OLD : COLS);
+export const projectsReady = () => hasProjects !== false;
 
 // ---------- reading and writing layers ----------
 export async function listMine(uid: string): Promise<Dataset[]> {
-  const { data, error } = await supabase!.from('gis_datasets').select(COLS).eq('owner', uid).order('updated_at', { ascending: false });
+  const own_ = (c: string) => supabase!.from('gis_datasets').select(c).eq('owner', uid).order('updated_at', { ascending: false });
+  let { data, error } = await own_(cols());
+  if (error && /kind|project/.test(error.message) && /column|schema cache/.test(error.message)) {
+    hasProjects = false; // the project columns are not there yet
+    ({ data, error } = await own_(COLS_OLD));
+  } else if (!error) hasProjects = hasProjects ?? true;
   if (error) throw new Error(/does not exist|schema cache/.test(error.message) ? 'My data is not set up in the database yet (run supabase/gis-mydata.sql).' : error.message);
-  return (data as Dataset[]) || [];
+  const own = ((data as unknown as Dataset[]) || []).map((d) => ({ ...norm(d), role: 'owner' as const }));
+  if (hasProjects === false) return own;
+  // project maps you were invited to work on
+  const m = await supabase!.from('gis_dataset_members').select('dataset_id').eq('user_id', uid);
+  const ids = ((m.data as { dataset_id: string }[]) || []).map((r) => r.dataset_id);
+  if (!ids.length) return own;
+  const team = await supabase!.from('gis_datasets').select(COLS).in('id', ids);
+  return [...own, ...(((team.data as unknown as Dataset[]) || []).map((d) => ({ ...norm(d), role: 'editor' as const })))];
 }
 export async function listPublic(): Promise<Dataset[]> {
-  const { data } = await supabase!.from('gis_datasets').select(COLS).eq('visibility', 'public').eq('hidden_by_admin', false).order('updated_at', { ascending: false }).limit(100);
-  return (data as Dataset[]) || [];
+  const pub = (c: string) => supabase!.from('gis_datasets').select(c).eq('visibility', 'public').eq('hidden_by_admin', false).order('updated_at', { ascending: false }).limit(100);
+  let { data, error } = await pub(cols());
+  if (error && /kind|project/.test(error.message)) {
+    hasProjects = false;
+    ({ data } = await pub(COLS_OLD));
+  }
+  return ((data as unknown as Dataset[]) || []).map(norm);
 }
-export async function createDataset(d: Pick<Dataset, 'name' | 'description' | 'org_name' | 'geom_type' | 'color' | 'fields'>): Promise<Dataset> {
-  const { data, error } = await supabase!.from('gis_datasets').insert(d).select(COLS).single();
+export async function createDataset(d: Pick<Dataset, 'name' | 'description' | 'org_name' | 'geom_type' | 'color' | 'fields'> & Partial<Pick<Dataset, 'kind' | 'project'>>): Promise<Dataset> {
+  if (d.kind === 'project' && hasProjects === false) throw new Error('Project maps are not set up in the database yet (run supabase/gis-projects.sql).');
+  const row = hasProjects === false ? (({ kind: _k, project: _p, ...rest }) => rest)(d) : d; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { data, error } = await supabase!.from('gis_datasets').insert(row).select(cols()).single();
   if (error || !data) throw new Error(error?.message || 'The layer could not be created.');
-  return data as Dataset;
+  return { ...norm(data as unknown as Dataset), role: 'owner' };
 }
-export async function updateDataset(id: string, patch: Partial<Pick<Dataset, 'name' | 'description' | 'org_name' | 'color' | 'fields' | 'visibility' | 'auto_show'>>) {
-  const { data, error } = await supabase!.from('gis_datasets').update(patch).eq('id', id).select(COLS).maybeSingle();
+export async function updateDataset(id: string, patch: Partial<Pick<Dataset, 'name' | 'description' | 'org_name' | 'color' | 'fields' | 'visibility' | 'auto_show' | 'project'>>) {
+  const { data, error } = await supabase!.from('gis_datasets').update(patch).eq('id', id).select(cols()).maybeSingle();
   if (error) throw new Error(error.message);
-  if (data && (data as Dataset).feature_count !== undefined) return data as Dataset;
+  if (data && (data as unknown as Dataset).feature_count !== undefined) return { ...norm(data as unknown as Dataset), role: 'owner' as const };
   // read it back when the reply did not include the whole layer
-  const again = await supabase!.from('gis_datasets').select(COLS).eq('id', id).single();
+  const again = await supabase!.from('gis_datasets').select(cols()).eq('id', id).single();
   if (again.error || !again.data) throw new Error(again.error?.message || 'The layer could not be read back.');
-  return again.data as Dataset;
+  return { ...norm(again.data as unknown as Dataset), role: 'owner' as const };
+}
+
+// ---------- project maps: team and history ----------
+export interface Team { owner: { user_id: string; name: string } | null; members: { user_id: string; name: string; added_at: string }[]; invite: { token: string; expires_at: string } | null }
+const rpcError = (e: { message: string } | null, fallback: string) => new Error(e?.message ? (/function .* does not exist|schema cache/.test(e.message) ? 'Project maps are not set up in the database yet (run supabase/gis-projects.sql).' : e.message) : fallback);
+export async function projectTeam(id: string): Promise<Team | null> {
+  const { data, error } = await supabase!.rpc('gis_project_members', { p_dataset: id });
+  if (error) throw rpcError(error, 'The team could not be loaded.');
+  return (data as Team) || null;
+}
+export async function projectInvite(id: string): Promise<string> {
+  const { data, error } = await supabase!.rpc('gis_project_invite', { p_dataset: id });
+  if (error || !data) throw rpcError(error, 'The invitation could not be made.');
+  return data as string;
+}
+export async function projectStopInvites(id: string) {
+  const { error } = await supabase!.rpc('gis_project_stop_invites', { p_dataset: id });
+  if (error) throw rpcError(error, 'Could not stop the invitation link.');
+}
+export async function projectRemoveMember(id: string, user: string) {
+  const { error } = await supabase!.rpc('gis_project_remove_member', { p_dataset: id, p_user: user });
+  if (error) throw rpcError(error, 'Could not remove this person.');
+}
+export async function projectJoin(token: string): Promise<{ id: string; name: string; org_name: string }> {
+  const { data, error } = await supabase!.rpc('gis_project_join', { p_token: token });
+  if (error || !data) throw rpcError(error, 'Could not join this project.');
+  return data as { id: string; name: string; org_name: string };
+}
+export interface SiteUpdate { status: string; progress: number | null; note: string; created_at: string }
+export async function siteHistory(featureId: string): Promise<SiteUpdate[]> {
+  const { data, error } = await supabase!.from('gis_feature_updates').select('status,progress,note,created_at').eq('feature_id', featureId).order('id', { ascending: false }).limit(8);
+  if (error) throw rpcError(error, 'The history could not be loaded.');
+  return (data as SiteUpdate[]) || [];
 }
 export async function deleteDataset(id: string) {
   const { error } = await supabase!.from('gis_datasets').delete().eq('id', id);
@@ -140,6 +203,7 @@ export async function showOnMap(engine: MapEngine, d: Dataset, readOnly = false,
   const features = list.map(toFeature);
   onMap.get(lid)?.detach?.();
   engine.addDrawLayer(d.name, d.geom_type, d.color, features, { id: lid, def: def(d, readOnly), readOnly });
+  if (d.kind === 'project') styleAsProject(engine, lid, d);
   const entry: OnMap = { dataset: d, readOnly, baseline: new Map(features.map((f) => [String(f.get('_fid')), keyOf(f)])), state: 'saved' };
   onMap.set(lid, entry);
   if (!readOnly) {
@@ -170,7 +234,17 @@ export function refreshDataset(engine: MapEngine, d: Dataset) {
   engine.updateDrawLayer(lid, { title: d.name, color: d.color });
   const m = engine.get(lid);
   if (m) Object.assign(m.def, def(d, false), { title: d.name });
+  if (d.kind === 'project') styleAsProject(engine, lid, d);
   ping();
+}
+/** project maps are coloured by each site's status, with the statuses in the legend */
+function styleAsProject(engine: MapEngine, lid: string, d: Dataset) {
+  const m = engine.get(lid);
+  if (!m) return;
+  (m.layer as VectorLayer<VectorSource>).setStyle(projectStyle());
+  m.def.legend = statusLegend(d.geom_type === 'Point' ? 'point' : d.geom_type === 'LineString' ? 'line' : 'fill');
+  m.def.nature = 'Your data';
+  m.def.description = `${d.description || 'Project implementation map'}${d.project.programme ? ` · ${d.project.programme}` : ''}. Sites are coloured by status.`;
 }
 
 /** save changes a moment after the last edit */
@@ -242,8 +316,8 @@ async function save(lid: string, src: VectorSource) {
 export async function openShared(engine: MapEngine, id: string): Promise<Dataset | null> {
   const { data, error } = await supabase!.rpc('gis_shared_dataset', { p_id: id });
   if (error || !data) return null;
-  const d = data as Dataset & { features: { id: string; geom: object; props: Record<string, unknown> }[] };
-  await showOnMap(engine, d, true, d.features);
+  const d = norm(data as Dataset) as Dataset & { features: { id: string; geom: object; props: Record<string, unknown> }[] };
+  await showOnMap(engine, d, true, (data as { features: { id: string; geom: object; props: Record<string, unknown> }[] }).features);
   return d;
 }
 

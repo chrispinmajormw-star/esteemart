@@ -6,7 +6,6 @@ import { LEGAL_PAGES } from '../data/legal';
 import { termsHref } from '../site/legal';
 import { COURSE_CATEGORIES } from '../data/courses';
 import { useAccount } from '../site/useAccount';
-import { ThemeChooser } from '../site/ThemeChooser';
 
 // =====================================================================
 // Footer for estemsol edu and estemart: only what people on that
@@ -162,8 +161,8 @@ export const SideFooter: React.FC<{ side: SubSide }> = ({ side }) => {
       </div>
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 text-[12px] text-slate-400">
-        <span className="flex items-center gap-3">
-          &copy; {new Date().getFullYear()} {name}, part of {settings.brandName} <ThemeChooser variant="footer" />
+        <span>
+          &copy; {new Date().getFullYear()} {name}, part of {settings.brandName}
         </span>
         <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {LEGAL_PAGES.map((p) => (

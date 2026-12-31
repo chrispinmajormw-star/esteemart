@@ -28,7 +28,6 @@ import { useAccount, signOut } from '../site/useAccount';
 import { SIDE_HOME } from '../site/side';
 import { SmartSearch } from './SmartSearch';
 import { NotificationsBell } from './lms/NotificationsBell';
-import { ThemeChooser } from '../site/ThemeChooser';
 import { DIVISIONS, DivisionLogo, type Division } from '../site/DivisionLogo';
 
 // =====================================================================
@@ -308,8 +307,6 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                           Go to {l}
                         </a>
                       ))}
-                    <div className="my-1.5 border-t border-slate-100" />
-                    <ThemeChooser />
                     <button
                       type="button"
                       onClick={() => {
@@ -390,7 +387,6 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 <a href={account.settingsHref || `settings.html?side=${side}`} className="block py-2.5 border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
                   Account settings
                 </a>
-                <ThemeChooser />
                 <button type="button" onClick={() => signOut()} className="py-2.5 text-rose-600 text-[14px] font-semibold hover:bg-rose-50 cursor-pointer">
                   Sign out
                 </button>

@@ -26,6 +26,7 @@
 .dark .bg-\[\#E6F4FB\]{background-color:#122630}
 .dark .bg-\[\#E7F3EC\]{background-color:#1a2c22}
 .dark .bg-\[\#E7F5EF\]{background-color:#182d24}
+.dark .bg-\[\#E8EEF5\]{background-color:#18212c}
 .dark .bg-\[\#E8F0F9\]{background-color:#12202f}
 .dark .bg-\[\#ECF7F4\]{background-color:#162a25}
 .dark .bg-\[\#EEF0EF\]{background-color:#161f2d}
@@ -91,6 +92,7 @@
 .dark .bg-white\/95{background-color:rgba(22,30,47,0.95)}
 .dark .bg-white{background-color:#161e2f}
 .dark .border-\[\#A9D3B9\]{border-color:#405f4c}
+.dark .border-\[\#B8C9DD\]{border-color:#394758}
 .dark .border-\[\#BFE0F7\]{border-color:#284255}
 .dark .border-\[\#C9D7E8\]{border-color:#303e4f}
 .dark .border-\[\#C9D8EA\]{border-color:#2f3e50}
@@ -182,7 +184,6 @@
 .dark .hover\:border-sky-300:hover{border-color:#74d4ff}
 .dark .hover\:border-slate-200:hover{border-color:#2c3540}
 .dark .hover\:border-slate-300:hover{border-color:#36404d}
-.dark .hover\:border-white\/50:hover{border-color:rgba(27,33,45,0.5)}
 .dark .hover\:decoration-white:hover{text-decoration-color:#ffffff}
 .dark .hover\:text-\[\#0690CF\]:hover{color:#68c7f3}
 .dark .hover\:text-\[\#071C41\]:hover{color:#c8daf9}

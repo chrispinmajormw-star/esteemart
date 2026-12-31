@@ -23,7 +23,7 @@ import { netError } from '../lib/net';
 import { wmsDef } from './imports';
 import { AiMapPanel, findPlaceIn, type PlanResult } from './AiMap';
 import { MyDataPanel, MyFeatureForm, useMyData } from './MyData';
-import { mapInfo, openShared } from './mydataStore';
+import { mapInfo, openShared, projectJoin } from './mydataStore';
 import { useAccount } from '../../site/useAccount';
 import { AccountMenu } from '../ui/AccountMenu';
 import { readGisPrefs } from '../../site/AccountSettings';
@@ -94,6 +94,45 @@ export const ExplorerApp: React.FC = () => {
   const account = useAccount('gis');
   const my = useMyData(engine, account.signedIn);
   const catalogueQuery = useRef(new URLSearchParams(location.search).get('q') || '');
+
+  // ---------- joining a project team from an invitation link (?join=…) ----------
+  useEffect(() => {
+    const token = new URLSearchParams(location.search).get('join');
+    if (!token || !supabase || !/^[0-9a-f]{20,80}$/i.test(token)) return;
+    (async () => {
+      const { data } = await supabase!.auth.getSession();
+      if (!data.session) {
+        setRight({
+          kind: 'result',
+          r: {
+            title: 'Join a project team',
+            body: (
+              <div className="space-y-2 text-[13px] leading-relaxed">
+                <p>You have been invited to update a project map on EstemGIS.</p>
+                <p>Sign in with your estemsol account, or make a free one, and you will come back here to join.</p>
+                <a className={btnPrimary} href={`/account.html?side=gis&next=${encodeURIComponent(location.pathname + location.search)}`}>Sign in to join</a>
+              </div>
+            ),
+            note: 'Only the project owner can see who has joined.',
+          },
+        });
+        setRightOpen(true);
+        return;
+      }
+      try {
+        const p = await projectJoin(token);
+        const qs = new URLSearchParams(location.search);
+        qs.delete('join');
+        history.replaceState(null, '', `${location.pathname}${qs.toString() ? `?${qs}` : ''}${location.hash}`);
+        setLeft('add');
+        setLeftOpen(true);
+        notify(`You joined “${p.name}”${p.org_name ? ` (${p.org_name})` : ''}. It is now in My data: show it and add or update sites.`);
+        window.dispatchEvent(new Event('estemgis:mydata-reload'));
+      } catch (e) {
+        notify((e as Error).message, 'error');
+      }
+    })();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const notify = useCallback((m: string, tone: 'ok' | 'error' = 'ok') => {
     setToast({ m, tone });

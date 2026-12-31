@@ -40,9 +40,9 @@ const MyGis: React.FC = () => {
   const [requests, setRequests] = useState<Request[] | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
-  const [view, setView] = useState<'overview' | 'settings'>(location.hash === '#settings' ? 'settings' : 'overview');
+  const [view, setView] = useState<'overview' | 'settings'>(['#settings', '#look'].includes(location.hash) ? 'settings' : 'overview');
   useEffect(() => {
-    const onHash = () => setView(location.hash === '#settings' ? 'settings' : 'overview');
+    const onHash = () => setView(['#settings', '#look'].includes(location.hash) ? 'settings' : 'overview');
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);

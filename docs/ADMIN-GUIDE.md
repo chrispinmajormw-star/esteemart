@@ -121,7 +121,7 @@ The Terms of Service are in parts: **General terms** for all of estemsol, and on
 
 ## Look and divisions
 
-Each division keeps its own logo and accent colour; the dashboard uses the estemsol cyan. You can switch the dashboard (and the whole site, on that device) between **Light**, **Dark** and **System** with the **Look** buttons at the bottom of the admin menu.
+Each division keeps its own logo and accent colour; the dashboard uses the estemsol cyan. You can switch the dashboard (and the whole site, on that device) between **Light**, **Dark** and **System** in **Account settings → Look** (the **Account settings** link at the bottom of the admin menu).
 
 ## Good habits
 

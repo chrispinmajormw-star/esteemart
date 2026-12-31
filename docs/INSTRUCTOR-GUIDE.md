@@ -62,4 +62,4 @@ Once a course is live, changes reach students as soon as they save, and every ea
 
 ## Light or dark
 
-Choose **Light**, **Dark** or **System** in your account menu or on Account settings. Your choice applies to the classroom and the rest of estemsol on that device.
+Open **Account settings** (from your account menu) and choose **Light**, **Dark** or **System** under **Look**. Your choice applies to the classroom and the rest of estemsol on that device.

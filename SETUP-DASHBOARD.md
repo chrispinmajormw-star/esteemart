@@ -237,5 +237,5 @@ The marketplace currently charges no fee. If you introduce one, update the estem
 ## Part K: Divisions, logos and the light/dark look
 
 - Each division has its own logo and accent colour: estemsol #3BCBF2, estemsol edu #7C63D6, estemart #E5A323, EstemGIS #159B83. The rest of the design is shared. See section 22 of `ESTEMGIS-SETUP.md`.
-- Everyone can choose **Light**, **Dark** or **System** in the account menu, on Account settings, or in the footer. Printed documents and map exports always stay light.
+- Everyone can choose **Light**, **Dark** or **System** in **Account settings → Look** (only there: not in menus or footers). Printed documents and map exports always stay light.
 

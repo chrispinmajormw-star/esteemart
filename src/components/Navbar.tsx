@@ -9,7 +9,6 @@ import { useAccount } from '../site/useAccount';
 import { hasRole, teaches } from '../lib/roles';
 import { SmartSearch } from './SmartSearch';
 import { assetUrl } from '../utils/assets';
-import { ThemeChooser } from '../site/ThemeChooser';
 import { DIVISIONS } from '../site/DivisionLogo';
 
 interface NavbarProps {
@@ -303,8 +302,6 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       <span>Joboard</span>
                     </a>
                     <div className="my-1.5 border-t border-slate-100" />
-                    <ThemeChooser />
-                    <div className="my-1.5 border-t border-slate-100" />
                     <button
                       type="button"
                       onClick={async () => {
@@ -417,7 +414,6 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               Account settings{account.name ? ` (${account.name})` : ''}
             </a>
           )}
-          {signedIn && <ThemeChooser className="mt-2 border-t border-slate-100 pt-2" />}
           {signedIn && (
             <button
               type="button"
