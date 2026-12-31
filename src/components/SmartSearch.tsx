@@ -410,11 +410,11 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
         aria-expanded={open}
         aria-label="Search (Ctrl+K)"
         title="Search (Ctrl+K)"
-        className={`p-2 transition-colors cursor-pointer ${
-          tone === 'light' ? 'text-white/85 hover:text-white hover:bg-white/15' : 'text-slate-600 hover:text-[#071C41] hover:bg-slate-100'
-        } ${open ? (tone === 'light' ? 'bg-white/15 text-white' : 'bg-slate-100 text-[#071C41]') : ''}`}
+        className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
+          tone === 'light' ? 'border-white/20 text-white/85 hover:text-white hover:bg-white/10' : 'border-slate-200 text-slate-600 hover:text-[#071C41] hover:bg-slate-100'
+        } ${open ? (tone === 'light' ? 'bg-white/10 text-white' : 'bg-slate-100 text-[#071C41]') : ''}`}
       >
-        <Search className="w-5 h-5" />
+        <Search className="w-[18px] h-[18px]" />
       </button>
       {open && panel}
     </div>

@@ -99,16 +99,17 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
     closeTimer.current = window.setTimeout(() => setOpenGroup(null), 150);
   };
 
-  const topLinkCls = (on: boolean) =>
-    `relative inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+  // links sit in one rounded group in the middle; the current page is a filled pill
+  const topLinkCls = (on: boolean, open = false) =>
+    `inline-flex items-center gap-1 h-8 px-3 xl:px-3.5 rounded-full text-[13.5px] font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
       scrolled
         ? on
-          ? 'text-accent-ink'
-          : 'text-slate-600 hover:text-[#071C41]'
+          ? 'bg-white text-[#071C41] shadow-sm ring-1 ring-slate-200'
+          : `text-slate-600 hover:text-[#071C41] hover:bg-white ${open ? 'bg-white text-[#071C41]' : ''}`
         : on
-          ? 'text-white'
-          : 'text-white/80 hover:text-white'
-    } ${on ? "after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:bg-current" : ''}`;
+          ? 'bg-white/15 text-white'
+          : `text-white/75 hover:text-white hover:bg-white/10 ${open ? 'bg-white/10 text-white' : ''}`
+    }`;
 
   return (
     <header
@@ -117,8 +118,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
       }`}
     >
       {/* The estemsol areas: the same strip as on estemsol edu, estemart and EstemGIS. It folds away on scroll. */}
-      <div className={`bg-[#071C41] text-[12px] sm:text-[12.5px] overflow-hidden transition-all duration-300 ${scrolled ? 'max-h-0' : 'max-h-9'}`}>
-        <nav aria-label="estemsol sites" className="max-w-6xl mx-auto px-5 sm:px-8 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+      <div className={`bg-[#071C41] text-[12px] overflow-hidden transition-all duration-300 ${scrolled ? 'max-h-0' : 'max-h-8'}`}>
+        <nav aria-label="estemsol sites" className="max-w-6xl mx-auto px-5 sm:px-8 h-8 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
           <a href="./" aria-current="page" className="relative h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">
             estemsol
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS.web.color }} />
@@ -136,22 +137,22 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
           ))}
         </nav>
       </div>
-      <div className={`max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4 transition-all duration-300 ${scrolled ? 'py-3' : 'py-5'}`}>
+      <div className={`max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-3 xl:gap-5 transition-all duration-300 ${scrolled ? 'py-2.5' : 'py-4'}`}>
         {/* Brand Logo */}
         <a href="./" className="flex items-center group shrink-0" aria-label={content.settings.brandName}>
           <img
             src={assetUrl(scrolled ? 'images/brand/logo-horizontal-color.png' : 'images/brand/logo-horizontal-white.png')}
             alt={`${content.settings.brandName} — Digital ideas. practical solutions`}
-            className={`h-9 sm:h-10 w-auto object-contain transition-all duration-300 ${
+            className={`h-8 sm:h-9 w-auto object-contain transition-all duration-300 ${
               scrolled ? 'logo-on-light' : 'drop-shadow-[0_2px_10px_rgba(7,28,65,0.25)]'
             }`}
           />
           {/* on the light (scrolled) header in the dark look, the white logo */}
-          {scrolled && <img src={assetUrl('images/brand/logo-horizontal-white.png')} alt="" aria-hidden="true" className="logo-on-dark h-9 sm:h-10 w-auto object-contain" />}
+          {scrolled && <img src={assetUrl('images/brand/logo-horizontal-white.png')} alt="" aria-hidden="true" className="logo-on-dark h-8 sm:h-9 w-auto object-contain" />}
         </a>
 
         {/* Desktop menu */}
-        <nav ref={navRef} aria-label="Main" className="hidden lg:flex items-center gap-5 xl:gap-7">
+        <nav ref={navRef} aria-label="Main" className={`hidden lg:flex items-center gap-0.5 p-1 rounded-full border transition-colors ${scrolled ? 'border-slate-200 bg-slate-100/80' : 'border-white/15 bg-white/[0.06]'}`}>
           {/* the logo links home, so desktop doesn't need a separate Home item (the phone menu keeps it) */}
           {menu.filter((item) => !(item.kind === 'link' && item.page.key === 'home')).map((item) =>
             item.kind === 'link' ? (
@@ -182,17 +183,17 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                     // Tap or keyboard (Enter/Space): open / close
                     setOpenGroup((g) => (g === item.label ? null : item.label));
                   }}
-                  className={topLinkCls(groupActive(item.children))}
+                  className={topLinkCls(groupActive(item.children), openGroup === item.label)}
                 >
                   {item.label}
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform ${openGroup === item.label ? 'rotate-180' : ''}`}
+                    className={`w-3.5 h-3.5 opacity-70 transition-transform ${openGroup === item.label ? 'rotate-180' : ''}`}
                   />
                 </button>
 
                 {openGroup === item.label && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4">
-                    <div className="w-80 bg-white shadow-float border border-slate-100 p-2">
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3">
+                    <div className="w-80 bg-white shadow-float border border-slate-100 p-2 rounded-2xl">
                       {item.children.map((c) => {
                         const Icon = ICONS[c.key] ?? LayoutGrid;
                         const on = isActive(c.key);
@@ -202,12 +203,12 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                             href={c.href}
                             aria-current={on ? 'page' : undefined}
                             onClick={() => setOpenGroup(null)}
-                            className={`flex items-start gap-3 p-3 transition-colors ${
+                            className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
                               on ? 'bg-sky-50' : 'hover:bg-slate-50'
                             }`}
                           >
                             <span
-                              className={`w-9 h-9 flex items-center justify-center shrink-0 ${
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                                 on ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-ink'
                               }`}
                             >
@@ -231,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
         </nav>
 
         {/* Right CTA */}
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
           <SmartSearch side="main" variant="button" tone={scrolled ? 'dark' : 'light'} hotkey />
           {signedIn ? (
             <div ref={accountRef} className="relative">
@@ -240,19 +241,23 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                 aria-haspopup="true"
                 aria-expanded={accountMenuOpen}
                 onClick={() => setAccountMenuOpen((o) => !o)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                aria-label={`Your account${account.first ? `: ${account.first}` : ''}`}
+                title={account.name || 'Your account'}
+                className={`inline-flex items-center gap-1.5 h-9 pl-1 pr-2 xl:pr-2.5 rounded-full border text-[13.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   scrolled
-                    ? 'text-[#071C41] hover:bg-slate-100'
-                    : 'text-white hover:bg-white/15'
-                }`}
+                    ? 'border-slate-200 text-[#071C41] hover:bg-slate-100'
+                    : 'border-white/20 text-white hover:bg-white/10'
+                } ${accountMenuOpen ? (scrolled ? 'bg-slate-100' : 'bg-white/10') : ''}`}
               >
-                <CircleUserRound className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
-                <span className="max-w-[140px] truncate">{account.first || 'Account'}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountMenuOpen ? 'rotate-180' : ''}`} />
+                <span className="w-7 h-7 rounded-full bg-accent text-on-accent flex items-center justify-center text-[12.5px] font-bold uppercase shrink-0" aria-hidden="true">
+                  {(account.first || '?').slice(0, 1)}
+                </span>
+                <span className="hidden xl:inline max-w-[110px] truncate">{account.first || 'Account'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 opacity-70 transition-transform ${accountMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
               {accountMenuOpen && (
                 <div className="absolute right-0 top-full pt-3">
-                  <div className="w-64 bg-white shadow-float border border-slate-100 p-2">
+                  <div className="w-64 bg-white shadow-float border border-slate-100 p-2 rounded-2xl overflow-hidden">
                     <div className="px-3 py-2.5 -mx-2 -mt-2 mb-2 bg-[#071C41] text-white">
                       <p className="font-semibold text-[14.5px] truncate">{account.name || 'Your account'}</p>
                       {account.email && <p className="text-[12.5px] text-[#9FB6D6] truncate">{account.email}</p>}
@@ -321,37 +326,35 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             <a
               href={accountHref}
               title={accountLabel}
-              className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${scrolled ? 'text-[#071C41] hover:text-accent-ink' : 'text-white/90 hover:text-white'}`}
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-[13.5px] font-semibold whitespace-nowrap transition-colors ${scrolled ? 'border-slate-200 text-[#071C41] hover:bg-slate-100' : 'border-white/20 text-white hover:bg-white/10'}`}
             >
-              <CircleUserRound className="w-5 h-5 xl:hidden" aria-hidden="true" />
+              <CircleUserRound className="w-[18px] h-[18px]" aria-hidden="true" />
               <span className="sr-only xl:not-sr-only">{accountLabel}</span>
             </a>
           )}
           <button
             type="button"
             onClick={() => onOpenInquiry()}
-            className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-              scrolled ? 'bg-[#071C41] text-white hover:bg-accent hover:text-on-accent shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
-            }`}
+            className="inline-flex items-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full bg-accent text-on-accent text-[13.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer hover:bg-accent-strong shadow-sm"
           >
-            Start a Project
-            <ArrowUpRight className="w-4 h-4" />
+            Start a project
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Mobile Controls */}
-        <div className="lg:hidden flex items-center gap-1">
+        <div className="lg:hidden flex items-center gap-2">
           <SmartSearch side="main" variant="button" tone={scrolled ? 'dark' : 'light'} />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className={`p-2 transition-colors cursor-pointer ${
-              scrolled ? 'text-[#071C41] hover:bg-slate-100' : 'text-white hover:bg-white/15'
+            className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
+              scrolled ? 'border-slate-200 text-[#071C41] hover:bg-slate-100' : 'border-white/20 text-white hover:bg-white/10'
             }`}
           >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>

@@ -113,9 +113,9 @@ export const NAV_MENU: NavItem[] = [
       child('about', 'Who we are and how we work', 'About Us'),
       child('partner', 'Universities, NGOs, companies and communities'),
       child('faq', 'Answers to common questions'),
+      child('contact', 'WhatsApp, email, phone and our office in Blantyre'),
     ],
   },
-  { kind: 'link', page: page('contact') },
 ];
 
 // ---------------------------------------------------------------------
