@@ -142,3 +142,30 @@ export function netError(e: unknown): string {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'The service could not be reached (offline, blocked or down).';
   return m;
 }
+
+/**
+ * Fetch an image for saving into an exported map. The browser only lets a
+ * picture be saved when the server allows it (CORS), so: try the server
+ * directly, and if the browser blocks it and the host is on the proxy
+ * allowlist, go through the proxy. Returns null when neither works or the
+ * server sent something that is not an image (e.g. a WMS error message).
+ */
+export async function fetchImage(url: string, timeoutMs = 25_000): Promise<Blob | null> {
+  const asImage = async (r: Response) => {
+    const b = await r.blob();
+    return b.type.startsWith('image/') ? b : null;
+  };
+  try {
+    const r = await timed(url, { mode: 'cors', credentials: 'omit' }, timeoutMs);
+    return await asImage(r);
+  } catch (e) {
+    if (e instanceof HttpError) return null; // the server answered with an error: the proxy would not help
+  }
+  if (!PROXY_URL || !hostAllowed(url)) return null;
+  try {
+    const r = await timed(proxied(url), { headers: { apikey: ANON } }, timeoutMs + 5000);
+    return await asImage(r);
+  } catch {
+    return null;
+  }
+}

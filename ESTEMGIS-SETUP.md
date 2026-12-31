@@ -283,3 +283,11 @@ Whitens everything outside the area being studied, so it stands out:
 - or, after an AI map, click **Focus on [place]**.
 
 The bar at the top of the map names the focus area, sets how strongly the outside is whitened (Light, Strong, White) and clears it. A district or TA focus is kept in the map address, share links and saved maps; exports (PDF, PNG, JPEG) include the whitening.
+
+## 17. Exporting maps: area, grids and other servers' layers
+
+**Area to export.** In Export → Map layout, choose **What's on screen** or **Draw an area**. Draw an area hides the dialog: click one corner, then the opposite corner (Esc cancels). The sheet is fitted to that box, north up, and the orientation switches to suit its shape.
+
+**Coordinate grid.** Choose none, latitude and longitude, UTM metres (Zone 36S), or both. Latitude and longitude can be shown as degrees and minutes (15°30′S) or decimal degrees (15.50°S). Spacing is automatic or chosen (from 1° to 10″, or from 100 km to 100 m). The grid can be drawn as ticks and crosses, or as full lines. With both grids, latitude and longitude are labelled on the top and left, and UTM in blue on the bottom and right. Grid lines follow the true shape of each system, so latitude/longitude lines on a UTM map, and UTM lines on a Web Mercator map, are exact.
+
+**Layers from other servers.** A browser only lets a map image be saved when the server that sent it allows it. For export, each layer's images are fetched as files: directly first, then through the gis-proxy for hosts on its allowlist (MASDAP, Terrascope and the others listed in the function). A layer whose server still refuses is left out of that export and named in the notes; the rest of the map is exported, and the legend and sources list only what is on the sheet. To include a service that refuses, add its host to the allowlist in both `supabase/functions/gis-proxy/index.ts` and `src/estemgis/lib/net.ts`, then redeploy gis-proxy.

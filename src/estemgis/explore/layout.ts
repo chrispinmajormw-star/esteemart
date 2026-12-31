@@ -17,6 +17,11 @@ import WebGLTileLayer from 'ol/layer/WebGLTile';
 import VectorSource from 'ol/source/Vector';
 import TileWMS from 'ol/source/TileWMS';
 import TileArcGISRest from 'ol/source/TileArcGISRest';
+import XYZ from 'ol/source/XYZ';
+import TileState from 'ol/TileState';
+import type Tile from 'ol/Tile';
+import type ImageTile from 'ol/ImageTile';
+import { createXYZ, extentFromProjection } from 'ol/tilegrid';
 import type BaseLayer from 'ol/layer/Base';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
@@ -28,6 +33,7 @@ import type { Feature as GFeature, FeatureCollection, Geometry as GGeometry, Pol
 import type { MapEngine } from './engine';
 import { WORLDCOVER_LEGEND, type LayerDef } from '../data/layers';
 import { representativePoint, type AnyFeature } from '../lib/analysis';
+import { fetchImage } from '../lib/net';
 
 proj4.defs('EPSG:32736', '+proj=utm +zone=36 +south +datum=WGS84 +units=m +no_defs');
 register(proj4);
@@ -52,9 +58,33 @@ export interface LayoutOptions {
   legend: boolean;
   north: boolean;
   scaleBar: boolean;
-  grid: boolean;
+  /** coordinate grid: none, latitude/longitude, UTM metres or both */
+  grid: GridKind;
+  gridLabels: GridLabels;
+  gridStyle: GridStyle;
+  /** grid spacing, 0 = automatic */
+  gridStepDeg: number;
+  gridStepM: number;
   locator: boolean;
   about: boolean;
+  /** an area the person drew on the map (EPSG:3857); empty = what is on screen */
+  area?: number[] | null;
+}
+
+export type GridKind = 'none' | 'latlon' | 'utm' | 'both';
+export type GridLabels = 'dms' | 'dd';
+export type GridStyle = 'ticks' | 'lines';
+export const GRID_STEPS_DEG: [number, string][] = [
+  [0, 'Automatic'], [1, '1°'], [0.5, '30′'], [0.25, '15′'], [1 / 6, '10′'], [1 / 12, '5′'], [1 / 30, '2′'], [1 / 60, '1′'], [1 / 120, '30″'], [1 / 360, '10″'],
+];
+export const GRID_STEPS_M: [number, string][] = [
+  [0, 'Automatic'], [100000, '100 km'], [50000, '50 km'], [20000, '20 km'], [10000, '10 km'], [5000, '5 km'], [2000, '2 km'], [1000, '1 km'], [500, '500 m'], [250, '250 m'], [100, '100 m'],
+];
+/** saved choices from before the grid options existed */
+export function normaliseGrid(g: unknown, projection: Projection): GridKind {
+  if (g === 'none' || g === 'latlon' || g === 'utm' || g === 'both') return g;
+  if (g === false) return 'none';
+  return projection === 'utm36s' ? 'utm' : 'latlon';
 }
 
 export const MAX_MEGAPIXELS = 36;
@@ -83,10 +113,41 @@ interface MapImage {
   rotation: number;
   centerLonLat: [number, number];
   timedOut: boolean;
+  notes: string[];
+  /** titles of layers that could not be put on the sheet */
+  left: Set<string>;
 }
 
-function cloneLayer(layer: BaseLayer, proj: string, engine: MapEngine): BaseLayer | null {
-  const common = { opacity: layer.getOpacity(), zIndex: layer.getZIndex() };
+// Images in an exported map must be ones the browser is allowed to save. Each tiled
+// layer is copied for printing with a loader that fetches its images as files (direct,
+// or through the gis-proxy for allowed hosts), so one unwilling server cannot block
+// the whole export: that layer is left out and named in the notes instead.
+interface PrintStats {
+  title: string;
+  total: number;
+  failed: number;
+}
+function safeTileLoader(stats: PrintStats, urls: string[]) {
+  return (tile: Tile, src: string) => {
+    stats.total++;
+    const image = (tile as ImageTile).getImage() as HTMLImageElement;
+    fetchImage(src).then((blob) => {
+      if (!blob) {
+        stats.failed++;
+        tile.setState(TileState.ERROR);
+        return;
+      }
+      const u = URL.createObjectURL(blob);
+      urls.push(u);
+      image.src = u;
+    });
+  };
+}
+const printGrid = () => createXYZ({ extent: extentFromProjection('EPSG:3857'), tileSize: 512 });
+
+function cloneLayer(layer: BaseLayer, proj: string, engine: MapEngine, i: number, stats: PrintStats, urls: string[]): BaseLayer | null {
+  // each layer gets its own canvas (className), so a layer that still cannot be saved can be left out on its own
+  const common = { opacity: layer.getOpacity(), zIndex: layer.getZIndex(), className: `ol-layer gp${i}` };
   if (layer instanceof VectorLayer) {
     const src = layer.getSource() as VectorSource | null;
     const feats = (src?.getFeatures() || []).map((f: Feature<Geometry>) => {
@@ -102,11 +163,14 @@ function cloneLayer(layer: BaseLayer, proj: string, engine: MapEngine): BaseLaye
   }
   if (layer instanceof TileLayer) {
     let src = layer.getSource();
-    // map services draw in the view's projection unless told otherwise: ask for Web Mercator and let OpenLayers reproject
+    const tileLoadFunction = safeTileLoader(stats, urls);
+    // map services are asked for Web Mercator (OpenLayers reprojects) in larger tiles, so fewer requests
     if (src instanceof TileWMS) {
-      src = new TileWMS({ url: src.getUrls()?.[0], params: src.getParams(), projection: 'EPSG:3857', attributions: src.getAttributions() ?? undefined, crossOrigin: (src as unknown as { crossOrigin_?: string }).crossOrigin_ ?? undefined, transition: 0 });
+      src = new TileWMS({ url: src.getUrls()?.[0], params: src.getParams(), projection: 'EPSG:3857', tileGrid: printGrid(), attributions: src.getAttributions() ?? undefined, tileLoadFunction, transition: 0 });
     } else if (src instanceof TileArcGISRest) {
-      src = new TileArcGISRest({ url: src.getUrls()?.[0], params: src.getParams(), projection: 'EPSG:3857', transition: 0 });
+      src = new TileArcGISRest({ url: src.getUrls()?.[0], params: src.getParams(), projection: 'EPSG:3857', tileGrid: printGrid(), tileLoadFunction, transition: 0 });
+    } else if (src instanceof XYZ) {
+      src = new XYZ({ tileUrlFunction: src.getTileUrlFunction(), tileGrid: src.getTileGrid() ?? undefined, projection: src.getProjection() ?? undefined, attributions: src.getAttributions() ?? undefined, tileLoadFunction, transition: 0 });
     }
     return new TileLayer({ ...common, source: src as never });
   }
@@ -117,11 +181,13 @@ async function renderMap(engine: MapEngine, o: LayoutOptions, cssW: number, cssH
   const proj = o.projection === 'utm36s' ? 'EPSG:32736' : 'EPSG:3857';
   const pr = o.dpi / 96;
   const view0 = engine.map.getView();
-  const rotation = view0.getRotation();
-  const center3857 = view0.getCenter()!;
+  const area = o.area && o.area.length === 4 ? o.area : null;
+  // a drawn area is a north-up box, so it is printed north up
+  const rotation = area ? 0 : view0.getRotation();
+  const center3857 = area ? [(area[0] + area[2]) / 2, (area[1] + area[3]) / 2] : view0.getCenter()!;
   const centerLonLat = toLonLat(center3857) as [number, number];
   const center = transform(center3857, 'EPSG:3857', proj);
-  const viewExtent = transformExtent(engine.extent3857(), 'EPSG:3857', proj);
+  const viewExtent = transformExtent(area ?? engine.extent3857(), 'EPSG:3857', proj);
   const cosLat = Math.cos((centerLonLat[1] * Math.PI) / 180);
   const resolution = o.scale
     ? (o.scale * 0.0254) / 96 / (proj === 'EPSG:3857' ? cosLat : 1)
@@ -130,10 +196,17 @@ async function renderMap(engine: MapEngine, o: LayoutOptions, cssW: number, cssH
   const div = document.createElement('div');
   Object.assign(div.style, { position: 'fixed', left: '-30000px', top: '0', width: `${cssW}px`, height: `${cssH}px` });
   document.body.appendChild(div);
-  const layers = engine
-    .printables()
-    .map((p) => cloneLayer(p.layer, proj, engine))
-    .filter((l): l is BaseLayer => !!l);
+  const urls: string[] = [];
+  const stats: PrintStats[] = [];
+  const layers: BaseLayer[] = [];
+  engine.printables().forEach((p, i) => {
+    const st: PrintStats = { title: p.def?.title || p.title, total: 0, failed: 0 };
+    const l = cloneLayer(p.layer, proj, engine, i, st, urls);
+    if (l) {
+      stats[i] = st;
+      layers.push(l);
+    }
+  });
   const map = new OlMap({ target: div, layers, controls: [], interactions: [], pixelRatio: pr, view: new View({ projection: proj, center, resolution, rotation }) });
   onStatus?.('Drawing the map…');
   let timedOut = false;
@@ -153,8 +226,27 @@ async function renderMap(engine: MapEngine, o: LayoutOptions, cssW: number, cssH
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const probe = document.createElement('canvas');
+  probe.width = probe.height = 1;
+  const pctx = probe.getContext('2d')!;
+  const tainted = (c: HTMLCanvasElement) => {
+    try {
+      pctx.clearRect(0, 0, 1, 1);
+      pctx.drawImage(c, 0, 0, 1, 1);
+      pctx.getImageData(0, 0, 1, 1);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  const left = new Set<string>();
   div.querySelectorAll<HTMLCanvasElement>('.ol-layer canvas, canvas.ol-layer').forEach((c) => {
     if (!c.width) return;
+    if (tainted(c)) {
+      const k = (c.closest('[class*="gp"]')?.className.match(/\bgp(\d+)\b/) || [])[1];
+      left.add(k !== undefined && stats[+k] ? stats[+k].title : 'A layer');
+      return;
+    }
     const parent = c.parentNode as HTMLElement;
     const op = parent.style.opacity || c.style.opacity;
     ctx.globalAlpha = op === '' ? 1 : Number(op);
@@ -168,12 +260,15 @@ async function renderMap(engine: MapEngine, o: LayoutOptions, cssW: number, cssH
   const extent = map.getView().calculateExtent(map.getSize());
   map.setTarget(undefined);
   div.remove();
-  try {
-    ctx.getImageData(0, 0, 1, 1);
-  } catch {
-    throw new Error('A layer from another server does not allow its images to be saved (usually an added WMS or ArcGIS service). Hide it and export again, or use Print.');
+  urls.forEach((u) => URL.revokeObjectURL(u));
+  const notes: string[] = [];
+  for (const st of stats) {
+    if (!st || !st.failed || left.has(st.title)) continue;
+    if (st.failed >= st.total) left.add(st.title);
+    else notes.push(`${st.title}: ${st.failed} of ${st.total} map images could not be loaded, so parts of it may be missing.`);
   }
-  return { canvas, extent, proj, resolution, rotation, centerLonLat, timedOut };
+  for (const t of left) notes.push(`${t} was left out: its server does not allow its map images to be saved. Everything else was exported.`);
+  return { canvas, extent, proj, resolution, rotation, centerLonLat, timedOut, notes, left };
 }
 
 // ---------------- helpers ----------------
@@ -184,16 +279,6 @@ const niceSteps = (span: number, target: number, steps: number[]) => {
   return 10 * pow;
 };
 const fmtInt = (n: number) => Math.round(n).toLocaleString('en-US');
-const dmsLabel = (v: number, pos: string, neg: string) => {
-  const a = Math.abs(v);
-  let d = Math.floor(a);
-  let m = Math.round((a - d) * 60);
-  if (m === 60) {
-    d += 1;
-    m = 0;
-  }
-  return `${d}°${m ? `${String(m).padStart(2, '0')}′` : ''}${v === 0 ? '' : v < 0 ? neg : pos}`;
-};
 const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
@@ -357,7 +442,8 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
   // page grid (mm)
   const margin = 8;
   const titleH = o.subtitle ? 15 : 12;
-  const gutter = o.grid ? 5.5 : 1.5;
+  const gridOn = o.grid !== 'none';
+  const gutter = gridOn ? 5.5 : 1.5;
   const portrait = o.orientation === 'portrait';
   const panelH = o.legend || o.locator || o.about || o.north || o.scaleBar ? (portrait ? 58 : 42) : 0;
   const frameX = margin + gutter;
@@ -370,6 +456,7 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
   const cssH = Math.round((frameH / 25.4) * 96);
   const img = await renderMap(engine, o, cssW, cssH, onStatus);
   if (img.timedOut) notes.push('Some map tiles were still loading after 45 seconds and may be missing.');
+  notes.push(...img.notes);
   onStatus?.('Laying out the sheet…');
 
   const canvas = document.createElement('canvas');
@@ -414,7 +501,6 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
   ctx.strokeRect(fx, fy, fw, fh);
 
   const e = img.extent;
-  const toPx = (x: number, y: number) => [fx + ((x - e[0]) / (e[2] - e[0])) * fw, fy + ((e[3] - y) / (e[3] - e[1])) * fh];
   const lonlatOf = (x: number, y: number) => toLonLat([x, y], img.proj) as [number, number];
   const frameCornersLonLat: [number, number][] = [
     lonlatOf(e[0], e[1]),
@@ -423,87 +509,10 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
     lonlatOf(e[0], e[3]),
   ];
 
-  // 4. coordinate grid: ticks and labels on all four sides, crosses inside
-  if (o.grid && Math.abs(img.rotation) < 1e-6) {
-    ctx.font = sans(6);
-    ctx.fillStyle = INK;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = Math.max(1, mm(0.2));
-    const tick = mm(1.6);
-    const cross = mm(1.4);
-    let xs: { v: number; label: string }[] = [];
-    let ys: { v: number; label: string }[] = [];
-    if (img.proj === 'EPSG:32736') {
-      const sx = niceSteps(e[2] - e[0], portrait ? 4 : 6, [1, 2, 2.5, 5]);
-      const sy = niceSteps(e[3] - e[1], 4, [1, 2, 2.5, 5]);
-      for (let v = Math.ceil(e[0] / sx) * sx; v <= e[2]; v += sx) xs.push({ v, label: `${fmtInt(v).replace(/,/g, '')}` });
-      for (let v = Math.ceil(e[1] / sy) * sy; v <= e[3]; v += sy) ys.push({ v, label: `${fmtInt(v).replace(/,/g, '')}` });
-    } else {
-      const lonA = lonlatOf(e[0], e[1])[0];
-      const lonB = lonlatOf(e[2], e[1])[0];
-      const latA = lonlatOf(e[0], e[1])[1];
-      const latB = lonlatOf(e[0], e[3])[1];
-      const DEG = [1 / 60, 2 / 60, 5 / 60, 10 / 60, 15 / 60, 0.5, 1, 2, 5, 10];
-      const pick = (span: number, n: number) => DEG.find((s) => span / s <= n) || 10;
-      const sx = pick(lonB - lonA, portrait ? 5 : 7);
-      const sy = pick(latB - latA, 5);
-      for (let v = Math.ceil(lonA / sx) * sx; v <= lonB; v += sx) xs.push({ v: fromLonLat([v, 0])[0], label: dmsLabel(v, 'E', 'W') });
-      for (let v = Math.ceil(latA / sy) * sy; v <= latB; v += sy) ys.push({ v: fromLonLat([0, v])[1], label: dmsLabel(v, 'N', 'S') });
-    }
-    xs = xs.filter((t) => t.v > e[0] && t.v < e[2]);
-    ys = ys.filter((t) => t.v > e[1] && t.v < e[3]);
-    for (const t of xs) {
-      const [x] = toPx(t.v, e[1]);
-      ctx.beginPath();
-      ctx.moveTo(x, fy);
-      ctx.lineTo(x, fy - tick);
-      ctx.moveTo(x, fy + fh);
-      ctx.lineTo(x, fy + fh + tick);
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.fillText(t.label, x, fy - tick - mm(0.6));
-      ctx.fillText(t.label, x, fy + fh + tick + pt(6));
-    }
-    for (const t of ys) {
-      const [, y] = toPx(e[0], t.v);
-      ctx.beginPath();
-      ctx.moveTo(fx, y);
-      ctx.lineTo(fx - tick, y);
-      ctx.moveTo(fx + fw, y);
-      ctx.lineTo(fx + fw + tick, y);
-      ctx.stroke();
-      for (const [x0, rot] of [
-        [fx - tick - mm(0.8), -Math.PI / 2],
-        [fx + fw + tick + mm(0.8), Math.PI / 2],
-      ] as const) {
-        ctx.save();
-        ctx.translate(x0, y);
-        ctx.rotate(rot);
-        ctx.textAlign = 'center';
-        ctx.fillText(t.label, 0, 0);
-        ctx.restore();
-      }
-    }
-    // crosses where grid lines meet, on a white halo so they read on dark imagery
-    for (const tx of xs)
-      for (const ty of ys) {
-        const [x, y] = toPx(tx.v, ty.v);
-        for (const [col, wdt] of [
-          ['rgba(255,255,255,0.85)', Math.max(2, mm(0.6))],
-          [INK, Math.max(1, mm(0.2))],
-        ] as const) {
-          ctx.strokeStyle = col;
-          ctx.lineWidth = wdt;
-          ctx.beginPath();
-          ctx.moveTo(x - cross, y);
-          ctx.lineTo(x + cross, y);
-          ctx.moveTo(x, y - cross);
-          ctx.lineTo(x, y + cross);
-          ctx.stroke();
-        }
-      }
-    ctx.textAlign = 'left';
-  } else if (o.grid) notes.push('The grid is left out when the map is rotated.');
+  // 4. coordinate grid
+  if (gridOn && Math.abs(img.rotation) < 1e-6) {
+    notes.push(...drawGrid(ctx, o, img, [fx, fy, fw, fh], { mm, pt, sans, portrait }));
+  } else if (gridOn) notes.push('The grid is left out when the map is rotated. Draw an area to export it north up.');
 
   // scale of the printed map
   const groundPerCssPx = img.proj === 'EPSG:3857' ? img.resolution * Math.cos((img.centerLonLat[1] * Math.PI) / 180) : img.resolution;
@@ -552,6 +561,7 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
         .printables()
         .slice()
         .reverse()
+        .filter((p) => !img.left.has(p.def?.title || p.title))
         .map((p) => legendFor(p.def, p.title))
         .filter((g): g is { title: string; items: Swatch[] } => !!g);
       // rows: a header for multi-item layers, then the items
@@ -673,17 +683,14 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
               'Projection: Transverse Mercator · Datum: WGS 1984',
               'False Easting: 500,000 m · False Northing: 10,000,000 m',
               'Central Meridian: 33° E · Scale Factor: 0.9996 · Latitude of Origin: 0°',
-              `Grid: UTM metres. Grid north is ${Math.abs(conv).toFixed(2)}° ${conv < 0 ? 'west' : 'east'} of true north at the centre.`,
+              `Grid north is ${Math.abs(conv).toFixed(2)}° ${conv < 0 ? 'west' : 'east'} of true north at the centre.`,
+              ...gridAbout(o),
             ]
-          : [
-              'Map projection: WGS 1984 Web Mercator (EPSG:3857)',
-              'Grid: geographic coordinates, WGS 1984 (degrees)',
-              'The scale is exact at the map centre only.',
-            ];
+          : ['Map projection: WGS 1984 Web Mercator (EPSG:3857)', ...gridAbout(o), 'The scale is exact at the map centre only.'];
       const srcs = new Set<string>();
       const bm = engine.basemapInfo();
       if (bm?.attributions && engine.printables().some((p) => !p.def && p.title === 'Basemap')) srcs.add(`Basemap: ${stripHtml(bm.attributions)}`);
-      for (const p of engine.printables()) if (p.def) srcs.add(`${p.def.title}: ${stripHtml(p.def.attribution)}`);
+      for (const p of engine.printables()) if (p.def && !img.left.has(p.def.title)) srcs.add(`${p.def.title}: ${stripHtml(p.def.attribution)}`);
       const derived = engine.printables().filter((p) => p.def && (p.def.nature === 'Derived in your browser' || p.def.nature === 'Model output'));
       let size = 6.4;
       let y = 0;
@@ -801,6 +808,233 @@ export async function renderLayout(engine: MapEngine, o: LayoutOptions, onStatus
   ctx.textAlign = 'left';
   if (Math.abs(exactDenom - scaleDenominator) / exactDenom > 0.02 && !o.scale) notes.push(`The scale ratio is rounded: the exact scale is 1:${fmtInt(exactDenom)}.`);
   return { canvas, scaleDenominator, notes };
+}
+
+// ---------------- coordinate grids ----------------
+function gridAbout(o: LayoutOptions): string[] {
+  const ll = o.gridLabels === 'dd' ? 'decimal degrees' : 'degrees and minutes';
+  if (o.grid === 'latlon') return [`Grid: latitude and longitude, WGS 1984 (${ll})`];
+  if (o.grid === 'utm') return ['Grid: UTM Zone 36S, metres (Eastings and Northings)'];
+  if (o.grid === 'both') return [`Grid: latitude and longitude in black, top and left (${ll}); UTM Zone 36S metres in blue, bottom and right`];
+  return [];
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+function degLabel(v: number, axis: 'x' | 'y', step: number, style: GridLabels) {
+  const hemi = Math.abs(v) < 1e-9 ? '' : axis === 'x' ? (v < 0 ? 'W' : 'E') : v < 0 ? 'S' : 'N';
+  const a = Math.abs(v);
+  if (style === 'dd') {
+    const dec = step >= 1 - 1e-9 ? 0 : step >= 0.1 - 1e-9 ? 1 : step >= 0.01 - 1e-9 ? 2 : 3;
+    return `${a.toFixed(dec)}°${hemi}`;
+  }
+  const total = Math.round(a * 3600);
+  const d = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  if (step >= 1 - 1e-9) return `${d}°${hemi}`;
+  if (step >= 1 / 60 - 1e-9) return `${d}°${pad2(m)}′${hemi}`;
+  return `${d}°${pad2(m)}′${pad2(sec)}″${hemi}`;
+}
+const AUTO_DEG = [1 / 360, 1 / 120, 1 / 60, 1 / 30, 1 / 12, 1 / 6, 0.25, 0.5, 1, 2, 5, 10];
+
+type Side = 'top' | 'bottom' | 'left' | 'right';
+interface Family {
+  xs: { v: number; label: string }[];
+  ys: { v: number; label: string }[];
+  line: (axis: 'x' | 'y', v: number) => number[][]; // page pixels
+  point: (vx: number, vy: number) => number[]; // page pixels
+  sides: Side[];
+  color: string;
+  dash: boolean;
+  utm: boolean;
+}
+
+function drawGrid(
+  ctx: CanvasRenderingContext2D,
+  o: LayoutOptions,
+  img: MapImage,
+  [fx, fy, fw, fh]: number[],
+  u: { mm: (v: number) => number; pt: (v: number) => number; sans: (size: number, weight?: number) => string; portrait: boolean }
+): string[] {
+  const notes: string[] = [];
+  const e = img.extent;
+  const toPx = (p: number[]) => [fx + ((p[0] - e[0]) / (e[2] - e[0])) * fw, fy + ((e[3] - p[1]) / (e[3] - e[1])) * fh];
+  // points around the frame edge, to find the coordinate range shown
+  const edge: number[][] = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const x = e[0] + t * (e[2] - e[0]);
+    const y = e[1] + t * (e[3] - e[1]);
+    edge.push([x, e[1]], [x, e[3]], [e[0], y], [e[2], y]);
+  }
+  const range = (pts: number[][]) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  const ticks = (min: number, max: number, step: number) => {
+    const out: number[] = [];
+    for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(Math.round(v / step) * step);
+    return out;
+  };
+  const families: Family[] = [];
+  const both = o.grid === 'both';
+
+  if (o.grid === 'latlon' || both) {
+    const ll = edge.map((p) => toLonLat(p, img.proj));
+    const [lonA, latA, lonB, latB] = range(ll);
+    const auto = (span: number, n: number) => AUTO_DEG.find((st) => span / st <= n) || 10;
+    let sx = o.gridStepDeg || auto(lonB - lonA, u.portrait ? 5 : 7);
+    let sy = o.gridStepDeg || auto(latB - latA, 5);
+    if ((lonB - lonA) / sx > 40 || (latB - latA) / sy > 40) {
+      notes.push('The chosen latitude/longitude spacing is too close for this area, so an automatic spacing was used.');
+      sx = auto(lonB - lonA, u.portrait ? 5 : 7);
+      sy = auto(latB - latA, 5);
+    }
+    const padLon = (lonB - lonA) * 0.1;
+    const padLat = (latB - latA) * 0.1;
+    families.push({
+      xs: ticks(lonA, lonB, sx).map((v) => ({ v, label: degLabel(v, 'x', sx, o.gridLabels) })),
+      ys: ticks(latA, latB, sy).map((v) => ({ v, label: degLabel(v, 'y', sy, o.gridLabels) })),
+      line: (axis, v) =>
+        Array.from({ length: 49 }, (_, i) => {
+          const t = i / 48;
+          const c = axis === 'x' ? [v, latA - padLat + t * (latB - latA + 2 * padLat)] : [lonA - padLon + t * (lonB - lonA + 2 * padLon), v];
+          return toPx(fromLonLat(c, img.proj));
+        }),
+      point: (vx, vy) => toPx(fromLonLat([vx, vy], img.proj)),
+      sides: both ? ['top', 'left'] : ['top', 'bottom', 'left', 'right'],
+      color: INK,
+      dash: false,
+      utm: false,
+    });
+  }
+  if (o.grid === 'utm' || both) {
+    const um = edge.map((p) => transform(p, img.proj, 'EPSG:32736'));
+    const [eA, nA, eB, nB] = range(um);
+    let sx = o.gridStepM || niceSteps(eB - eA, u.portrait ? 4 : 6, [1, 2, 2.5, 5]);
+    let sy = o.gridStepM || niceSteps(nB - nA, 4, [1, 2, 2.5, 5]);
+    if ((eB - eA) / sx > 40 || (nB - nA) / sy > 40) {
+      notes.push('The chosen UTM spacing is too close for this area, so an automatic spacing was used.');
+      sx = niceSteps(eB - eA, u.portrait ? 4 : 6, [1, 2, 2.5, 5]);
+      sy = niceSteps(nB - nA, 4, [1, 2, 2.5, 5]);
+    }
+    const padE = (eB - eA) * 0.1;
+    const padN = (nB - nA) * 0.1;
+    const xs = ticks(eA, eB, sx).map((v) => ({ v, label: String(Math.round(v)) }));
+    const ys = ticks(nA, nB, sy).map((v) => ({ v, label: String(Math.round(v)) }));
+    families.push({
+      xs,
+      ys,
+      line: (axis, v) =>
+        Array.from({ length: 17 }, (_, i) => {
+          const t = i / 16;
+          const c = axis === 'x' ? [v, nA - padN + t * (nB - nA + 2 * padN)] : [eA - padE + t * (eB - eA + 2 * padE), v];
+          return toPx(transform(c, 'EPSG:32736', img.proj));
+        }),
+      point: (vx, vy) => toPx(transform([vx, vy], 'EPSG:32736', img.proj)),
+      sides: both ? ['bottom', 'right'] : ['top', 'bottom', 'left', 'right'],
+      color: both ? BLUE : INK,
+      dash: both,
+      utm: true,
+    });
+  }
+
+  // where a grid line crosses a frame edge
+  const crossAt = (pts: number[][], side: Side): number | null => {
+    const horiz = side === 'top' || side === 'bottom';
+    const k = side === 'top' ? fy : side === 'bottom' ? fy + fh : side === 'left' ? fx : fx + fw;
+    for (let i = 1; i < pts.length; i++) {
+      const a = horiz ? pts[i - 1][1] : pts[i - 1][0];
+      const b = horiz ? pts[i][1] : pts[i][0];
+      if ((a - k) * (b - k) > 0 || a === b) continue;
+      const t = (k - a) / (b - a);
+      const v = horiz ? pts[i - 1][0] + t * (pts[i][0] - pts[i - 1][0]) : pts[i - 1][1] + t * (pts[i][1] - pts[i - 1][1]);
+      const lo = horiz ? fx : fy;
+      const hi = horiz ? fx + fw : fy + fh;
+      if (v > lo + 1 && v < hi - 1) return v;
+    }
+    return null;
+  };
+
+  const tick = u.mm(1.6);
+  const cross = u.mm(1.4);
+  const halo = (col: string, w: number, path: () => void, dash: boolean, light = false) => {
+    for (const [c, lw] of [
+      [light ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.8)', Math.max(light ? 1.5 : 2, u.mm(light ? 0.35 : 0.6))],
+      [col, w],
+    ] as const) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = lw;
+      ctx.setLineDash(dash && c === col ? [u.mm(1.6), u.mm(1)] : []);
+      ctx.beginPath();
+      path();
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  };
+
+  // lines or crosses inside the frame
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(fx, fy, fw, fh);
+  ctx.clip();
+  for (const f of families) {
+    if (o.gridStyle === 'lines') {
+      for (const [axis, list] of [['x', f.xs], ['y', f.ys]] as const)
+        for (const t of list) {
+          const pts = f.line(axis, t.v);
+          halo(f.color, Math.max(1, u.mm(0.18)), () => pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))), f.dash, true);
+        }
+    } else {
+      for (const tx of f.xs)
+        for (const ty of f.ys) {
+          const [x, y] = f.point(tx.v, ty.v);
+          if (x < fx || x > fx + fw || y < fy || y > fy + fh) continue;
+          halo(f.color, Math.max(1, u.mm(0.2)), () => {
+            ctx.moveTo(x - cross, y);
+            ctx.lineTo(x + cross, y);
+            ctx.moveTo(x, y - cross);
+            ctx.lineTo(x, y + cross);
+          }, false);
+        }
+    }
+  }
+  ctx.restore();
+
+  // ticks and labels on the frame edges
+  ctx.font = u.sans(6);
+  for (const f of families) {
+    ctx.fillStyle = f.color;
+    ctx.strokeStyle = f.color;
+    ctx.lineWidth = Math.max(1, u.mm(0.2));
+    for (const side of f.sides) {
+      const horiz = side === 'top' || side === 'bottom';
+      let lastEnd = -Infinity;
+      const list = (horiz ? f.xs : f.ys).map((t) => ({ t, at: crossAt(f.line(horiz ? 'x' : 'y', t.v), side) })).filter((x): x is { t: { v: number; label: string }; at: number } => x.at !== null);
+      list.sort((a, b) => a.at - b.at);
+      list.forEach(({ t, at }, idx) => {
+        const label = f.utm && idx === 0 ? `${t.label}${horiz ? 'mE' : 'mN'}` : t.label;
+        ctx.beginPath();
+        if (side === 'top') (ctx.moveTo(at, fy), ctx.lineTo(at, fy - tick));
+        if (side === 'bottom') (ctx.moveTo(at, fy + fh), ctx.lineTo(at, fy + fh + tick));
+        if (side === 'left') (ctx.moveTo(fx, at), ctx.lineTo(fx - tick, at));
+        if (side === 'right') (ctx.moveTo(fx + fw, at), ctx.lineTo(fx + fw + tick, at));
+        ctx.stroke();
+        const w = ctx.measureText(label).width;
+        if (at - w / 2 < lastEnd + u.mm(1.5)) return; // too close to the last label
+        lastEnd = at + w / 2;
+        ctx.textAlign = 'center';
+        if (side === 'top') ctx.fillText(label, at, fy - tick - u.mm(0.6));
+        else if (side === 'bottom') ctx.fillText(label, at, fy + fh + tick + u.pt(6));
+        else {
+          ctx.save();
+          ctx.translate(side === 'left' ? fx - tick - u.mm(0.8) : fx + fw + tick + u.mm(0.8), at);
+          ctx.rotate(side === 'left' ? -Math.PI / 2 : Math.PI / 2);
+          ctx.fillText(label, 0, 0);
+          ctx.restore();
+        }
+      });
+    }
+  }
+  ctx.textAlign = 'left';
+  return notes;
 }
 
 // ---------------- saving ----------------

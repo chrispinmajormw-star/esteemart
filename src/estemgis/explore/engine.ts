@@ -25,7 +25,7 @@ import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
 import { getArea, getLength } from 'ol/sphere';
 import { ScaleLine, Zoom, Rotate, Attribution, FullScreen } from 'ol/control';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
-import Draw from 'ol/interaction/Draw';
+import Draw, { createBox } from 'ol/interaction/Draw';
 import Modify from 'ol/interaction/Modify';
 import Snap from 'ol/interaction/Snap';
 import { Polygon as OlPolygon, type MultiPolygon, type Geometry, type LineString, type Polygon, type Point } from 'ol/geom';
@@ -356,6 +356,7 @@ export class MapEngine {
       }, 500);
     });
     this.map.on('singleclick', (e) => {
+      if (this.picking || Date.now() < this.pickQuietUntil) return; // the click that finished an export box
       if (this.editing?.mode === 'delete') {
         const m = this.get(this.editing.layerId);
         const src = (m?.layer as VectorLayer<VectorSource> | undefined)?.getSource();
@@ -777,6 +778,44 @@ export class MapEngine {
     this.lowland = m;
     this.managed.forEach((x) => {
       if (x.def.spec.kind === 'terrain' && x.def.spec.mode === 'lowland') (x.layer as WebGLTileLayer).updateStyleVariables({ threshold: m });
+    });
+  }
+
+  // ---------------- choosing an area (export) ----------------
+  picking: (() => void) | null = null;
+  private pickQuietUntil = 0;
+  /** the person drags or clicks two corners of a box; resolves with its extent (EPSG:3857), or null if cancelled */
+  pickArea(): Promise<Extent | null> {
+    this.picking?.();
+    const prev = this.tool;
+    this.setTool('select');
+    const box = new Style({ stroke: new Stroke({ color: '#0690CF', width: 2, lineDash: [6, 4] }), fill: new Fill({ color: 'rgba(6,144,207,0.10)' }) });
+    const src = new VectorSource();
+    const layer = new VectorLayer({ source: src, zIndex: 990, style: box });
+    layer.set('id', 'pick-area');
+    const d = new Draw({ source: src, type: 'Circle', geometryFunction: createBox(), style: [box, new Style({ image: new CircleStyle({ radius: 5, fill: new Fill({ color: '#0690CF' }), stroke: new Stroke({ color: '#fff', width: 1.5 }) }) })] });
+    this.map.addLayer(layer);
+    this.map.addInteraction(d);
+    this.map.getViewport()?.classList.add('gis-draw');
+    return new Promise((res) => {
+      const done = (ext: Extent | null) => {
+        window.removeEventListener('keydown', key);
+        this.map.removeInteraction(d);
+        this.map.removeLayer(layer);
+        this.picking = null;
+        this.pickQuietUntil = Date.now() + 700;
+        this.setTool(prev);
+        res(ext);
+      };
+      const key = (e: KeyboardEvent) => e.key === 'Escape' && done(null);
+      window.addEventListener('keydown', key);
+      d.on('drawend', (e) => {
+        const ext = e.feature.getGeometry()!.getExtent();
+        const [a, b] = [this.map.getPixelFromCoordinate([ext[0], ext[1]]), this.map.getPixelFromCoordinate([ext[2], ext[3]])];
+        const tiny = !a || !b || Math.abs(a[0] - b[0]) < 12 || Math.abs(a[1] - b[1]) < 12;
+        window.setTimeout(() => done(tiny ? null : ext), 0);
+      });
+      this.picking = () => done(null);
     });
   }
 

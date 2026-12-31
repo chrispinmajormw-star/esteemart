@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Loader2, RefreshCw, X } from 'lucide-react';
+import { Download, Loader2, RefreshCw, SquareDashedMousePointer, X } from 'lucide-react';
 import type { MapEngine } from './engine';
-import { MAX_MEGAPIXELS, PAPERS, pagePixels, renderLayout, saveLayout, type LayoutOptions, type Paper } from './layout';
+import { GRID_STEPS_DEG, GRID_STEPS_M, MAX_MEGAPIXELS, PAPERS, normaliseGrid, pagePixels, renderLayout, saveLayout, type GridKind, type LayoutOptions, type Paper } from './layout';
+import { getDistance } from 'ol/sphere';
+import { toLonLat } from 'ol/proj';
 import { btn, btnPrimary, input, label, Msg } from './ui';
 
 // =====================================================================
@@ -22,6 +24,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
     } catch {
       /* no saved choices */
     }
+    const projection = saved.projection === 'webmercator' ? 'webmercator' : 'utm36s';
     return {
       title: defaultTitle,
       subtitle: '',
@@ -35,10 +38,15 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
       legend: true,
       north: true,
       scaleBar: true,
-      grid: true,
+      gridLabels: 'dms',
+      gridStyle: 'ticks',
+      gridStepDeg: 0,
+      gridStepM: 0,
       locator: true,
       about: true,
       ...saved,
+      grid: normaliseGrid(saved.grid, projection),
+      area: null,
     };
   });
   const [preview, setPreview] = useState('');
@@ -55,22 +63,24 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
 
   const remember = (x: LayoutOptions) => {
     try {
-      const { title, subtitle, author: a, ...rest } = x;
+      const { title, subtitle, author: a, area, ...rest } = x;
       void title;
       void subtitle;
       void a;
+      void area;
       localStorage.setItem(LS, JSON.stringify(rest));
     } catch {
       /* storage not available */
     }
   };
 
-  const makePreview = async () => {
+  const [picking, setPicking] = useState(false);
+  const makePreview = async (opts: LayoutOptions = o) => {
     setBusy('preview');
     setErr('');
     setDone('');
     try {
-      const r = await renderLayout(engine, { ...o, dpi: 60 }, setStatus);
+      const r = await renderLayout(engine, { ...opts, dpi: 60 }, setStatus);
       setPreview(r.canvas.toDataURL('image/jpeg', 0.85));
       setNotes(r.notes);
     } catch (e) {
@@ -101,21 +111,53 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
     }
   };
 
+  // draw the area to export: the dialog steps aside while the person draws on the map
+  const pickArea = async () => {
+    setPicking(true);
+    const ext = await engine.pickArea();
+    setPicking(false);
+    if (!ext) return;
+    const next = { ...o, area: ext, orientation: (ext[2] - ext[0] >= ext[3] - ext[1] ? 'landscape' : 'portrait') as LayoutOptions['orientation'], scale: 0 };
+    setO(next);
+    makePreview(next);
+  };
+  const useScreen = () => {
+    const next = { ...o, area: null };
+    setO(next);
+    makePreview(next);
+  };
+  const areaSize = (() => {
+    const a = o.area;
+    if (!a) return '';
+    const sw = toLonLat([a[0], a[1]]);
+    const km = (m: number) => (m >= 10000 ? `${Math.round(m / 1000)} km` : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
+    return `${km(getDistance(sw, toLonLat([a[2], a[1]])))} × ${km(getDistance(sw, toLonLat([a[0], a[3]])))}`;
+  })();
+
   useEffect(() => {
     makePreview();
     dialog.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose();
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !busy && !engine.picking && onClose();
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const check = (k: 'legend' | 'north' | 'scaleBar' | 'grid' | 'locator' | 'about', l: string) => (
+  const check = (k: 'legend' | 'north' | 'scaleBar' | 'locator' | 'about', l: string) => (
     <label className="flex items-center gap-2 text-[13px]">
       <input type="checkbox" checked={o[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-[#0690CF]" />
       {l}
     </label>
   );
+
+  if (picking)
+    return (
+      <div role="status" className="fixed left-1/2 top-20 z-[70] -translate-x-1/2 flex items-center gap-3 bg-[#071C41] text-white px-4 py-2.5 shadow-xl text-[13.5px] max-w-[92vw]">
+        <SquareDashedMousePointer className="w-4 h-4 shrink-0 text-[#5CD6FF]" aria-hidden="true" />
+        <span>Click one corner of the area to export, then the opposite corner.</span>
+        <button type="button" className="font-semibold underline underline-offset-2" onClick={() => engine.picking?.()}>Cancel</button>
+      </div>
+    );
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4">
@@ -141,6 +183,16 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               <label className={label} htmlFor="ex-author">Author</label>
               <input id="ex-author" className={input} value={o.author} onChange={(e) => set('author', e.target.value)} maxLength={80} />
             </div>
+            <fieldset>
+              <legend className={label}>Area to export</legend>
+              <div className="flex gap-2">
+                <button type="button" aria-pressed={!o.area} className={`${btn} flex-1 justify-center ${!o.area ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={useScreen} disabled={!!busy}>What's on screen</button>
+                <button type="button" aria-pressed={!!o.area} className={`${btn} flex-1 justify-center ${o.area ? '!border-[#071C41] !bg-[#071C41] !text-white' : ''}`} onClick={pickArea} disabled={!!busy}>
+                  <SquareDashedMousePointer className="w-3.5 h-3.5" aria-hidden="true" /> {o.area ? 'Draw again' : 'Draw an area'}
+                </button>
+              </div>
+              <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.area ? `Your area: about ${areaSize}. The map is fitted to it, north up.` : 'Or draw a box on the map around exactly what you want on the sheet.'}</p>
+            </fieldset>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className={label} htmlFor="ex-fmt">Format</label>
@@ -189,10 +241,10 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               <label className={label} htmlFor="ex-scale">Scale</label>
               <select id="ex-scale" className={input} value={o.scale} onChange={(e) => set('scale', +e.target.value)}>
                 {SCALES.map((s) => (
-                  <option key={s} value={s}>{s ? `1:${s.toLocaleString('en-US')}` : 'Fit what is on screen now'}</option>
+                  <option key={s} value={s}>{s ? `1:${s.toLocaleString('en-US')}` : o.area ? 'Fit the area you drew' : 'Fit what is on screen now'}</option>
                 ))}
               </select>
-              <p className="mt-1 text-[11.5px] text-[#5A6B85]">A fixed scale keeps the current centre. Zoom the explorer first to choose the area.</p>
+              <p className="mt-1 text-[11.5px] text-[#5A6B85]">{o.area ? 'A fixed scale is centred on the area you drew.' : 'A fixed scale keeps the current centre.'}</p>
             </div>
             <fieldset>
               <legend className={label}>Include</legend>
@@ -200,16 +252,61 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
                 {check('legend', 'Legend')}
                 {check('north', 'North arrow')}
                 {check('scaleBar', 'Scale bar and ratio')}
-                {check('grid', 'Coordinate grid')}
                 {check('locator', 'Locator maps')}
                 {check('about', 'About the map')}
               </div>
+            </fieldset>
+            <fieldset className="space-y-2">
+              <legend className={label}>Coordinate grid</legend>
+              <select aria-label="Coordinate grid" className={input} value={o.grid} onChange={(e) => set('grid', e.target.value as GridKind)}>
+                <option value="none">No grid</option>
+                <option value="latlon">Latitude and longitude</option>
+                <option value="utm">UTM metres (Zone 36S)</option>
+                <option value="both">Both: latitude/longitude and UTM</option>
+              </select>
+              {o.grid !== 'none' && (
+                <div className="grid grid-cols-2 gap-2">
+                  {(o.grid === 'latlon' || o.grid === 'both') && (
+                    <>
+                      <div>
+                        <label className={label} htmlFor="ex-gl">Degrees shown as</label>
+                        <select id="ex-gl" className={input} value={o.gridLabels} onChange={(e) => set('gridLabels', e.target.value as LayoutOptions['gridLabels'])}>
+                          <option value="dms">15°30′S (deg, min)</option>
+                          <option value="dd">15.50°S (decimal)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className={label} htmlFor="ex-gsd">Lat/long spacing</label>
+                        <select id="ex-gsd" className={input} value={o.gridStepDeg} onChange={(e) => set('gridStepDeg', +e.target.value)}>
+                          {GRID_STEPS_DEG.map(([v, l]) => <option key={l} value={v}>{l}</option>)}
+                        </select>
+                      </div>
+                    </>
+                  )}
+                  {(o.grid === 'utm' || o.grid === 'both') && (
+                    <div>
+                      <label className={label} htmlFor="ex-gsm">UTM spacing</label>
+                      <select id="ex-gsm" className={input} value={o.gridStepM} onChange={(e) => set('gridStepM', +e.target.value)}>
+                        {GRID_STEPS_M.map(([v, l]) => <option key={l} value={v}>{l}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  <div>
+                    <label className={label} htmlFor="ex-gs">Grid style</label>
+                    <select id="ex-gs" className={input} value={o.gridStyle} onChange={(e) => set('gridStyle', e.target.value as LayoutOptions['gridStyle'])}>
+                      <option value="ticks">Ticks and crosses</option>
+                      <option value="lines">Full grid lines</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+              {o.grid === 'both' && <p className="text-[11.5px] text-[#5A6B85]">Latitude and longitude are labelled on the top and left, UTM in blue on the bottom and right.</p>}
             </fieldset>
           </div>
           <div className="p-5 bg-[#F2F6FB] flex flex-col gap-3 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold text-[#071C41]">Preview</h3>
-              <button type="button" className={btn} onClick={makePreview} disabled={!!busy}>
+              <button type="button" className={btn} onClick={() => makePreview()} disabled={!!busy}>
                 <RefreshCw className={`w-3.5 h-3.5 ${busy === 'preview' ? 'animate-spin' : ''}`} /> Update preview
               </button>
             </div>
