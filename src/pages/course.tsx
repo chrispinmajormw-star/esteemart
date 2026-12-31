@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { SiteContentProvider } from '../lib/SiteContentContext';
-import { assetUrl } from '../utils/assets';
 import { supabase } from '../lib/supabase';
 import {
   builderUrl,
@@ -44,6 +43,7 @@ import { LiveView } from '../components/lms/LiveView';
 import { Announcements, Discussion } from '../components/lms/CourseCommunity';
 import { NotificationsBell } from '../components/lms/NotificationsBell';
 import { CertificateProgress } from '../components/lms/CertificateProgress';
+import { DivisionLogo } from '../site/DivisionLogo';
 
 const SPECIAL = ['announcements', 'discussion'];
 
@@ -96,7 +96,7 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
             onClick={() => onPick(id)}
             aria-current={current === id ? 'page' : undefined}
             className={`flex items-center justify-center gap-1.5 px-3 py-2.5 border text-[13px] font-semibold cursor-pointer ${
-              current === id ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#E3EBF5] text-[#071C41] hover:border-[#0690CF]'
+              current === id ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#E3EBF5] text-[#071C41] hover:border-accent'
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -145,7 +145,7 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
                           ) : !it.unlocked ? (
                             <Lock className="w-4.5 h-4.5 text-slate-400" aria-label="Locked" />
                           ) : (
-                            <CircleDashed className="w-4.5 h-4.5 text-[#0690CF]" aria-label="Open" />
+                            <CircleDashed className="w-4.5 h-4.5 text-accent-ink" aria-label="Open" />
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -297,12 +297,12 @@ const CoursePlayer: React.FC = () => {
       <div className="flex-1 flex items-center justify-center p-6">{body}</div>
     </div>
   );
-  if (loading) return shell(<Loader2 className="w-8 h-8 animate-spin text-[#0690CF]" aria-label="Loading" />);
+  if (loading) return shell(<Loader2 className="w-8 h-8 animate-spin text-accent-ink" aria-label="Loading" />);
   if (signedIn === false)
     return shell(
       <div className="text-center max-w-md">
         <h1 className="font-display font-bold text-[24px] text-[#071C41]">Sign in to continue learning</h1>
-        <a href={`account.html?next=${encodeURIComponent(`course.html?c=${course}`)}`} className="mt-5 inline-flex px-6 py-3 bg-[#0690CF] text-white font-semibold">
+        <a href={`account.html?next=${encodeURIComponent(`course.html?c=${course}`)}`} className="mt-5 inline-flex px-6 py-3 bg-accent text-on-accent font-semibold">
           Sign in
         </a>
       </div>
@@ -401,7 +401,7 @@ const CoursePlayer: React.FC = () => {
 
           {itemLoading ? (
             <div className="py-20 flex justify-center">
-              <Loader2 className="w-7 h-7 animate-spin text-[#0690CF]" aria-label="Loading" />
+              <Loader2 className="w-7 h-7 animate-spin text-accent-ink" aria-label="Loading" />
             </div>
           ) : itemError === 'locked' ? (
             <div className="bg-white border border-[#DCE6F2] p-8 text-center">
@@ -411,7 +411,7 @@ const CoursePlayer: React.FC = () => {
                 {blocker ? <>Finish <strong>{blocker.title}</strong> first. Each required step opens the next one.</> : 'Finish the earlier required steps first.'}
               </p>
               {blocker && (
-                <button type="button" onClick={() => pick(blocker.id)} className="mt-5 inline-flex items-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
+                <button type="button" onClick={() => pick(blocker.id)} className="mt-5 inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold cursor-pointer">
                   Go to {KIND_LABEL[blocker.kind].toLowerCase()}
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -439,7 +439,7 @@ const CoursePlayer: React.FC = () => {
                         <CheckCircle2 className="w-5 h-5" /> Completed
                       </span>
                     ) : (
-                      <button type="button" onClick={markDone} disabled={busy} className="inline-flex items-center gap-2 px-6 py-3 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
+                      <button type="button" onClick={markDone} disabled={busy} className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                         Mark as complete
                       </button>
@@ -455,7 +455,7 @@ const CoursePlayer: React.FC = () => {
                 <WorkPanel key={`${item.id}-${item.submissions.length}`} item={item} onSubmitted={reloadItem} />
               )}
               {notice && (
-                <p className="mt-4 text-[14.5px] text-[#0690CF] font-medium" role="status">
+                <p className="mt-4 text-[14.5px] text-accent-ink font-medium" role="status">
                   {notice}
                 </p>
               )}
@@ -466,7 +466,7 @@ const CoursePlayer: React.FC = () => {
           {cur && (
             <div className="mt-10 pt-6 border-t border-[#E3EBF5] flex items-center justify-between gap-3">
               {prev ? (
-                <button type="button" onClick={() => pick(prev.id)} className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#071C41] hover:text-[#0690CF] cursor-pointer min-w-0">
+                <button type="button" onClick={() => pick(prev.id)} className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#071C41] hover:text-accent-ink cursor-pointer min-w-0">
                   <ArrowLeft className="w-4 h-4 shrink-0" />
                   <span className="truncate">{prev.title}</span>
                 </button>
@@ -510,7 +510,7 @@ const CoursePlayer: React.FC = () => {
                   <ul className="mt-2 space-y-1.5">
                     {outline.course.objectives.map((o) => (
                       <li key={o} className="flex gap-2 text-[14px] text-[#1F2E4A]">
-                        <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />
                         {o}
                       </li>
                     ))}
@@ -542,7 +542,7 @@ const Progress: React.FC<{ outline: Outline }> = ({ outline }) => {
       <p className="text-[12.5px] text-white/70">Your progress</p>
       <p className="mt-0.5 font-display font-bold text-[22px]">{p.percent}%</p>
       <div className="mt-2 h-2 bg-white/15 overflow-hidden">
-        <div className="h-full bg-[#5CD6FF]" style={{ width: `${p.percent}%` }} />
+        <div className="h-full bg-accent" style={{ width: `${p.percent}%` }} />
       </div>
       <p className="mt-2 text-[12.5px] text-white/70">
         {p.done} of {p.total} required steps done
@@ -560,14 +560,13 @@ const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }
         </button>
       )}
       <a href="training.html" className="flex items-center gap-2 shrink-0" aria-label="estemsol edu">
-        <img src={assetUrl('images/brand/logo-mark-blue.png')} alt="" className="w-8 h-8" />
-        <span className="hidden sm:inline bg-[#0690CF] text-white text-[12px] font-bold leading-none px-1.5 py-1">edu</span>
+        <DivisionLogo division="edu" className="h-6 sm:h-7 w-auto" />
       </a>
       {title && <p className="min-w-0 flex-1 truncate font-display font-semibold text-[15px] text-[#071C41]">{title}</p>}
       {!title && <span className="flex-1" />}
       {percent !== undefined && (
         <span className="hidden sm:flex items-center gap-2 text-[13px] text-slate-600 shrink-0">
-          <PlayCircle className="w-4 h-4 text-[#0690CF]" />
+          <PlayCircle className="w-4 h-4 text-accent-ink" />
           {percent}% complete
         </span>
       )}

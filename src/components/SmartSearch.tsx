@@ -86,7 +86,7 @@ const Highlight: React.FC<{ text: string; ws: string[] }> = ({ text, ws }) => {
     <>
       {text.split(re).map((part, i) =>
         i % 2 === 1 ? (
-          <mark key={i} className="bg-transparent text-[#0690CF] font-bold">
+          <mark key={i} className="bg-transparent text-accent-ink font-bold">
             {part}
           </mark>
         ) : (
@@ -297,7 +297,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
     >
       {variant === 'button' && (
         <div className="flex items-center gap-3 px-4 py-3 border-b border-[#E6EEF7]">
-          <Search className="w-4.5 h-4.5 text-[#0690CF] shrink-0" />
+          <Search className="w-4.5 h-4.5 text-accent-ink shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -339,7 +339,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
                     }}
                     className={`flex items-center gap-3 px-3 py-2 transition-colors ${on ? 'bg-[#EBF4FF]' : 'hover:bg-slate-50'}`}
                   >
-                    <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${on ? 'bg-[#0690CF] text-white' : 'bg-[#F2F6FB] text-[#0690CF]'}`}>
+                    <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${on ? 'bg-accent text-on-accent' : 'bg-[#F2F6FB] text-accent-ink'}`}>
                       <Icon className="w-4 h-4" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -348,7 +348,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
                       </span>
                       <span className="block text-[12px] text-slate-500 truncate">{item.subtitle}</span>
                     </span>
-                    {on ? <CornerDownLeft className="w-3.5 h-3.5 text-[#0690CF] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />}
+                    {on ? <CornerDownLeft className="w-3.5 h-3.5 text-accent-ink shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />}
                   </a>
                 );
               })}
@@ -382,7 +382,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
             }}
             onKeyDown={onKeyDown}
             placeholder={PLACEHOLDER[side]}
-            className="w-full pl-10 pr-4 py-2.5 border border-[#C9D7E8] bg-white text-[14px] text-[#071C41] placeholder:text-slate-500 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+            className="w-full pl-10 pr-4 py-2.5 border border-[#C9D7E8] bg-white text-[14px] text-[#071C41] placeholder:text-slate-500 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
           />
         </label>
         {open && panel}

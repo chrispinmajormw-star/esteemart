@@ -60,7 +60,7 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
   return (
     <div className="border border-[#DCE6F2] bg-white">
       <div className="flex items-center gap-3 p-4">
-        <span className="w-11 h-11 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0">
+        <span className="w-11 h-11 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0">
           <FileText className="w-5 h-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -71,7 +71,7 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
           </p>
         </div>
         {isPdf && !preview && (
-          <button type="button" onClick={() => open(false)} disabled={busy} className="px-3 py-2 text-[13px] font-semibold text-[#0690CF] hover:bg-[#EBF4FF] cursor-pointer">
+          <button type="button" onClick={() => open(false)} disabled={busy} className="px-3 py-2 text-[13px] font-semibold text-accent-ink hover:bg-[#EBF4FF] cursor-pointer">
             Read here
           </button>
         )}
@@ -153,8 +153,8 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
           const u = safeHttpUrl(b.url);
           if (!u) return null;
           return (
-            <a key={b.id} href={u} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 border border-[#DCE6F2] bg-white hover:border-[#0690CF] transition-colors">
-              <ExternalLink className="w-5 h-5 text-[#0690CF] mt-0.5 shrink-0" />
+            <a key={b.id} href={u} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 border border-[#DCE6F2] bg-white hover:border-accent transition-colors">
+              <ExternalLink className="w-5 h-5 text-accent-ink mt-0.5 shrink-0" />
               <span className="min-w-0">
                 <span className="block font-semibold text-[14.5px] text-[#071C41]">{b.title || u}</span>
                 {b.description && <span className="block text-[13px] text-slate-600 mt-0.5">{b.description}</span>}
@@ -183,7 +183,7 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
           return (
             <section key={b.id} className="border-2 border-dashed border-[#9CC9F0] bg-[#F7FBFF] p-5">
               <h3 className="flex items-center gap-2 font-display font-semibold text-[16px] text-[#071C41]">
-                <PenTool className="w-4.5 h-4.5 text-[#0690CF]" />
+                <PenTool className="w-4.5 h-4.5 text-accent-ink" />
                 {b.title || 'Practical exercise'}
               </h3>
               <Prose html={b.html} className="mt-2" />

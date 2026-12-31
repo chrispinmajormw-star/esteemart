@@ -5,7 +5,7 @@ import { CollectionEditor } from './CollectionEditor';
 const SizeGuide: React.FC = () => (
   <div className="border border-sky-200 bg-sky-50/70 p-5 text-sm text-slate-700">
     <p className="font-semibold flex items-center gap-2 text-[#071C41]">
-      <Ruler className="w-4 h-4 text-[#0690CF]" /> Logo size guide (keeps every logo the same size)
+      <Ruler className="w-4 h-4 text-accent-ink" /> Logo size guide (keeps every logo the same size)
     </p>
     <ul className="mt-2 space-y-1 list-disc pl-5">
       <li>
@@ -57,7 +57,7 @@ export const LogoStripsPanel: React.FC = () => (
             href={r.link_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 text-[#0690CF] text-xs font-semibold hover:bg-sky-100"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 text-accent-ink text-xs font-semibold hover:bg-sky-100"
           >
             <ExternalLink className="w-3.5 h-3.5" /> Open
           </a>

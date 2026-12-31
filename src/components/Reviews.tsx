@@ -27,7 +27,7 @@ export const ReviewList: React.FC<{ reviews: PublicReview[]; empty?: string; sho
         ))}
       </ul>
       {reviews.length > 4 && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 text-[13.5px] font-semibold text-[#0690CF] hover:underline cursor-pointer">
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 text-[13.5px] font-semibold text-accent-ink hover:underline cursor-pointer">
           {all ? 'Show fewer reviews' : `Show all ${reviews.length} reviews`}
         </button>
       )}
@@ -79,7 +79,7 @@ export const RateBox: React.FC<{
               {saved && <Check className="w-4 h-4 text-emerald-600" />}
             </div>
           </div>
-          <button type="button" onClick={() => setEditing(true)} className="text-[13.5px] font-semibold text-[#0690CF] hover:underline cursor-pointer">
+          <button type="button" onClick={() => setEditing(true)} className="text-[13.5px] font-semibold text-accent-ink hover:underline cursor-pointer">
             Change
           </button>
         </div>
@@ -107,7 +107,7 @@ export const RateBox: React.FC<{
         aria-label="Your review (optional)"
         rows={3}
         maxLength={1000}
-        className="w-full border border-[#D6E4F3] bg-white px-3.5 py-2.5 text-[14.5px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/20 resize-y"
+        className="w-full border border-[#D6E4F3] bg-white px-3.5 py-2.5 text-[14.5px] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y"
         placeholder={placeholder}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
@@ -118,7 +118,7 @@ export const RateBox: React.FC<{
           type="button"
           onClick={save}
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-accent transition-colors disabled:opacity-60 cursor-pointer"
         >
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {existing ? 'Save review' : 'Post review'}
         </button>

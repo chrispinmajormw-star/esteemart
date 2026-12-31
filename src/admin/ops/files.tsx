@@ -36,7 +36,7 @@ const KIND: Record<Kind, [string, React.ElementType, string]> = {
   word: ['Word', FileText, 'text-blue-700 bg-blue-50'],
   powerpoint: ['PowerPoint', Presentation, 'text-orange-600 bg-orange-50'],
   excel: ['Excel', FileSpreadsheet, 'text-emerald-700 bg-emerald-50'],
-  drive: ['Google Drive', Link2, 'text-[#0577AD] bg-sky-50'],
+  drive: ['Google Drive', Link2, 'text-accent-ink bg-sky-50'],
   link: ['Link', Link2, 'text-slate-600 bg-slate-100'],
   other: ['File', FileIcon, 'text-slate-600 bg-slate-100'],
 };
@@ -135,8 +135,8 @@ const Preview: React.FC<{ f: FileItem }> = ({ f }) => {
     );
   if (!f.path) return <p className="text-[13.5px] text-slate-500">The upload is not finished yet.</p>;
   if (err) return <p role="alert" className="text-[13.5px] text-rose-600">{err}</p>;
-  if (k === 'pdf') return url ? <iframe title={`Preview of ${f.title}`} src={url} className="w-full h-[62vh] border border-slate-200 bg-slate-100" /> : <div className="h-40 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" /></div>;
-  if (k === 'image') return url ? <img src={url} alt={f.title} className="max-w-full max-h-[62vh] border border-slate-200 mx-auto" /> : <div className="h-40 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" /></div>;
+  if (k === 'pdf') return url ? <iframe title={`Preview of ${f.title}`} src={url} className="w-full h-[62vh] border border-slate-200 bg-slate-100" /> : <div className="h-40 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-accent-ink" /></div>;
+  if (k === 'image') return url ? <img src={url} alt={f.title} className="max-w-full max-h-[62vh] border border-slate-200 mx-auto" /> : <div className="h-40 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-accent-ink" /></div>;
   if (OFFICE.includes(k))
     return office && url ? (
       <iframe title={`Preview of ${f.title}`} src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`} className="w-full h-[62vh] border border-slate-200 bg-white" />
@@ -294,7 +294,7 @@ const FileDrawer: React.FC<Ctx & { file: FileItem; onClose: () => void }> = ({ d
                   {memberName(data.team, v.uploaded_by)} · {new Date(v.uploaded_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {fmtSize(v.size)}
                   {v.note && <span className="block text-slate-500">{v.note}</span>}
                 </span>
-                <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => run('dl', () => download(v.path, v.file_name))}>Download</button>
+                <button type="button" className="text-[12.5px] font-semibold text-accent-ink hover:underline" onClick={() => run('dl', () => download(v.path, v.file_name))}>Download</button>
               </li>
             ))}
           </ul>
@@ -322,7 +322,7 @@ const FileDrawer: React.FC<Ctx & { file: FileItem; onClose: () => void }> = ({ d
               <select className={fieldAuto} value={meta.area} onChange={(e) => setMeta({ ...meta, area: e.target.value as OpsArea })} aria-label="Area">
                 {(Object.keys(AREAS) as OpsArea[]).map((a) => <option key={a} value={a}>{AREAS[a]}</option>)}
               </select>
-              <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={meta.pinned} onChange={(e) => setMeta({ ...meta, pinned: e.target.checked })} className="accent-[#0690CF]" /> Pin to the top</label>
+              <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={meta.pinned} onChange={(e) => setMeta({ ...meta, pinned: e.target.checked })} className="accent-[var(--accent-ink)]" /> Pin to the top</label>
             </div>
             <div className="flex gap-2">
               <button type="submit" className={bP} disabled={!!busy}>Save</button>
@@ -429,7 +429,7 @@ export const Files: React.FC<Ctx & { openId?: string | null }> = (ctx) => {
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }}
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); } }}
-      className={`relative ${over ? 'outline-2 outline-dashed outline-[#0690CF] outline-offset-4' : ''}`}
+      className={`relative ${over ? 'outline-2 outline-dashed outline-accent outline-offset-4' : ''}`}
     >
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <div className="relative flex-1 min-w-[180px] max-w-xs">
@@ -450,7 +450,7 @@ export const Files: React.FC<Ctx & { openId?: string | null }> = (ctx) => {
       {err && <p role="alert" className="mb-3 text-[13px] text-rose-600">{err}</p>}
       {uploading.length > 0 && (
         <ul className="mb-3 space-y-1" aria-live="polite">
-          {uploading.map((n, i) => <li key={n + i} className="flex items-center gap-2 text-[13px] text-slate-600"><Loader2 className="w-4 h-4 animate-spin text-[#0690CF]" /> Uploading {n}…</li>)}
+          {uploading.map((n, i) => <li key={n + i} className="flex items-center gap-2 text-[13px] text-slate-600"><Loader2 className="w-4 h-4 animate-spin text-accent-ink" /> Uploading {n}…</li>)}
         </ul>
       )}
 
@@ -470,7 +470,7 @@ export const Files: React.FC<Ctx & { openId?: string | null }> = (ctx) => {
                   <FileBadge f={f} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0B1220]">
-                      {f.pinned && <Pin className="w-3.5 h-3.5 text-[#0690CF] shrink-0" aria-label="Pinned" />}
+                      {f.pinned && <Pin className="w-3.5 h-3.5 text-accent-ink shrink-0" aria-label="Pinned" />}
                       <span className="truncate">{f.title}</span>
                     </span>
                     <span className="block text-[12px] text-slate-500 truncate">

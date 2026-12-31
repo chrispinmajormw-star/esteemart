@@ -14,7 +14,7 @@ const About: React.FC = () => (
   <GisLayout page="about">
     <section className="bg-[#071C41] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <p className="text-[14px] font-semibold text-[#5CD6FF]">{TAGLINE}</p>
+        <p className="text-[14px] font-semibold text-accent-bright">{TAGLINE}</p>
         <h1 className="mt-3 font-display font-extrabold text-[34px] sm:text-[48px] leading-tight max-w-3xl">About EstemGIS</h1>
         <p className="mt-4 text-[17px] text-[#C9D7E8] max-w-2xl leading-relaxed">{POSITIONING}</p>
       </div>

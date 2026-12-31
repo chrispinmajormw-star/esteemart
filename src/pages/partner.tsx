@@ -61,7 +61,7 @@ const BRINGS = [
 const ORG_TYPES = ['University, college or school', 'NGO or development programme', 'Government or public body', 'Company or business', 'Hub, association or community group', 'Media', 'Individual or consultant', 'Other'];
 
 const field =
-  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 const Label: React.FC<{ htmlFor: string; optional?: boolean; children: React.ReactNode }> = ({ htmlFor, optional, children }) => (
   <label htmlFor={htmlFor} className="block mb-1.5 text-[14px] font-semibold text-[#071C41]">
@@ -143,7 +143,7 @@ const ApplyForm: React.FC = () => {
                   aria-pressed={on}
                   onClick={() => toggle(t.id)}
                   className={`px-4 py-2.5 lg:px-3 lg:py-1.5 text-[14px] lg:text-[13.5px] font-semibold border transition-colors cursor-pointer ${
-                    on ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#D6E4F3] text-[#1F2E4A] hover:border-[#0690CF]'
+                    on ? 'bg-[#071C41] border-[#071C41] text-white' : 'bg-white border-[#D6E4F3] text-[#1F2E4A] hover:border-accent'
                   }`}
                 >
                   {on && <CheckCircle2 className="inline w-4 h-4 mr-1.5 -mt-0.5" />}
@@ -223,10 +223,10 @@ const ApplyForm: React.FC = () => {
           </div>
         </div>
         <label className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 cursor-pointer">
-          <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#0690CF] shrink-0 cursor-pointer" />
+          <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[var(--accent-ink)] shrink-0 cursor-pointer" />
           <span className="text-[13px] text-slate-600 leading-relaxed">
             estemsol may contact me about this application, as described in the{' '}
-            <a href="privacy.html" target="_blank" rel="noopener" className="font-semibold text-[#0690CF] hover:underline">
+            <a href="privacy.html" target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
               Privacy Policy
             </a>
             .
@@ -242,7 +242,7 @@ const ApplyForm: React.FC = () => {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#0aa3e6] transition-colors disabled:opacity-60 cursor-pointer"
         >
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send application
         </button>
@@ -270,11 +270,11 @@ const Partner: React.FC = () => (
           <ul className="mt-3 space-y-2.5">
             {BRINGS.map((b) => (
               <li key={b} className="flex gap-2.5 text-[15.5px] text-[#1F2E4A] leading-[1.6]">
-                <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#0690CF]" /> {b}
+                <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-accent-ink" /> {b}
               </li>
             ))}
           </ul>
-          <a href="#apply" className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-[#0690CF] transition-colors">
+          <a href="#apply" className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-accent transition-colors">
             Apply to partner
           </a>
         </div>
@@ -311,11 +311,11 @@ const Partner: React.FC = () => (
             const Icon = t.icon;
             return (
               <article key={t.id} className="bg-white border border-[#E3ECF6] p-6">
-                <span className="w-11 h-11 bg-sky-50 text-[#0690CF] grid place-items-center">
+                <span className="w-11 h-11 bg-sky-50 text-accent-ink grid place-items-center">
                   <Icon className="w-5 h-5" />
                 </span>
                 <h3 className="mt-4 font-display font-semibold text-[17px] text-[#071C41]">{t.id}</h3>
-                <p className="mt-0.5 text-[13.5px] font-medium text-[#0690CF]">{t.who}</p>
+                <p className="mt-0.5 text-[13.5px] font-medium text-accent-ink">{t.who}</p>
                 <p className="mt-2.5 text-[14.5px] text-slate-600 leading-[1.65]">{t.what}</p>
               </article>
             );

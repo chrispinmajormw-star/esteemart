@@ -290,15 +290,15 @@ export const OrbitHub: React.FC<{ nodes: OrbitNode[]; compact?: boolean; classNa
             style={{ left: `${(p.x / 600) * 100}%`, top: `${(p.y / 600) * 100}%`, animationDelay: `${900 + i * 90}ms` }}
           >
             <span className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-4 h-4">
-              <span className="absolute inset-0 rounded-full bg-[#5CD6FF]/30 group-hover:scale-150 transition-transform" />
-              <span className="relative w-2.5 h-2.5 rounded-full bg-[#5CD6FF] ring-2 ring-[#040E24]" />
+              <span className="absolute inset-0 rounded-full bg-accent/30 group-hover:scale-150 transition-transform" />
+              <span className="relative w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-[#040E24]" />
             </span>
             {!compact ? (
               <span
                 ref={(el) => {
                   labelRefs.current[i] = el;
                 }}
-                className="absolute left-0 top-0 whitespace-nowrap px-2.5 py-1 text-[12.5px] font-medium text-white/90 bg-[#071C41]/85 border border-white/10 backdrop-blur group-hover:border-[#5CD6FF]/70 group-hover:text-white group-focus-visible:ring-2 group-focus-visible:ring-[#5CD6FF] transition-colors"
+                className="absolute left-0 top-0 whitespace-nowrap px-2.5 py-1 text-[12.5px] font-medium text-white/90 bg-[#071C41]/85 border border-white/10 backdrop-blur group-hover:border-accent-bright/70 group-hover:text-white group-focus-visible:ring-2 group-focus-visible:ring-accent-bright transition-colors"
                 style={{ transform: labelTransform(n.angle) }}
               >
                 {n.label}

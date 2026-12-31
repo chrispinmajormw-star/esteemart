@@ -10,7 +10,7 @@ import { DEFAULT_SETTINGS, mergeSettings, whatsappLink, type SiteSettings } from
 // Building blocks shared by EstemGIS pages.
 // =====================================================================
 
-const fieldCls = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] text-[#0B1220] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/25';
+const fieldCls = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] text-[#0B1220] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 const labelCls = 'block text-[13.5px] font-semibold text-[#1F2E4A] mb-1.5';
 
 export const GIS_SERVICES = [
@@ -71,10 +71,10 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
   if (done)
     return (
       <div className="bg-white border border-[#D6E4F3] p-6 sm:p-8" role="status">
-        <CheckCircle2 className="w-8 h-8 text-[#0690CF]" aria-hidden="true" />
+        <CheckCircle2 className="w-8 h-8 text-accent-ink" aria-hidden="true" />
         <h3 className="mt-3 font-display font-bold text-[22px] text-[#071C41]">Thank you. Your request is with the EstemGIS team.</h3>
         <p className="mt-2 text-[15px] text-[#52627A] leading-relaxed">We will reply by email within two working days with questions or a proposed scope. If it is urgent, call or WhatsApp estemsol from the contact page.</p>
-        {signedIn && <a href="/estemgis/account/" className="mt-4 inline-block text-[15px] font-semibold text-[#0690CF] underline">Follow it on My EstemGIS</a>}
+        {signedIn && <a href="/estemgis/account/" className="mt-4 inline-block text-[15px] font-semibold text-accent-ink underline">Follow it on My EstemGIS</a>}
       </div>
     );
 
@@ -182,7 +182,7 @@ export const SourceStatus: React.FC<{ compact?: boolean }> = ({ compact }) => {
         <p className="text-[14px] text-[#52627A]" aria-live="polite">
           {at ? <>Checked from your browser at {new Date(at).toLocaleTimeString()}: <strong className="text-[#0B1220]">{ok} of {checked}</strong> services responding.</> : 'Checking each service from your browser…'}
         </p>
-        <button type="button" onClick={run} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] bg-white text-[13.5px] font-semibold hover:border-[#0690CF]">
+        <button type="button" onClick={run} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] bg-white text-[13.5px] font-semibold hover:border-accent">
           <RefreshCw className="w-4 h-4" aria-hidden="true" /> Check again
         </button>
       </div>

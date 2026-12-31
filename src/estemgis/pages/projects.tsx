@@ -18,7 +18,7 @@ const Projects: React.FC = () => (
         {PRESETS.map((p) => (
           <li key={p.id} className="bg-white border border-[#D6E4F3] flex flex-col">
             <div className="p-6 flex-1">
-              <p className="text-[12.5px] font-semibold text-[#0690CF]">Open-data demonstration</p>
+              <p className="text-[12.5px] font-semibold text-accent-ink">Open-data demonstration</p>
               <h2 className="mt-1 font-display font-bold text-[20px] text-[#071C41] leading-snug">{p.title}</h2>
               <p className="mt-2 text-[15px] text-[#52627A] leading-relaxed">{p.summary}</p>
               <h3 className="mt-4 text-[13px] font-semibold text-[#33415C]">Layers and sources</h3>

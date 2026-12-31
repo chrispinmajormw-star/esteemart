@@ -158,7 +158,7 @@ export const AiMapPanel: React.FC<{
   return (
     <div className="p-4 space-y-3">
       <div>
-        <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Sparkles className="w-4 h-4 text-[#0690CF]" /> Describe your map</h2>
+        <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Sparkles className="w-4 h-4 text-accent-ink" /> Describe your map</h2>
         <p className="mt-1 text-[12.5px] leading-relaxed text-[#5A6B85]">Say what you want to see and where. EstemGIS builds the map from its own layers, and tells you what it does not have.</p>
       </div>
       <form onSubmit={make} className="space-y-2">
@@ -171,7 +171,7 @@ export const AiMapPanel: React.FC<{
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) make(); }}
           maxLength={400}
           placeholder="e.g. Health facilities and roads in Zomba"
-          className="w-full border border-[#C9D8EA] bg-white px-3 py-2 text-[13.5px] focus:outline-none focus:border-[#0690CF]"
+          className="w-full border border-[#C9D8EA] bg-white px-3 py-2 text-[13.5px] focus:outline-none focus:border-accent"
         />
         <button type="submit" className={`${btnPrimary} w-full justify-center`} disabled={busy}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} {busy ? 'Making your map…' : 'Make the map'}
@@ -181,14 +181,14 @@ export const AiMapPanel: React.FC<{
       <p className="text-[11.5px] text-[#5A6B85]">
         {signedIn
           ? left ? `${left.remaining} of ${left.limit} AI maps left today.` : 'Signed in: the AI is available.'
-          : <>Not signed in: your words are matched to layers without AI. <a href="/account.html?side=gis" className="font-semibold text-[#0577AD] underline">Sign in</a> to use the AI.</>}
+          : <>Not signed in: your words are matched to layers without AI. <a href="/account.html?side=gis" className="font-semibold text-accent-ink underline">Sign in</a> to use the AI.</>}
       </p>
       <div>
         <p className="text-[12px] font-semibold text-[#071C41] mb-1.5">Try one of these</p>
         <ul className="space-y-1">
           {EXAMPLES.map((x) => (
             <li key={x}>
-              <button type="button" onClick={() => setText(x)} className="w-full text-left text-[12.5px] px-2.5 py-1.5 bg-white border border-[#D6E4F3] hover:border-[#0690CF]">{x}</button>
+              <button type="button" onClick={() => setText(x)} className="w-full text-left text-[12.5px] px-2.5 py-1.5 bg-white border border-[#D6E4F3] hover:border-accent">{x}</button>
             </li>
           ))}
         </ul>

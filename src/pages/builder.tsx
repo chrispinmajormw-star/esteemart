@@ -67,7 +67,7 @@ const ICON: Record<ItemKind, React.ElementType> = {
   project: FolderKanban,
   live: Video,
 };
-const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
 const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer disabled:opacity-50';
 
@@ -147,7 +147,7 @@ const CourseList: React.FC = () => {
     rpc<TeachingCourse[]>('lms_my_teaching').then(setList).catch((e) => setError(lmsError(e)));
   }, []);
   if (error) return <p className="text-rose-600">{error}</p>;
-  if (!list) return <Loader2 className="w-7 h-7 animate-spin text-[#0690CF]" />;
+  if (!list) return <Loader2 className="w-7 h-7 animate-spin text-accent-ink" />;
   if (!list.length)
     return (
       <div className="border border-dashed border-[#C9D7E8] p-10 text-center">
@@ -172,14 +172,14 @@ const CourseList: React.FC = () => {
       </div>
       <div className="mt-5 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {shown.map((c) => (
-          <a key={c.id} href={builderUrl(c.id)} className="group border border-[#DCE6F2] bg-white p-5 hover:border-[#0690CF] hover:shadow-[0_14px_34px_-22px_rgba(7,28,65,0.5)] transition-[box-shadow,border-color]">
+          <a key={c.id} href={builderUrl(c.id)} className="group border border-[#DCE6F2] bg-white p-5 hover:border-accent hover:shadow-[0_14px_34px_-22px_rgba(7,28,65,0.5)] transition-[box-shadow,border-color]">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[12.5px] text-slate-500">{c.category}</p>
               <span className={`shrink-0 px-2 py-0.5 text-[11.5px] font-semibold ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span>
             </div>
-            <h3 className="mt-1 font-display font-semibold text-[16px] leading-snug text-[#071C41] group-hover:text-[#0690CF]">{c.title}</h3>
+            <h3 className="mt-1 font-display font-semibold text-[16px] leading-snug text-[#071C41] group-hover:text-accent-ink">{c.title}</h3>
             <div className="mt-3 h-1.5 bg-slate-100 overflow-hidden" title="Lessons with content">
-              <div className="h-full bg-[#0690CF]" style={{ width: `${c.lessons ? Math.round((c.filled / c.lessons) * 100) : 0}%` }} />
+              <div className="h-full bg-accent" style={{ width: `${c.lessons ? Math.round((c.filled / c.lessons) * 100) : 0}%` }} />
             </div>
             <p className="mt-2 text-[12.5px] text-slate-500">
               {c.filled}/{c.lessons} lessons written · {c.modules} modules · {c.students} students
@@ -207,7 +207,7 @@ const Num: React.FC<{ label: string; value?: number; onChange: (n: number) => vo
 );
 const Check: React.FC<{ label: string; checked?: boolean; onChange: (v: boolean) => void; hint?: string }> = ({ label, checked, onChange, hint }) => (
   <label className="flex items-start gap-2.5 cursor-pointer">
-    <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#0690CF]" />
+    <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[var(--accent-ink)]" />
     <span>
       <span className="block text-[14px] text-[#071C41]">{label}</span>
       {hint && <span className="block text-[12px] text-slate-500">{hint}</span>}
@@ -309,7 +309,7 @@ const WorkSettings: React.FC<{ s: ItemSettings; set: (p: ItemSettings) => void; 
             </div>
           ))}
         </div>
-        <button type="button" onClick={() => setRubric([...rubric, { criterion: '', weight: 10, evidence: '' }])} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[#0690CF] cursor-pointer">
+        <button type="button" onClick={() => setRubric([...rubric, { criterion: '', weight: 10, evidence: '' }])} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent-ink cursor-pointer">
           <Plus className="w-4 h-4" /> Add criterion
         </button>
       </div>
@@ -356,7 +356,7 @@ const LiveSettings: React.FC<{ s: ItemSettings; set: (p: ItemSettings) => void }
         <span className="block mt-1 text-[12.5px] text-slate-500">
           {provider === 'google_meet' ? (
             <>
-              <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0690CF]">Create a Google Meet link</a> in a new tab, copy the meeting link and paste it here. Use "Schedule in Google Calendar" there for a link that lasts until the class.
+              <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink">Create a Google Meet link</a> in a new tab, copy the meeting link and paste it here. Use "Schedule in Google Calendar" there for a link that lasts until the class.
             </>
           ) : provider === 'brigether' ? (
             'Create the meeting in Brigether and paste its link here.'
@@ -417,7 +417,7 @@ const Versions: React.FC<{ item: DbItem; onRestore: (v: Version) => void }> = ({
       </summary>
       <div className="px-4 pb-3">
         {!list ? (
-          <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+          <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
         ) : !list.length ? (
           <p className="text-[13px] text-slate-500">No earlier versions yet. A copy is kept every time this item changes.</p>
         ) : (
@@ -427,7 +427,7 @@ const Versions: React.FC<{ item: DbItem; onRestore: (v: Version) => void }> = ({
                 <span className="flex-1">
                   Version {v.version} · {fmtDate(v.saved_at, true)} · {(v.blocks || []).length} blocks
                 </span>
-                <button type="button" onClick={() => window.confirm(`Go back to version ${v.version}? The current version is kept too.`) && onRestore(v)} className="text-[#0690CF] font-semibold cursor-pointer">
+                <button type="button" onClick={() => window.confirm(`Go back to version ${v.version}? The current version is kept too.`) && onRestore(v)} className="text-accent-ink font-semibold cursor-pointer">
                   Restore
                 </button>
               </li>
@@ -479,7 +479,7 @@ const CohortsEditor: React.FC<{ course: string }> = ({ course }) => {
     if (e) return setError(lmsError(e));
     load();
   };
-  if (!rows) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!rows) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   return (
     <div className="space-y-4">
       <p className="text-[13.5px] text-slate-500">
@@ -506,7 +506,7 @@ const CohortsEditor: React.FC<{ course: string }> = ({ course }) => {
           </label>
           <div className="flex items-center gap-3 pb-2">
             <label className="flex items-center gap-1.5 text-[13px] text-[#071C41]">
-              <input type="checkbox" checked={h.enrol_open} onChange={(e) => save(h.id, { enrol_open: e.target.checked })} className="accent-[#0690CF]" /> Open
+              <input type="checkbox" checked={h.enrol_open} onChange={(e) => save(h.id, { enrol_open: e.target.checked })} className="accent-[var(--accent-ink)]" /> Open
             </label>
             <button type="button" onClick={() => remove(h.id)} aria-label="Delete class group" className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer">
               <Trash2 className="w-4 h-4" />
@@ -514,7 +514,7 @@ const CohortsEditor: React.FC<{ course: string }> = ({ course }) => {
           </div>
         </div>
       ))}
-      <button type="button" onClick={add} className={`${btn} border border-dashed border-[#9CC9F0] text-[#0690CF] bg-white`}>
+      <button type="button" onClick={add} className={`${btn} border border-dashed border-[#9CC9F0] text-accent-ink bg-white`}>
         <Plus className="w-4 h-4" /> Add class group
       </button>
     </div>
@@ -558,10 +558,10 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
     return (
       <div className="bg-rose-50 border border-rose-100 p-6">
         <p className="text-rose-700">{error}</p>
-        <a href="builder.html" className="mt-3 inline-block font-semibold text-[#0690CF]">Back to my courses</a>
+        <a href="builder.html" className="mt-3 inline-block font-semibold text-accent-ink">Back to my courses</a>
       </div>
     );
-  if (!data) return <Loader2 className="w-7 h-7 animate-spin text-[#0690CF]" />;
+  if (!data) return <Loader2 className="w-7 h-7 animate-spin text-accent-ink" />;
 
   const st = data.settings;
   const item = data.items.find((i) => i.id === sel);
@@ -775,7 +775,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] text-slate-600">Add a question:</span>
         {QUESTION_TYPES.map((t) => (
-          <button key={t.type} type="button" onClick={() => addQuestion(itemId, t.type)} className="px-2.5 py-1.5 border border-[#DCE6F2] bg-white text-[12.5px] font-medium text-[#071C41] hover:border-[#0690CF] cursor-pointer">
+          <button key={t.type} type="button" onClick={() => addQuestion(itemId, t.type)} className="px-2.5 py-1.5 border border-[#DCE6F2] bg-white text-[12.5px] font-medium text-[#071C41] hover:border-accent cursor-pointer">
             + {t.label}
           </button>
         ))}
@@ -809,7 +809,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
       {/* header: status + actions */}
       <div className="flex flex-wrap items-start gap-4 justify-between">
         <div className="min-w-0">
-          <a href="builder.html" className="inline-flex items-center gap-1 text-[13px] text-slate-500 hover:text-[#0690CF]">
+          <a href="builder.html" className="inline-flex items-center gap-1 text-[13px] text-slate-500 hover:text-accent-ink">
             <ArrowLeft className="w-3.5 h-3.5" /> My courses
           </a>
           <h2 className="mt-1 font-display font-bold text-[24px] leading-tight text-[#071C41]">{data.course.title}</h2>
@@ -819,7 +819,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
               {saveText}
             </span>
             {saver.state.error && (
-              <button type="button" onClick={saver.retry} className="font-semibold text-[#0690CF] cursor-pointer">
+              <button type="button" onClick={saver.retry} className="font-semibold text-accent-ink cursor-pointer">
                 Try again
               </button>
             )}
@@ -839,7 +839,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                 if (!c.problems.length && (!c.warnings.length || window.confirm(`${c.warnings.length} things still look unfinished (listed on the page). Send for approval anyway?`)))
                   setStatus(data.is_admin ? 'published' : 'review');
               }}
-              className={`${btn} ${st.status === 'review' ? 'border border-[#DCE6F2] bg-white text-[#071C41]' : 'bg-[#0690CF] text-white'}`}
+              className={`${btn} ${st.status === 'review' ? 'border border-[#DCE6F2] bg-white text-on-accent' : 'bg-accent text-on-accent'}`}
             >
               {statusBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               {st.status === 'review' ? 'Withdraw from review' : data.is_admin ? 'Check and publish' : 'Submit for approval'}
@@ -880,7 +880,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
           )}
         </div>
       </div>
-      {statusMsg && <p className="mt-3 text-[14px] text-[#0690CF]" role="status">{statusMsg}</p>}
+      {statusMsg && <p className="mt-3 text-[14px] text-accent-ink" role="status">{statusMsg}</p>}
       {st.review_note && st.status === 'draft' && (
         <p className="mt-3 bg-amber-50 border border-amber-100 p-3.5 text-[14px] text-amber-900">
           <strong>Note from estemsol:</strong> {st.review_note}
@@ -906,7 +906,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
 
       <div className="mt-6 flex gap-1 overflow-x-auto border-b border-[#E3EBF5]" role="tablist">
         {tabs.map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`shrink-0 px-4 py-2.5 text-[14px] font-semibold border-b-2 -mb-px cursor-pointer ${tab === k ? 'border-[#0690CF] text-[#0690CF]' : 'border-transparent text-slate-600 hover:text-[#071C41]'}`}>
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`shrink-0 px-4 py-2.5 text-[14px] font-semibold border-b-2 -mb-px cursor-pointer ${tab === k ? 'border-accent text-accent-ink' : 'border-transparent text-slate-600 hover:text-[#071C41]'}`}>
             {l}
           </button>
         ))}
@@ -961,7 +961,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                         >
                           <button type="button" onClick={() => setSel(it.id)} className={`w-full flex items-center gap-2 pl-4 pr-3 py-1.5 text-left cursor-pointer ${sel === it.id ? 'bg-[#EBF4FF]' : 'hover:bg-[#F7FAFD]'}`}>
                             <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab shrink-0" aria-hidden="true" />
-                            <Icon className="w-4 h-4 text-[#0690CF] shrink-0" />
+                            <Icon className="w-4 h-4 text-accent-ink shrink-0" />
                             <span className={`flex-1 min-w-0 truncate text-[13px] ${sel === it.id ? 'font-semibold text-[#071C41]' : 'text-[#1F2E4A]'}`}>{it.title}</span>
                             {empty ? (
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="No content yet" />
@@ -975,7 +975,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                   </ul>
                 </section>
               ))}
-              <button type="button" onClick={addModule} className={`${btn} w-full border border-dashed border-[#9CC9F0] text-[#0690CF] bg-white`}>
+              <button type="button" onClick={addModule} className={`${btn} w-full border border-dashed border-[#9CC9F0] text-accent-ink bg-white`}>
                 <Plus className="w-4 h-4" /> Add module
               </button>
               <p className="text-[12px] text-slate-500 px-1">Drag items to reorder them or move them to another module. An amber dot means no content yet; a blue dot means a starter draft you have not reviewed yet.</p>
@@ -1003,8 +1003,8 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                     {(['lesson', 'quiz', 'assignment', 'project', 'live'] as ItemKind[]).map((k) => {
                       const Icon = ICON[k];
                       return (
-                        <button key={k} type="button" onClick={() => addItem(mod.id, k)} className={`${btn} border border-[#DCE6F2] bg-white text-[#071C41] hover:border-[#0690CF]`}>
-                          <Icon className="w-4 h-4 text-[#0690CF]" /> {KIND_LABEL[k]}
+                        <button key={k} type="button" onClick={() => addItem(mod.id, k)} className={`${btn} border border-[#DCE6F2] bg-white text-[#071C41] hover:border-accent`}>
+                          <Icon className="w-4 h-4 text-accent-ink" /> {KIND_LABEL[k]}
                         </button>
                       );
                     })}
@@ -1016,7 +1016,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
             {item && (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EBF4FF] text-[#0690CF] text-[12.5px] font-semibold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EBF4FF] text-accent-ink text-[12.5px] font-semibold">
                     {React.createElement(ICON[item.kind], { className: 'w-3.5 h-3.5' })} {KIND_LABEL[item.kind]}
                   </span>
                   <span className="text-[12.5px] text-slate-500">in {mod?.title}</span>
@@ -1334,12 +1334,12 @@ const BuilderPage: React.FC = () => {
   const { session, profile, loading } = useAccount();
   const courseId = new URLSearchParams(window.location.search).get('c');
   let body: React.ReactNode;
-  if (loading) body = <Loader2 className="w-7 h-7 animate-spin text-[#0690CF]" />;
+  if (loading) body = <Loader2 className="w-7 h-7 animate-spin text-accent-ink" />;
   else if (!session)
     body = (
       <div className="text-center py-10">
         <p className="font-semibold text-[#071C41]">Please sign in with your instructor or admin account.</p>
-        <a href={`account.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search)}`} className="mt-4 inline-flex px-5 py-2.5 bg-[#0690CF] text-white font-semibold">Sign in</a>
+        <a href={`account.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search)}`} className="mt-4 inline-flex px-5 py-2.5 bg-accent text-on-accent font-semibold">Sign in</a>
       </div>
     );
   else if (!profile?.is_admin && profile?.instructor_status !== 'approved')

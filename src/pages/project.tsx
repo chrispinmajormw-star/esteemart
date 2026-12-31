@@ -188,7 +188,7 @@ const ProjectPage = () => {
                 href={project.linkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent text-on-accent text-sm font-semibold hover:bg-[#071C41] transition-colors shadow-sm"
               >
                 {form?.linkButton ?? 'Visit Live Work'}
                 <ExternalLink className="w-4 h-4" />
@@ -198,7 +198,7 @@ const ProjectPage = () => {
             <button
               type="button"
               onClick={() => openInquiry(`Similar to ${project.title}`)}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent transition-colors cursor-pointer"
             >
               I want something similar
               <ArrowRight className="w-4 h-4" />
@@ -207,9 +207,9 @@ const ProjectPage = () => {
             <button
               type="button"
               onClick={shareProject}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 border border-[#D6E4F3] text-[#071C41] text-xs font-semibold hover:border-[#0690CF] transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 border border-[#D6E4F3] text-[#071C41] text-xs font-semibold hover:border-accent transition-colors cursor-pointer"
             >
-              {shared ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-[#0690CF]" />}
+              {shared ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-accent-ink" />}
               {shared ? 'Project link copied' : 'Copy project link'}
             </button>
           </aside>

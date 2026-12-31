@@ -158,11 +158,11 @@ const MarketplaceHome: React.FC = () => {
   return (
     <>
       {/* Storefront Hero */}
-      <section className="bg-gradient-to-br from-[#ECF7F4] via-[#F3F8FD] to-[#E6F1FB] pt-[100px] overflow-hidden border-b border-[#DCE9F4]">
+      <section className="bg-gradient-to-br from-accent-soft via-[#F7FAFD] to-[#EEF3F9] pt-[100px] overflow-hidden border-b border-[#DCE9F4]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#CDE6DE] text-[12px] font-semibold text-[#0B6E53] shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#0F9D76]" />
+            <span className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-accent/40 text-[12px] font-semibold text-accent-ink shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 text-accent-ink" />
               estemart &bull; Online Talent &amp; Services Marketplace
             </span>
 
@@ -185,12 +185,12 @@ const MarketplaceHome: React.FC = () => {
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
                   placeholder="Try “logo design”, “website”, “QGIS”…"
-                  className="w-full pl-10 pr-4 py-3.5 border border-[#C9D7E8] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0F9D76] focus:ring-2 focus:ring-emerald-100"
+                  className="w-full pl-10 pr-4 py-3.5 border border-[#C9D7E8] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                 />
               </label>
               <button
                 type="submit"
-                className="px-6 py-3.5 bg-[#0F9D76] text-white text-[14.5px] font-semibold hover:bg-[#0B7D5E] transition-colors shrink-0 cursor-pointer"
+                className="px-6 py-3.5 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#0B7D5E] transition-colors shrink-0 cursor-pointer"
               >
                 Search market
               </button>
@@ -204,7 +204,7 @@ const MarketplaceHome: React.FC = () => {
                   key={item.label}
                   type="button"
                   onClick={() => pickCategory(item.category, item.q)}
-                  className="px-3 py-1 bg-white/90 border border-[#D6E4F3] text-[12px] font-medium text-[#071C41] hover:border-[#0F9D76] hover:text-[#0B6E53] transition-colors cursor-pointer"
+                  className="px-3 py-1 bg-white/90 border border-[#D6E4F3] text-[12px] font-medium text-[#071C41] hover:border-accent hover:text-[#0B6E53] transition-colors cursor-pointer"
                 >
                   {item.label}
                 </button>
@@ -214,13 +214,13 @@ const MarketplaceHome: React.FC = () => {
             {/* Trust bullets */}
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-[#1F2E4A]">
               <li className="inline-flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[#0F9D76]" /> Reviewed freelancers
+                <CheckCircle2 className="w-4 h-4 text-accent-ink" /> Reviewed freelancers
               </li>
               <li className="inline-flex items-center gap-1.5 font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#0F9D76]" /> Escrow protected in MWK
+                <ShieldCheck className="w-4 h-4 text-accent-ink" /> Escrow protected in MWK
               </li>
               <li className="inline-flex items-center gap-1.5 font-medium">
-                <Briefcase className="w-4 h-4 text-[#0690CF]" />
+                <Briefcase className="w-4 h-4 text-accent-ink" />
                 <a href="jobs.html" className="hover:underline">
                   Browse open jobs →
                 </a>
@@ -248,7 +248,7 @@ const MarketplaceHome: React.FC = () => {
                     <ArrowRight className="w-4 h-4 text-white/75 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                   <div className="p-3.5 sm:p-4">
-                    <p className="font-display font-semibold text-[14px] sm:text-[15px] text-[#071C41] group-hover:text-[#0F9D76] transition-colors">
+                    <p className="font-display font-semibold text-[14px] sm:text-[15px] text-[#071C41] group-hover:text-accent-ink transition-colors">
                       {tile.title}
                     </p>
                     <p className="mt-0.5 text-[12px] text-slate-500 line-clamp-1">{tile.price}</p>
@@ -262,14 +262,14 @@ const MarketplaceHome: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <span className="w-9 h-9 bg-white/10 flex items-center justify-center">
-                  <Briefcase className="w-4.5 h-4.5 text-[#5CD6FF]" />
+                  <Briefcase className="w-4.5 h-4.5 text-accent-bright" />
                 </span>
-                <span className="px-2 py-0.5 bg-[#0F9D76] text-white text-[10.5px] font-bold uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-accent text-on-accent text-[10.5px] font-bold uppercase tracking-wider">
                   Live feed
                 </span>
               </div>
               <div className="mt-4">
-                <p className="font-display font-semibold text-[14px] sm:text-[15px] group-hover:text-[#5CD6FF] transition-colors">
+                <p className="font-display font-semibold text-[14px] sm:text-[15px] group-hover:text-accent-bright transition-colors">
                   Open Client Joboard
                 </p>
                 <p className="mt-0.5 text-[12px] text-[#9FB6D6]">Browse projects or post yours →</p>
@@ -289,12 +289,12 @@ const MarketplaceHome: React.FC = () => {
             <p className="mt-1 text-[14px] text-slate-500">Pick a service category to jump straight to specialists.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href="jobs.html" className="px-4 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold text-[#071C41] hover:border-[#0690CF]">
+            <a href="jobs.html" className="px-4 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold text-[#071C41] hover:border-accent">
               Open Joboard
             </a>
             <a
               href={account.signedIn ? 'market.html#post-job' : 'account.html?as=client'}
-              className="px-4 py-2 bg-[#071C41] text-white text-[13.5px] font-semibold hover:bg-[#0690CF] transition-colors"
+              className="px-4 py-2 bg-[#071C41] text-white text-[13.5px] font-semibold hover:bg-accent transition-colors"
             >
               Post a job
             </a>
@@ -313,13 +313,13 @@ const MarketplaceHome: React.FC = () => {
                 onClick={() => pickCategory(active ? ALL : c)}
                 className={`flex items-center gap-3 text-left p-3 sm:p-3.5 border transition-all cursor-pointer ${
                   active
-                    ? 'border-[#0F9D76] bg-[#ECF7F4] shadow-sm'
-                    : 'border-[#DCE6F2] bg-white hover:border-[#0690CF]/60 hover:shadow-xs'
+                    ? 'border-accent bg-[#ECF7F4] shadow-sm'
+                    : 'border-[#DCE6F2] bg-white hover:border-accent/60 hover:shadow-xs'
                 }`}
               >
                 <span
                   className={`w-9 h-9 flex items-center justify-center shrink-0 ${
-                    active ? 'bg-[#0F9D76] text-white' : 'bg-[#EBF4FF] text-[#0690CF]'
+                    active ? 'bg-accent text-on-accent' : 'bg-[#EBF4FF] text-accent-ink'
                   }`}
                 >
                   <Icon className="w-4.5 h-4.5" />
@@ -368,7 +368,7 @@ const MarketplaceHome: React.FC = () => {
                     setHeroSearch(e.target.value);
                   }}
                   placeholder="Search skills, services or names"
-                  className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0F9D76]"
+                  className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-accent"
                 />
               </label>
               <label className="shrink-0">
@@ -376,7 +376,7 @@ const MarketplaceHome: React.FC = () => {
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="w-full sm:w-auto px-3 py-2.5 border border-[#D6E4F3] bg-white text-[13.5px] font-medium text-[#071C41] focus:outline-none focus:border-[#0F9D76]"
+                  className="w-full sm:w-auto px-3 py-2.5 border border-[#D6E4F3] bg-white text-[13.5px] font-medium text-[#071C41] focus:outline-none focus:border-accent"
                 >
                   <option value="recommended">Sort: Recommended</option>
                   <option value="rating">Highest rated</option>
@@ -401,7 +401,7 @@ const MarketplaceHome: React.FC = () => {
                     setHeroSearch('');
                     setSort('recommended');
                   }}
-                  className="text-[#0690CF] font-semibold hover:underline cursor-pointer"
+                  className="text-accent-ink font-semibold hover:underline cursor-pointer"
                 >
                   Clear filters
                 </button>
@@ -442,7 +442,7 @@ const MarketplaceHome: React.FC = () => {
                   : 'Try another keyword, category, or reset your filters.'}
               </p>
               {list.length === 0 ? (
-                <a href="account.html?as=freelancer" className="mt-5 inline-flex items-center gap-2 px-5 py-3 bg-[#0F9D76] text-white font-semibold hover:bg-[#0B7D5E]">
+                <a href="account.html?as=freelancer" className="mt-5 inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent font-semibold hover:bg-[#0B7D5E]">
                   <UserPlus className="w-4 h-4" /> Join as a freelancer
                 </a>
               ) : (
@@ -454,7 +454,7 @@ const MarketplaceHome: React.FC = () => {
                     setHeroSearch('');
                     setSort('recommended');
                   }}
-                  className="mt-5 inline-flex px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+                  className="mt-5 inline-flex px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-accent transition-colors cursor-pointer"
                 >
                   Reset filters
                 </button>
@@ -469,12 +469,12 @@ const MarketplaceHome: React.FC = () => {
                   <a
                     key={f.id}
                     href={freelancerUrl(f.id)}
-                    className="group flex flex-col border border-[#D6E4F3] bg-white overflow-hidden hover:border-[#0F9D76]/70 hover:shadow-[0_18px_38px_-18px_rgba(7,28,65,0.35)] transition-all"
+                    className="group flex flex-col border border-[#D6E4F3] bg-white overflow-hidden hover:border-accent/70 hover:shadow-[0_18px_38px_-18px_rgba(7,28,65,0.35)] transition-all"
                   >
                     {/* Storefront Header Bar */}
                     <div className={`bg-gradient-to-r ${catAccent(f.category)} px-4 py-3 flex items-center justify-between gap-2 text-white`}>
                       <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold truncate">
-                        <CatIcon className="w-3.5 h-3.5 text-[#5CD6FF] shrink-0" />
+                        <CatIcon className="w-3.5 h-3.5 text-accent-bright shrink-0" />
                         <span className="truncate">{f.category || 'Digital Services'}</span>
                       </span>
                       <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 bg-white/15 backdrop-blur text-[10.5px] font-semibold text-emerald-200">
@@ -490,7 +490,7 @@ const MarketplaceHome: React.FC = () => {
                           <Initials name={f.display_name} className="w-14 h-14 text-[18px] shrink-0" />
                         )}
                         <div className="min-w-0">
-                          <p className="font-display font-semibold text-[16.5px] text-[#071C41] group-hover:text-[#0F9D76] transition-colors truncate">
+                          <p className="font-display font-semibold text-[16.5px] text-[#071C41] group-hover:text-accent-ink transition-colors truncate">
                             {f.display_name}
                           </p>
                           <p className="text-[13px] text-slate-600 line-clamp-2">{f.headline || f.category}</p>
@@ -510,12 +510,12 @@ const MarketplaceHome: React.FC = () => {
                       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
                         {f.location && (
                           <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-[#0690CF]" /> {f.location}
+                            <MapPin className="w-3.5 h-3.5 text-accent-ink" /> {f.location}
                           </span>
                         )}
                         {f.portfolio_url && (
                           <span className="inline-flex items-center gap-1">
-                            <FileText className="w-3.5 h-3.5 text-[#0690CF]" /> Portfolio
+                            <FileText className="w-3.5 h-3.5 text-accent-ink" /> Portfolio
                           </span>
                         )}
                       </div>
@@ -530,7 +530,7 @@ const MarketplaceHome: React.FC = () => {
                             {startingService?.price || 'Custom quote'}
                           </span>
                         </div>
-                        <span className="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 bg-[#ECF7F4] text-[#0B6E53] group-hover:bg-[#0F9D76] group-hover:text-white text-[12.5px] font-semibold transition-colors">
+                        <span className="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 bg-[#ECF7F4] text-[#0B6E53] group-hover:bg-accent group-hover:text-on-accent text-[12.5px] font-semibold transition-colors">
                           View &amp; Hire
                           <ArrowRight className="w-3.5 h-3.5" />
                         </span>
@@ -545,7 +545,7 @@ const MarketplaceHome: React.FC = () => {
           {/* Two-sided Marketplace Banner */}
           <div className="mt-12 bg-[#071C41] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-xl">
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-[#5CD6FF]">estemart Joboard</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-accent-bright">estemart Joboard</p>
               <h3 className="mt-1.5 font-display font-bold text-[22px] sm:text-[26px] leading-tight">
                 Want reviewed pros to pitch for your project?
               </h3>
@@ -556,7 +556,7 @@ const MarketplaceHome: React.FC = () => {
             <div className="flex flex-wrap gap-3 shrink-0">
               <a
                 href="market.html#post-job"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#0F9D76] text-white text-[14px] font-semibold hover:bg-[#0B7D5E] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent text-[14px] font-semibold hover:bg-[#0B7D5E] transition-colors"
               >
                 Post a job free <ArrowRight className="w-4 h-4" />
               </a>

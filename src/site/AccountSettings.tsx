@@ -13,10 +13,10 @@ import { ThemeChooser } from './ThemeChooser';
 // EstemGIS. The same account everywhere; each area adds its own section.
 // =====================================================================
 
-const field = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] text-[#0B1220] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/25';
+const field = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] text-[#0B1220] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 const lbl = 'block text-[13.5px] font-semibold text-[#1F2E4A] mb-1.5';
-const btnP = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057BB1] disabled:opacity-50 cursor-pointer';
-const btnL = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-[#0690CF] disabled:opacity-50 cursor-pointer';
+const btnP = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#057BB1] disabled:opacity-50 cursor-pointer';
+const btnL = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-accent disabled:opacity-50 cursor-pointer';
 
 const ROLE: Record<string, string> = { student: 'Student', instructor: 'Instructor', freelancer: 'Freelancer', client: 'Client' };
 const AREA_NAME: Record<Area, string> = { main: 'estemsol', edu: 'estemsol edu', market: 'estemart', gis: 'EstemGIS' };
@@ -24,7 +24,7 @@ const AREA_NAME: Record<Area, string> = { main: 'estemsol', edu: 'estemsol edu',
 const Card: React.FC<{ id: string; title: string; icon: React.ElementType; children: React.ReactNode }> = ({ id, title, icon: Icon, children }) => (
   <section id={id} aria-labelledby={`${id}-h`} className="bg-white border border-[#D6E4F3] scroll-mt-28">
     <h2 id={`${id}-h`} className="flex items-center gap-2 px-5 py-3.5 border-b border-[#E3EBF5] font-display font-bold text-[17px] text-[#071C41]">
-      <Icon className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
+      <Icon className="w-5 h-5 text-accent-ink" aria-hidden="true" />
       {title}
     </h2>
     <div className="p-5">{children}</div>
@@ -248,7 +248,7 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
   if (loading)
     return (
       <div className="py-20 flex justify-center" role="status">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   if (!session || !profile) return null;
@@ -292,7 +292,7 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
                   ...(profile.is_admin ? ['Administrator'] : []),
                 ].join(' · ')}
               </p>
-              <a href="#roles" className="mt-1 inline-block text-[12.5px] font-semibold text-[#0577AD] hover:underline">Add a role</a>
+              <a href="#roles" className="mt-1 inline-block text-[12.5px] font-semibold text-accent-ink hover:underline">Add a role</a>
             </div>
           </div>
           {(isTeacher || isSeller) && (
@@ -369,7 +369,7 @@ export const AccountSettings: React.FC<{ area: Area }> = ({ area }) => {
         <ul className="grid sm:grid-cols-2 gap-2">
           {areas.map(([href, l, sub]) => (
             <li key={href}>
-              <a href={href} className="block border border-[#D6E4F3] px-4 py-3 hover:border-[#0690CF]">
+              <a href={href} className="block border border-[#D6E4F3] px-4 py-3 hover:border-accent">
                 <span className="block font-semibold text-[15px] text-[#071C41]">{l}</span>
                 <span className="block text-[13px] text-[#52627A]">{sub}</span>
               </a>

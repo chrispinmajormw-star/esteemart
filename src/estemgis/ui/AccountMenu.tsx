@@ -29,7 +29,7 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
   if (!account.signedIn)
     return (
       <a href={`/account.html?side=gis&next=${encodeURIComponent(next)}`} className={`inline-flex items-center gap-1.5 px-2 py-2 text-[14px] font-semibold ${dark ? 'text-white hover:bg-white/10' : 'text-[#33415C] hover:text-[#071C41]'}`}>
-        {dark ? <User className="w-4.5 h-4.5" /> : <CircleUserRound className="w-5 h-5 text-[#0690CF]" />}
+        {dark ? <User className="w-4.5 h-4.5" /> : <CircleUserRound className="w-5 h-5 text-accent-ink" />}
         <span className={dark ? 'hidden lg:inline' : ''}>Sign in</span>
       </a>
     );
@@ -45,7 +45,7 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
         aria-expanded={open}
         className={`inline-flex items-center gap-1.5 px-2 py-2 text-[14px] font-semibold max-w-[240px] ${dark ? 'text-white hover:bg-white/10' : 'text-[#071C41] hover:bg-[#F2F6FB]'}`}
       >
-        {dark ? <User className="w-4.5 h-4.5 shrink-0" /> : <CircleUserRound className="w-5 h-5 text-[#0690CF] shrink-0" />}
+        {dark ? <User className="w-4.5 h-4.5 shrink-0" /> : <CircleUserRound className="w-5 h-5 text-accent-ink shrink-0" />}
         <span className={`truncate ${dark ? 'hidden lg:inline' : ''}`}>{name}</span>
         <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -56,8 +56,8 @@ export const AccountMenu: React.FC<{ account: AccountInfo; dark?: boolean; next?
             {account.email && <p className="text-[12.5px] text-[#9FB6D6] truncate">{account.email}</p>}
           </div>
           <div className="p-1.5">
-            <a role="menuitem" href="/estemgis/account/" className={item}><MapIcon className="w-4 h-4 text-[#0690CF]" /> My maps and requests</a>
-            <a role="menuitem" href="/estemgis/account/#settings" className={item}><Settings className="w-4 h-4 text-[#0690CF]" /> Account settings</a>
+            <a role="menuitem" href="/estemgis/account/" className={item}><MapIcon className="w-4 h-4 text-accent-ink" /> My maps and requests</a>
+            <a role="menuitem" href="/estemgis/account/#settings" className={item}><Settings className="w-4 h-4 text-accent-ink" /> Account settings</a>
             <div className="my-1.5 border-t border-[#E3EBF5]" />
             <p className="px-3 pt-1 pb-0.5 text-[11.5px] font-semibold text-[#5A6B85]">Your other areas</p>
             <a role="menuitem" href={account.role === 'instructor' || (teaches(account.roles) && !hasRole(account.roles, 'edu', 'student')) ? '/teach.html' : '/learn.html'} className={item}>estemsol edu</a>

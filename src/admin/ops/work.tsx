@@ -168,7 +168,7 @@ export const TaskBoard: React.FC<Ctx> = (ctx) => {
               onDragOver={(e) => { e.preventDefault(); setOver(col); }}
               onDragLeave={() => setOver((o) => (o === col ? null : o))}
               onDrop={(e) => { e.preventDefault(); setOver(null); if (drag) move(drag, col); setDrag(null); }}
-              className={`bg-slate-50 border ${over === col ? 'border-[#0690CF] bg-sky-50' : 'border-slate-200'} flex flex-col min-h-[200px]`}
+              className={`bg-slate-50 border ${over === col ? 'border-accent bg-sky-50' : 'border-slate-200'} flex flex-col min-h-[200px]`}
             >
               <h3 className="flex items-center justify-between px-3 py-2.5 border-b border-slate-200 text-[13px] font-bold text-[#0B1220]">
                 {TASK_STATUS[col]}
@@ -189,7 +189,7 @@ export const TaskBoard: React.FC<Ctx> = (ctx) => {
                       draggable
                       onDragStart={(e) => { setDrag(t.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.id); }}
                       onDragEnd={() => setDrag(null)}
-                      className={`bg-white border border-slate-200 hover:border-[#0690CF] cursor-grab active:cursor-grabbing ${drag === t.id ? 'opacity-40' : ''}`}
+                      className={`bg-white border border-slate-200 hover:border-accent cursor-grab active:cursor-grabbing ${drag === t.id ? 'opacity-40' : ''}`}
                     >
                       <button type="button" onClick={() => setOpen(t)} className="w-full text-left p-2.5">
                         <p className={`text-[13.5px] font-semibold leading-snug ${t.status === 'done' ? 'line-through text-slate-400' : 'text-[#0B1220]'}`}>{t.title}</p>
@@ -293,15 +293,15 @@ export const GoalDrawer: React.FC<Ctx & { goal: Partial<Goal>; onClose: () => vo
           <div>
             <span className={lbl}>Progress</span>
             <label className="flex items-center gap-2 text-[13px] text-slate-600 mb-1">
-              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-[#0690CF]" /> Work it out from the tasks
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-[var(--accent-ink)]" /> Work it out from the tasks
             </label>
-            {!auto && <input type="range" min="0" max="100" step="5" value={g.progress ?? 0} onChange={(e) => set('progress', +e.target.value)} className="w-full accent-[#0690CF]" aria-label="Progress" />}
+            {!auto && <input type="range" min="0" max="100" step="5" value={g.progress ?? 0} onChange={(e) => set('progress', +e.target.value)} className="w-full accent-[var(--accent-ink)]" aria-label="Progress" />}
           </div>
         </div>
         {!isNew && (
           <div>
             <div className="flex justify-between text-[12.5px] text-slate-600 mb-1"><span>Progress</span><span className="font-semibold">{pct}%</span></div>
-            <div className="h-2 bg-slate-100"><div className="h-2 bg-[#0690CF]" style={{ width: `${pct}%` }} /></div>
+            <div className="h-2 bg-slate-100"><div className="h-2 bg-accent" style={{ width: `${pct}%` }} /></div>
           </div>
         )}
         {err && <p role="alert" className="text-[13px] text-rose-600">{err}</p>}
@@ -363,14 +363,14 @@ export const Goals: React.FC<Ctx> = (ctx) => {
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[16px] font-bold text-[#0B1220] mr-auto">Goals and timeline</h2>
         <label className="flex items-center gap-1.5 text-[13px] text-slate-600 mr-2">
-          <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-[#0690CF]" /> Show finished
+          <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-[var(--accent-ink)]" /> Show finished
         </label>
         <div className="flex items-center border border-slate-300 bg-white" role="group" aria-label="Year">
           <button type="button" className="px-2.5 py-2 hover:bg-slate-50" onClick={() => setYear(shownYear - 1)} aria-label="Previous year"><ChevronLeft className="w-4 h-4" /></button>
           <span className="px-2 text-[13.5px] font-bold text-[#071C41] min-w-[48px] text-center" aria-live="polite">{shownYear}</span>
           <button type="button" className="px-2.5 py-2 hover:bg-slate-50" onClick={() => setYear(shownYear + 1)} aria-label="Next year"><ChevronRight className="w-4 h-4" /></button>
         </div>
-        {shownYear !== thisYear && <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => setYear(thisYear)}>This year</button>}
+        {shownYear !== thisYear && <button type="button" className="text-[12.5px] font-semibold text-accent-ink hover:underline" onClick={() => setYear(thisYear)}>This year</button>}
         <button type="button" className={bP} onClick={() => setOpen({})}><Plus className="w-4 h-4" /> New goal</button>
       </div>
 
@@ -425,7 +425,7 @@ export const Goals: React.FC<Ctx> = (ctx) => {
                       className={`absolute top-[14px] h-6 overflow-hidden ${g.status === 'at_risk' ? 'bg-amber-200' : g.status === 'off_track' ? 'bg-rose-200' : g.status === 'done' ? 'bg-sky-200' : 'bg-[#BFE3F5]'}`}
                       style={{ left: `${left}%`, width: `${width}%` }}
                     >
-                      <span className="absolute inset-y-0 left-0 bg-[#0690CF]/70" style={{ width: `${pct}%` }} />
+                      <span className="absolute inset-y-0 left-0 bg-accent/70" style={{ width: `${pct}%` }} />
                       <span className="relative px-1.5 text-[11px] font-semibold text-[#071C41] whitespace-nowrap leading-6">{ls! < 0 ? '◀ ' : ''}{pct}%{le! > 100 ? ' ▶' : ''}</span>
                     </button>
                   )}
@@ -434,7 +434,7 @@ export const Goals: React.FC<Ctx> = (ctx) => {
                   ))}
                   {ls == null && <span className="absolute left-2 top-4 text-[11.5px] text-slate-400">Add dates to show this goal on the timeline</span>}
                   {ls != null && !inYear && (
-                    <button type="button" className="absolute left-2 top-4 text-[11.5px] text-[#0577AD] hover:underline" onClick={() => setYear(+(le! < 0 ? e! : s!).slice(0, 4))}>
+                    <button type="button" className="absolute left-2 top-4 text-[11.5px] text-accent-ink hover:underline" onClick={() => setYear(+(le! < 0 ? e! : s!).slice(0, 4))}>
                       Runs {quarterLabel(s!)}{quarterLabel(s!) !== quarterLabel(e!) ? ` – ${quarterLabel(e!)}` : ''}: show {(le! < 0 ? e! : s!).slice(0, 4)}
                     </button>
                   )}
@@ -453,13 +453,13 @@ export const Goals: React.FC<Ctx> = (ctx) => {
           const ts = data.tasks.filter((t) => t.goal_id === g.id);
           return (
             <li key={g.id}>
-              <button type="button" onClick={() => setOpen(g)} className="w-full h-full text-left bg-white border border-slate-200 hover:border-[#0690CF] p-4">
+              <button type="button" onClick={() => setOpen(g)} className="w-full h-full text-left bg-white border border-slate-200 hover:border-accent p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-semibold text-[14.5px] text-[#0B1220] leading-snug">{g.title}</p>
                   <span className={`px-2 py-0.5 text-[11px] font-bold shrink-0 ${GOAL_STATUS[g.status][1]}`}>{GOAL_STATUS[g.status][0]}</span>
                 </div>
                 <p className="mt-1 text-[12px] text-slate-500">{AREAS[g.area]}{g.target_date ? ` · target ${quarterLabel(g.target_date)} (${fmtDay(g.target_date)})` : ''}</p>
-                <div className="mt-3 h-1.5 bg-slate-100"><div className="h-1.5 bg-[#0690CF]" style={{ width: `${pct}%` }} /></div>
+                <div className="mt-3 h-1.5 bg-slate-100"><div className="h-1.5 bg-accent" style={{ width: `${pct}%` }} /></div>
                 <div className="mt-2 flex items-center justify-between text-[12px] text-slate-500">
                   <span>{pct}% · {ts.filter((t) => t.status === 'done').length}/{ts.length} tasks</span>
                   <span className="inline-flex items-center gap-1"><Flag className="w-3 h-3" /><Avatar team={data.team} id={g.lead_id} size={20} /></span>

@@ -66,7 +66,7 @@ const Thread: React.FC<{ requestId: string; meId: string }> = ({ requestId, meId
             const mine = m.sender_id === meId;
             return (
               <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] px-3.5 py-2 ${mine ? 'bg-[#0690CF] text-white ' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] '}`}>
+                <div className={`max-w-[85%] px-3.5 py-2 ${mine ? 'bg-accent text-on-accent ' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] '}`}>
                   {!mine && <p className="text-[12px] font-semibold text-[#071C41]">{m.sender_name}</p>}
                   <p className="text-[14px] whitespace-pre-wrap break-words">{m.body}</p>
                   <p className={`mt-0.5 text-[11px] ${mine ? 'text-white/75' : 'text-slate-400'}`}>{fmtDate(m.created_at, true)}</p>
@@ -78,7 +78,7 @@ const Thread: React.FC<{ requestId: string; meId: string }> = ({ requestId, meId
       </div>
       <form onSubmit={send} className="flex gap-2 p-3 border-t border-[#D6E4F3] bg-white">
         <input value={text} onChange={(e) => setText(e.target.value)} className={field} placeholder="Write a message" aria-label="Message" />
-        <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="shrink-0 w-11 bg-[#0690CF] text-white flex items-center justify-center disabled:opacity-50 cursor-pointer">
+        <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="shrink-0 w-11 bg-accent text-on-accent flex items-center justify-center disabled:opacity-50 cursor-pointer">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>
       </form>
@@ -110,7 +110,7 @@ const QuoteView: React.FC<{ q: MarketQuote; side: Side; onChanged: () => void }>
   };
 
   return (
-    <div className={` border p-5 ${q.status === 'accepted' ? 'border-emerald-300 bg-emerald-50/40' : q.status === 'sent' ? 'border-[#0690CF]/40' : 'border-[#E1EAF5] opacity-70'}`}>
+    <div className={` border p-5 ${q.status === 'accepted' ? 'border-emerald-300 bg-emerald-50/40' : q.status === 'sent' ? 'border-accent/40' : 'border-[#E1EAF5] opacity-70'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display font-semibold text-[16px] text-[#071C41]">Quote, {fmtDate(q.created_at)}</p>
         <span className="text-[12.5px] font-semibold text-slate-600">{tag[q.status]}</span>
@@ -184,7 +184,7 @@ const QuoteBuilder: React.FC<{ request: HireRequest; onDone: () => void; onCance
   };
 
   return (
-    <form onSubmit={send} className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
+    <form onSubmit={send} className="border border-accent/40 bg-sky-50/40 p-5 space-y-4">
       <p className="font-display font-semibold text-[16px] text-[#071C41]">New quote</p>
       <div className="space-y-2">
         {items.map((it, i) => (
@@ -196,7 +196,7 @@ const QuoteBuilder: React.FC<{ request: HireRequest; onDone: () => void; onCance
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => setItems((l) => [...l, { description: '', amount: '' }])} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0690CF] cursor-pointer">
+        <button type="button" onClick={() => setItems((l) => [...l, { description: '', amount: '' }])} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent-ink cursor-pointer">
           <Plus className="w-4 h-4" /> Add item
         </button>
       </div>
@@ -277,7 +277,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
   if (rows === null) {
     return (
       <div className="py-12 flex justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -314,7 +314,7 @@ export const RequestsList: React.FC<{ side: Side; meId: string; names: Record<st
                     {side === 'client' && (
                       <>
                         {' • '}
-                        <a href={freelancerUrl(r.freelancer_id)} className="font-semibold text-[#0690CF] hover:underline">
+                        <a href={freelancerUrl(r.freelancer_id)} className="font-semibold text-accent-ink hover:underline">
                           View freelancer
                         </a>
                       </>

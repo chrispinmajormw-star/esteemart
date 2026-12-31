@@ -112,7 +112,7 @@ const Market: React.FC = () => {
   if (loading || !session || mine === undefined) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -191,7 +191,7 @@ const Market: React.FC = () => {
               emptyText={
                 <>
                   You haven't sent any requests.{' '}
-                  <a href="freelancers.html" className="font-semibold text-[#0690CF] hover:underline">
+                  <a href="freelancers.html" className="font-semibold text-accent-ink hover:underline">
                     Find a freelancer
                   </a>{' '}
                   or post a job.

@@ -27,14 +27,14 @@ export const AboutSection: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="portfolio.html"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-[#0690CF] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-accent transition-colors"
               >
                 See our work
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="services.html"
-                className="inline-flex items-center gap-2 px-5 py-3 border border-[#D6E4F3] text-[#071C41] text-[14px] font-semibold hover:border-[#0690CF] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 border border-[#D6E4F3] text-[#071C41] text-[14px] font-semibold hover:border-accent transition-colors"
               >
                 Our services
               </a>
@@ -111,7 +111,7 @@ export const TeamSection: React.FC = () => {
                 )}
                 {/* name plate on the photo */}
                 <div className="absolute inset-x-0 bottom-0 p-5 pt-16 bg-gradient-to-t from-[#040E24]/90 via-[#040E24]/50 to-transparent">
-                  <p className="text-[13px] font-semibold text-[#5CD6FF]">{m.role}</p>
+                  <p className="text-[13px] font-semibold text-accent-bright">{m.role}</p>
                   <h3 className="mt-0.5 font-display font-bold text-[22px] leading-tight text-white">{m.name}</h3>
                 </div>
               </div>

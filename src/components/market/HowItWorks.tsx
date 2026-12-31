@@ -23,7 +23,7 @@ export const HowHiringWorks: React.FC = () => (
           <p className="mt-1 text-[14px] text-slate-600">Built-in escrow protection on every order and custom quote.</p>
         </div>
         <p className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#ECF7F4] border border-[#CDE6DE] text-[13px] font-semibold text-[#0B6E53]">
-          <ShieldCheck className="w-4 h-4 text-[#0F9D76]" /> Payment protected by estemart
+          <ShieldCheck className="w-4 h-4 text-accent-ink" /> Payment protected by estemart
         </p>
       </div>
       <ol className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -39,7 +39,7 @@ export const HowHiringWorks: React.FC = () => (
       </ol>
       <p className="mt-6 text-[13.5px] text-slate-500">
         Something wrong? Report a problem and the payment stays on hold while we sort it out.{' '}
-        <a href="refund.html#4-freelancer-marketplace-projects" className="font-semibold text-[#0690CF] hover:underline">
+        <a href="refund.html#4-freelancer-marketplace-projects" className="font-semibold text-accent-ink hover:underline">
           Refunds for marketplace projects
         </a>
       </p>

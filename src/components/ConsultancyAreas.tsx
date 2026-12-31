@@ -278,7 +278,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                 className="group bg-white p-5 sm:p-6 border border-slate-200/80 shadow-card hover:shadow-float hover:-translate-y-0.5 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-11 h-11 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center group-hover:bg-[#0690CF] group-hover:text-white transition-colors">
+                  <div className="w-11 h-11 bg-[#EBF4FF] text-accent-ink flex items-center justify-center group-hover:bg-accent group-hover:text-on-accent transition-colors">
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="mt-4 font-display font-bold text-base text-[#071C41] leading-snug">
@@ -292,7 +292,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                           key={g.id}
                           type="button"
                           onClick={() => openViewFor('graphics', g.id)}
-                          className="px-2.5 py-1 bg-[#F8FBFF] border border-sky-100 text-[10.5px] font-semibold text-[#071C41] hover:border-[#0690CF] hover:text-[#0690CF] transition-colors cursor-pointer"
+                          className="px-2.5 py-1 bg-[#F8FBFF] border border-sky-100 text-[10.5px] font-semibold text-[#071C41] hover:border-accent hover:text-accent-ink transition-colors cursor-pointer"
                         >
                           {g.label}
                         </button>
@@ -303,7 +303,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
 
                 <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                   {id === 'training' ? (
-                    <a href="training.html" className="inline-flex items-center gap-1 text-[13px] font-bold text-[#0690CF] hover:text-[#071C41] transition-colors">
+                    <a href="training.html" className="inline-flex items-center gap-1 text-[13px] font-bold text-accent-ink hover:text-[#071C41] transition-colors">
                       See courses
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
@@ -311,7 +311,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                     <button
                       type="button"
                       onClick={() => onOpenInquiry(inquiryKey)}
-                      className="inline-flex items-center gap-1 text-[13px] font-bold text-[#0690CF] hover:text-[#071C41] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[13px] font-bold text-accent-ink hover:text-[#071C41] transition-colors cursor-pointer"
                     >
                       Request a quote
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -350,7 +350,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                         : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-[#071C41]'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#38BDF8]' : 'text-[#0690CF]'}`} />
+                    <Icon className={`w-4 h-4 ${active ? 'text-[#38BDF8]' : 'text-accent-ink'}`} />
                     {area.title}
                   </button>
                 );
@@ -361,7 +361,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
             <div className="bg-white border border-slate-200/80 shadow-card p-6 sm:p-8">
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-slate-100">
                 <div className="flex items-start gap-4 max-w-2xl">
-                  <div className="w-12 h-12 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0">
                     <selectedArea.icon className="w-6 h-6" />
                   </div>
                   <div>
@@ -384,7 +384,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   {selectedArea.id === 'training' ? (
                     <a
                       href="training.html"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-on-accent text-sm font-semibold hover:bg-[#071C41] transition-colors"
                     >
                       See courses and workshops
                       <ArrowUpRight className="w-4 h-4" />
@@ -394,7 +394,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                       {PRICING_TAB_FOR[selectedArea.id] && (
                         <a
                           href={`pricing.html?tab=${PRICING_TAB_FOR[selectedArea.id]}`}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-[#D6E4F3] text-[#071C41] text-xs font-semibold hover:border-[#0690CF] hover:text-[#0690CF] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-[#D6E4F3] text-[#071C41] text-xs font-semibold hover:border-accent hover:text-accent-ink transition-colors"
                         >
                           See packages
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -403,7 +403,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                       <button
                         type="button"
                         onClick={() => onOpenInquiry(selectedArea.inquiryKey)}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0690CF] text-white text-sm font-semibold hover:bg-[#071C41] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-on-accent text-sm font-semibold hover:bg-[#071C41] transition-colors cursor-pointer"
                       >
                         Request a quote
                         <ArrowUpRight className="w-4 h-4" />
@@ -433,7 +433,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                       key={item}
                       className="flex items-start gap-2.5 p-3.5 bg-[#F8FBFF] border border-sky-100/80"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#0690CF] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-accent-ink shrink-0 mt-0.5" />
                       <span className="text-sm text-[#071C41] font-medium">{item}</span>
                     </div>
                   ))}
@@ -453,7 +453,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                         className="flex items-start justify-between gap-4 p-4 border border-slate-200/80 bg-white"
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-10 h-10 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0 overflow-hidden">
+                          <div className="w-10 h-10 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0 overflow-hidden">
                             {sys.logo ? (
                               <img src={sys.logo} alt={sys.name} className="w-full h-full object-contain p-1.5" />
                             ) : (
@@ -470,7 +470,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                             href={sys.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#EBF4FF] text-[#0690CF] text-xs font-bold hover:bg-[#0690CF] hover:text-white transition-colors shrink-0"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#EBF4FF] text-accent-ink text-xs font-bold hover:bg-accent hover:text-on-accent transition-colors shrink-0"
                           >
                             Open
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -490,7 +490,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                   </h4>
                   <a
                     href="portfolio.html"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0690CF] hover:text-[#071C41] transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:text-[#071C41] transition-colors"
                   >
                     All portfolio work
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -531,11 +531,11 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                         </a>
                         <div className="p-4 flex-1 flex flex-col justify-between min-w-0">
                           <div>
-                            <p className="text-[11px] font-semibold text-[#0690CF]">
+                            <p className="text-[11px] font-semibold text-accent-ink">
                               {[project.client, project.year].filter(Boolean).join(' • ') || project.category}
                             </p>
                             <a href={projectUrl(project.id)} className="block">
-                              <h5 className="mt-0.5 font-display font-bold text-base text-[#071C41] hover:text-[#0690CF] transition-colors truncate">
+                              <h5 className="mt-0.5 font-display font-bold text-base text-[#071C41] hover:text-accent-ink transition-colors truncate">
                                 {project.title}
                               </h5>
                             </a>
@@ -547,7 +547,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                                 href={project.linkUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#EBF4FF] text-[#0690CF] text-[11px] font-bold hover:bg-[#0690CF] hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#EBF4FF] text-accent-ink text-[11px] font-bold hover:bg-accent hover:text-on-accent transition-colors"
                               >
                                 Visit Live
                                 <ExternalLink className="w-3 h-3" />
@@ -555,7 +555,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                             )}
                             <a
                               href={projectUrl(project.id)}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#071C41] hover:text-[#0690CF] transition-colors"
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#071C41] hover:text-accent-ink transition-colors"
                             >
                               View Details
                               <ArrowUpRight className="w-3.5 h-3.5" />

@@ -7,12 +7,12 @@ import { ago, callLink, type Member, type Message, type OpsData } from './data';
 // Pieces shared across Operations Plus.
 // =====================================================================
 
-export const field = 'w-full border border-slate-300 bg-white px-3 py-2 text-[14px] text-[#0B1220] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/20';
+export const field = 'w-full border border-slate-300 bg-white px-3 py-2 text-[14px] text-[#0B1220] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
 /** the same field, sized to its content (for filters in a row) */
 export const fieldAuto = field.replace('w-full ', 'w-auto ');
 export const lbl = 'block text-[12.5px] font-semibold text-slate-600 mb-1';
-export const bP = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#0690CF] text-white text-[13.5px] font-semibold hover:bg-[#057BB1] disabled:opacity-50 cursor-pointer';
-export const bG = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-[13.5px] font-semibold text-slate-700 hover:border-[#0690CF] hover:text-[#071C41] disabled:opacity-50 cursor-pointer';
+export const bP = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-[#057BB1] disabled:opacity-50 cursor-pointer';
+export const bG = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-[13.5px] font-semibold text-slate-700 hover:border-accent hover:text-[#071C41] disabled:opacity-50 cursor-pointer';
 
 const COLORS = ['#0690CF', '#7C3AED', '#0F9D76', '#E11D48', '#F59E0B', '#071C41', '#DB2777', '#0891B2'];
 export const memberName = (team: Member[], id: string | null | undefined) => (id ? team.find((m) => m.id === id)?.name || 'Former admin' : 'Nobody');
@@ -63,14 +63,14 @@ export const MessageBody: React.FC<{ body: string; light?: boolean }> = ({ body,
       <p className={`text-[14px] whitespace-pre-wrap break-words ${light ? 'text-white' : 'text-slate-800'}`}>
         {parts.map((p, i) =>
           i % 2 ? (
-            <a key={i} href={p} target="_blank" rel="noopener noreferrer" className={`underline break-all ${light ? 'text-white' : 'text-[#0577AD]'}`}>{p}</a>
+            <a key={i} href={p} target="_blank" rel="noopener noreferrer" className={`underline break-all ${light ? 'text-white' : 'text-accent-ink'}`}>{p}</a>
           ) : (
             p
           )
         )}
       </p>
       {call && (
-        <a href={call} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 mt-1.5 px-3 py-1.5 text-[13px] font-semibold ${light ? 'bg-white text-[#0577AD]' : 'bg-[#0690CF] text-white'}`}>
+        <a href={call} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 mt-1.5 px-3 py-1.5 text-[13px] font-semibold ${light ? 'bg-white text-accent-ink' : 'bg-accent text-on-accent'}`}>
           <Video className="w-4 h-4" /> Join the call
         </a>
       )}
@@ -122,7 +122,7 @@ export const MessageList: React.FC<{ msgs: Message[]; team: Member[]; me: string
               {(mine || isOwner) && editing !== m.id && (
                 <div className="flex items-start gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
                   {mine && (
-                    <button type="button" aria-label="Edit message" className="p-1 text-slate-400 hover:text-[#0690CF]" onClick={() => { setEditing(m.id); setText(m.body); }}>
+                    <button type="button" aria-label="Edit message" className="p-1 text-slate-400 hover:text-accent-ink" onClick={() => { setEditing(m.id); setText(m.body); }}>
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -220,7 +220,7 @@ function inline(text: string, key: string): React.ReactNode[] {
     const k = `${key}-${i++}`;
     if (t.startsWith('**')) out.push(<strong key={k}>{t.slice(2, -2)}</strong>);
     else if (t.startsWith('`')) out.push(<code key={k} className="px-1 bg-slate-100 text-[0.92em]">{t.slice(1, -1)}</code>);
-    else if (t.startsWith('[')) out.push(<a key={k} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-[#0577AD] underline">{t.slice(1, t.indexOf(']'))}</a>);
+    else if (t.startsWith('[')) out.push(<a key={k} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline">{t.slice(1, t.indexOf(']'))}</a>);
     else out.push(<em key={k}>{t.slice(1, -1)}</em>);
     last = m.index + t.length;
   }
@@ -237,7 +237,7 @@ export const Markdown: React.FC<{ text: string }> = ({ text }) => {
     if (!list.length) return;
     const items = list.map((it, j) => (
       <li key={j} className={it.checked !== null ? 'list-none -ml-5 flex gap-2' : ''}>
-        {it.checked !== null && <input type="checkbox" checked={it.checked} readOnly className="mt-1 accent-[#0690CF]" aria-label={it.checked ? 'Done' : 'Not done'} />}
+        {it.checked !== null && <input type="checkbox" checked={it.checked} readOnly className="mt-1 accent-[var(--accent-ink)]" aria-label={it.checked ? 'Done' : 'Not done'} />}
         <span className={it.checked ? 'line-through text-slate-400' : ''}>{inline(it.text, `${k}-${j}`)}</span>
       </li>
     ));

@@ -69,7 +69,7 @@ export const EmailField: React.FC<{
       {tip && (
         <p id={`${id}-tip`} className="mt-1.5 text-[13px] text-slate-600">
           Did you mean{' '}
-          <button type="button" onClick={() => onChange(tip)} className="font-semibold text-[#0577AD] underline underline-offset-2 cursor-pointer">
+          <button type="button" onClick={() => onChange(tip)} className="font-semibold text-accent-ink underline underline-offset-2 cursor-pointer">
             {tip}
           </button>
           ?

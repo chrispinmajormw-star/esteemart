@@ -7,10 +7,6 @@
 .dark .logo-on-light{display:none}
 .dark .logo-on-dark{display:block}
 .dark .bg-\[\#040E24\]\/60.text-\[\#33415C\]{color:#33415c}
-.dark .bg-\[\#0690CF\].text-\[\#0577AD\]{color:#0577ad}
-.dark .bg-\[\#0690CF\].text-\[\#0690CF\]{color:#0690cf}
-.dark .bg-\[\#0690CF\].text-\[\#071C41\]{color:#071c41}
-.dark .bg-\[\#0690CF\].text-\[\#1F2E4A\]{color:#1f2e4a}
 .dark .bg-\[\#0690CF\].text-slate-500{color:#62748e}
 .dark .bg-\[\#071C41\].text-\[\#071C41\]{color:#071c41}
 .dark .bg-\[\#071C41\].text-\[\#1F2E4A\]{color:#1f2e4a}
@@ -18,8 +14,6 @@
 .dark .bg-\[\#071C41\].text-slate-600{color:#45556c}
 .dark .bg-\[\#071C41\].text-slate-700{color:#314158}
 .dark .bg-\[\#0B1220\].text-slate-600{color:#45556c}
-.dark .bg-\[\#5CD6FF\].text-\[\#071C41\]{color:#071c41}
-.dark .bg-\[\#5CD6FF\].text-\[\#0B1220\]{color:#0b1220}
 .dark .bg-\[\#8A9AB3\]{background-color:#454f5f}
 .dark .bg-\[\#A7D3F8\]{background-color:#1d374c}
 .dark .bg-\[\#BFE3F5\]{background-color:#1a3543}
@@ -135,34 +129,18 @@
 .dark .divide-\[\#EEF3F9\] > :not(:last-child){border-color:#222e3d}
 .dark .divide-slate-100 > :not(:last-child){border-color:#242f3a}
 .dark .divide-slate-200 > :not(:last-child){border-color:#2c3540}
-.dark .focus-visible\:outline-\[\#0690CF\]:focus-visible{outline-color:#0690cf}
-.dark .focus-visible\:outline-\[\#5CD6FF\]:focus-visible{outline-color:#5cd6ff}
-.dark .focus-within\:border-\[\#0690CF\]:focus-within{border-color:#0690cf}
 .dark .focus-within\:ring-sky-100:focus-within{--tw-ring-color:#203745}
 .dark .focus\:bg-\[\#071C41\]:focus{background-color:#071c41}
 .dark .focus\:bg-white:focus{background-color:#161e2f}
 .dark .focus\:border-\[\#0690CF\]:focus{border-color:#0690cf}
-.dark .focus\:border-\[\#0F9D76\]:focus{border-color:#0f9d76}
 .dark .focus\:border-\[\#1E88E5\]:focus{border-color:#1e88e5}
-.dark .focus\:ring-\[\#0690CF\]\/20:focus{--tw-ring-color:rgba(6,144,207,0.2)}
-.dark .focus\:ring-\[\#0690CF\]\/25:focus{--tw-ring-color:rgba(6,144,207,0.25)}
-.dark .focus\:ring-\[\#5CD6FF\]:focus{--tw-ring-color:#5cd6ff}
-.dark .focus\:ring-emerald-100:focus{--tw-ring-color:#244d38}
-.dark .focus\:ring-sky-100:focus{--tw-ring-color:#203745}
 .dark .focus\:text-white:focus{color:#ffffff}
 .dark .from-\[\#ECF7F4\]{--tw-gradient-from:#162a25}
 .dark .from-amber-50{--tw-gradient-from:#2c2611}
 .dark .from-sky-50{--tw-gradient-from:#101f2a}
-.dark .group:hover .group-hover\:bg-\[\#0690CF\]{background-color:#0690cf}
-.dark .group:hover .group-hover\:bg-\[\#0F9D76\]{background-color:#0f9d76}
 .dark .group:hover .group-hover\:bg-\[\#1E88E5\]{background-color:#1e88e5}
-.dark .group:hover .group-hover\:border-\[\#5CD6FF\]\/70{border-color:rgba(92,214,255,0.7)}
-.dark .group:hover .group-hover\:text-\[\#0690CF\]{color:#68c7f3}
-.dark .group:hover .group-hover\:text-\[\#0F9D76\]{color:#7af2d1}
 .dark .group:hover .group-hover\:text-\[\#1E88E5\]{color:#6db2ee}
-.dark .group:hover .group-hover\:text-\[\#5CD6FF\]{color:#5cd6ff}
 .dark .group:hover .group-hover\:text-white{color:#ffffff}
-.dark .hover\:bg-\[\#0577AD\]:hover{background-color:#0577ad}
 .dark .hover\:bg-\[\#057BB1\]:hover{background-color:#057bb1}
 .dark .hover\:bg-\[\#057bb1\]:hover{background-color:#057bb1}
 .dark .hover\:bg-\[\#0690CF\]:hover{background-color:#0690cf}
@@ -205,14 +183,9 @@
 .dark .hover\:bg-white\/15:hover{background-color:rgba(255,255,255,0.15)}
 .dark .hover\:bg-white\/20:hover{background-color:rgba(255,255,255,0.2)}
 .dark .hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}
-.dark .hover\:border-\[\#0690CF\]:hover{border-color:#0690cf}
-.dark .hover\:border-\[\#0690CF\]\/60:hover{border-color:rgba(6,144,207,0.6)}
 .dark .hover\:border-\[\#071C41\]:hover{border-color:#071c41}
-.dark .hover\:border-\[\#0F9D76\]:hover{border-color:#0f9d76}
-.dark .hover\:border-\[\#0F9D76\]\/70:hover{border-color:rgba(15,157,118,0.7)}
 .dark .hover\:border-\[\#1E88E5\]:hover{border-color:#1e88e5}
 .dark .hover\:border-\[\#1E88E5\]\/50:hover{border-color:rgba(30,136,229,0.5)}
-.dark .hover\:border-\[\#5CD6FF\]\/70:hover{border-color:rgba(92,214,255,0.7)}
 .dark .hover\:border-\[\#9CC9F0\]:hover{border-color:#9cc9f0}
 .dark .hover\:border-sky-200:hover{border-color:#284555}
 .dark .hover\:border-sky-300:hover{border-color:#74d4ff}
@@ -236,7 +209,6 @@
 .dark .hover\:text-slate-700:hover{color:#b4c2d5}
 .dark .hover\:text-white:hover{color:#ffffff}
 .dark .ring-white{--tw-ring-color:#1b212d}
-.dark .text-\[\#0577AD\]{color:#73caf4}
 .dark .text-\[\#0690CF\]{color:#68c7f3}
 .dark .text-\[\#071C41\]\/70{color:rgba(200,218,249,0.7)}
 .dark .text-\[\#071C41\]{color:#c8daf9}
@@ -247,7 +219,6 @@
 .dark .text-\[\#0B3A6B\]{color:#a4ccf6}
 .dark .text-\[\#0B6E53\]{color:#a2f6df}
 .dark .text-\[\#0F7A5C\]{color:#97f2d9}
-.dark .text-\[\#0F9D76\]{color:#7af2d1}
 .dark .text-\[\#14532D\]{color:#b8eece}
 .dark .text-\[\#1877F2\]{color:#68a4f3}
 .dark .text-\[\#1D4E7E\]{color:#94bee6}
@@ -298,8 +269,10 @@
 .dark .text-violet-800{color:#a668f3}
 .dark .to-\[\#B7DDFC\]{--tw-gradient-to:#1a3144}
 .dark .to-\[\#E6F1FB\]{--tw-gradient-to:#122230}
+.dark .to-\[\#EEF3F9\]{--tw-gradient-to:#141e2a}
 .dark .to-white{--tw-gradient-to:#161e2f}
 .dark .via-\[\#F3F8FD\]{--tw-gradient-via:#101c29}
+.dark .via-\[\#F7FAFD\]{--tw-gradient-via:#0f1b27}
 @media (min-width:64rem){.dark .lg\:bg-white\/95{background-color:rgba(22,30,47,0.95)}
 .dark .lg\:bg-white{background-color:#161e2f}
 .dark .lg\:border-\[\#D6E4F3\]{border-color:#26384b}}

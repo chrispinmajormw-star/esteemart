@@ -13,7 +13,7 @@ import type { CertCheck } from '../components/lms/CertificateProgress';
 // =====================================================================
 
 type Sub = 'overview' | 'todo' | 'certificates' | 'coupons' | 'bundles' | 'group' | 'settings' | 'audit' | 'health';
-const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] bg-white focus:outline-none focus:border-accent';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
 const btn = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[13.5px] font-semibold cursor-pointer disabled:opacity-50';
 const mwk = (n?: number | null) => `MWK ${Math.round(n || 0).toLocaleString('en-US')}`;
@@ -51,7 +51,7 @@ const Overview: React.FC = () => {
     rpc<Record<string, unknown>>('lms_admin_analytics').then(setA).catch((e) => setError(lmsError(e)));
   }, []);
   if (error) return <p className="text-rose-600">{error}</p>;
-  if (!a) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!a) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const t = a.totals;
   const cards: [string, string | number, string?][] = [
     ['Published courses', t.courses_published, `${t.courses_review} waiting for approval · ${t.courses_draft} drafts`],
@@ -82,7 +82,7 @@ const Overview: React.FC = () => {
               <span className="text-[11px] text-slate-500">{m.registrations || ''}</span>
               <div className="w-full flex items-end gap-0.5 h-full">
                 <div className="flex-1 bg-[#9CC9F0]" style={{ height: `${(m.registrations / maxMonth) * 100}%` }} />
-                <div className="flex-1 bg-[#0690CF]" style={{ height: `${(m.paid / maxMonth) * 100}%` }} />
+                <div className="flex-1 bg-accent" style={{ height: `${(m.paid / maxMonth) * 100}%` }} />
                 <div className="flex-1 bg-emerald-500" style={{ height: `${(m.certificates / maxMonth) * 100}%` }} />
               </div>
               <span className="text-[10.5px] text-slate-500 whitespace-nowrap">{m.month.slice(0, 3)}</span>
@@ -91,7 +91,7 @@ const Overview: React.FC = () => {
         </div>
         <p className="mt-3 flex flex-wrap gap-4 text-[12px] text-slate-500">
           <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-[#9CC9F0]" />Registered</span>
-          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-[#0690CF]" />Paid</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-accent" />Paid</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 bg-emerald-500" />Certificates</span>
         </p>
       </section>
@@ -109,7 +109,7 @@ const Overview: React.FC = () => {
             <tbody>
               {a.courses.map((c: { id: string; title: string; status: CourseStatus; students: number; active: number; avg_progress: number | null; quiz_pass_rate: number | null; certificates: number; to_mark: number; rating: number | null; revenue: number }) => (
                 <tr key={c.id} className="border-t border-[#EEF3F9]">
-                  <td className="px-3 py-2.5"><a href={builderUrl(c.id)} className="font-medium text-[#071C41] hover:text-[#0690CF]">{c.title}</a></td>
+                  <td className="px-3 py-2.5"><a href={builderUrl(c.id)} className="font-medium text-[#071C41] hover:text-accent-ink">{c.title}</a></td>
                   <td className="px-3 py-2.5"><span className={`px-2 py-0.5 text-[11.5px] font-semibold ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span></td>
                   <td className="px-3 py-2.5">{c.students}</td>
                   <td className="px-3 py-2.5">{c.active}</td>
@@ -131,7 +131,7 @@ const Overview: React.FC = () => {
           <ul className="mt-3 border border-[#DCE6F2] bg-white divide-y divide-[#EEF3F9]">
             {a.hardest_quizzes.map((q: { item_id: string; course_id: string; title: string; course: string; attempts: number; pass_rate: number; avg: number }) => (
               <li key={q.item_id} className="px-4 py-2.5 flex flex-wrap items-center gap-3 text-[13.5px]">
-                <a href={builderUrl(q.course_id)} className="flex-1 min-w-0 text-[#071C41] hover:text-[#0690CF]">{q.title} <span className="text-slate-400">· {q.course}</span></a>
+                <a href={builderUrl(q.course_id)} className="flex-1 min-w-0 text-[#071C41] hover:text-accent-ink">{q.title} <span className="text-slate-400">· {q.course}</span></a>
                 <span className="text-slate-500">{q.attempts} attempts · average {q.avg}%</span>
                 <span className="font-semibold text-rose-600">{q.pass_rate}% pass</span>
               </li>
@@ -180,11 +180,11 @@ const ToDo: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
     }
   };
   if (error) return <p className="text-rose-600">{error}</p>;
-  if (!q) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!q) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const empty = !q.payments.length && !q.refunds.length && !q.approvals.length;
   return (
     <div className="space-y-8">
-      {msg && <p className="text-[14px] text-[#0690CF]" role="status">{msg}</p>}
+      {msg && <p className="text-[14px] text-accent-ink" role="status">{msg}</p>}
       {empty && <p className="bg-emerald-50 border border-emerald-100 p-5 text-emerald-800">Nothing waiting: no payments to confirm, refunds or approvals.</p>}
       {q.payments.length > 0 && (
         <section>
@@ -268,7 +268,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
   const [msg, setMsg] = useState('');
   const [show, setShow] = useState<'ready' | 'progress' | 'issued'>('ready');
   if (error) return <p className="text-rose-600">{error}</p>;
-  if (!q) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!q) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const ready = q.certificates.filter((c) => c.check.eligible);
   const progress = q.certificates.filter((c) => !c.check.eligible);
   const issue = async (e: Enrol, eligible: boolean) => {
@@ -314,7 +314,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
           </button>
         ))}
       </div>
-      {msg && <p className="text-[14px] text-[#0690CF]">{msg}</p>}
+      {msg && <p className="text-[14px] text-accent-ink">{msg}</p>}
       {show !== 'issued' ? (
         <ul className="space-y-2">
           {(show === 'ready' ? ready : progress).map(({ enrollment: e, check }) => (
@@ -357,7 +357,7 @@ const Certificates: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
               {q.issued.map((e) => (
                 <tr key={e.id} className="border-t border-[#EEF3F9]">
                   <td className="px-3 py-2.5 font-mono">
-                    <a href={certificateUrl(e.certificate_no!)} target="_blank" rel="noopener" className="text-[#0690CF]">{e.certificate_no}</a>
+                    <a href={certificateUrl(e.certificate_no!)} target="_blank" rel="noopener" className="text-accent-ink">{e.certificate_no}</a>
                     {e.certificate_revoked_at && <span className="ml-2 font-sans text-[11.5px] font-semibold text-rose-600">revoked</span>}
                     {e.certificate_override && <span className="ml-2 font-sans text-[11.5px] text-amber-700" title={e.certificate_override}>issued with a reason</span>}
                   </td>
@@ -460,10 +460,10 @@ const Coupons: React.FC = () => {
           </select>
         </label>
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={!!draft.bundles} onChange={(e) => setDraft({ ...draft, bundles: e.target.checked })} className="accent-[#0690CF]" /> Also on bundles</label>
+          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={!!draft.bundles} onChange={(e) => setDraft({ ...draft, bundles: e.target.checked })} className="accent-[var(--accent-ink)]" /> Also on bundles</label>
           <input className={input} value={draft.note || ''} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="Note (e.g. MUST students)" />
         </div>
-        <button type="submit" className={`${btn} bg-[#0690CF] text-white`}><Plus className="w-4 h-4" /> Create coupon</button>
+        <button type="submit" className={`${btn} bg-accent text-on-accent`}><Plus className="w-4 h-4" /> Create coupon</button>
       </form>
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       {rows && (
@@ -529,7 +529,7 @@ const Bundles: React.FC = () => {
   return (
     <div className="space-y-4">
       <p className="text-[13.5px] text-slate-500">Bundles appear on the Training page. One payment covers every course in the bundle.</p>
-      {!edit && <button type="button" onClick={() => setEdit({ course_ids: [], active: true })} className={`${btn} bg-[#0690CF] text-white`}><Plus className="w-4 h-4" /> New bundle</button>}
+      {!edit && <button type="button" onClick={() => setEdit({ course_ids: [], active: true })} className={`${btn} bg-accent text-on-accent`}><Plus className="w-4 h-4" /> New bundle</button>}
       {edit && (
         <div className="border border-[#DCE6F2] bg-white p-5 space-y-3">
           <div className="grid sm:grid-cols-[1fr_12rem] gap-3">
@@ -543,7 +543,7 @@ const Bundles: React.FC = () => {
               {courses.map((c) => <option key={c.id} value={c.id}>{c.title} ({c.price})</option>)}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={edit.active ?? true} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} className="accent-[#0690CF]" /> Show on the Training page</label>
+          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={edit.active ?? true} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} className="accent-[var(--accent-ink)]" /> Show on the Training page</label>
           {error && <p className="text-[14px] text-rose-600">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={save} className={`${btn} bg-[#071C41] text-white`}>Save bundle</button>
@@ -646,9 +646,9 @@ const GroupEnrol: React.FC = () => {
         <span className={lbl}>People: one per line, as “Full name, email, phone”</span>
         <textarea className={`${input} font-mono text-[13px]`} rows={8} value={list} onChange={(e) => setList(e.target.value)} placeholder={'Thoko Banda, thoko@lands.gov.mw, 0999 123 456\nJames Phiri, jphiri@lands.gov.mw'} />
       </label>
-      <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} className="accent-[#0690CF]" /> The organisation has paid (open the course straight away)</label>
+      <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} className="accent-[var(--accent-ink)]" /> The organisation has paid (open the course straight away)</label>
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
-      <button type="button" disabled={busy || !course || !org.trim() || !people.length} onClick={submit} className={`${btn} bg-[#0690CF] text-white`}>
+      <button type="button" disabled={busy || !course || !org.trim() || !people.length} onClick={submit} className={`${btn} bg-accent text-on-accent`}>
         {busy && <Loader2 className="w-4 h-4 animate-spin" />} Enrol {people.length || ''} {people.length === 1 ? 'person' : 'people'}
       </button>
     </div>
@@ -662,7 +662,7 @@ const Settings: React.FC = () => {
   useEffect(() => {
     supabase!.from('lms_settings').select('*').eq('id', 1).maybeSingle().then(({ data }) => setS((data as Record<string, string | number>) || {}));
   }, []);
-  if (!s) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!s) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const save = async () => {
     const { error: e } = await supabase!
       .from('lms_settings')
@@ -687,7 +687,7 @@ const Settings: React.FC = () => {
       {f('payment_instructions', 'Payment instructions shown to students', true, 'Shown on the student page next to “Report my payment”. The mobile money and bank details themselves come from Site Settings.')}
       {f('refund_window_days', 'Refund requests allowed for (days after payment)')}
       <button type="button" onClick={save} className={`${btn} bg-[#071C41] text-white`}>Save</button>
-      {msg && <span className="ml-3 text-[14px] text-[#0690CF]">{msg}</span>}
+      {msg && <span className="ml-3 text-[14px] text-accent-ink">{msg}</span>}
       <p className="text-[12.5px] text-slate-500">New certificates use these details. Certificates already issued keep the signatory they were issued with.</p>
     </div>
   );
@@ -733,7 +733,7 @@ const Audit: React.FC = () => {
         <p className="text-[13px] text-slate-500">The last 300 changes. Entries cannot be edited or deleted from the website.</p>
       </div>
       {!rows ? (
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       ) : (
         <div className="border border-[#DCE6F2] bg-white overflow-x-auto" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="w-full text-[13px] min-w-[48rem]">
@@ -830,7 +830,7 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
     load();
   };
   if (error) return <p className="bg-amber-50 border border-amber-100 p-5 text-amber-800">{error}</p>;
-  if (!h) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!h) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const missing = h.files.filter((f) => !f.ok);
   const storageUsed = h.storage.reduce((a, b) => a + Number(b.bytes || 0), 0);
   const backupAgeH = h.last_backup ? (Date.now() - new Date(h.last_backup.at).getTime()) / 36e5 : null;
@@ -894,17 +894,17 @@ const Health: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Website errors</h3>
           <label className="flex items-center gap-1.5 text-[13px] text-slate-600">
-            <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} className="accent-[#0690CF]" /> Show resolved
+            <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} className="accent-[var(--accent-ink)]" /> Show resolved
           </label>
           {!!errors?.filter((e) => !e.resolved).length && (
-            <button type="button" onClick={() => resolve(errors.filter((e) => !e.resolved).map((e) => e.id))} className="ml-auto text-[13px] font-semibold text-[#0690CF] cursor-pointer">
+            <button type="button" onClick={() => resolve(errors.filter((e) => !e.resolved).map((e) => e.id))} className="ml-auto text-[13px] font-semibold text-accent-ink cursor-pointer">
               Mark all as resolved
             </button>
           )}
         </div>
         <p className="text-[13px] text-slate-500">Errors that happened in visitors' browsers. The same error is counted, not repeated. Send the details to whoever maintains the website.</p>
         {!errors ? (
-          <Loader2 className="mt-3 w-5 h-5 animate-spin text-[#0690CF]" />
+          <Loader2 className="mt-3 w-5 h-5 animate-spin text-accent-ink" />
         ) : !errors.length ? (
           <p className="mt-3 border border-[#DCE6F2] bg-white p-5 text-[14px] text-slate-500">No errors. Good.</p>
         ) : (
@@ -1001,7 +1001,7 @@ export const AcademyPanel: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
             {l}
           </button>
         ))}
-        <a href="builder.html" className="ml-auto text-[13.5px] font-semibold text-[#0690CF]">Course builder →</a>
+        <a href="builder.html" className="ml-auto text-[13.5px] font-semibold text-accent-ink">Course builder →</a>
       </div>
       {sub === 'overview' && <Overview />}
       {sub === 'todo' && <ToDo isOwner={isOwner} />}

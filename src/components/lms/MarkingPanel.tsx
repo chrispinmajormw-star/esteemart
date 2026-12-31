@@ -39,9 +39,9 @@ interface QueueAttempt {
   questions: { id: string; type: string; prompt: string; points: number; answer: Record<string, unknown>; explanation: string }[];
 }
 
-const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-accent';
 const STATUS: Record<QueueSub['status'], [string, string]> = {
-  submitted: ['To mark', 'bg-sky-50 text-[#0690CF]'],
+  submitted: ['To mark', 'bg-sky-50 text-accent-ink'],
   revision: ['Revision requested', 'bg-amber-50 text-amber-700'],
   graded: ['Marked', 'bg-violet-50 text-violet-700'],
   approved: ['Approved', 'bg-emerald-50 text-emerald-700'],
@@ -96,7 +96,7 @@ const SubmissionCard: React.FC<{ s: QueueSub; onDone: () => void }> = ({ s, onDo
         <div className="px-5 pb-5 space-y-4 border-t border-[#EEF3F9] pt-4">
           {s.body && <p className="text-[14px] text-[#1F2E4A] whitespace-pre-line bg-[#F7FAFD] p-3.5">{s.body}</p>}
           {s.link_url && (
-            <a href={s.link_url} target="_blank" rel="noopener noreferrer" className="text-[13.5px] text-[#0690CF] break-all">
+            <a href={s.link_url} target="_blank" rel="noopener noreferrer" className="text-[13.5px] text-accent-ink break-all">
               {s.link_url}
             </a>
           )}
@@ -246,7 +246,7 @@ export const MarkingPanel: React.FC<{ course: string; onCount?: (n: number) => v
   useEffect(load, [load]);
 
   if (error) return <p className="text-rose-600 text-[14px]">{error}</p>;
-  if (!data) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!data) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const subs = show === 'todo' ? data.submissions.filter((s) => s.status === 'submitted') : data.submissions;
   const empty = !subs.length && !data.attempts.length;
   return (
@@ -295,7 +295,7 @@ export const StudentsPanel: React.FC<{ course: string }> = ({ course }) => {
     rpc<StudentRow[]>('lms_course_students', { p_course: course }).then(setRows).catch((e) => setError(lmsError(e)));
   }, [course]);
   if (error) return <p className="text-rose-600 text-[14px]">{error}</p>;
-  if (!rows) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!rows) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
   const twoWeeks = Date.now() - 14 * 86400000;
   const is = {
     inactive: (r: StudentRow) => r.done < r.total && (!r.last_seen || new Date(r.last_seen).getTime() < twoWeeks),
@@ -345,7 +345,7 @@ export const StudentsPanel: React.FC<{ course: string }> = ({ course }) => {
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-2">
                         <span className="w-24 h-1.5 bg-slate-100 overflow-hidden">
-                          <span className="block h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
+                          <span className="block h-full bg-accent" style={{ width: `${pct}%` }} />
                         </span>
                         {pct}%
                       </span>

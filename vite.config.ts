@@ -33,6 +33,19 @@ Object.assign(pages, nestedPages(resolve(__dirname, 'estemgis')))
 // page's <head> applies the visitor's choice before the page draws. Pages that are
 // documents to print or save stay light.
 const DOCUMENT_PAGES = ['certificate.html', 'company-profile.html', 'document.html', 'ops-report.html', 'portfolio-book.html']
+// Each page belongs to a division, which sets its accent colour (src/index.css):
+// estemsol (web) #3BCBF2, estemsol edu #7C63D6, estemart #E5A323, EstemGIS #159B83.
+// Shared account pages follow ?side= (see THEME_HEAD_SCRIPT).
+const EDU_PAGES = ['training.html', 'course.html', 'register.html', 'my-training.html', 'learn.html', 'teach.html', 'builder.html']
+const MARKET_PAGES = ['freelancers.html', 'freelancer.html', 'jobs.html', 'market.html']
+const divisionOf = (file: string) => {
+  const f = file.replace(/\\/g, '/')
+  if (f.includes('/estemgis/')) return 'gis'
+  const name = f.split('/').pop() || ''
+  if (EDU_PAGES.includes(name)) return 'edu'
+  if (MARKET_PAGES.includes(name)) return 'market'
+  return 'web'
+}
 function estemsolTheme() {
   const out = resolve(__dirname, 'src/styles/dark-theme.css')
   const write = () => {
@@ -49,8 +62,9 @@ function estemsolTheme() {
     name: 'estemsol-theme',
     buildStart: write,
     transformIndexHtml(html: string, ctx: { filename: string }) {
-      if (DOCUMENT_PAGES.some((n) => ctx.filename.replace(/\\/g, '/').endsWith('/' + n))) return html.replace('<html', '<html data-no-theme')
-      return html.replace(/<head>/i, `<head>\n    <script>${THEME_HEAD_SCRIPT}</script>`)
+      const tagged = html.replace('<html', `<html data-division="${divisionOf(ctx.filename)}"`)
+      if (DOCUMENT_PAGES.some((n) => ctx.filename.replace(/\\/g, '/').endsWith('/' + n))) return tagged.replace('<html', '<html data-no-theme')
+      return tagged.replace(/<head>/i, `<head>\n    <script>${THEME_HEAD_SCRIPT}</script>`)
     },
   }
 }

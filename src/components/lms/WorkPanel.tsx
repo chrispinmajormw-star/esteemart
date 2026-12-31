@@ -11,7 +11,7 @@ import { BlockView } from './BlockView';
 // =====================================================================
 
 const STATUS: Record<WorkSubmission['status'], [string, string]> = {
-  submitted: ['Submitted: waiting for marking', 'bg-sky-50 text-[#0690CF]'],
+  submitted: ['Submitted: waiting for marking', 'bg-sky-50 text-accent-ink'],
   revision: ['Revision requested', 'bg-amber-50 text-amber-700'],
   graded: ['Marked', 'bg-violet-50 text-violet-700'],
   approved: ['Approved', 'bg-emerald-50 text-emerald-700'],
@@ -169,7 +169,7 @@ export const WorkPanel: React.FC<{ item: OpenItem; onSubmitted: () => void }> = 
           </div>
           {sub.body && <p className="mt-3 text-[14px] text-[#1F2E4A] whitespace-pre-line line-clamp-6">{sub.body}</p>}
           {sub.link_url && (
-            <a href={sub.link_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13.5px] text-[#0690CF] break-all">
+            <a href={sub.link_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13.5px] text-accent-ink break-all">
               {sub.link_url}
             </a>
           )}
@@ -217,7 +217,7 @@ export const WorkPanel: React.FC<{ item: OpenItem; onSubmitted: () => void }> = 
           {overdue && <p className="flex items-center gap-2 text-[13.5px] text-amber-700"><Clock className="w-4 h-4" /> The deadline has passed. Your work will be marked as late.</p>}
           {types.includes('file') && (
             <div>
-              <label className="inline-flex items-center gap-2 px-4 py-2.5 border border-dashed border-[#9CC9F0] text-[14px] font-semibold text-[#0690CF] cursor-pointer hover:bg-[#F7FBFF]">
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 border border-dashed border-[#9CC9F0] text-[14px] font-semibold text-accent-ink cursor-pointer hover:bg-[#F7FBFF]">
                 <Upload className="w-4 h-4" />
                 Add files
                 <input type="file" multiple className="sr-only" onChange={(e) => {
@@ -250,7 +250,7 @@ export const WorkPanel: React.FC<{ item: OpenItem; onSubmitted: () => void }> = 
                     </div>
                     {!f.ref && !f.error && (
                       <div className="mt-1 ml-6 h-1.5 bg-slate-100 overflow-hidden">
-                        <div className="h-full bg-[#0690CF] transition-[width]" style={{ width: `${f.pct}%` }} />
+                        <div className="h-full bg-accent transition-[width]" style={{ width: `${f.pct}%` }} />
                       </div>
                     )}
                   </li>
@@ -261,17 +261,17 @@ export const WorkPanel: React.FC<{ item: OpenItem; onSubmitted: () => void }> = 
           {types.includes('text') && (
             <label className="block">
               <span className="block text-[13.5px] font-medium text-[#071C41] mb-1.5">Written answer or notes for your instructor</span>
-              <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={6} className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]" />
+              <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={6} className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-accent" />
             </label>
           )}
           {types.includes('link') && (
             <label className="block">
               <span className="block text-[13.5px] font-medium text-[#071C41] mb-1.5">Link to your project (Google Drive, GitHub, ArcGIS Online…)</span>
-              <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]" />
+              <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-accent" />
             </label>
           )}
           {error && <p className="text-[14px] text-rose-600" role="alert">{error}</p>}
-          <button type="submit" disabled={busy} className="inline-flex items-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
+          <button type="submit" disabled={busy} className="inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             Submit
           </button>

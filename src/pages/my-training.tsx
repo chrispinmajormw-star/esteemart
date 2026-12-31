@@ -22,10 +22,10 @@ const Step: React.FC<{ done: boolean; current?: boolean; title: string; children
   last,
 }) => (
   <li className="relative flex gap-4 pb-8 last:pb-0">
-    {!last && <span aria-hidden="true" className={`absolute left-[15px] top-9 bottom-1 w-0.5 ${done ? 'bg-[#0690CF]' : 'bg-[#D6E4F3]'}`} />}
+    {!last && <span aria-hidden="true" className={`absolute left-[15px] top-9 bottom-1 w-0.5 ${done ? 'bg-accent' : 'bg-[#D6E4F3]'}`} />}
     <span
       className={`relative shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-        done ? 'bg-[#0690CF] text-white' : current ? 'bg-white border-2 border-[#0690CF] text-[#0690CF]' : 'bg-[#F2F6FB] text-slate-400'
+        done ? 'bg-accent text-on-accent' : current ? 'bg-white border-2 border-accent text-accent-ink' : 'bg-[#F2F6FB] text-slate-400'
       }`}
     >
       {done ? <Check className="w-4 h-4" /> : <span className="w-2 h-2 rounded-full bg-current" />}
@@ -38,7 +38,7 @@ const Step: React.FC<{ done: boolean; current?: boolean; title: string; children
 );
 
 const mwk = (n?: number | null) => (!n ? 'Free' : `MWK ${Math.round(n).toLocaleString('en-US')}`);
-const field = 'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] focus:outline-none focus:border-[#0690CF]';
+const field = 'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] focus:outline-none focus:border-accent';
 
 /** the student tells us they paid (Airtel Money, Mpamba, bank…); the admin checks and confirms */
 const ReportPayment: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e, onDone }) => {
@@ -56,7 +56,7 @@ const ReportPayment: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e,
     );
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold cursor-pointer">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold cursor-pointer">
         I have paid: report my payment
       </button>
     );
@@ -134,7 +134,7 @@ const CancelOrRefund: React.FC<{ e: EnrollmentView; onDone: () => void }> = ({ e
             {paid
               ? `Refunds can be requested within ${e.refund_window_days ?? 14} days of payment, before a certificate is issued. See the `
               : 'Your registration will be cancelled. See the '}
-            <a href="refund.html" className="text-[#0690CF] underline">refund policy</a>.
+            <a href="refund.html" className="text-accent-ink underline">refund policy</a>.
           </p>
           <textarea className={field} rows={3} value={reason} onChange={(x) => setReason(x.target.value)} placeholder="Please tell us why" required />
           {error && <p className="text-[14px] text-rose-600">{error}</p>}
@@ -171,7 +171,7 @@ const StudentPage: React.FC = () => {
   if (loading) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -181,7 +181,7 @@ const StudentPage: React.FC = () => {
       <div className="max-w-xl mx-auto px-5 py-20 text-center">
         <h2 className="font-display font-bold text-[24px] text-[#071C41]">This student link isn't valid</h2>
         <p className="mt-3 text-slate-600">Check that you copied the whole link. If it still doesn't open, contact us and we'll send it again.</p>
-        <a href="training.html" className="mt-6 inline-flex px-5 py-3 bg-[#0690CF] text-white font-semibold">
+        <a href="training.html" className="mt-6 inline-flex px-5 py-3 bg-accent text-on-accent font-semibold">
           See all courses
         </a>
       </div>
@@ -258,7 +258,7 @@ const StudentPage: React.FC = () => {
                 <div className="border border-[#D6E4F3] p-5">
                   {e.session_info && (
                     <p className="flex gap-2.5 text-[14.5px] text-[#1F2E4A] whitespace-pre-line">
-                      <CalendarClock className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+                      <CalendarClock className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />
                       {e.session_info}
                     </p>
                   )}
@@ -266,7 +266,7 @@ const StudentPage: React.FC = () => {
                     href={e.training_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${e.session_info ? 'mt-4' : ''} inline-flex items-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors`}
+                    className={`${e.session_info ? 'mt-4' : ''} inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057bb1] transition-colors`}
                   >
                     <Video className="w-4 h-4" /> Join the training <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                   </a>
@@ -291,7 +291,7 @@ const StudentPage: React.FC = () => {
                   href={certificateUrl(e.certificate_no)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-[#0690CF] transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-accent transition-colors"
                 >
                   <Award className="w-4 h-4" /> View and download certificate
                 </a>
@@ -317,7 +317,7 @@ const StudentPage: React.FC = () => {
           {e.linked ? (
             <p className="text-[14.5px] text-[#1F2E4A]">
               This course is saved to a student account.{' '}
-              <a href="learn.html" className="font-semibold text-[#0690CF] hover:underline">
+              <a href="learn.html" className="font-semibold text-accent-ink hover:underline">
                 Open My courses
               </a>{' '}
               for assignments, grades and chat.
@@ -328,7 +328,7 @@ const StudentPage: React.FC = () => {
               <p className="mt-1 text-[13.5px] text-slate-600">Submit assignments, see grades and chat with your instructor.</p>
               <a
                 href={`account.html?claim=${encodeURIComponent(token)}`}
-                className="mt-3 inline-flex px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
+                className="mt-3 inline-flex px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#057bb1]"
               >
                 Save to my account
               </a>

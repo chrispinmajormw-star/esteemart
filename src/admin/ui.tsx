@@ -6,7 +6,7 @@ import { supabase, MEDIA_BUCKET } from '../lib/supabase';
 // Small shared form pieces for the dashboard
 // ---------------------------------------------------------------------
 export const inputCls =
-  'w-full px-3.5 py-2.5 border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25';
 
 export const btnPrimary =
   'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1E88E5] text-white text-sm font-semibold shadow-sm hover:bg-[#1873C9] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer';

@@ -134,7 +134,7 @@ export const HeroMap: React.FC = () => {
                 <dd className="font-semibold text-[15px]">{total ? ((hover.areaKm2 / total) * 100).toFixed(1) : '–'}%</dd>
               </div>
             </dl>
-            <p className="mt-4 flex items-center gap-2 text-[13px] text-[#5CD6FF]"><MousePointerClick className="w-4 h-4" aria-hidden="true" /> Click to open {hover.name} in the explorer</p>
+            <p className="mt-4 flex items-center gap-2 text-[13px] text-accent-bright"><MousePointerClick className="w-4 h-4" aria-hidden="true" /> Click to open {hover.name} in the explorer</p>
           </>
         ) : (
           <>
@@ -157,7 +157,7 @@ export const HeroMap: React.FC = () => {
                 <option value="" disabled>Choose…</option>
                 {districts.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
               </select>
-              <span className="flex items-center px-2.5 bg-[#5CD6FF] text-[#071C41]" aria-hidden="true"><ArrowRight className="w-4 h-4" /></span>
+              <span className="flex items-center px-2.5 bg-accent text-on-accent" aria-hidden="true"><ArrowRight className="w-4 h-4" /></span>
             </div>
           </div>
         )}

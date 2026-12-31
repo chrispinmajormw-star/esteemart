@@ -86,7 +86,7 @@ export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
     else load();
   };
 
-  if (loading) return <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" /></div>;
+  if (loading) return <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-accent-ink" /></div>;
   const shown = rows.filter((r) => (filter === 'all' ? true : filter === 'open' ? ['new', 'in_discussion', 'quoted'].includes(r.status) : r.status === filter));
   const count = (s: Status) => rows.filter((r) => r.status === s).length;
 
@@ -111,7 +111,7 @@ export const EstemGisPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
             {v === 'requests' ? 'Project requests' : v === 'community' ? 'Community data' : 'Data source status'}
           </button>
         ))}
-        <a href="estemgis/" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm text-[#0690CF] font-semibold hover:underline">Open EstemGIS <ExternalLink className="w-3.5 h-3.5" /></a>
+        <a href="estemgis/" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm text-accent-ink font-semibold hover:underline">Open EstemGIS <ExternalLink className="w-3.5 h-3.5" /></a>
       </div>
       {error && <Notice kind="error">{error}</Notice>}
 

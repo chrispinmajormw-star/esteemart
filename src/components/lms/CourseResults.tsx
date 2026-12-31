@@ -65,7 +65,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
   };
 
   if (error) return <p className="text-rose-600 text-[14px]">{error}</p>;
-  if (!r) return <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />;
+  if (!r) return <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />;
 
   const cohorts = [...new Set(r.rows.map((x) => x.cohort).filter(Boolean))] as string[];
   const rows = r.rows.filter((x) => !cohort || x.cohort === cohort);
@@ -100,7 +100,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
             <Download className="w-4 h-4" /> Download CSV
           </button>
         </div>
-        {msg && <p className="mt-2 text-[14px] text-[#0690CF]">{msg}</p>}
+        {msg && <p className="mt-2 text-[14px] text-accent-ink">{msg}</p>}
         {!rows.length ? (
           <p className="mt-3 border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">No registrations yet.</p>
         ) : (
@@ -179,7 +179,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
                                 if (e) throw e;
                               }, `Signed off ${x.name}.`)
                             }
-                            className="mt-2 block text-[12.5px] font-semibold text-[#0690CF] cursor-pointer"
+                            className="mt-2 block text-[12.5px] font-semibold text-accent-ink cursor-pointer"
                           >
                             Sign off as complete
                           </button>
@@ -207,7 +207,7 @@ export const CourseResults: React.FC<{ course: string; courseTitle: string; sign
                   {f.title}
                 </span>
                 <span className="h-2 bg-slate-100 overflow-hidden">
-                  <span className="block h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
+                  <span className="block h-full bg-accent" style={{ width: `${pct}%` }} />
                 </span>
                 <span className="text-right text-slate-600">{pct}%</span>
               </li>

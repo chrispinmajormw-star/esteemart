@@ -48,16 +48,16 @@ export const WaysToWork: React.FC = () => (
           <a
             key={title}
             href={href}
-            className="group bg-white px-5 py-4 sm:p-7 flex items-center gap-4 sm:flex-col sm:items-start sm:gap-0 hover:bg-[#F7FAFD] transition-colors focus-visible:outline-2 focus-visible:outline-[#0690CF] focus-visible:-outline-offset-2"
+            className="group bg-white px-5 py-4 sm:p-7 flex items-center gap-4 sm:flex-col sm:items-start sm:gap-0 hover:bg-[#F7FAFD] transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2"
           >
-            <span className="w-11 h-11 shrink-0 bg-[#071C41] text-[#5CD6FF] grid place-items-center">
+            <span className="w-11 h-11 shrink-0 bg-[#071C41] text-accent-bright grid place-items-center">
               <Icon className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1 sm:flex sm:flex-col sm:w-full">
               <span className="block sm:mt-5 font-display font-semibold text-[17px] sm:text-[18px] text-[#071C41]">{title}</span>
               {/* phones: title + link only, to keep the page short */}
               <span className="hidden sm:block mt-2 text-[14.5px] text-slate-600 leading-[1.65] flex-1">{text}</span>
-              <span className="mt-0.5 sm:mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0690CF]">
+              <span className="mt-0.5 sm:mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-ink">
                 {cta}
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </span>

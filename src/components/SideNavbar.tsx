@@ -22,7 +22,6 @@ import {
   Users,
   X,
  Settings } from 'lucide-react';
-import { assetUrl } from '../utils/assets';
 import { COURSE_CATEGORIES, DEFAULT_COURSES } from '../data/courses';
 import { MARKET_CATEGORIES } from '../lib/market';
 import { useAccount, signOut } from '../site/useAccount';
@@ -30,6 +29,7 @@ import { SIDE_HOME } from '../site/side';
 import { SmartSearch } from './SmartSearch';
 import { NotificationsBell } from './lms/NotificationsBell';
 import { ThemeChooser } from '../site/ThemeChooser';
+import { DIVISIONS, DivisionDot, DivisionLogo, type Division } from '../site/DivisionLogo';
 
 // =====================================================================
 // Header for the two sub-brands: estemsol edu (training) and estemart
@@ -65,15 +65,11 @@ export const MARKET_ICONS: Record<string, React.ElementType> = {
 const CONFIG: Record<
   SubSide,
   {
-    tag: string;
-    tagClass: string;
     links: { label: string; href: string }[];
     join: { label: string; href: string };
   }
 > = {
   edu: {
-    tag: 'edu',
-    tagClass: 'bg-[#0690CF]',
     links: [
       { label: 'For organisations', href: 'training.html#corporate' },
       { label: 'Teach on estemsol', href: 'account.html?as=instructor' },
@@ -81,8 +77,6 @@ const CONFIG: Record<
     join: { label: 'Join for free', href: 'account.html?as=student' },
   },
   market: {
-    tag: 'estemart',
-    tagClass: 'bg-[#0F9D76]',
     links: [
       { label: 'Joboard', href: 'jobs.html' },
       { label: 'Post a job', href: 'market.html#post-job' },
@@ -91,11 +85,11 @@ const CONFIG: Record<
   },
 };
 
-const SWITCH: { side: 'main' | SubSide | 'gis'; label: string; href: string }[] = [
-  { side: 'main', label: 'estemsol', href: './' },
-  { side: 'edu', label: 'estemsol edu', href: SIDE_HOME.edu.href },
-  { side: 'market', label: 'estemart', href: SIDE_HOME.market.href },
-  { side: 'gis', label: 'EstemGIS', href: 'estemgis/' },
+const SWITCH: { side: 'main' | SubSide | 'gis'; division: Division; label: string; href: string }[] = [
+  { side: 'main', division: 'web', label: 'estemsol', href: './' },
+  { side: 'edu', division: 'edu', label: 'estemsol edu', href: SIDE_HOME.edu.href },
+  { side: 'market', division: 'market', label: 'estemart', href: SIDE_HOME.market.href },
+  { side: 'gis', division: 'gis', label: 'EstemGIS', href: 'estemgis/' },
 ];
 
 const courseCount = (cat: string) => DEFAULT_COURSES.filter((c) => c.category === cat).length;
@@ -182,11 +176,13 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   key={s.side}
                   href={s.href}
                   aria-current={on ? 'page' : undefined}
-                  className={`relative h-full inline-flex items-center px-2.5 font-semibold shrink-0 transition-colors ${
+                  className={`relative h-full inline-flex items-center gap-1.5 px-2.5 font-semibold shrink-0 transition-colors ${
                     on ? 'text-white bg-white/10' : 'text-[#9FB6D6] hover:text-white'
                   }`}
                 >
+                  <DivisionDot division={s.division} />
                   {s.label}
+                  {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS[s.division].color }} />}
                 </a>
               );
             })}
@@ -206,9 +202,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
       <div className={`bg-white border-b border-[#E3EBF5] transition-shadow ${scrolled ? 'shadow-[0_6px_20px_-12px_rgba(7,28,65,0.35)]' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2.5 sm:gap-4 lg:gap-5">
           <a href={SIDE_HOME[side].href} className="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label={SIDE_HOME[side].label}>
-            <img src={assetUrl('images/brand/logo-horizontal-color.png')} alt="estemsol" className="logo-on-light h-7 sm:h-9 w-auto" />
-            <img src={assetUrl('images/brand/logo-horizontal-white.png')} alt="estemsol" className="logo-on-dark h-7 sm:h-9 w-auto" />
-            <span className={`${cfg.tagClass} text-white text-[11px] sm:text-[13px] font-bold leading-none px-2 py-1 sm:py-1.5 `}>{cfg.tag}</span>
+            <DivisionLogo division={side === 'edu' ? 'edu' : 'market'} className="h-6 sm:h-8 w-auto" />
           </a>
 
           {/* Explore */}
@@ -235,7 +229,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                     const Icon = e.icon;
                     return (
                       <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2.5 hover:bg-[#F2F6FB] group">
-                        <span className="w-9 h-9 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center shrink-0 group-hover:bg-[#0690CF] group-hover:text-white transition-colors">
+                        <span className="w-9 h-9 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-on-accent transition-colors">
                           <Icon className="w-4.5 h-4.5" />
                         </span>
                         <span className="min-w-0">
@@ -248,7 +242,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 </div>
                 <div className="mt-2 pt-2 border-t border-[#E6EEF7] flex gap-2">
                   {exploreFooter.map((f) => (
-                    <a key={f.href} href={f.href} className="px-3 py-2 text-[13px] font-semibold text-[#0690CF] hover:bg-[#EBF4FF]">
+                    <a key={f.href} href={f.href} className="px-3 py-2 text-[13px] font-semibold text-accent-ink hover:bg-[#EBF4FF]">
                       {f.label}
                     </a>
                   ))}
@@ -266,7 +260,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 href={l.href}
                 aria-current={linkOn(l.href) ? 'page' : undefined}
                 className={`text-[14px] font-medium whitespace-nowrap transition-colors ${
-                  linkOn(l.href) ? 'text-[#0690CF]' : 'text-slate-600 hover:text-[#071C41]'
+                  linkOn(l.href) ? 'text-accent-ink' : 'text-slate-600 hover:text-[#071C41]'
                 }`}
               >
                 {l.label}
@@ -285,7 +279,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   onClick={() => setAccountOpen((o) => !o)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:bg-[#F2F6FB] cursor-pointer"
                 >
-                  <CircleUserRound className="w-5 h-5 text-[#0690CF] shrink-0" />
+                  <CircleUserRound className="w-5 h-5 text-accent-ink shrink-0" />
                   <span className="max-w-[180px] truncate">{account.name || account.label}</span>
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${accountOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -299,7 +293,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                       {account.label}
                     </a>
                     <a href={account.settingsHref || `settings.html?side=${side}`} className="mt-1 flex items-center gap-2 px-3 py-2 text-[14px] text-slate-700 hover:bg-slate-50">
-                      <Settings className="w-4 h-4 text-[#0690CF]" />
+                      <Settings className="w-4 h-4 text-accent-ink" />
                       Account settings
                     </a>
                     <div className="my-1.5 border-t border-slate-100" />
@@ -333,12 +327,12 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
               </div>
             ) : (
               <>
-                <a href={`account.html?side=${side}`} className="text-[14px] font-semibold text-[#071C41] hover:text-[#0690CF] whitespace-nowrap">
+                <a href={`account.html?side=${side}`} className="text-[14px] font-semibold text-[#071C41] hover:text-accent-ink whitespace-nowrap">
                   Log in
                 </a>
                 <a
                   href={cfg.join.href}
-                  className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold hover:bg-[#057bb1] transition-colors whitespace-nowrap"
+                  className="px-4 py-2.5 bg-accent text-on-accent text-[14px] font-semibold hover:bg-[#057bb1] transition-colors whitespace-nowrap"
                 >
                   {cfg.join.label}
                 </a>
@@ -351,7 +345,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
             <SmartSearch side={side} variant="button" />
             {account.signedIn && side === 'edu' && <NotificationsBell />}
             {!account.signedIn && (
-              <a href={cfg.join.href} className="px-3 py-2 bg-[#0690CF] text-white text-[13.5px] font-semibold whitespace-nowrap">
+              <a href={cfg.join.href} className="px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold whitespace-nowrap">
                 {side === 'edu' ? 'Join free' : 'Join'}
               </a>
             )}
@@ -375,7 +369,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
             const Icon = e.icon;
             return (
               <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2 text-[14px] text-slate-700 hover:bg-sky-50">
-                <Icon className="w-4 h-4 text-[#0690CF]" />
+                <Icon className="w-4 h-4 text-accent-ink" />
                 {e.label}
               </a>
             );
@@ -404,7 +398,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
               </>
             ) : (
               <>
-                <a href={cfg.join.href} className="block py-2.5 bg-[#0690CF] text-white text-center text-[14px] font-semibold">
+                <a href={cfg.join.href} className="block py-2.5 bg-accent text-on-accent text-center text-[14px] font-semibold">
                   {cfg.join.label}
                 </a>
                 <a href={`account.html?side=${side}`} className="block py-2.5 border border-[#D6E4F3] text-center text-[14px] font-semibold text-[#071C41]">
@@ -418,7 +412,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 setMobileOpen(false);
                 onOpenInquiry();
               }}
-              className="py-2.5 text-[14px] font-semibold text-[#0690CF] cursor-pointer"
+              className="py-2.5 text-[14px] font-semibold text-accent-ink cursor-pointer"
             >
               Need custom work? Start a project
             </button>

@@ -18,10 +18,10 @@ const Contact: React.FC = () => {
         <aside className="space-y-4">
           <h2 className="font-display font-bold text-[20px] text-[#071C41]">Reach us directly</h2>
           <ul className="space-y-3 text-[15px]">
-            {s.email && <li className="flex gap-3"><Mail className="w-5 h-5 text-[#0690CF] shrink-0" aria-hidden="true" /><a className="underline break-all" href={`mailto:${s.email}?subject=EstemGIS`}>{s.email}</a></li>}
-            {s.phone && <li className="flex gap-3"><Phone className="w-5 h-5 text-[#0690CF] shrink-0" aria-hidden="true" /><a className="underline" href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></li>}
-            {s.whatsapp && <li className="flex gap-3"><MessageCircle className="w-5 h-5 text-[#0690CF] shrink-0" aria-hidden="true" /><a className="underline" href={whatsappLink(s.whatsapp, 'Hello EstemGIS, I have a question about a GIS project.')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
-            {s.location && <li className="flex gap-3"><MapPin className="w-5 h-5 text-[#0690CF] shrink-0" aria-hidden="true" />{s.location}</li>}
+            {s.email && <li className="flex gap-3"><Mail className="w-5 h-5 text-accent-ink shrink-0" aria-hidden="true" /><a className="underline break-all" href={`mailto:${s.email}?subject=EstemGIS`}>{s.email}</a></li>}
+            {s.phone && <li className="flex gap-3"><Phone className="w-5 h-5 text-accent-ink shrink-0" aria-hidden="true" /><a className="underline" href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></li>}
+            {s.whatsapp && <li className="flex gap-3"><MessageCircle className="w-5 h-5 text-accent-ink shrink-0" aria-hidden="true" /><a className="underline" href={whatsappLink(s.whatsapp, 'Hello EstemGIS, I have a question about a GIS project.')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+            {s.location && <li className="flex gap-3"><MapPin className="w-5 h-5 text-accent-ink shrink-0" aria-hidden="true" />{s.location}</li>}
           </ul>
           <p className="text-[14px] text-[#52627A]">Found a problem with a layer or a source that is out of date? Tell us with the layer name and what you saw.</p>
         </aside>

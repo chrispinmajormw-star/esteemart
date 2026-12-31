@@ -130,7 +130,7 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
           <span className={label}>What it holds</span>
           <div className="space-y-1" role="radiogroup" aria-label="Shape type">
             {(Object.keys(SHAPES) as DrawType[]).map((t) => (
-              <label key={t} className="flex items-center gap-2 text-[13px]"><input type="radio" name="ds-type" checked={d.geom_type === t} onChange={() => set('geom_type', t)} className="accent-[#0690CF]" /> {SHAPES[t]}</label>
+              <label key={t} className="flex items-center gap-2 text-[13px]"><input type="radio" name="ds-type" checked={d.geom_type === t} onChange={() => set('geom_type', t)} className="accent-[var(--accent-ink)]" /> {SHAPES[t]}</label>
             ))}
           </div>
         </div>
@@ -179,7 +179,7 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
             <div className="space-y-1.5" role="radiogroup" aria-label="Who can see it">
               {(Object.keys(VISIBILITY) as Visibility[]).map((v) => (
                 <label key={v} className="flex items-start gap-2 text-[13px]">
-                  <input type="radio" name="ds-vis" checked={d.visibility === v} onChange={() => set('visibility', v)} className="accent-[#0690CF] mt-1" />
+                  <input type="radio" name="ds-vis" checked={d.visibility === v} onChange={() => set('visibility', v)} className="accent-[var(--accent-ink)] mt-1" />
                   <span><b>{VISIBILITY[v][0]}</b><span className="block text-[11.5px] text-[#5A6B85]">{VISIBILITY[v][1]}</span></span>
                 </label>
               ))}
@@ -192,7 +192,7 @@ const DatasetForm: React.FC<{ initial?: Dataset; onSaved: (d: Dataset) => void; 
             {initial.visibility === 'private' && d.visibility !== 'private' && <p className="mt-1 text-[11.5px] text-[#5A6B85]">Save, then the link can be copied.</p>}
             {initial.hidden_by_admin && <Msg tone="error">An EstemGIS admin has hidden this layer from others. You still see it; contact EstemGIS if you think this is a mistake.</Msg>}
           </div>
-          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={d.auto_show} onChange={(e) => set('auto_show', e.target.checked)} className="accent-[#0690CF]" /> Show on the map when Explorer opens</label>
+          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={d.auto_show} onChange={(e) => set('auto_show', e.target.checked)} className="accent-[var(--accent-ink)]" /> Show on the map when Explorer opens</label>
         </>
       )}
       {err && <Msg tone="error">{err}</Msg>}
@@ -320,7 +320,7 @@ export const MyDataPanel: React.FC<{
   return (
     <div className="p-4 space-y-4 border-b border-[#E3EBF5]">
       <div>
-        <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Database className="w-4 h-4 text-[#0690CF]" /> My data</h2>
+        <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Database className="w-4 h-4 text-accent-ink" /> My data</h2>
         <p className="mt-1 text-[12.5px] leading-relaxed text-[#5A6B85]">Your own layers (facilities, boreholes, project sites…) with your own fields. Saved in your account and shown every time you open Explorer. Private unless you share them.</p>
       </div>
       {!signedIn ? (
@@ -348,7 +348,7 @@ export const MyDataPanel: React.FC<{
                         <div className="flex items-center gap-2 px-2.5 pt-2">
                           <span className="w-3 h-3 shrink-0" style={{ background: d.color }} aria-hidden="true" />
                           <button type="button" className="flex-1 min-w-0 text-left text-[13px] font-semibold text-[#071C41] truncate" onClick={() => (shown ? openLayer(layerIdOf(d.id)) : toggle(d))} title={d.name}>{d.name}</button>
-                          <button type="button" onClick={() => toggle(d)} className="p-1 text-[#071C41] hover:text-[#0690CF]" aria-label={shown ? `Hide ${d.name}` : `Show ${d.name}`} aria-pressed={shown}>
+                          <button type="button" onClick={() => toggle(d)} className="p-1 text-[#071C41] hover:text-accent-ink" aria-label={shown ? `Hide ${d.name}` : `Show ${d.name}`} aria-pressed={shown}>
                             {busy === d.id ? <Loader2 className="w-4 h-4 animate-spin" /> : shown ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 text-[#8A9AB3]" />}
                           </button>
                         </div>

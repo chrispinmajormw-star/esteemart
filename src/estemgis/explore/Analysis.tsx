@@ -166,7 +166,7 @@ const Bars: React.FC<{ rows: { label: string; value: number }[]; unit?: string }
       {rows.map((r) => (
         <li key={r.label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto] items-center gap-2">
           <span className="truncate" title={r.label}>{r.label}</span>
-          <span className="h-3 bg-[#E3EBF5]"><span className="block h-3 bg-[#0690CF]" style={{ width: `${(r.value / max) * 100}%` }} /></span>
+          <span className="h-3 bg-[#E3EBF5]"><span className="block h-3 bg-accent" style={{ width: `${(r.value / max) * 100}%` }} /></span>
           <span className="font-mono text-right">{n0(r.value)}{unit}</span>
         </li>
       ))}

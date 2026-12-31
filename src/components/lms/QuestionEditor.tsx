@@ -63,7 +63,7 @@ export const questionProblem = (q: DbQuestion): string => {
   return '';
 };
 
-const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-accent';
 
 export const QuestionImage: React.FC<{ src: string; className?: string }> = ({ src, className = '' }) => {
   const [url, setUrl] = useState(src.startsWith('lms:') ? '' : src);
@@ -124,7 +124,7 @@ export const QuestionEditor: React.FC<Props> = ({ q, index, count, folder, onCha
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => set({ options: [...opts, { id: newId(), text: '' }] })} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0690CF] cursor-pointer">
+        <button type="button" onClick={() => set({ options: [...opts, { id: newId(), text: '' }] })} className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent-ink cursor-pointer">
           <Plus className="w-4 h-4" /> Add answer
         </button>
       </div>
@@ -159,7 +159,7 @@ export const QuestionEditor: React.FC<Props> = ({ q, index, count, folder, onCha
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => write([...rows, { l: { id: newId(), text: '' }, r: { id: newId(), text: '' } }])} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0690CF] cursor-pointer">
+        <button type="button" onClick={() => write([...rows, { l: { id: newId(), text: '' }, r: { id: newId(), text: '' } }])} className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent-ink cursor-pointer">
           <Plus className="w-4 h-4" /> Add pair
         </button>
       </div>
@@ -217,7 +217,7 @@ export const QuestionEditor: React.FC<Props> = ({ q, index, count, folder, onCha
               </button>
             </div>
           ) : (
-            <label className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0690CF] cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-ink cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               {uploading ? 'Uploading…' : 'Add an image, map or chart to this question'}
               <input

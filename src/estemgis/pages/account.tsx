@@ -88,7 +88,7 @@ const MyGis: React.FC = () => {
   if (loading || !session || maps === null) {
     return (
       <div className="py-24 flex flex-col items-center gap-3 text-[14px] text-[#52627A]" role="status">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
         Opening My EstemGIS…
       </div>
     );
@@ -130,7 +130,7 @@ const MyGis: React.FC = () => {
           <section aria-labelledby="maps-h">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="maps-h" className="font-display font-bold text-[22px] text-[#071C41]">Saved maps</h2>
-              <a href="/estemgis/explore/" className="text-[14px] font-semibold text-[#0690CF] hover:underline">Make a new map in the explorer</a>
+              <a href="/estemgis/explore/" className="text-[14px] font-semibold text-accent-ink hover:underline">Make a new map in the explorer</a>
             </div>
             {maps.length === 0 ? (
               <p className="mt-4 border border-dashed border-[#C9D7E8] p-6 text-[15px] text-[#52627A]">
@@ -140,13 +140,13 @@ const MyGis: React.FC = () => {
               <ul className="mt-4 border border-[#D6E4F3] bg-white divide-y divide-[#E3EBF5]">
                 {maps.map((m) => (
                   <li key={m.id} className="p-4 flex flex-wrap items-center gap-3">
-                    <MapIcon className="w-5 h-5 text-[#0690CF] shrink-0" aria-hidden="true" />
+                    <MapIcon className="w-5 h-5 text-accent-ink shrink-0" aria-hidden="true" />
                     <div className="flex-1 min-w-0">
                       <a href={mapLink(m)} className="block font-semibold text-[15.5px] text-[#071C41] hover:underline truncate">{m.title}</a>
                       <span className="text-[13px] text-[#52627A]">Saved {when(m.updated_at)} · {m.state.l?.length || 0} layers</span>
                     </div>
-                    <a href={mapLink(m)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0690CF] text-white text-[13.5px] font-semibold hover:bg-[#057BB1]">Open</a>
-                    <button type="button" onClick={() => copy(m)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-[#0690CF] cursor-pointer">
+                    <a href={mapLink(m)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-[#057BB1]">Open</a>
+                    <button type="button" onClick={() => copy(m)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-accent cursor-pointer">
                       <Copy className="w-4 h-4" /> {copied === m.id ? 'Link copied' : 'Copy link'}
                     </button>
                     <button type="button" onClick={() => remove(m)} aria-label={`Delete ${m.title}`} className="p-2 text-[#52627A] hover:text-[#B42318] cursor-pointer">
@@ -160,7 +160,7 @@ const MyGis: React.FC = () => {
           <section aria-labelledby="req-h">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="req-h" className="font-display font-bold text-[22px] text-[#071C41]">My project requests</h2>
-              <a href="/estemgis/services/#start" className="text-[14px] font-semibold text-[#0690CF] hover:underline">Request a GIS project</a>
+              <a href="/estemgis/services/#start" className="text-[14px] font-semibold text-accent-ink hover:underline">Request a GIS project</a>
             </div>
             {(requests || []).length === 0 ? (
               <p className="mt-4 border border-dashed border-[#C9D7E8] p-6 text-[15px] text-[#52627A]">
@@ -189,8 +189,8 @@ const MyGis: React.FC = () => {
             <h2 className="font-display font-bold text-[17px] text-[#071C41]">Quick links</h2>
             <div className="mt-4 flex flex-col gap-2">
               <a href="/estemgis/explore/" className={btnGreen}>Open the explorer</a>
-              <a href="/estemgis/data/" className="px-4 py-2.5 border border-[#D6E4F3] text-[14.5px] font-semibold text-[#071C41] hover:border-[#0690CF]">Data catalogue</a>
-              <a href="/estemgis/learn/" className="px-4 py-2.5 border border-[#D6E4F3] text-[14.5px] font-semibold text-[#071C41] hover:border-[#0690CF]">GIS courses</a>
+              <a href="/estemgis/data/" className="px-4 py-2.5 border border-[#D6E4F3] text-[14.5px] font-semibold text-[#071C41] hover:border-accent">Data catalogue</a>
+              <a href="/estemgis/learn/" className="px-4 py-2.5 border border-[#D6E4F3] text-[14.5px] font-semibold text-[#071C41] hover:border-accent">GIS courses</a>
             </div>
           </div>
           <div className="border border-[#D6E4F3] bg-white p-5">
@@ -198,12 +198,12 @@ const MyGis: React.FC = () => {
             <p className="mt-2 text-[14px] text-[#52627A]">The same sign-in works across estemsol.</p>
             <ul className="mt-3 space-y-2 text-[14.5px]">
               {profile?.is_admin && (
-                <li><a className="inline-flex items-center gap-1 font-semibold text-[#0690CF] hover:underline" href="/admin.html#estemgis">EstemGIS admin: requests and data status <ExternalLink className="w-3.5 h-3.5" /></a></li>
+                <li><a className="inline-flex items-center gap-1 font-semibold text-accent-ink hover:underline" href="/admin.html#estemgis">EstemGIS admin: requests and data status <ExternalLink className="w-3.5 h-3.5" /></a></li>
               )}
               {others.map(([href, label]) => (
-                <li key={href}><a className="font-semibold text-[#0690CF] hover:underline" href={href}>{label}</a></li>
+                <li key={href}><a className="font-semibold text-accent-ink hover:underline" href={href}>{label}</a></li>
               ))}
-              <li><a className="font-semibold text-[#0690CF] hover:underline" href="/">estemsol home</a></li>
+              <li><a className="font-semibold text-accent-ink hover:underline" href="/">estemsol home</a></li>
             </ul>
           </div>
         </aside>

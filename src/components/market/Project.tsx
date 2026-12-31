@@ -423,7 +423,7 @@ const WorkRoom: React.FC<{ p: MarketProject; meId: string; onChanged: () => void
                     </p>
                     {editable && !approved && (
                       <div className="flex gap-1.5">
-                        <button type="button" className="text-[12.5px] font-semibold text-[#0690CF] hover:underline cursor-pointer" onClick={() => { setVerFor(it); verRef.current?.click(); }}>
+                        <button type="button" className="text-[12.5px] font-semibold text-accent-ink hover:underline cursor-pointer" onClick={() => { setVerFor(it); verRef.current?.click(); }}>
                           New version
                         </button>
                         <span className="text-slate-300">|</span>
@@ -596,7 +596,7 @@ export const ProjectPanel: React.FC<{ requestId: string; side: 'client' | 'freel
   if (p === undefined) {
     return (
       <div className="py-6 flex justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -606,10 +606,10 @@ export const ProjectPanel: React.FC<{ requestId: string; side: 'client' | 'freel
   const live = p.stage === 'awaiting_payment' || p.stage === 'in_progress';
 
   return (
-    <div className="border border-[#0690CF]/30 bg-white p-4 sm:p-5 space-y-5">
+    <div className="border border-accent/30 bg-white p-4 sm:p-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display font-semibold text-[17px] text-[#071C41] flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[#0690CF]" /> Protected project • {mwk(p.total)}
+          <ShieldCheck className="w-5 h-5 text-accent-ink" /> Protected project • {mwk(p.total)}
         </p>
         <button type="button" onClick={load} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 hover:text-[#071C41] cursor-pointer">
           <RefreshCw className="w-3.5 h-3.5" /> Refresh

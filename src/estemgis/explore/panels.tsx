@@ -43,7 +43,7 @@ const NewDrawLayer: React.FC<{ engine: MapEngine; onCreated: (id: string) => voi
     onCreated(id);
   };
   return (
-    <form onSubmit={create} className="bg-white border border-[#0690CF] p-3 space-y-2.5" aria-label="New drawing layer">
+    <form onSubmit={create} className="bg-white border border-accent p-3 space-y-2.5" aria-label="New drawing layer">
       <div>
         <label className={label} htmlFor="nl-name">Layer name</label>
         <input id="nl-name" autoFocus className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Water points in Ndirande" maxLength={60} />
@@ -52,7 +52,7 @@ const NewDrawLayer: React.FC<{ engine: MapEngine; onCreated: (id: string) => voi
         <legend className={label}>What will you draw?</legend>
         <div className="grid grid-cols-3 gap-1">
           {([['Point', 'Points'], ['LineString', 'Lines'], ['Polygon', 'Polygons']] as [DrawType, string][]).map(([t, l]) => (
-            <label key={t} className={`text-center py-1.5 text-[12.5px] font-semibold border cursor-pointer ${type === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'border-[#D6E4F3] hover:border-[#0690CF]'}`}>
+            <label key={t} className={`text-center py-1.5 text-[12.5px] font-semibold border cursor-pointer ${type === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'border-[#D6E4F3] hover:border-accent'}`}>
               <input type="radio" name="nl-type" value={t} checked={type === t} onChange={() => setType(t)} className="sr-only" />
               {l}
             </label>
@@ -107,10 +107,10 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
         <div className="mb-2">
           <h3 className="text-[13px] font-bold text-[#071C41] mb-2">On the map ({states.length})</h3>
           <div className="grid grid-cols-2 gap-1 [&>button]:justify-center [&>button]:whitespace-nowrap">
-            <button type="button" onClick={onAddData} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-[#0690CF]" title="Add shapefiles, GeoJSON, KML, CSV or a web service">
+            <button type="button" onClick={onAddData} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-accent" title="Add shapefiles, GeoJSON, KML, CSV or a web service">
               <Upload className="w-3.5 h-3.5" /> Add data
             </button>
-            <button type="button" onClick={() => setNewLayer((v) => !v)} aria-expanded={newLayer} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-[#0690CF]" title="Make a new layer and draw points, lines or polygons on it">
+            <button type="button" onClick={() => setNewLayer((v) => !v)} aria-expanded={newLayer} className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-semibold border border-[#D6E4F3] bg-white hover:border-accent" title="Make a new layer and draw points, lines or polygons on it">
               <PenLine className="w-3.5 h-3.5" /> Draw layer
             </button>
           </div>
@@ -139,9 +139,9 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
                 onDrop={(e) => { e.preventDefault(); if (over) drop(over.id, over.after); setDrag(null); setOver(null); }}
                 className={`relative flex items-center gap-1.5 pl-1 pr-1.5 py-1.5 ${drag === s.def.id ? 'opacity-40' : ''} ${isEditing ? 'bg-[#EBF4FF]' : ''}`}
               >
-                {isOver && drag && drag !== s.def.id && <span aria-hidden="true" className={`absolute left-0 right-0 h-0.5 bg-[#0690CF] ${over!.after ? '-bottom-px' : '-top-px'}`} />}
+                {isOver && drag && drag !== s.def.id && <span aria-hidden="true" className={`absolute left-0 right-0 h-0.5 bg-accent ${over!.after ? '-bottom-px' : '-top-px'}`} />}
                 <span className="cursor-grab active:cursor-grabbing text-[#8A9AB3] px-0.5" title="Drag to move up or down" aria-hidden="true"><GripVertical className="w-4 h-4" /></span>
-                <button type="button" onClick={() => engine.setVisible(s.def.id, !s.visible)} aria-label={s.visible ? `Hide ${s.def.title}` : `Show ${s.def.title}`} aria-pressed={s.visible} className="p-1 text-[#071C41] hover:text-[#0690CF]">
+                <button type="button" onClick={() => engine.setVisible(s.def.id, !s.visible)} aria-label={s.visible ? `Hide ${s.def.title}` : `Show ${s.def.title}`} aria-pressed={s.visible} className="p-1 text-[#071C41] hover:text-accent-ink">
                   {s.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 text-[#8A9AB3]" />}
                 </button>
                 {s.def.draw && <span aria-hidden="true" className="w-2.5 h-2.5 shrink-0" style={{ background: s.def.draw.color }} />}
@@ -151,7 +151,7 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
                 {s.status === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#5A6B85] shrink-0" aria-label="Loading" />}
                 {(s.status === 'error' || s.status === 'partial') && <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${s.status === 'error' ? 'text-[#B42318]' : 'text-[#9A6400]'}`} aria-label={s.message || 'Problem loading'} />}
                 {s.status === 'zoom-in' && <ZoomIn className="w-3.5 h-3.5 shrink-0 text-[#5A6B85]" aria-label="Zoom in to load" />}
-                {isEditing && <PenLine className="w-3.5 h-3.5 shrink-0 text-[#0690CF]" aria-label="Being edited" />}
+                {isEditing && <PenLine className="w-3.5 h-3.5 shrink-0 text-accent-ink" aria-label="Being edited" />}
                 {s.filter && (
                   <button type="button" onClick={() => onProps(s.def.id)} className="shrink-0 px-1.5 py-0.5 text-[10.5px] font-bold bg-[#FEF3C7] text-[#92400E]" title={`Filtered: showing ${s.shown ?? 0} of ${s.count ?? 0}`}>
                     Filtered
@@ -191,7 +191,7 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
                   onClick={() => (on ? engine.remove(l.id) : engine.add(l))}
                   aria-pressed={on}
                   aria-label={on ? `Remove ${l.title}` : `Add ${l.title}`}
-                  className={`p-1 border ${on ? 'bg-[#071C41] border-[#071C41] text-white' : 'border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]'}`}
+                  className={`p-1 border ${on ? 'bg-[#071C41] border-[#071C41] text-white' : 'border-[#D6E4F3] text-[#071C41] hover:border-accent'}`}
                 >
                   {on ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 </button>
@@ -276,7 +276,7 @@ export const CataloguePanel: React.FC<{ engine: MapEngine; onDataset: (d: Datase
       <ul className="space-y-1">
         {runs.map((r) => (
           <li key={r.source} className="text-[12px] flex items-center gap-1.5">
-            <span className={`w-2 h-2 ${r.busy ? 'bg-[#8A9AB3] animate-pulse' : r.result?.error ? 'bg-[#B42318]' : 'bg-[#0690CF]'}`} aria-hidden="true" />
+            <span className={`w-2 h-2 ${r.busy ? 'bg-[#8A9AB3] animate-pulse' : r.result?.error ? 'bg-[#B42318]' : 'bg-accent'}`} aria-hidden="true" />
             <span className="font-semibold">{CATALOGUE_LABEL[r.source]}:</span>
             <span className="text-[#5A6B85]">
               {r.busy ? 'searching…' : r.result?.error ? `not reachable right now (${r.result.error})` : `${r.result?.total ?? r.result?.items.length ?? 0} found${r.result?.total && r.result.total > (r.result.items.length || 0) ? `, showing ${r.result.items.length}` : ''}`}
@@ -397,9 +397,9 @@ export const AddDataPanel: React.FC<{ engine: MapEngine; notify: (m: string, ton
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); files(e.dataTransfer.files); }}
-          className={`flex flex-col items-center justify-center gap-1.5 border-2 border-dashed p-5 text-center cursor-pointer ${drag ? 'border-[#0690CF] bg-[#E7F3EC]' : 'border-[#D6E4F3] bg-white hover:border-[#0690CF]'}`}
+          className={`flex flex-col items-center justify-center gap-1.5 border-2 border-dashed p-5 text-center cursor-pointer ${drag ? 'border-accent bg-[#E7F3EC]' : 'border-[#D6E4F3] bg-white hover:border-accent'}`}
         >
-          <Upload className="w-5 h-5 text-[#0690CF]" aria-hidden="true" />
+          <Upload className="w-5 h-5 text-accent-ink" aria-hidden="true" />
           <span className="text-[13px] font-semibold">{busy ? 'Reading…' : 'Choose files or drop them here'}</span>
           <span className="text-[11.5px] text-[#5A6B85]">Shapefile (.shp + .dbf + .prj, or a .zip), GeoJSON, KML, GPX, CSV, GeoTIFF. Up to {MAX_VECTOR_MB} MB</span>
           <input type="file" multiple className="sr-only" accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.geojson,.json,.kml,.gpx,.csv,.txt,.tif,.tiff,.kmz,.gpkg" onChange={(e) => { files(e.target.files); e.target.value = ''; }} />

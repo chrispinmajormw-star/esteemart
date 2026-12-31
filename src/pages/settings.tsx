@@ -32,7 +32,7 @@ const Settings: React.FC = () => {
       <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10">
         {loading || !session ? (
           <div className="py-16 flex justify-center" role="status">
-            <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+            <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
           </div>
         ) : (
           <AccountSettings area={side} />

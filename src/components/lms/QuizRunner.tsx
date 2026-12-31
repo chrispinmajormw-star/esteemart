@@ -38,8 +38,8 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
     return (
       <div className="space-y-2" role="radiogroup">
         {opts.map((o) => (
-          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${value === o.id ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
-            <input type="radio" name={q.id} checked={value === o.id} onChange={() => onChange(o.id)} className="mt-1 accent-[#0690CF]" />
+          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${value === o.id ? 'border-accent bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
+            <input type="radio" name={q.id} checked={value === o.id} onChange={() => onChange(o.id)} className="mt-1 accent-[var(--accent-ink)]" />
             <span className="text-[14.5px] text-[#1F2E4A]">{o.text}</span>
           </label>
         ))}
@@ -50,7 +50,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
     return (
       <div className="space-y-2">
         {opts.map((o) => (
-          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${set.has(o.id) ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
+          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${set.has(o.id) ? 'border-accent bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
             <input
               type="checkbox"
               checked={set.has(o.id)}
@@ -60,7 +60,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
                 else n.add(o.id);
                 onChange([...n]);
               }}
-              className="mt-1 accent-[#0690CF]"
+              className="mt-1 accent-[var(--accent-ink)]"
             />
             <span className="text-[14.5px] text-[#1F2E4A]">{o.text}</span>
           </label>
@@ -77,7 +77,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
             type="button"
             onClick={() => onChange(v)}
             aria-pressed={value === v}
-            className={`flex-1 py-3 border text-[14.5px] font-semibold cursor-pointer ${value === v ? 'border-[#0690CF] bg-[#EBF4FF] text-[#0690CF]' : 'border-[#DCE6F2] text-[#1F2E4A] hover:border-[#9CC9F0]'}`}
+            className={`flex-1 py-3 border text-[14.5px] font-semibold cursor-pointer ${value === v ? 'border-accent bg-[#EBF4FF] text-accent-ink' : 'border-[#DCE6F2] text-[#1F2E4A] hover:border-[#9CC9F0]'}`}
           >
             {v ? 'True' : 'False'}
           </button>
@@ -114,7 +114,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
       <input
         value={(value as string) || ''}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full sm:w-80 px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
+        className="w-full sm:w-80 px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-accent"
         aria-label="Your answer"
       />
     );
@@ -123,7 +123,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
       value={(value as string) || ''}
       onChange={(e) => onChange(e.target.value)}
       rows={q.type === 'essay' ? 8 : 3}
-      className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
+      className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-accent"
       aria-label="Your answer"
     />
   );
@@ -293,7 +293,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
               </button>
             )}
             {canRetry && (
-              <button type="button" onClick={begin} disabled={busy} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+              <button type="button" onClick={begin} disabled={busy} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
                 <RotateCcw className="w-4 h-4" />
                 Try again
               </button>
@@ -345,7 +345,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
             </span>
           )}
         </div>
-        {session.resumed && <p className="mt-4 text-[13.5px] text-[#0690CF]">Welcome back: your saved answers are below.</p>}
+        {session.resumed && <p className="mt-4 text-[13.5px] text-accent-ink">Welcome back: your saved answers are below.</p>}
         <ol className="mt-5 space-y-5">
           {session.questions.map((q, i) => (
             <li key={q.id} className="border border-[#DCE6F2] bg-white p-5">
@@ -369,7 +369,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
               if (done < total && !window.confirm(`You have answered ${done} of ${total} questions. Submit anyway?`)) return;
               finish(answers);
             }}
-            className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}
+            className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             Submit answers
@@ -408,7 +408,7 @@ export const QuizRunner: React.FC<Props> = ({ item, onFinished, onReview }) => {
       {last?.feedback && <p className="text-[14px] text-slate-600">Instructor feedback: {last.feedback}</p>}
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       {(!passedBefore || preview) && !waiting && (
-        <button type="button" onClick={begin} disabled={busy || !item.question_count} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+        <button type="button" onClick={begin} disabled={busy || !item.question_count} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />}
           {inProgress ? 'Continue quiz' : used ? 'Try again' : preview ? 'Try the quiz (preview)' : 'Start quiz'}
         </button>

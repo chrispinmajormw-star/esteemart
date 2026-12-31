@@ -48,7 +48,7 @@ const Learn: React.FC = () => {
           <SectionHead kicker="Explorer guides" title="Basic GIS tasks in the explorer" />
           <ul className="mt-8 grid sm:grid-cols-2 gap-6">
             {GUIDES.map(([t, d]) => (
-              <li key={t} className="border-l-2 border-[#0690CF] pl-4">
+              <li key={t} className="border-l-2 border-accent pl-4">
                 <h3 className="font-display font-bold text-[17px] text-[#071C41]">{t}</h3>
                 <p className="mt-1.5 text-[15px] text-[#52627A] leading-relaxed">{d}</p>
               </li>

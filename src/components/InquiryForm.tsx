@@ -88,7 +88,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
     <div>
         {submitted ? (
           <div className="py-8 text-center">
-            <div className="w-14 h-14 bg-[#EBF4FF] text-[#0690CF] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 bg-[#EBF4FF] text-accent-ink flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h3 className="mt-4 font-display font-extrabold text-2xl text-[#071C41]">
@@ -105,14 +105,14 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                 setSubmitted(false);
                 onDone?.();
               }}
-              className="mt-6 px-6 py-2.5 bg-[#071C41] text-white text-xs font-bold hover:bg-[#0690CF] transition-colors cursor-pointer"
+              className="mt-6 px-6 py-2.5 bg-[#071C41] text-white text-xs font-bold hover:bg-accent transition-colors cursor-pointer"
             >
               {doneLabel}
             </button>
           </div>
         ) : (
           <>
-            <span className="inline-block px-3 py-1 bg-[#EBF4FF] text-[#0690CF] text-[11px] font-semibold">
+            <span className="inline-block px-3 py-1 bg-[#EBF4FF] text-accent-ink text-[11px] font-semibold">
               Book a Consultation
             </span>
             <h3 className="mt-2 font-display font-extrabold text-2xl text-[#071C41]">
@@ -131,7 +131,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                 />
               </div>
 
@@ -145,7 +145,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                 />
               </div>
 
@@ -159,7 +159,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+265 ..."
-                    className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+                    className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                   />
                 </div>
                 <div>
@@ -170,7 +170,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                     id="inq-timeline"
                     value={timeline}
                     onChange={(e) => setTimeline(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+                    className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm bg-white focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                   >
                     <option value="">Flexible</option>
                     <option value="ASAP (1–2 weeks)">ASAP (1–2 weeks)</option>
@@ -189,7 +189,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                   required
                   value={selectedPkg}
                   onChange={(e) => setSelectedPkg(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+                  className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm bg-white focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                 >
                   <option value="" disabled>
                     Choose a service or package
@@ -225,7 +225,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                   value={brief}
                   onChange={(e) => setBrief(e.target.value)}
                   placeholder="Describe your brand, system, timeline, and what you want to create..."
-                  className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100 resize-none"
+                  className="w-full px-3.5 py-2.5 border border-[#D6E4F3] text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 resize-none"
                 />
               </div>
 
@@ -236,7 +236,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
               <button
                 type="submit"
                 disabled={sending || !agreed}
-                className="w-full py-3 bg-[#071C41] text-white text-sm font-bold hover:bg-[#0690CF] transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full py-3 bg-[#071C41] text-white text-sm font-bold hover:bg-accent transition-colors cursor-pointer disabled:opacity-60"
               >
                 {sending ? 'Sending…' : 'Send Inquiry'}
               </button>

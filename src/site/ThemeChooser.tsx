@@ -55,7 +55,7 @@ export const ThemeChooser: React.FC<{ variant?: 'menu' | 'page' | 'footer'; onDa
             aria-checked={t === v}
             onClick={(e) => choose(e, v)}
             className={`flex items-center justify-center gap-1.5 border px-2 ${page ? 'py-2 text-[13.5px]' : 'py-1.5 text-[12.5px]'} font-semibold ${
-              t === v ? 'bg-[#0690CF] border-[#0690CF] text-white' : onDark ? 'border-white/20 text-slate-200 hover:border-white/50' : 'bg-white border-slate-200 text-slate-700 hover:border-[#0690CF]'
+              t === v ? 'bg-accent border-accent text-on-accent' : onDark ? 'border-white/20 text-slate-200 hover:border-white/50' : 'bg-white border-slate-200 text-slate-700 hover:border-accent'
             }`}
           >
             <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {l}

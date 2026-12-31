@@ -363,7 +363,7 @@ const ReviewPage: React.FC = () => {
           <input
             autoFocus
             inputMode="numeric"
-            className="w-full text-center tracking-[0.5em] font-mono text-2xl px-3 py-3 border border-slate-200 focus:outline-none focus:border-[#0690CF]"
+            className="w-full text-center tracking-[0.5em] font-mono text-2xl px-3 py-3 border border-slate-200 focus:outline-none focus:border-accent"
             value={pinInput}
             onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 8))}
           />
@@ -405,7 +405,7 @@ const ReviewPage: React.FC = () => {
             <button
               type="button"
               onClick={() => open(pin)}
-              className="p-2 border border-slate-200 text-slate-500 hover:text-[#0690CF] cursor-pointer"
+              className="p-2 border border-slate-200 text-slate-500 hover:text-accent-ink cursor-pointer"
               title="Check for new replies"
             >
               <RefreshCcw className="w-4 h-4" />
@@ -472,7 +472,7 @@ const ReviewPage: React.FC = () => {
                   setSpot(null);
                 }}
                 className={`shrink-0 flex items-center gap-2 pl-1.5 pr-3 py-1.5 border text-sm cursor-pointer ${
-                  active === it.id ? 'bg-white border-[#0690CF] shadow-sm' : 'bg-white/60 border-slate-200 hover:border-slate-300'
+                  active === it.id ? 'bg-white border-accent shadow-sm' : 'bg-white/60 border-slate-200 hover:border-slate-300'
                 }`}
               >
                 <span className="w-10 h-8 overflow-hidden bg-slate-100 flex items-center justify-center">
@@ -494,7 +494,7 @@ const ReviewPage: React.FC = () => {
               setSpot(null);
             }}
             className={`shrink-0 flex items-center gap-2 px-3 py-1.5 border text-sm cursor-pointer ${
-              active === null ? 'bg-white border-[#0690CF] shadow-sm' : 'bg-white/60 border-slate-200'
+              active === null ? 'bg-white border-accent shadow-sm' : 'bg-white/60 border-slate-200'
             }`}
           >
             <MessageSquare className="w-4 h-4" /> General {generalCount > 0 && <span className="text-[10px] font-bold text-slate-400">{generalCount}</span>}
@@ -598,7 +598,7 @@ const ReviewPage: React.FC = () => {
                     onMouseEnter={() => setHighlight(c.id)}
                     className={` p-3 text-sm ${c.from_client ? 'bg-slate-50' : 'bg-sky-50 border border-sky-100'} ${
                       c.resolved ? 'opacity-60' : ''
-                    } ${highlight === c.id ? 'ring-2 ring-[#0690CF]/40' : ''}`}
+                    } ${highlight === c.id ? 'ring-2 ring-accent/40' : ''}`}
                   >
                     <p className="text-[11px] text-slate-500">
                       {n && (
@@ -631,14 +631,14 @@ const ReviewPage: React.FC = () => {
                   </p>
                 )}
                 <input
-                  className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
+                  className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-accent"
                   placeholder="Your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
                 <textarea
                   rows={3}
-                  className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF] resize-none"
+                  className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-accent resize-none"
                   placeholder={item?.kind === 'image' ? 'What would you like changed? Tip: click the image first to point at a spot.' : 'Write your comment…'}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
@@ -689,14 +689,14 @@ const ReviewPage: React.FC = () => {
             {decision && (
               <div className="mt-4 space-y-3">
                 <input
-                  className="w-full px-3 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF]"
+                  className="w-full px-3 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent"
                   placeholder="Your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
                 <textarea
                   rows={3}
-                  className="w-full px-3 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#0690CF] resize-none"
+                  className="w-full px-3 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent resize-none"
                   placeholder={decision === 'approved' ? 'Anything else you would like to add? (optional)' : 'Summarise the changes you would like (your comments above are also included).'}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}

@@ -45,14 +45,14 @@ type Tab = 'overview' | 'assignments' | 'class' | 'instructor';
 
 const STATUS: Record<MyCourse['status'], [string, string]> = {
   registered: ['Waiting for payment', 'bg-amber-50 text-amber-700'],
-  paid: ['In progress', 'bg-sky-50 text-[#0690CF]'],
+  paid: ['In progress', 'bg-sky-50 text-accent-ink'],
   completed: ['Completed', 'bg-emerald-50 text-emerald-700'],
   cancelled: ['Cancelled', 'bg-slate-100 text-slate-500'],
 };
 
 const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
 const field =
-  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 // ---------------------------------------------------------------------
 // One assignment, with the student's submission
@@ -93,7 +93,7 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
             {Number(sub!.grade)} / {Number(a.max_points)}
           </span>
         ) : sub ? (
-          <span className="px-3 py-1 bg-sky-50 text-[#0690CF] text-[13px] font-semibold">Submitted</span>
+          <span className="px-3 py-1 bg-sky-50 text-accent-ink text-[13px] font-semibold">Submitted</span>
         ) : (
           <span className="px-3 py-1 bg-amber-50 text-amber-700 text-[13px] font-semibold">To do</span>
         )}
@@ -101,7 +101,7 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
 
       {a.instructions && <p className="mt-3 text-[14.5px] leading-[1.65] text-[#1F2E4A] whitespace-pre-line">{a.instructions}</p>}
       {resource && (
-        <a href={resource} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0690CF] hover:underline">
+        <a href={resource} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-accent-ink hover:underline">
           <FileText className="w-4 h-4" /> Assignment materials <ExternalLink className="w-3.5 h-3.5" />
         </a>
       )}
@@ -118,7 +118,7 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
           <p>
             You submitted on {fmtDate(sub.submitted_at, true)}.
             {!graded && (
-              <button type="button" onClick={() => setOpen(true)} className="ml-2 font-semibold text-[#0690CF] hover:underline cursor-pointer">
+              <button type="button" onClick={() => setOpen(true)} className="ml-2 font-semibold text-accent-ink hover:underline cursor-pointer">
                 Edit submission
               </button>
             )}
@@ -140,7 +140,7 @@ const AssignmentCard: React.FC<{ a: Assignment; sub?: Submission; onSaved: () =>
           </label>
           {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+            <button type="submit" disabled={busy} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} {sub ? 'Update submission' : 'Submit'}
             </button>
             {sub && (
@@ -242,11 +242,11 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                 <span>{lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%</span>
               </div>
               <div className="mt-1.5 h-2 bg-white/15 overflow-hidden">
-                <div className="h-full bg-[#5CD6FF]" style={{ width: `${lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%` }} />
+                <div className="h-full bg-accent" style={{ width: `${lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%` }} />
               </div>
             </div>
             <a href={courseUrl(c.course_id || "")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
-              <PlayCircle className="w-4 h-4 text-[#0690CF]" />
+              <PlayCircle className="w-4 h-4 text-accent-ink" />
               {lms.done ? 'Continue learning' : 'Start the course'}
             </a>
           </div>
@@ -264,7 +264,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-3 text-[14px] font-semibold border-b-2 -mb-px cursor-pointer ${
-                tab === t.id ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-slate-500 hover:text-[#071C41]'
+                tab === t.id ? 'border-accent text-[#071C41]' : 'border-transparent text-slate-500 hover:text-[#071C41]'
               }`}
             >
               {t.locked ? <Lock className="w-3.5 h-3.5" /> : <Icon className="w-4 h-4" />}
@@ -303,10 +303,10 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                 <div className="mt-3 space-y-3">
                   {c.session_info && (
                     <p className="flex gap-2 text-[14.5px] text-[#1F2E4A]">
-                      <CalendarClock className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" /> {c.session_info}
+                      <CalendarClock className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" /> {c.session_info}
                     </p>
                   )}
-                  <a href={link} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+                  <a href={link} target="_blank" rel="noopener noreferrer" className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
                     <Video className="w-4 h-4" /> Join the training
                   </a>
                 </div>
@@ -346,7 +346,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
             {/* certificate */}
             <section className="lg:col-span-2 border border-[#D6E4F3] p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <Award className={`w-6 h-6 shrink-0 ${c.certificate_no ? 'text-[#0690CF]' : 'text-slate-300'}`} />
+                <Award className={`w-6 h-6 shrink-0 ${c.certificate_no ? 'text-accent-ink' : 'text-slate-300'}`} />
                 <div>
                   <h3 className="font-display font-semibold text-[16px] text-[#071C41]">Certificate of completion</h3>
                   <p className="text-[14px] text-slate-600">
@@ -359,7 +359,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                 </div>
               </div>
               {c.certificate_no && (
-                <a href={certificateUrl(c.certificate_no)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#071C41] text-white hover:bg-[#0690CF]`}>
+                <a href={certificateUrl(c.certificate_no)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#071C41] text-white hover:bg-accent`}>
                   <Award className="w-4 h-4" /> View and download
                 </a>
               )}
@@ -414,7 +414,7 @@ const AddRegistration: React.FC<{ onAdded: () => void }> = ({ onAdded }) => {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0690CF] hover:underline cursor-pointer">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-ink hover:underline cursor-pointer">
         <Plus className="w-4 h-4" /> Add a course I registered for earlier
       </button>
     );
@@ -427,7 +427,7 @@ const AddRegistration: React.FC<{ onAdded: () => void }> = ({ onAdded }) => {
       <input value={value} onChange={(e) => setValue(e.target.value)} required className={field} placeholder="https://.../my-training.html?t=..." />
       {msg && <p className={`text-[13.5px] ${msg.ok ? 'text-emerald-700' : 'text-rose-600'}`}>{msg.text}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className={`${btn} bg-[#0690CF] text-white`}>
+        <button type="submit" disabled={busy} className={`${btn} bg-accent text-on-accent`}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Add to my account
         </button>
         <button type="button" onClick={() => setOpen(false)} className={`${btn} border border-[#D6E4F3] text-[#071C41]`}>
@@ -478,7 +478,7 @@ const LearnPage: React.FC = () => {
   if (loading || !profile || courses === null) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -498,7 +498,7 @@ const LearnPage: React.FC = () => {
               Admin dashboard
             </a>
           )}
-          <a href="training.html" className={`${btn} border border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]`}>
+          <a href="training.html" className={`${btn} border border-[#D6E4F3] text-[#071C41] hover:border-accent`}>
             <Plus className="w-4 h-4" /> Register for a course
           </a>
           <button type="button" onClick={() => signOut()} className={`${btn} text-slate-500 hover:text-[#071C41]`}>
@@ -518,11 +518,11 @@ const LearnPage: React.FC = () => {
 
       {courses.length === 0 ? (
         <div className="mt-8 border border-dashed border-[#C9D7E8] p-10 text-center">
-          <BookOpen className="w-8 h-8 mx-auto text-[#0690CF]" />
+          <BookOpen className="w-8 h-8 mx-auto text-accent-ink" />
           <h3 className="mt-3 font-display font-semibold text-[20px] text-[#071C41]">You have no courses yet</h3>
           <p className="mt-2 text-[14.5px] text-slate-600">Register for a course, or add one you registered for before you had an account.</p>
           <div className="mt-6 flex flex-col items-center gap-4">
-            <a href="training.html" className={`${btn} bg-[#0690CF] text-white`}>
+            <a href="training.html" className={`${btn} bg-accent text-on-accent`}>
               Browse courses
             </a>
             <AddRegistration onAdded={load} />
@@ -542,7 +542,7 @@ const LearnPage: React.FC = () => {
                   onClick={() => setCurrent(c.enrollment_id)}
                   aria-current={on}
                   className={`w-full text-left border p-4 transition-colors cursor-pointer ${
-                    on ? 'border-[#0690CF] bg-sky-50/50' : 'border-[#D6E4F3] bg-white hover:border-[#9CC9F0]'
+                    on ? 'border-accent bg-sky-50/50' : 'border-[#D6E4F3] bg-white hover:border-[#9CC9F0]'
                   }`}
                 >
                   <p className="font-semibold text-[15px] text-[#071C41] leading-snug">{c.course_title}</p>

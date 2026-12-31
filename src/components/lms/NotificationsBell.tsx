@@ -14,12 +14,12 @@ const ICON: Record<string, [React.ElementType, string]> = {
   deadline: [CalendarClock, 'text-amber-700 bg-amber-50'],
   result: [CheckCircle2, 'text-emerald-600 bg-emerald-50'],
   failed: [XCircle, 'text-rose-600 bg-rose-50'],
-  feedback: [PencilRuler, 'text-[#0690CF] bg-[#EBF4FF]'],
-  marking: [ClipboardCheck, 'text-[#0690CF] bg-[#EBF4FF]'],
+  feedback: [PencilRuler, 'text-accent-ink bg-[#EBF4FF]'],
+  marking: [ClipboardCheck, 'text-accent-ink bg-[#EBF4FF]'],
   announcement: [Megaphone, 'text-amber-700 bg-amber-50'],
-  discussion: [MessagesSquare, 'text-[#0690CF] bg-[#EBF4FF]'],
+  discussion: [MessagesSquare, 'text-accent-ink bg-[#EBF4FF]'],
   certificate: [Award, 'text-emerald-600 bg-emerald-50'],
-  content: [BookOpen, 'text-[#0690CF] bg-[#EBF4FF]'],
+  content: [BookOpen, 'text-accent-ink bg-[#EBF4FF]'],
   course: [BookOpen, 'text-emerald-600 bg-emerald-50'],
 };
 
@@ -92,7 +92,7 @@ export const NotificationsBell: React.FC<{ tone?: 'light' | 'dark' }> = ({ tone 
               <button
                 type="button"
                 onClick={() => markRead(null).then(load)}
-                className="text-[12.5px] font-semibold text-[#0690CF] cursor-pointer"
+                className="text-[12.5px] font-semibold text-accent-ink cursor-pointer"
               >
                 Mark all as read
               </button>
@@ -113,7 +113,7 @@ export const NotificationsBell: React.FC<{ tone?: 'light' | 'dark' }> = ({ tone 
                       {n.body && <span className="block mt-0.5 text-[12.5px] text-slate-500 line-clamp-2">{n.body}</span>}
                       <span className="block mt-0.5 text-[11.5px] text-slate-400">{timeAgo(n.created_at)}</span>
                     </span>
-                    {!n.read_at && <span className="w-2 h-2 mt-1.5 rounded-full bg-[#0690CF] shrink-0" aria-label="New" />}
+                    {!n.read_at && <span className="w-2 h-2 mt-1.5 rounded-full bg-accent shrink-0" aria-label="New" />}
                   </button>
                 </li>
               );

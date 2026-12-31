@@ -45,8 +45,8 @@ const Services: React.FC = () => (
         <SectionHead kicker="How it works" title="From request to final maps" />
         <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {STEPS.map(([t, d], i) => (
-            <li key={t} className="border-t-2 border-[#0690CF] pt-4">
-              <span className="font-display font-bold text-[#5CD6FF] text-[15px]">Step {i + 1}</span>
+            <li key={t} className="border-t-2 border-accent pt-4">
+              <span className="font-display font-bold text-accent-bright text-[15px]">Step {i + 1}</span>
               <h3 className="mt-1 font-display font-bold text-[17px] text-[#071C41]">{t}</h3>
               <p className="mt-2 text-[14.5px] text-[#52627A] leading-relaxed">{d}</p>
             </li>

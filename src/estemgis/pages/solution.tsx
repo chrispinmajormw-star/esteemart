@@ -38,7 +38,7 @@ const SolutionPage: React.FC = () => {
           <h2 className="mt-10 font-display font-bold text-[22px] text-[#071C41]">Questions you can start answering</h2>
           <ul className="mt-4 space-y-3">
             {s.questions.map((q) => (
-              <li key={q} className="flex gap-3 text-[15.5px] text-[#1F2E4A]"><Check className="w-5 h-5 text-[#0690CF] shrink-0 mt-0.5" aria-hidden="true" />{q}</li>
+              <li key={q} className="flex gap-3 text-[15.5px] text-[#1F2E4A]"><Check className="w-5 h-5 text-accent-ink shrink-0 mt-0.5" aria-hidden="true" />{q}</li>
             ))}
           </ul>
           <h2 className="mt-10 font-display font-bold text-[22px] text-[#071C41]">Tools in the explorer</h2>
@@ -77,7 +77,7 @@ const SolutionPage: React.FC = () => {
           <div>
             <SectionHead kicker="Services" title="Work the EstemGIS team can do with you" />
             <ul className="mt-6 space-y-2">
-              {s.services.map((x) => <li key={x} className="flex gap-3 text-[15.5px]"><ArrowRight className="w-4 h-4 text-[#0690CF] shrink-0 mt-1" aria-hidden="true" />{x}</li>)}
+              {s.services.map((x) => <li key={x} className="flex gap-3 text-[15.5px]"><ArrowRight className="w-4 h-4 text-accent-ink shrink-0 mt-1" aria-hidden="true" />{x}</li>)}
             </ul>
             <a href="/estemgis/services/" className={`mt-6 ${btnGreen}`}>All GIS services</a>
           </div>
@@ -87,7 +87,7 @@ const SolutionPage: React.FC = () => {
               <ul className="mt-6 space-y-3">
                 {courses.map((c) => (
                   <li key={c.id}>
-                    <a href={`/register.html?course=${encodeURIComponent(c.id)}`} className="block border border-[#D6E4F3] p-4 hover:border-[#0690CF]">
+                    <a href={`/register.html?course=${encodeURIComponent(c.id)}`} className="block border border-[#D6E4F3] p-4 hover:border-accent">
                       <span className="block font-semibold text-[15.5px] text-[#071C41]">{c.title}</span>
                       <span className="block text-[13.5px] text-[#5A6B85] mt-0.5">{c.level} · {c.duration} · {c.format}</span>
                     </a>
@@ -108,7 +108,7 @@ const SolutionPage: React.FC = () => {
         <h2 className="text-[14px] font-semibold text-[#52627A] mb-3">Other solutions</h2>
         <ul className="flex flex-wrap gap-2">
           {SOLUTIONS.filter((x) => x.slug !== s.slug).map((x) => (
-            <li key={x.slug}><a href={`/estemgis/solutions/${x.slug}/`} className="inline-block border border-[#D6E4F3] bg-white px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF]">{x.label}</a></li>
+            <li key={x.slug}><a href={`/estemgis/solutions/${x.slug}/`} className="inline-block border border-[#D6E4F3] bg-white px-3 py-2 text-[14px] font-semibold text-[#071C41] hover:border-accent">{x.label}</a></li>
           ))}
         </ul>
       </nav>

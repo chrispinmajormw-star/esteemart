@@ -91,7 +91,7 @@ export const Chat: React.FC<{
       >
         {loading ? (
           <div className="h-full flex items-center justify-center">
-            <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+            <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
           </div>
         ) : msgs.length === 0 ? (
           <p className="h-full flex items-center justify-center text-center text-[14px] text-slate-500 px-6">
@@ -102,11 +102,11 @@ export const Chat: React.FC<{
             const mine = m.sender_id === meId;
             return (
               <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[82%] px-3.5 py-2.5 ${mine ? 'bg-[#0690CF] text-white ' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] '}`}>
+                <div className={`max-w-[82%] px-3.5 py-2.5 ${mine ? 'bg-accent text-on-accent ' : 'bg-white border border-[#E1EAF5] text-[#1F2E4A] '}`}>
                   {!mine && (
                     <p className="text-[12px] font-semibold text-[#071C41] mb-0.5">
                       {m.sender_name || 'Member'}
-                      {ROLE[m.sender_role] && <span className="ml-1.5 font-medium text-[#0690CF]">{ROLE[m.sender_role]}</span>}
+                      {ROLE[m.sender_role] && <span className="ml-1.5 font-medium text-accent-ink">{ROLE[m.sender_role]}</span>}
                     </p>
                   )}
                   <p className="text-[14.5px] leading-[1.5] whitespace-pre-wrap break-words">{m.body}</p>
@@ -133,13 +133,13 @@ export const Chat: React.FC<{
             }
           }}
           placeholder="Write a message"
-          className="flex-1 resize-none max-h-32 px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-[#0690CF]"
+          className="flex-1 resize-none max-h-32 px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] focus:outline-none focus:border-accent"
         />
         <button
           type="submit"
           disabled={sending || !text.trim()}
           aria-label="Send"
-          className="shrink-0 w-11 h-11 bg-[#0690CF] text-white flex items-center justify-center hover:bg-[#057bb1] disabled:opacity-50 cursor-pointer"
+          className="shrink-0 w-11 h-11 bg-accent text-on-accent flex items-center justify-center hover:bg-[#057bb1] disabled:opacity-50 cursor-pointer"
         >
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>

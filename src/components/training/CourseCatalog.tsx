@@ -79,7 +79,7 @@ const CourseDialog: React.FC<{ course: Course; rating?: RatingSummary; onClose: 
               <ul className="mt-3 space-y-2">
                 {course.outcomes.map((o) => (
                   <li key={o} className="flex gap-2.5 text-[14.5px] text-slate-700">
-                    <Check className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+                    <Check className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />
                     {o}
                   </li>
                 ))}
@@ -92,7 +92,7 @@ const CourseDialog: React.FC<{ course: Course; rating?: RatingSummary; onClose: 
             <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {COURSE_INCLUDES.map((o) => (
                 <li key={o} className="flex gap-2.5 text-[14.5px] text-slate-700">
-                  <Check className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+                  <Check className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />
                   {o}
                 </li>
               ))}
@@ -115,7 +115,7 @@ const CourseDialog: React.FC<{ course: Course; rating?: RatingSummary; onClose: 
             </div>
             <a
               href={registerUrl(course.id)}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057bb1] transition-colors"
             >
               Register for this course
             </a>
@@ -310,7 +310,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
             <div className="mt-2 space-y-0.5">
               {LEVELS.map((l) => (
                 <label key={l} className="flex items-center gap-2.5 px-3 py-2 text-[13.5px] text-[#1F2E4A] hover:bg-[#F2F6FB] cursor-pointer">
-                  <input type="checkbox" checked={levels.includes(l)} onChange={() => toggleLevel(l)} className="w-4 h-4 accent-[#0690CF]" />
+                  <input type="checkbox" checked={levels.includes(l)} onChange={() => toggleLevel(l)} className="w-4 h-4 accent-[var(--accent-ink)]" />
                   <span className="flex-1">{l}</span>
                   <span className="text-[12px] text-slate-400">{countLevel(l)}</span>
                 </label>
@@ -322,7 +322,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
             <ul className="mt-2 space-y-1.5">
               {COURSE_INCLUDES.map((t) => (
                 <li key={t} className="flex gap-2 text-[12.5px] leading-snug text-slate-600">
-                  <Check className="w-3.5 h-3.5 mt-0.5 text-[#0690CF] shrink-0" />
+                  <Check className="w-3.5 h-3.5 mt-0.5 text-accent-ink shrink-0" />
                   {t}
                 </li>
               ))}
@@ -352,7 +352,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search in courses"
-                className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100"
+                className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
               />
             </label>
             <label className="relative">
@@ -360,7 +360,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as Sort)}
-                className="appearance-none h-full pl-3 pr-9 py-2.5 border border-[#D6E4F3] bg-white text-[14px] text-[#071C41] focus:outline-none focus:border-[#0690CF] cursor-pointer"
+                className="appearance-none h-full pl-3 pr-9 py-2.5 border border-[#D6E4F3] bg-white text-[14px] text-[#071C41] focus:outline-none focus:border-accent cursor-pointer"
               >
                 {SORTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -398,7 +398,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 onClick={() => toggleLevel(l)}
                 aria-pressed={levels.includes(l)}
                 className={`px-3 py-1.5 border text-[12.5px] font-medium cursor-pointer ${
-                  levels.includes(l) ? 'border-[#0690CF] bg-[#EBF4FF] text-[#0690CF]' : 'border-[#D6E4F3] text-slate-600'
+                  levels.includes(l) ? 'border-accent bg-[#EBF4FF] text-accent-ink' : 'border-[#D6E4F3] text-slate-600'
                 }`}
               >
                 {l}
@@ -421,7 +421,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 <X className="w-3.5 h-3.5" />
               </button>
             ))}
-            <button type="button" onClick={clearAll} className="px-2 py-1 text-[12.5px] font-semibold text-[#0690CF] cursor-pointer">
+            <button type="button" onClick={clearAll} className="px-2 py-1 text-[12.5px] font-semibold text-accent-ink cursor-pointer">
               Clear all
             </button>
           </div>
@@ -431,7 +431,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
           <div className="mt-8 border border-dashed border-[#C9D7E8] p-10 text-center">
             <p className="font-display font-semibold text-[#071C41]">No course matches these filters.</p>
             <p className="mt-1 text-sm text-slate-500">Try another word, or clear the filters to see every course.</p>
-            <button type="button" onClick={clearAll} className="mt-4 text-sm font-semibold text-[#0690CF] cursor-pointer">
+            <button type="button" onClick={clearAll} className="mt-4 text-sm font-semibold text-accent-ink cursor-pointer">
               Clear filters
             </button>
           </div>
@@ -447,7 +447,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 <button
                   type="button"
                   onClick={() => setLimit((n) => n + PAGE)}
-                  className="px-6 py-3 border border-[#0690CF] text-[#0690CF] text-[14px] font-semibold hover:bg-[#0690CF] hover:text-white transition-colors cursor-pointer"
+                  className="px-6 py-3 border border-accent text-accent-ink text-[14px] font-semibold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer"
                 >
                   Show {Math.min(PAGE, shown.length - limit)} more courses
                 </button>

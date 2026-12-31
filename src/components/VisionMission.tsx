@@ -3,10 +3,10 @@ import { useSiteContent } from '../lib/SiteContentContext';
 
 /** Small label in the site's "network node" style */
 export const NodeLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="inline-flex items-center gap-2.5 text-[14px] font-semibold text-[#0690CF]">
+  <p className="inline-flex items-center gap-2.5 text-[14px] font-semibold text-accent-ink">
     <span className="relative flex w-2.5 h-2.5">
-      <span className="absolute inset-0 rounded-full bg-[#0690CF]/25 scale-[1.8]" />
-      <span className="relative w-2.5 h-2.5 rounded-full bg-[#0690CF]" />
+      <span className="absolute inset-0 rounded-full bg-accent/25 scale-[1.8]" />
+      <span className="relative w-2.5 h-2.5 rounded-full bg-accent" />
     </span>
     {children}
   </p>

@@ -1,6 +1,64 @@
 @import "tailwindcss";
 @import "./styles/dark-theme.css";
 
+/* ---------- Division accents ----------
+   One corporate look; each division is told apart by its accent only.
+   <html data-division="web|edu|market|gis"> is set per page by the build
+   (vite.config.ts) and, on shared account pages, from ?side=.
+   accent: buttons, highlights, selected items (the brand colour itself)
+   accent-strong: hover/pressed state of accent buttons
+   on-accent: text on an accent background (chosen for contrast)
+   accent-ink: links, icons and accent text on light backgrounds (readable shade)
+   accent-bright: accent text on dark navy backgrounds
+   accent-soft: pale tint for highlighted rows and chips */
+:root,
+[data-division="web"] {
+  --accent: #3bcbf2;
+  --accent-strong: #22b5de;
+  --on-accent: #071c41;
+  --accent-ink: #076e95;
+  --accent-bright: #3bcbf2;
+  --accent-soft: #e8f8fd;
+}
+[data-division="edu"] {
+  --accent: #7c63d6;
+  --accent-strong: #6a50c9;
+  --on-accent: #ffffff;
+  --accent-ink: #6548c9;
+  --accent-bright: #a996f2;
+  --accent-soft: #f0edfb;
+}
+[data-division="market"] {
+  --accent: #e5a323;
+  --accent-strong: #cf8f14;
+  --on-accent: #071c41;
+  --accent-ink: #8a5a00;
+  --accent-bright: #f0b53c;
+  --accent-soft: #fcf4e2;
+}
+[data-division="gis"] {
+  --accent: #159b83;
+  --accent-strong: #1fae93;
+  --on-accent: #071c41;
+  --accent-ink: #0d7764;
+  --accent-bright: #2ec4a6;
+  --accent-soft: #e5f4f1;
+}
+@media screen {
+  .dark {
+    --accent-ink: var(--accent-bright);
+    --accent-soft: color-mix(in oklab, var(--accent) 18%, #0a1120);
+  }
+}
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-soft: var(--accent-soft);
+}
+
 /* ---------- Corner geometry: sharp, squared-off edges everywhere ----------
    Every Tailwind radius size resolves to the one design token, so rounded-*
    classes cannot bring curved corners back. Only rounded-full stays round,

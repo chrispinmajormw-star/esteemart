@@ -56,7 +56,7 @@ const RequestForm: React.FC<{ f: Freelancer; onClose: () => void }> = ({ f, onCl
   }
 
   return (
-    <form onSubmit={send} className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
+    <form onSubmit={send} className="border border-accent/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
       <p className="font-display font-semibold text-[17px] text-[#071C41]">Request {f.display_name.split(' ')[0]}</p>
       <div>
         <label className={label} htmlFor="r-title">What do you need?</label>
@@ -112,7 +112,7 @@ const Profile: React.FC = () => {
   if (f === undefined) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -219,7 +219,7 @@ const Profile: React.FC = () => {
               <p className="p-6 text-sm text-slate-600">Your browser can't show the PDF here. Use Open or Download above.</p>
             </object>
             <a href={f.portfolio_url} target="_blank" rel="noopener noreferrer" className="md:hidden mt-3 flex items-center gap-3 border border-[#D6E4F3] p-4">
-              <FileText className="w-6 h-6 text-[#0690CF]" />
+              <FileText className="w-6 h-6 text-accent-ink" />
               <span className="text-[14.5px] font-semibold text-[#071C41]">View portfolio (PDF)</span>
             </a>
           </section>
@@ -231,7 +231,7 @@ const Profile: React.FC = () => {
         {isMe ? (
           <div className="bg-sky-50 p-5 text-[14.5px] text-[#1F2E4A]">
             This is your public profile.{' '}
-            <a href="market.html#profile" className="font-semibold text-[#0690CF] hover:underline">
+            <a href="market.html#profile" className="font-semibold text-accent-ink hover:underline">
               Edit it in My marketplace
             </a>
             .
@@ -260,29 +260,29 @@ const Profile: React.FC = () => {
             <ul className="mt-3 space-y-2.5 text-[14.5px]">
               {f.phone && (
                 <li>
-                  <a href={`tel:${f.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-[#0690CF]">
-                    <Phone className="w-4 h-4 text-[#0690CF]" /> {f.phone}
+                  <a href={`tel:${f.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-accent-ink">
+                    <Phone className="w-4 h-4 text-accent-ink" /> {f.phone}
                   </a>
                 </li>
               )}
               {f.email && (
                 <li>
-                  <a href={`mailto:${f.email}`} className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-[#0690CF] break-all">
-                    <Mail className="w-4 h-4 text-[#0690CF] shrink-0" /> {f.email}
+                  <a href={`mailto:${f.email}`} className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-accent-ink break-all">
+                    <Mail className="w-4 h-4 text-accent-ink shrink-0" /> {f.email}
                   </a>
                 </li>
               )}
               {wa && (
                 <li>
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-[#0690CF]">
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-accent-ink">
                     <MessageCircle className="w-4 h-4 text-emerald-600" /> WhatsApp
                   </a>
                 </li>
               )}
               {site && (
                 <li>
-                  <a href={site} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-[#0690CF] break-all">
-                    <Globe className="w-4 h-4 text-[#0690CF] shrink-0" /> {f.website.replace(/^https?:\/\//, '')}
+                  <a href={site} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#1F2E4A] hover:text-accent-ink break-all">
+                    <Globe className="w-4 h-4 text-accent-ink shrink-0" /> {f.website.replace(/^https?:\/\//, '')}
                   </a>
                 </li>
               )}
@@ -292,7 +292,7 @@ const Profile: React.FC = () => {
             <p className="mt-2 flex gap-2 text-[14px] text-slate-600">
               <Lock className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />
               <span>
-                <a href={`account.html?next=${encodeURIComponent(here())}`} className="font-semibold text-[#0690CF] hover:underline">
+                <a href={`account.html?next=${encodeURIComponent(here())}`} className="font-semibold text-accent-ink hover:underline">
                   Sign in
                 </a>{' '}
                 to see phone, email and WhatsApp.

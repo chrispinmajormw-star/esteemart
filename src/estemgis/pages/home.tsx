@@ -189,7 +189,7 @@ const Home: React.FC = () => (
         {CAN_DO.map(({ icon: Icon, title, text, href }) => (
           <li key={title} className="bg-white">
             <a href={href} className="block h-full p-6 hover:bg-[#F2F6FB] group">
-              <Icon className="w-6 h-6 text-[#0690CF]" aria-hidden="true" />
+              <Icon className="w-6 h-6 text-accent-ink" aria-hidden="true" />
               <h3 className="mt-4 font-display font-bold text-[18px] text-[#071C41] group-hover:underline">{title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-[#52627A]">{text}</p>
             </a>
@@ -204,8 +204,8 @@ const Home: React.FC = () => (
         <div className="flex flex-col justify-center gap-4">
           <ul className="space-y-3 text-[15px] text-[#C9D7E8]">
             <li className="border-l-2 border-[#5B9BD5] pl-3"><strong className="text-white">Observed:</strong> JRC Global Surface Water occurrence and seasonality, NASA daily imagery.</li>
-            <li className="border-l-2 border-[#5CD6FF] pl-3"><strong className="text-white">Derived in your browser, screening only:</strong> land below a height you choose, from SRTM-based elevation.</li>
-            <li className="border-l-2 border-[#0690CF] pl-3"><strong className="text-white">Community-mapped:</strong> health facilities, schools and roads from OpenStreetMap.</li>
+            <li className="border-l-2 border-accent-bright pl-3"><strong className="text-white">Derived in your browser, screening only:</strong> land below a height you choose, from SRTM-based elevation.</li>
+            <li className="border-l-2 border-accent pl-3"><strong className="text-white">Community-mapped:</strong> health facilities, schools and roads from OpenStreetMap.</li>
           </ul>
           <div className="flex flex-wrap gap-3 pt-2">
             <a href="/estemgis/explore/?preset=disaster-risk" className={btnGold}>Open the Lower Shire map</a>
@@ -220,9 +220,9 @@ const Home: React.FC = () => (
       <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {SOLUTIONS.map((s) => (
           <li key={s.slug}>
-            <a href={`/estemgis/solutions/${s.slug}/`} className="flex h-full flex-col justify-between border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF]">
+            <a href={`/estemgis/solutions/${s.slug}/`} className="flex h-full flex-col justify-between border border-[#D6E4F3] bg-white p-5 hover:border-accent">
               <span className="font-display font-bold text-[17px] text-[#071C41] leading-snug">{s.label}</span>
-              <span className="mt-6 text-[14px] font-semibold text-[#0690CF] inline-flex items-center gap-1">Read more <ArrowRight className="w-4 h-4" aria-hidden="true" /></span>
+              <span className="mt-6 text-[14px] font-semibold text-accent-ink inline-flex items-center gap-1">Read more <ArrowRight className="w-4 h-4" aria-hidden="true" /></span>
             </a>
           </li>
         ))}
@@ -233,7 +233,7 @@ const Home: React.FC = () => (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid md:grid-cols-[260px_1fr] gap-6 items-center">
         <div>
           <h2 className="font-display font-bold text-[20px] text-[#071C41]">Open data we connect to</h2>
-          <a href="/estemgis/data/#status" className="mt-1 inline-block text-[14px] font-semibold text-[#0690CF] underline underline-offset-2">See which are responding now</a>
+          <a href="/estemgis/data/#status" className="mt-1 inline-block text-[14px] font-semibold text-accent-ink underline underline-offset-2">See which are responding now</a>
         </div>
         <ul className="flex flex-wrap gap-2">
           {SOURCES.map((s) => <li key={s} className="border border-[#D6E4F3] px-3 py-1.5 text-[14px] text-[#1F2E4A]">{s}</li>)}

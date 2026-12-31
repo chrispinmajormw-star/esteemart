@@ -26,6 +26,7 @@ import { hasRole, teaches } from '../lib/roles';
 import { SmartSearch } from './SmartSearch';
 import { assetUrl } from '../utils/assets';
 import { ThemeChooser } from '../site/ThemeChooser';
+import { DIVISIONS, DivisionDot } from '../site/DivisionLogo';
 
 interface NavbarProps {
   active: PageKey;
@@ -115,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
     `relative inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
       scrolled
         ? on
-          ? 'text-[#0690CF]'
+          ? 'text-accent-ink'
           : 'text-slate-600 hover:text-[#071C41]'
         : on
           ? 'text-white'
@@ -131,13 +132,20 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
       {/* The estemsol areas: the same strip as on estemsol edu, estemart and EstemGIS. It folds away on scroll. */}
       <div className={`bg-[#071C41] text-[12px] sm:text-[12.5px] overflow-hidden transition-all duration-300 ${scrolled ? 'max-h-0' : 'max-h-9'}`}>
         <nav aria-label="estemsol sites" className="max-w-6xl mx-auto px-5 sm:px-8 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
-          <a href="./" aria-current="page" className="h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">estemsol</a>
-          {[
-            ['training.html', 'estemsol edu'],
-            ['freelancers.html', 'estemart'],
-            ['estemgis/', 'EstemGIS'],
-          ].map(([href, label]) => (
-            <a key={href} href={href} className="h-full inline-flex items-center px-2.5 font-semibold text-[#9FB6D6] hover:text-white">
+          <a href="./" aria-current="page" className="relative h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-white bg-white/10">
+            <DivisionDot division="web" />
+            estemsol
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS.web.color }} />
+          </a>
+          {(
+            [
+              ['training.html', 'estemsol edu', 'edu'],
+              ['freelancers.html', 'estemart', 'market'],
+              ['estemgis/', 'EstemGIS', 'gis'],
+            ] as const
+          ).map(([href, label, d]) => (
+            <a key={href} href={href} className="h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-[#9FB6D6] hover:text-white">
+              <DivisionDot division={d} />
               {label}
             </a>
           ))}
@@ -215,13 +223,13 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                           >
                             <span
                               className={`w-9 h-9 flex items-center justify-center shrink-0 ${
-                                on ? 'bg-[#0690CF] text-white' : 'bg-[#EBF4FF] text-[#0690CF]'
+                                on ? 'bg-accent text-on-accent' : 'bg-[#EBF4FF] text-accent-ink'
                               }`}
                             >
                               <Icon className="w-4.5 h-4.5" />
                             </span>
                             <span>
-                              <span className={`block text-sm font-semibold ${on ? 'text-[#0690CF]' : 'text-[#071C41]'}`}>
+                              <span className={`block text-sm font-semibold ${on ? 'text-accent-ink' : 'text-[#071C41]'}`}>
                                 {c.label}
                               </span>
                               <span className="block text-xs text-slate-500 leading-snug mt-0.5">{c.description}</span>
@@ -269,7 +277,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#071C41] bg-[#EBF4FF] hover:bg-sky-100 transition-colors"
                     >
-                      <ShieldCheck className="w-4 h-4 text-[#0690CF]" />
+                      <ShieldCheck className="w-4 h-4 text-accent-ink" />
                       <span>{accountLabel}</span>
                     </a>
                     <a
@@ -277,7 +285,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
                     >
-                      <Settings className="w-4 h-4 text-[#0690CF]" />
+                      <Settings className="w-4 h-4 text-accent-ink" />
                       <span>Account settings</span>
                     </a>
                     <div className="my-1.5 border-t border-slate-100" />
@@ -297,7 +305,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
                     >
-                      <Users className="w-4 h-4 text-[#0690CF]" />
+                      <Users className="w-4 h-4 text-accent-ink" />
                       <span>Find freelancers</span>
                     </a>
                     <a
@@ -305,7 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#071C41]"
                     >
-                      <Briefcase className="w-4 h-4 text-[#0690CF]" />
+                      <Briefcase className="w-4 h-4 text-accent-ink" />
                       <span>Joboard</span>
                     </a>
                     <div className="my-1.5 border-t border-slate-100" />
@@ -330,7 +338,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             <a
               href={accountHref}
               title={accountLabel}
-              className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${scrolled ? 'text-[#071C41] hover:text-[#0690CF]' : 'text-white/90 hover:text-white'}`}
+              className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${scrolled ? 'text-[#071C41] hover:text-accent-ink' : 'text-white/90 hover:text-white'}`}
             >
               <CircleUserRound className="w-5 h-5 xl:hidden" aria-hidden="true" />
               <span className="sr-only xl:not-sr-only">{accountLabel}</span>
@@ -340,7 +348,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             type="button"
             onClick={() => onOpenInquiry()}
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-              scrolled ? 'bg-[#071C41] text-white hover:bg-[#0690CF] shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
+              scrolled ? 'bg-[#071C41] text-white hover:bg-accent shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
             Start a Project
@@ -374,10 +382,10 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                 key={item.page.key}
                 href={item.page.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2.5 text-sm font-semibold hover:bg-sky-50 hover:text-[#0690CF] ${
+                className={`block px-3 py-2.5 text-sm font-semibold hover:bg-sky-50 hover:text-accent-ink ${
                   i > 0 ? 'mt-2 border-t border-slate-100 pt-3' : ''
                 } ${
-                  isActive(item.page.key) ? 'bg-sky-50 text-[#0690CF]' : 'text-[#071C41]'
+                  isActive(item.page.key) ? 'bg-sky-50 text-accent-ink' : 'text-[#071C41]'
                 }`}
               >
                 {item.page.label}
@@ -393,11 +401,11 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                       key={c.key}
                       href={c.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium hover:bg-sky-50 hover:text-[#0690CF] ${
-                        on ? 'bg-sky-50 text-[#0690CF]' : 'text-slate-700'
+                      className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium hover:bg-sky-50 hover:text-accent-ink ${
+                        on ? 'bg-sky-50 text-accent-ink' : 'text-slate-700'
                       }`}
                     >
-                      <Icon className="w-4 h-4 text-[#0690CF]" />
+                      <Icon className="w-4 h-4 text-accent-ink" />
                       {c.label}
                     </a>
                   );

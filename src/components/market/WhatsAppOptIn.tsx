@@ -61,7 +61,7 @@ export const WhatsAppOptIn: React.FC<{ side: 'client' | 'freelancer' }> = ({ sid
           <Check className="w-4 h-4" /> WhatsApp updates on
         </span>
         <span>{st.number ? pretty(st.number) : ''}</span>
-        <button type="button" onClick={() => setEditing(true)} className="font-semibold text-[#0690CF] hover:underline cursor-pointer">
+        <button type="button" onClick={() => setEditing(true)} className="font-semibold text-accent-ink hover:underline cursor-pointer">
           Change number
         </button>
         <button type="button" disabled={busy} onClick={() => set(false)} className="font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">
@@ -73,7 +73,7 @@ export const WhatsAppOptIn: React.FC<{ side: 'client' | 'freelancer' }> = ({ sid
 
   if (hidden && !editing) {
     return (
-      <button type="button" onClick={() => setHidden(false)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0690CF] hover:underline cursor-pointer">
+      <button type="button" onClick={() => setHidden(false)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent-ink hover:underline cursor-pointer">
         <MessageCircle className="w-4 h-4" /> Get WhatsApp updates
       </button>
     );

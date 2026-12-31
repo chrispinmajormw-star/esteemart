@@ -109,7 +109,7 @@ export const SideFooter: React.FC<{ side: SubSide }> = ({ side }) => {
             <div className="flex flex-wrap gap-3">
               <a
                 href={side === 'edu' ? 'account.html?as=student' : 'account.html?as=freelancer'}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#0aa3e6] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#0aa3e6] transition-colors"
               >
                 {side === 'edu' ? 'Join for free' : 'Join as a freelancer'} <ArrowRight className="w-4 h-4" />
               </a>

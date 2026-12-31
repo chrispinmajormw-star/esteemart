@@ -5,6 +5,7 @@ import { AccountMenu } from './AccountMenu';
 import { TAGLINE } from '../brand';
 import { useAccount } from '../../site/useAccount';
 import { ThemeChooser } from '../../site/ThemeChooser';
+import { DIVISIONS, DivisionDot } from '../../site/DivisionLogo';
 
 // =====================================================================
 // EstemGIS site frame: its own header and footer, tied to estemsol by a
@@ -36,10 +37,10 @@ export type GisPage = 'home' | 'explore' | 'data' | 'services' | 'projects' | 'l
 export const DivisionBar: React.FC = () => (
   <div className="bg-[#071C41] text-[12px] sm:text-[12.5px]">
     <nav aria-label="estemsol sites" className="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
-      {[['/', 'estemsol'], ['/training.html', 'estemsol edu'], ['/freelancers.html', 'estemart']].map(([href, label]) => (
-        <a key={href} href={href} className="h-full inline-flex items-center px-2.5 font-semibold text-[#9FB6D6] hover:text-white">{label}</a>
+      {([['/', 'estemsol', 'web'], ['/training.html', 'estemsol edu', 'edu'], ['/freelancers.html', 'estemart', 'market']] as const).map(([href, label, d]) => (
+        <a key={href} href={href} className="h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-[#9FB6D6] hover:text-white"><DivisionDot division={d} />{label}</a>
       ))}
-      <a href="/estemgis/" aria-current="page" className="h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">EstemGIS</a>
+      <a href="/estemgis/" aria-current="page" className="relative h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-white bg-white/10"><DivisionDot division="gis" />EstemGIS<span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS.gis.color }} /></a>
     </nav>
   </div>
 );
@@ -93,7 +94,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
                 key={n.href}
                 href={n.href}
                 aria-current={current(n.href) ? 'page' : undefined}
-                className={`px-3 py-2 text-[14px] font-medium border-b-2 ${current(n.href) ? 'text-[#071C41] border-[#0690CF]' : 'text-[#33415C] border-transparent hover:text-[#071C41]'}`}
+                className={`px-3 py-2 text-[14px] font-medium border-b-2 ${current(n.href) ? 'text-[#071C41] border-accent' : 'text-[#33415C] border-transparent hover:text-[#071C41]'}`}
               >
                 {n.label}
               </a>
@@ -104,7 +105,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           <a href="/estemgis/contact/" className="hidden md:inline-flex px-4 py-2.5 text-[14px] font-semibold text-[#071C41] border border-[#071C41] hover:bg-[#071C41] hover:text-white transition-colors">
             Start a project
           </a>
-          <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-[#0690CF] text-white hover:bg-[#057BB1] transition-colors">
+          <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-accent text-on-accent hover:bg-[#057BB1] transition-colors">
             Open the explorer
           </a>
           <div className="hidden xl:block">
@@ -220,12 +221,12 @@ export const GisLayout: React.FC<{ page: GisPage; children: React.ReactNode }> =
 /** section title used across EstemGIS pages */
 export const SectionHead: React.FC<{ kicker?: string; title: string; lead?: string; dark?: boolean }> = ({ kicker, title, lead, dark }) => (
   <div className="max-w-3xl">
-    {kicker && <p className={`text-[13px] font-semibold ${dark ? 'text-[#5CD6FF]' : 'text-[#0690CF]'}`}>{kicker}</p>}
+    {kicker && <p className={`text-[13px] font-semibold ${dark ? 'text-accent-bright' : 'text-accent-ink'}`}>{kicker}</p>}
     <h2 className={`mt-2 font-display font-bold text-[28px] sm:text-[34px] leading-[1.15] ${dark ? 'text-white' : 'text-[#071C41]'}`}>{title}</h2>
     {lead && <p className={`mt-3 text-[16px] leading-relaxed ${dark ? 'text-[#C9D7E8]' : 'text-[#52627A]'}`}>{lead}</p>}
   </div>
 );
 
-export const btnGreen = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057BB1] transition-colors';
-export const btnGold = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#5CD6FF] text-[#0B1220] text-[15px] font-semibold hover:bg-[#8BE3FF] transition-colors';
+export const btnGreen = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057BB1] transition-colors';
+export const btnGold = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#8BE3FF] transition-colors';
 export const btnLine = 'inline-flex items-center justify-center gap-2 px-5 py-3 border border-current text-[15px] font-semibold transition-colors';

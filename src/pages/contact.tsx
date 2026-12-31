@@ -77,7 +77,7 @@ const Contact = () => {
                   ['Partner with us', 'partner.html'],
                 ].map(([l, h]) => (
                   <li key={h}>
-                    <a href={h} className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#071C41] hover:text-[#0690CF]">
+                    <a href={h} className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#071C41] hover:text-accent-ink">
                       {l}
                       <ArrowRight className="w-4 h-4" />
                     </a>

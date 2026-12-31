@@ -38,7 +38,7 @@ const JobForm: React.FC<{ onDone: () => void; onCancel: () => void }> = ({ onDon
   };
 
   return (
-    <form onSubmit={save} id="post-job" className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
+    <form onSubmit={save} id="post-job" className="border border-accent/40 bg-sky-50/40 p-5 space-y-4 lg:space-y-3 form-compact">
       <p className="font-display font-semibold text-[17px] text-[#071C41]">Post a job</p>
       <div>
         <label className={label} htmlFor="j-title">Title</label>
@@ -148,7 +148,7 @@ export const MyJobs: React.FC<{ meId: string; directory: Freelancer[]; startPost
   if (jobs === null) {
     return (
       <div className="py-12 flex justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -289,7 +289,7 @@ export const MyApplications: React.FC<{ meId: string }> = ({ meId }) => {
   if (apps === null) {
     return (
       <div className="py-12 flex justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -297,7 +297,7 @@ export const MyApplications: React.FC<{ meId: string }> = ({ meId }) => {
     return (
       <div className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-600">
         You haven't applied to any jobs yet.{' '}
-        <a href="jobs.html" className="font-semibold text-[#0690CF] hover:underline">
+        <a href="jobs.html" className="font-semibold text-accent-ink hover:underline">
           Browse the Joboard
         </a>
         .

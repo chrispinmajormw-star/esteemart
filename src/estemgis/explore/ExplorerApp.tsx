@@ -29,6 +29,7 @@ import { AccountMenu } from '../ui/AccountMenu';
 import { readGisPrefs } from '../../site/AccountSettings';
 import { supabase } from '../../lib/supabase';
 import { btn, btnPrimary, input, Msg, Field, FieldValue, prettyKey, downloadText, toCsv, type Result } from './ui';
+import { DivisionLogo } from '../../site/DivisionLogo';
 
 // =====================================================================
 // The Malawi GIS Explorer. Left: search, layers, catalogue, add data,
@@ -296,7 +297,7 @@ export const ExplorerApp: React.FC = () => {
         title: plan.title,
         body: (
           <div className="space-y-3 text-[13px]">
-            <p className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px] font-semibold ${by === 'ai' ? 'bg-[#E6F4FB] text-[#0577AD]' : 'bg-[#F1F5F9] text-[#475569]'}`}>
+            <p className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px] font-semibold ${by === 'ai' ? 'bg-[#E6F4FB] text-accent-ink' : 'bg-[#F1F5F9] text-[#475569]'}`}>
               <Sparkles className="w-3.5 h-3.5" /> {by === 'ai' ? 'Made with AI from EstemGIS layers' : 'Matched from your words (no AI)'}
             </p>
             {note && <Msg tone="info">{note}</Msg>}
@@ -559,7 +560,7 @@ export const ExplorerApp: React.FC = () => {
       {/* ---------- top toolbar ---------- */}
       <header className="h-14 shrink-0 bg-[#071C41] text-white flex items-center gap-2 px-2 sm:px-3 z-30 print:hidden">
         <a href="/estemgis/" className="flex items-center gap-2 pr-2 shrink-0" aria-label="EstemGIS home">
-          <span className="font-display font-bold text-[20px] tracking-tight leading-none">Estem<span className="text-[#5CD6FF]">GIS</span></span>
+          <DivisionLogo division="gis" on="dark" className="h-6 w-auto" />
         </a>
         <button type="button" onClick={() => setLeftOpen(!leftOpen)} className="p-2 hover:bg-white/10" aria-label={leftOpen ? 'Hide side panel' : 'Show side panel'} aria-expanded={leftOpen}>
           {leftOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
@@ -571,7 +572,7 @@ export const ExplorerApp: React.FC = () => {
             onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
             onFocus={() => setSearchOpen(true)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchOsm(); } }}
-            className="w-full bg-white text-[#0B1220] pl-8 pr-8 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#5CD6FF]"
+            className="w-full bg-white text-[#0B1220] pl-8 pr-8 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-accent-bright"
             placeholder="Search districts, TAs, towns, places"
             aria-label="Search for a place in Malawi"
             role="combobox"
@@ -585,7 +586,7 @@ export const ExplorerApp: React.FC = () => {
                 {places.map((p, i) => (
                   <li key={`${p.source}-${p.name}-${i}`} role="option" aria-selected="false">
                     <button type="button" onClick={() => goPlace(p)} className="w-full text-left px-3 py-2 hover:bg-[#F2F6FB] flex items-start gap-2">
-                      <MapPin className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" aria-hidden="true" />
+                      <MapPin className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" aria-hidden="true" />
                       <span className="min-w-0">
                         <span className="block text-[13.5px] font-semibold">{p.name}</span>
                         <span className="block text-[11.5px] text-[#5A6B85] truncate">{p.kind} · {p.source === 'OpenStreetMap' ? p.detail : p.detail}</span>
@@ -601,7 +602,7 @@ export const ExplorerApp: React.FC = () => {
             </div>
           )}
         </div>
-        <button type="button" onClick={() => { setLeft('ai'); setLeftOpen(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-[#0690CF] hover:bg-[#0577AD] text-white text-[13px] font-semibold shrink-0" title="Describe a map and EstemGIS makes it">
+        <button type="button" onClick={() => { setLeft('ai'); setLeftOpen(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-strong text-on-accent text-[13px] font-semibold shrink-0" title="Describe a map and EstemGIS makes it">
           <Sparkles className="w-4 h-4" /> Make a map
         </button>
         <label className="sr-only" htmlFor="basemap">Basemap</label>
@@ -707,7 +708,7 @@ export const ExplorerApp: React.FC = () => {
               }}
               className={`relative flex flex-col items-center gap-1 py-2.5 text-[10.5px] leading-tight font-semibold ${left === t && leftOpen ? 'bg-white/10 text-white' : 'text-[#9FB6D6] hover:text-white hover:bg-white/5'}`}
             >
-              {left === t && leftOpen && <span className="absolute left-0 inset-y-1.5 w-[3px] bg-[#5CD6FF]" aria-hidden="true" />}
+              {left === t && leftOpen && <span className="absolute left-0 inset-y-1.5 w-[3px] bg-accent" aria-hidden="true" />}
               <Icon className="w-5 h-5" aria-hidden="true" />
               {l}
             </button>
@@ -747,7 +748,7 @@ export const ExplorerApp: React.FC = () => {
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
           {(focus || suggest) && (
             <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-120px)] bg-white border border-[#C9D8EA] shadow-lg flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-[12.5px] print:hidden" role="region" aria-label="Focus area">
-              <FocusIcon className="w-4 h-4 text-[#0690CF] shrink-0" aria-hidden="true" />
+              <FocusIcon className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
               {focus ? (
                 <>
                   <span className="font-semibold text-[#071C41] truncate max-w-[180px]" title={focus.name}>Focus: {focus.name}</span>
@@ -757,12 +758,12 @@ export const ExplorerApp: React.FC = () => {
                       <button key={l} type="button" role="radio" aria-checked={Math.abs(focus.strength - v) < 0.01} onClick={() => engine?.setFocusStrength(v)} className={`px-2 py-0.5 font-semibold ${Math.abs(focus.strength - v) < 0.01 ? 'bg-[#071C41] text-white' : 'text-[#33415C] hover:bg-[#F2F6FB]'}`}>{l}</button>
                     ))}
                   </div>
-                  <button type="button" onClick={() => engine?.setFocus(null)} className="font-semibold text-[#0577AD] hover:underline">Clear</button>
+                  <button type="button" onClick={() => engine?.setFocus(null)} className="font-semibold text-accent-ink hover:underline">Clear</button>
                 </>
               ) : suggest ? (
                 <>
                   <span className="text-[#071C41]"><b>{suggest.name}</b> <span className="text-[#5A6B85]">({suggest.kind})</span></span>
-                  <button type="button" onClick={() => engine && focusPlace(engine, suggest.kind, suggest.name)} className="font-semibold text-[#0577AD] hover:underline">Focus on this area</button>
+                  <button type="button" onClick={() => engine && focusPlace(engine, suggest.kind, suggest.name)} className="font-semibold text-accent-ink hover:underline">Focus on this area</button>
                   <button type="button" onClick={() => setSuggest(null)} className="p-0.5 text-[#5A6B85]" aria-label="Dismiss"><X className="w-3.5 h-3.5" /></button>
                 </>
               ) : null}

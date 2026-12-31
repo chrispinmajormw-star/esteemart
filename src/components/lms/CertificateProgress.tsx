@@ -47,7 +47,7 @@ export const CertificateProgress: React.FC<{ course: string; refreshKey?: unknow
   return (
     <details className="bg-white border border-[#E3EBF5] group" open={!compact}>
       <summary className="list-none cursor-pointer px-4 py-3 flex items-center gap-2">
-        <Award className="w-5 h-5 text-[#0690CF]" />
+        <Award className="w-5 h-5 text-accent-ink" />
         <span className="flex-1">
           <span className="block font-display font-semibold text-[14px] text-[#071C41]">Certificate</span>
           <span className="block text-[12px] text-slate-500">

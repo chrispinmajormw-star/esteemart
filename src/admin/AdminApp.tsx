@@ -139,7 +139,7 @@ interface OverviewStats {
 // Login screen
 // ---------------------------------------------------------------------
 const loginInput =
-  'w-full px-3.5 py-3 border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25';
 
 const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recovery, onRecovered }) => {
   const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
@@ -191,7 +191,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
       <section className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-[#071C41] text-white p-12">
         <div aria-hidden="true" className="absolute -right-32 -top-32 w-[30rem] h-[30rem] rounded-full border border-white/10" />
         <div aria-hidden="true" className="absolute -right-12 -top-12 w-[20rem] h-[20rem] rounded-full border border-white/10" />
-        <div aria-hidden="true" className="absolute -left-40 bottom-[-10rem] w-[28rem] h-[28rem] rounded-full bg-[#0690CF]/20 blur-3xl" />
+        <div aria-hidden="true" className="absolute -left-40 bottom-[-10rem] w-[28rem] h-[28rem] rounded-full bg-accent/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <span className="w-11 h-11 bg-white/10 border border-white/15 p-2 flex items-center justify-center">
             <img src={`${import.meta.env.BASE_URL}images/brand/logo-mark-white.png`} alt="" className="w-full h-full object-contain" />
@@ -412,7 +412,7 @@ const OverviewPanel: React.FC<{
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#071C41] via-[#0B2D63] to-[#0690CF] p-6 sm:p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#071C41] via-[#0B2D63] to-accent p-6 sm:p-8 text-white shadow-lg">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/15 backdrop-blur text-[11px] font-semibold">
@@ -980,7 +980,7 @@ export const AdminApp: React.FC = () => {
                 href="portfolio-book.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF]"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent"
               >
                 <FileDown className="w-4 h-4" /> Download portfolio PDF
               </a>
@@ -988,7 +988,7 @@ export const AdminApp: React.FC = () => {
                 href="company-profile.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 border border-[#071C41] text-[#071C41] bg-white text-sm font-semibold hover:border-[#0690CF] hover:text-[#0690CF]"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-[#071C41] text-[#071C41] bg-white text-sm font-semibold hover:border-accent hover:text-accent-ink"
               >
                 <FileDown className="w-4 h-4" /> Company profile PDF
               </a>
@@ -1027,7 +1027,7 @@ export const AdminApp: React.FC = () => {
                     href={r.link_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 text-[#0690CF] text-xs font-semibold hover:bg-sky-100 transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 text-accent-ink text-xs font-semibold hover:bg-sky-100 transition-colors"
                     title={r.link_url}
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Live link
@@ -1200,7 +1200,7 @@ export const AdminApp: React.FC = () => {
           {tab === 'courses' && (
             <a
               href="builder.html"
-              className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#BFE0F7] bg-[#EBF4FF] p-5 hover:border-[#0690CF] transition-colors"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#BFE0F7] bg-[#EBF4FF] p-5 hover:border-accent transition-colors"
             >
               <span>
                 <span className="block font-display font-semibold text-[16px] text-[#071C41]">Course content and approvals (estemsol edu)</span>
@@ -1208,7 +1208,7 @@ export const AdminApp: React.FC = () => {
                   Lessons, videos, quizzes, assignments and marking for each course. Approve, publish, unpublish or archive courses here.
                 </span>
               </span>
-              <span className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold">Open course builder</span>
+              <span className="px-4 py-2.5 bg-accent text-on-accent text-[14px] font-semibold">Open course builder</span>
             </a>
           )}
           {tab === 'courses' && (

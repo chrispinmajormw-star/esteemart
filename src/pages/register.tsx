@@ -43,7 +43,7 @@ const fmtDay = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-GB'
 const EXPERIENCE = ['New to this topic', 'Some experience', 'Use it regularly at work or study'];
 
 const input =
-  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 const Label: React.FC<{ htmlFor: string; children: React.ReactNode; optional?: boolean }> = ({ htmlFor, children, optional }) => (
   <label htmlFor={htmlFor} className="block text-[13.5px] font-semibold text-[#071C41] mb-1.5">
@@ -227,7 +227,7 @@ const RegisterForm: React.FC = () => {
   if (loading) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -237,7 +237,7 @@ const RegisterForm: React.FC = () => {
       <div className="max-w-xl mx-auto px-5 py-20 text-center">
         <h2 className="font-display font-bold text-[24px] text-[#071C41]">Choose a course first</h2>
         <p className="mt-3 text-slate-600">This registration link doesn't point to a course that is open right now.</p>
-        <a href="training.html" className="mt-6 inline-flex px-5 py-3 bg-[#0690CF] text-white font-semibold">
+        <a href="training.html" className="mt-6 inline-flex px-5 py-3 bg-accent text-on-accent font-semibold">
           See all courses
         </a>
       </div>
@@ -268,17 +268,17 @@ const RegisterForm: React.FC = () => {
           <h3 className="mt-8 font-display font-semibold text-[17px] text-[#071C41]">What happens next</h3>
           <ol className="mt-3 space-y-3 text-[15px] text-slate-700">
             <li className="flex gap-3">
-              <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3EEF9] text-[#0690CF] text-[12.5px] font-semibold flex items-center justify-center">1</span>
+              <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3EEF9] text-accent-ink text-[12.5px] font-semibold flex items-center justify-center">1</span>
               <span>
                 {done.free ? <>Nothing to pay.</> : <>Pay <b>{done.amount_label}</b>, then press <b>Report my payment</b> on your student page with the transaction reference.</>}
               </span>
             </li>
             <li className="flex gap-3">
-              <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3EEF9] text-[#0690CF] text-[12.5px] font-semibold flex items-center justify-center">2</span>
+              <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3EEF9] text-accent-ink text-[12.5px] font-semibold flex items-center justify-center">2</span>
               <span>Once we confirm your payment, the course opens in My courses and on your student page.</span>
             </li>
             <li className="flex gap-3">
-              <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3EEF9] text-[#0690CF] text-[12.5px] font-semibold flex items-center justify-center">3</span>
+              <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3EEF9] text-accent-ink text-[12.5px] font-semibold flex items-center justify-center">3</span>
               <span>Complete the course and download your certificate from the same page.</span>
             </li>
           </ol>
@@ -295,7 +295,7 @@ const RegisterForm: React.FC = () => {
             <div className="mt-7 bg-sky-50 p-5">
               <p className="text-[14px] font-semibold text-[#071C41]">Saved to your account</p>
               <p className="mt-1 text-[13.5px] text-slate-600">Find this course, your training link, assignments and certificate in My courses.</p>
-              <a href="learn.html" className="mt-3 inline-flex items-center justify-center px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]">
+              <a href="learn.html" className="mt-3 inline-flex items-center justify-center px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#057bb1]">
                 Go to My courses
               </a>
             </div>
@@ -307,7 +307,7 @@ const RegisterForm: React.FC = () => {
               </p>
               <a
                 href={`account.html?claim=${encodeURIComponent(done.token)}`}
-                className="mt-3 inline-flex items-center justify-center px-5 py-3 bg-[#0690CF] text-white text-[14.5px] font-semibold hover:bg-[#057bb1]"
+                className="mt-3 inline-flex items-center justify-center px-5 py-3 bg-accent text-on-accent text-[14.5px] font-semibold hover:bg-[#057bb1]"
               >
                 Create account or sign in
               </a>
@@ -322,7 +322,7 @@ const RegisterForm: React.FC = () => {
             <div className="mt-3 flex flex-col sm:flex-row gap-2">
               <a
                 href={studentUrl(done.token)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14.5px] font-semibold hover:bg-[#0690CF] transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14.5px] font-semibold hover:bg-accent transition-colors"
               >
                 Open my student page
               </a>
@@ -334,7 +334,7 @@ const RegisterForm: React.FC = () => {
                     setTimeout(() => setCopied(false), 2500);
                   });
                 }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-[#0690CF] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#D6E4F3] text-[#071C41] text-[14.5px] font-semibold hover:border-accent transition-colors cursor-pointer"
               >
                 <Copy className="w-4 h-4" />
                 {copied ? 'Link copied' : 'Copy link'}
@@ -361,7 +361,7 @@ const RegisterForm: React.FC = () => {
   // ---------- Form ----------
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 lg:py-8">
-      <a href="training.html" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0690CF] hover:underline">
+      <a href="training.html" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-accent-ink hover:underline">
         <ArrowLeft className="w-4 h-4" /> All courses
       </a>
 
@@ -380,7 +380,7 @@ const RegisterForm: React.FC = () => {
               <ul className="mt-4 space-y-2">
                 {bundleCourses.map((c) => (
                   <li key={c.id} className="flex items-start justify-between gap-3 text-[14px]">
-                    <span className="flex gap-2 text-[#1F2E4A]"><CheckCircle2 className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />{c.title}</span>
+                    <span className="flex gap-2 text-[#1F2E4A]"><CheckCircle2 className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />{c.title}</span>
                     <span className="text-slate-400 line-through shrink-0">{c.price}</span>
                   </li>
                 ))}
@@ -393,21 +393,21 @@ const RegisterForm: React.FC = () => {
             <ul className="mt-5 space-y-2.5 text-[14px] text-[#1F2E4A]">
               {course!.level && (
                 <li className="flex items-center gap-2.5">
-                  <Signal className="w-4 h-4 text-[#0690CF]" /> {course!.level}
+                  <Signal className="w-4 h-4 text-accent-ink" /> {course!.level}
                 </li>
               )}
               {course!.duration && (
                 <li className="flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-[#0690CF]" /> {course!.duration}
+                  <Clock className="w-4 h-4 text-accent-ink" /> {course!.duration}
                 </li>
               )}
               {course!.format && (
                 <li className="flex items-center gap-2.5">
-                  <Video className="w-4 h-4 text-[#0690CF]" /> {course!.format}
+                  <Video className="w-4 h-4 text-accent-ink" /> {course!.format}
                 </li>
               )}
               <li className="flex items-center gap-2.5">
-                <Award className="w-4 h-4 text-[#0690CF]" /> Certificate of completion
+                <Award className="w-4 h-4 text-accent-ink" /> Certificate of completion
               </li>
             </ul>
             <PriceBox list={listPrice} coupon={couponResult} label="Course fee, per person" />
@@ -476,10 +476,10 @@ const RegisterForm: React.FC = () => {
               <Label htmlFor="cohort">Start date (class group)</Label>
               <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" id="cohort">
                 {cohorts.map((h) => (
-                  <label key={h.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer ${cohort === h.id ? 'border-[#0690CF] bg-[#EBF4FF]' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'}`}>
-                    <input type="radio" name="cohort" checked={cohort === h.id} onChange={() => setCohort(h.id)} className="mt-1 accent-[#0690CF]" />
+                  <label key={h.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer ${cohort === h.id ? 'border-accent bg-[#EBF4FF]' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'}`}>
+                    <input type="radio" name="cohort" checked={cohort === h.id} onChange={() => setCohort(h.id)} className="mt-1 accent-[var(--accent-ink)]" />
                     <span>
-                      <span className="flex items-center gap-1.5 font-semibold text-[14.5px] text-[#071C41]"><CalendarDays className="w-4 h-4 text-[#0690CF]" />{h.name}</span>
+                      <span className="flex items-center gap-1.5 font-semibold text-[14.5px] text-[#071C41]"><CalendarDays className="w-4 h-4 text-accent-ink" />{h.name}</span>
                       <span className="block text-[12.5px] text-slate-500">
                         {h.starts_on ? `Starts ${fmtDay(h.starts_on)}` : 'Date to be confirmed'}
                         {h.capacity ? ` · limited to ${h.capacity} places` : ''}
@@ -506,7 +506,7 @@ const RegisterForm: React.FC = () => {
                   placeholder="e.g. EARLY20"
                   autoComplete="off"
                 />
-                <button type="button" onClick={applyCoupon} disabled={!coupon.trim() || checking} className="px-4 border border-[#D6E4F3] text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] cursor-pointer disabled:opacity-50">
+                <button type="button" onClick={applyCoupon} disabled={!coupon.trim() || checking} className="px-4 border border-[#D6E4F3] text-[14px] font-semibold text-[#071C41] hover:border-accent cursor-pointer disabled:opacity-50">
                   {checking ? 'Checking…' : 'Apply'}
                 </button>
               </div>
@@ -527,7 +527,7 @@ const RegisterForm: React.FC = () => {
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#0690CF] text-white text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-accent text-on-accent text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer"
             >
               {sending && <Loader2 className="w-4 h-4 animate-spin" />}
               {sending ? 'Registering…' : due === 0 ? 'Register for free' : `Register · ${mwk(due)}`}

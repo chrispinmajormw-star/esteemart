@@ -109,7 +109,7 @@ export const RichText: React.FC<Props> = ({ value, onChange, placeholder = 'Writ
   };
 
   return (
-    <div className="lms-editor border border-[#D6E4F3] bg-white focus-within:border-[#0690CF] focus-within:ring-2 focus-within:ring-sky-100">
+    <div className="lms-editor border border-[#D6E4F3] bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-sky-100">
       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-[#E6EEF7] bg-[#FBFDFF]" role="toolbar" aria-label="Formatting">
         <Btn label="Heading" on={st.h2} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 className="w-4 h-4" /></Btn>
         <Btn label="Sub-heading" on={st.h3} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}><Heading3 className="w-4 h-4" /></Btn>

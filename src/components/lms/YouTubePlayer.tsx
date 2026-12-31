@@ -138,7 +138,7 @@ export const YouTubePlayer: React.FC<Props> = ({ videoId, title, startAt = 0, wa
         {onProgress && (
           <span className="inline-flex items-center gap-2 shrink-0">
             <span className="w-24 h-1.5 bg-slate-200 overflow-hidden">
-              <span className="block h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
+              <span className="block h-full bg-accent" style={{ width: `${pct}%` }} />
             </span>
             {pct}% watched
           </span>

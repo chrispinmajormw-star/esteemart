@@ -324,3 +324,25 @@ The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a
 Everyone can choose **Light**, **Dark** or **System** (follows the device): in every account menu (estemsol, estemsol edu, estemart, EstemGIS and the admin dashboard), on the account settings page (Look), and with the three small buttons in each site footer. One choice covers all four areas and is kept on that device. Light is the default.
 
 How it works: `src/lib/theme.ts` holds the setting; the build (`vite.config.ts`) adds a tiny script to every page's `<head>` so the choice is applied before the page draws, and writes `src/styles/dark-theme.css` from the colour classes used in `src/` (`scripts/dark-theme.mjs`). Light backgrounds and borders become dark, dark text becomes light, brand and accent colours stay, and text on accent buttons keeps its colour. New pages get the dark look automatically at the next build; commit the regenerated `src/styles/dark-theme.css` with them. Documents meant to be printed or saved (certificate, company profile, document, ops report, portfolio book), printing in general, maps and map exports always stay light. Logos that come as images use the white version in dark: give the light-background image `logo-on-light` and add the white image with `logo-on-dark`.
+
+## 22. Division logos and accent colours
+
+estemsol keeps one corporate look; each division is told apart by its logo and its accent colour only.
+
+| Division | Pages | Accent | Logo |
+|---|---|---|---|
+| estemsol (web) | the main site, account, admin and shared parts | #3BCBF2 | estemsol |
+| estemsol edu | training, course, register, my-training, learn, teach, builder | #7C63D6 | estemedu |
+| estemart | freelancers, freelancer, jobs, market | #E5A323 | estemart |
+| EstemGIS | everything under /estemgis/ | #159B83 | estemgis |
+
+**How it works.** The build puts `data-division="web|edu|market|gis"` on each page's `<html>` (`vite.config.ts`); account and settings pages follow `?side=`. `src/index.css` defines the accent for each division as CSS variables, used through these classes:
+
+- `bg-accent` and `hover:bg-accent-strong` for buttons, selected items and highlights, with `text-on-accent` for their text;
+- `text-accent-ink` for links, icons and accent text on light backgrounds (a darker shade of the accent so it is readable);
+- `text-accent-bright` for accent text on dark navy;
+- `border-accent`, `ring-accent` for active and focus states; `bg-accent-soft` for pale highlights.
+
+Use these classes, not fixed colours, for anything that should follow the division. Body text, headings, layout, status colours (green for done or paid, red for errors) and category colours stay the same everywhere. Text on accent buttons is navy for estemsol, estemart and EstemGIS and white for estemsol edu, chosen to meet WCAG AA contrast.
+
+**Logos.** `src/site/DivisionLogo.tsx` shows the right logo for each division: the coloured version on white headers and the white version on dark bars, footers and in the dark look. The files are in `public/images/brand/` (`estemedu-*`, `estemart-*`, `estemgis-*`, and the estemsol `logo-horizontal-*`). The division strip at the top of every page marks each division with a small square in its colour and underlines the current one.

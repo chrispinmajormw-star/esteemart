@@ -162,7 +162,7 @@ const Editor: React.FC<Ctx & { doc: DocMeta; onGone: () => void }> = ({ data, me
         <input
           value={title}
           onChange={(e) => { setTitle(e.target.value); if (state !== 'conflict') setState('dirty'); }}
-          className="flex-1 min-w-[200px] text-[20px] font-bold text-[#0B1220] bg-transparent border-b border-transparent hover:border-slate-200 focus:border-[#0690CF] focus:outline-none py-1"
+          className="flex-1 min-w-[200px] text-[20px] font-bold text-[#0B1220] bg-transparent border-b border-transparent hover:border-slate-200 focus:border-accent focus:outline-none py-1"
           aria-label="Plan title"
           maxLength={160}
         />
@@ -213,7 +213,7 @@ const Editor: React.FC<Ctx & { doc: DocMeta; onGone: () => void }> = ({ data, me
         </div>
       </div>
       {body === null ? (
-        <div className="border border-slate-200 py-16 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" /></div>
+        <div className="border border-slate-200 py-16 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-accent-ink" /></div>
       ) : (
         <div className={`grid ${view === 'both' ? 'lg:grid-cols-2' : ''} border border-slate-200`}>
           {view !== 'read' && (
@@ -262,7 +262,7 @@ const Editor: React.FC<Ctx & { doc: DocMeta; onGone: () => void }> = ({ data, me
               <li key={v.id} className="flex items-center gap-2 px-3 py-2 text-[13px]">
                 <Avatar team={data.team} id={v.saved_by} size={20} />
                 <span className="flex-1">Version {v.version} · {memberName(data.team, v.saved_by)} · <span className="text-slate-500">{new Date(v.saved_at).toLocaleString()}</span></span>
-                <button type="button" className="text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={() => setPeek(v)}>View</button>
+                <button type="button" className="text-[12.5px] font-semibold text-accent-ink hover:underline" onClick={() => setPeek(v)}>View</button>
               </li>
             ))}
             {history.length === 0 && <li className="px-3 py-3 text-[13px] text-slate-400">No earlier versions yet.</li>}
@@ -304,9 +304,9 @@ export const Plans: React.FC<Ctx & { openId?: string | null }> = (ctx) => {
         <ul className="bg-white border border-slate-200 divide-y divide-slate-100">
           {list.map((d) => (
             <li key={d.id}>
-              <button type="button" onClick={() => setSel(d.id)} className={`w-full text-left px-3 py-2.5 ${sel === d.id ? 'bg-sky-50 border-l-2 border-[#0690CF]' : 'hover:bg-slate-50 border-l-2 border-transparent'}`}>
+              <button type="button" onClick={() => setSel(d.id)} className={`w-full text-left px-3 py-2.5 ${sel === d.id ? 'bg-sky-50 border-l-2 border-accent' : 'hover:bg-slate-50 border-l-2 border-transparent'}`}>
                 <span className="flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0B1220]">
-                  {d.pinned && <Pin className="w-3.5 h-3.5 text-[#0690CF] shrink-0" />}
+                  {d.pinned && <Pin className="w-3.5 h-3.5 text-accent-ink shrink-0" />}
                   <span className="truncate">{d.title}</span>
                 </span>
                 <span className="block text-[11.5px] text-slate-500 truncate">{memberName(data.team, d.updated_by)} · {ago(d.updated_at)}</span>

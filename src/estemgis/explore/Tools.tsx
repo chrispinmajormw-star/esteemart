@@ -81,7 +81,7 @@ const MeasureDraw: React.FC<Props> = ({ engine, version }) => {
     <>
       <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label="Map tool">
         {tools.map(([t, l, Icon]) => (
-          <button key={t} type="button" role="radio" aria-checked={tool === t} onClick={() => set(t)} className={`flex flex-col items-center gap-1 py-2 text-[12px] font-semibold border ${tool === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3] hover:border-[#0690CF]'}`}>
+          <button key={t} type="button" role="radio" aria-checked={tool === t} onClick={() => set(t)} className={`flex flex-col items-center gap-1 py-2 text-[12px] font-semibold border ${tool === t ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3] hover:border-accent'}`}>
             <Icon className="w-4 h-4" aria-hidden="true" />
             {l}
           </button>
@@ -540,7 +540,7 @@ const SceneSearch: React.FC<Props> = ({ engine, show }) => {
       </div>
       <div>
         <label className={label} htmlFor="s2-cloud">Most cloud allowed: {cloud}%</label>
-        <input id="s2-cloud" type="range" min="0" max="100" step="5" value={cloud} onChange={(e) => setCloud(+e.target.value)} className="w-full accent-[#0690CF]" />
+        <input id="s2-cloud" type="range" min="0" max="100" step="5" value={cloud} onChange={(e) => setCloud(+e.target.value)} className="w-full accent-[var(--accent-ink)]" />
       </div>
       <button type="button" className={btnPrimary} onClick={run} disabled={busy}>{busy ? 'Searching…' : 'Find scenes'}</button>
       {err && <Msg tone="error">{err}</Msg>}

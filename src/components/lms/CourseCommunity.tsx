@@ -24,7 +24,7 @@ import { RichText } from './RichText';
 // pin, lock, hide, delete). Reading rules are in the database.
 // =====================================================================
 
-const input = 'w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] bg-white focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+const input = 'w-full px-3.5 py-2.5 border border-[#D6E4F3] text-[14.5px] bg-white focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 // ---------------------------------------------------------------------
 // Announcements
@@ -70,7 +70,7 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
   return (
     <div className="space-y-4">
       {teacher && !editing && (
-        <button type="button" onClick={() => setEditing({ title: '', body: '', pinned: false })} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer">
+        <button type="button" onClick={() => setEditing({ title: '', body: '', pinned: false })} className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-on-accent text-[14px] font-semibold cursor-pointer">
           <Megaphone className="w-4 h-4" /> New announcement
         </button>
       )}
@@ -79,7 +79,7 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
           <input className={input} value={editing.title || ''} onChange={(e) => setEditing({ ...editing, title: e.target.value })} placeholder="Title, e.g. Week 2 starts on Monday" aria-label="Announcement title" />
           <RichText value={editing.body || ''} onChange={(body) => setEditing({ ...editing, body })} placeholder="Your message to the class" compact />
           <label className="flex items-center gap-2 text-[14px] text-[#071C41]">
-            <input type="checkbox" checked={!!editing.pinned} onChange={(e) => setEditing({ ...editing, pinned: e.target.checked })} className="w-4 h-4 accent-[#0690CF]" />
+            <input type="checkbox" checked={!!editing.pinned} onChange={(e) => setEditing({ ...editing, pinned: e.target.checked })} className="w-4 h-4 accent-[var(--accent-ink)]" />
             Keep at the top
           </label>
           <p className="text-[12.5px] text-slate-500">{editing.id ? 'Editing does not send a new notification.' : 'Every enrolled student is notified (in the app, and on WhatsApp if they switched it on).'}</p>
@@ -95,7 +95,7 @@ export const Announcements: React.FC<{ course: string; teacher: boolean }> = ({ 
       )}
       {error && <p className="text-[14px] text-rose-600">{error}</p>}
       {!list ? (
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       ) : list.length === 0 ? (
         <p className="border border-dashed border-[#C9D7E8] p-8 text-center text-[14px] text-slate-500">
           {teacher ? 'No announcements yet. Use them for schedule changes, reminders and course news.' : 'No announcements from your instructor yet.'}
@@ -235,7 +235,7 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
   if (open) {
     return (
       <div className="space-y-4">
-        <button type="button" onClick={() => setOpen(null)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0690CF] cursor-pointer">
+        <button type="button" onClick={() => setOpen(null)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent-ink cursor-pointer">
           <ArrowLeft className="w-4 h-4" /> All discussions
         </button>
         <article className="border border-[#DCE6F2] bg-white p-5">
@@ -288,7 +288,7 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
           <form onSubmit={send} className="space-y-2">
             <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} className={input} placeholder={teacher ? 'Reply as the instructor' : 'Write a reply'} aria-label="Reply" />
             {error && <p className="text-[14px] text-rose-600">{error}</p>}
-            <button type="submit" disabled={busy || !reply.trim()} className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={busy || !reply.trim()} className="px-4 py-2.5 bg-accent text-on-accent text-[14px] font-semibold cursor-pointer disabled:opacity-50">
               {busy ? 'Sending…' : 'Reply'}
             </button>
           </form>
@@ -315,7 +315,7 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
         ))}
         <span className="flex-1" />
         {!asking && (
-          <button type="button" onClick={() => setAsking(true)} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold cursor-pointer">
+          <button type="button" onClick={() => setAsking(true)} className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-on-accent text-[14px] font-semibold cursor-pointer">
             <MessageSquarePlus className="w-4 h-4" /> {teacher ? 'Start a discussion' : 'Ask a question'}
           </button>
         )}
@@ -347,7 +347,7 @@ export const Discussion: React.FC<{ course: string; teacher: boolean; me?: strin
       )}
       {!asking && error && <p className="text-[14px] text-rose-600">{error}</p>}
       {!threads ? (
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       ) : shown.length === 0 ? (
         <div className="border border-dashed border-[#C9D7E8] p-8 text-center">
           <MessagesSquare className="w-7 h-7 mx-auto text-slate-300" />

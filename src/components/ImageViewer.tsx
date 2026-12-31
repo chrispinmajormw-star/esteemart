@@ -23,7 +23,7 @@ const ArrowBtn: React.FC<{ dir: 'prev' | 'next'; onClick: () => void; dark?: boo
         onClick();
       }}
       aria-label={dir === 'prev' ? 'Previous picture' : 'Next picture'}
-      className={`grid place-items-center w-11 h-11 rounded-full cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#5CD6FF] ${
+      className={`grid place-items-center w-11 h-11 rounded-full cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent-bright ${
         dark ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-white/90 text-[#071C41] shadow-md hover:bg-white'
       } ${className}`}
     >
@@ -226,7 +226,7 @@ export const Lightbox: React.FC<{ images: string[]; start: number; title: string
               }}
               aria-label={`Picture ${n + 1}`}
               aria-current={n === i}
-              className={`shrink-0 w-16 h-12 overflow-hidden border-2 cursor-pointer ${n === i ? 'border-[#5CD6FF]' : 'border-transparent opacity-50 hover:opacity-90'}`}
+              className={`shrink-0 w-16 h-12 overflow-hidden border-2 cursor-pointer ${n === i ? 'border-accent-bright' : 'border-transparent opacity-50 hover:opacity-90'}`}
             >
               <img src={src} alt="" className="w-full h-full object-cover" draggable={false} />
             </button>

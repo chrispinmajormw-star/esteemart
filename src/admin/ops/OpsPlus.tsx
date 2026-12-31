@@ -95,9 +95,9 @@ const PointDrawer: React.FC<Ctx & { point: Partial<Point>; onClose: () => void }
               {(Object.keys(AREAS) as OpsArea[]).map((a) => <option key={a} value={a}>{AREAS[a]}</option>)}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-[13.5px] mt-5"><input type="checkbox" checked={!!p.pinned} onChange={(e) => setP({ ...p, pinned: e.target.checked })} className="accent-[#0690CF]" /> Pin to the top</label>
+          <label className="flex items-center gap-2 text-[13.5px] mt-5"><input type="checkbox" checked={!!p.pinned} onChange={(e) => setP({ ...p, pinned: e.target.checked })} className="accent-[var(--accent-ink)]" /> Pin to the top</label>
           {(p.kind === 'issue' || p.kind === 'idea') && (
-            <label className="flex items-center gap-2 text-[13.5px] mt-5"><input type="checkbox" checked={!!p.resolved} onChange={(e) => setP({ ...p, resolved: e.target.checked })} className="accent-[#0690CF]" /> {p.kind === 'issue' ? 'Resolved' : 'Done with'}</label>
+            <label className="flex items-center gap-2 text-[13.5px] mt-5"><input type="checkbox" checked={!!p.resolved} onChange={(e) => setP({ ...p, resolved: e.target.checked })} className="accent-[var(--accent-ink)]" /> {p.kind === 'issue' ? 'Resolved' : 'Done with'}</label>
           )}
         </div>
         {err && <p role="alert" className="text-[13px] text-rose-600">{err}</p>}
@@ -132,14 +132,14 @@ const Points: React.FC<Ctx> = (ctx) => {
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1.5 text-[13px] text-slate-600"><input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} className="accent-[#0690CF]" /> Show resolved</label>
+        <label className="flex items-center gap-1.5 text-[13px] text-slate-600"><input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} className="accent-[var(--accent-ink)]" /> Show resolved</label>
         <button type="button" className={`${bP} ml-auto`} onClick={() => setOpen({ kind: kind || 'idea' })}><Plus className="w-4 h-4" /> New point</button>
       </div>
       <ul className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
         {list.map((p) => {
           const n = data.comments.filter((c) => c.ref_type === 'point' && c.ref_id === p.id).length;
           return (
-            <li key={p.id} className={`bg-white border ${p.pinned ? 'border-[#0690CF]' : 'border-slate-200'} flex flex-col`}>
+            <li key={p.id} className={`bg-white border ${p.pinned ? 'border-accent' : 'border-slate-200'} flex flex-col`}>
               <button type="button" onClick={() => setOpen(p)} className="text-left p-4 flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`px-2 py-0.5 text-[11px] font-bold ${POINT_KIND[p.kind][1]}`}>{POINT_KIND[p.kind][0]}</span>
@@ -153,7 +153,7 @@ const Points: React.FC<Ctx> = (ctx) => {
                 <Avatar team={data.team} id={p.created_by} size={20} />
                 <span>{memberName(data.team, p.created_by)} · {ago(p.created_at)}</span>
                 {n > 0 && <span>· 💬 {n}</span>}
-                <button type="button" onClick={() => pin(p)} className="ml-auto p-1 hover:text-[#0690CF]" aria-label={p.pinned ? 'Unpin' : 'Pin'} title={p.pinned ? 'Unpin' : 'Pin'}>
+                <button type="button" onClick={() => pin(p)} className="ml-auto p-1 hover:text-accent-ink" aria-label={p.pinned ? 'Unpin' : 'Pin'} title={p.pinned ? 'Unpin' : 'Pin'}>
                   {p.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
                 </button>
               </div>
@@ -192,16 +192,16 @@ const Bubbles: React.FC<Ctx & { compact?: boolean }> = ({ data, me, isOwner, rel
               {!mine && <span className="w-[30px] shrink-0">{head && <Avatar team={team} id={m.author_id} size={30} online={!!online?.includes(m.author_id || '')} />}</span>}
               {mine && (isOwner || mine) && editing !== m.id && (
                 <span className="flex gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 self-center">
-                  <button type="button" aria-label="Edit message" className="p-1 text-slate-400 hover:text-[#0690CF]" onClick={() => { setEditing(m.id); setText(m.body); }}><Pencil className="w-3.5 h-3.5" /></button>
+                  <button type="button" aria-label="Edit message" className="p-1 text-slate-400 hover:text-accent-ink" onClick={() => { setEditing(m.id); setText(m.body); }}><Pencil className="w-3.5 h-3.5" /></button>
                   <button type="button" aria-label="Delete message" className="p-1 text-slate-400 hover:text-rose-600" onClick={async () => { if (!window.confirm('Delete this message?')) return; await supabase!.from('ops_messages').delete().eq('id', m.id); reload(); }}><Trash2 className="w-3.5 h-3.5" /></button>
                 </span>
               )}
-              <div className={`relative ${compact ? 'max-w-[85%]' : 'max-w-[75%]'} px-3 pt-1.5 pb-1 shadow-sm ${mine ? 'bg-[#0690CF] text-white' : 'bg-white border border-slate-200'}`}>
+              <div className={`relative ${compact ? 'max-w-[85%]' : 'max-w-[75%]'} px-3 pt-1.5 pb-1 shadow-sm ${mine ? 'bg-accent text-on-accent' : 'bg-white border border-slate-200'}`}>
                 {!mine && head && <p className="text-[12.5px] font-bold mb-0.5" style={{ color: colorOf(team, m.author_id) }}>{memberName(team, m.author_id)}</p>}
                 {editing === m.id ? (
                   <form className="flex gap-1.5 py-1" onSubmit={async (e) => { e.preventDefault(); if (!text.trim()) return; await supabase!.from('ops_messages').update({ body: text.trim() }).eq('id', m.id); setEditing(null); reload(); }}>
                     <input autoFocus className={`${field} text-slate-800`} value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} aria-label="Edit message" />
-                    <button type="submit" className="px-2 bg-white text-[#0577AD] text-[13px] font-semibold">Save</button>
+                    <button type="submit" className="px-2 bg-white text-accent-ink text-[13px] font-semibold">Save</button>
                     <button type="button" className="px-2 text-[13px]" onClick={() => setEditing(null)}>Cancel</button>
                   </form>
                 ) : (
@@ -271,7 +271,7 @@ const Chat: React.FC<Ctx & { full?: boolean }> = (ctx) => {
   return (
     <div ref={wrap} className={`bg-white border border-slate-200 flex flex-col ${full ? '' : 'h-[360px]'}`} style={full ? { height: height ?? 'calc(100vh - 250px)' } : undefined}>
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200">
-        <MessagesSquare className="w-4 h-4 text-[#0690CF] shrink-0" />
+        <MessagesSquare className="w-4 h-4 text-accent-ink shrink-0" />
         <div className="min-w-0">
           <h3 className="text-[14px] font-bold text-[#0B1220] leading-tight">Team chat</h3>
           {online && <p className="text-[11.5px] text-emerald-700 truncate">{here.some((m) => m.id !== me) ? `Online: ${here.map((m) => (m.id === me ? 'you' : m.name.split(' ')[0])).join(', ')}` : 'Only you are online'}</p>}
@@ -329,8 +329,8 @@ const CallDialog: React.FC<{ onClose: () => void; onPosted: () => void }> = ({ o
           <label className={lbl} htmlFor="call-url">Meeting link</label>
           <input id="call-url" autoFocus className={field} value={url} onChange={(e) => { setUrl(e.target.value); setErr(''); }} placeholder="https://brigether.cc.cd/r/?c=…" inputMode="url" />
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
-            <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => setUrl(CALL_URL)}>Use our estemsol room</button>
-            <a href="https://brigether.cc.cd/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0577AD] hover:underline">Open Bringether to create a meeting</a>
+            <button type="button" className="font-semibold text-accent-ink hover:underline" onClick={() => setUrl(CALL_URL)}>Use our estemsol room</button>
+            <a href="https://brigether.cc.cd/" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink hover:underline">Open Bringether to create a meeting</a>
           </div>
           {url.trim() && /^https:\/\/\S+$/.test(url.trim()) && !isBringether(url.trim()) && <p className="mt-1.5 text-[12px] text-amber-700">This is not a Bringether link. That's fine if you are using another meeting app this time.</p>}
         </div>
@@ -338,7 +338,7 @@ const CallDialog: React.FC<{ onClose: () => void; onPosted: () => void }> = ({ o
           <label className={lbl} htmlFor="call-topic">What is it about? (optional)</label>
           <input id="call-topic" className={field} value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={140} placeholder="e.g. Q1 budget review, at 3 pm" />
         </div>
-        <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={openIt} onChange={(e) => setOpenIt(e.target.checked)} className="accent-[#0690CF]" /> Open the meeting for me now</label>
+        <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={openIt} onChange={(e) => setOpenIt(e.target.checked)} className="accent-[var(--accent-ink)]" /> Open the meeting for me now</label>
         {err && <p role="alert" className="text-[13px] text-rose-600">{err}</p>}
         <button type="submit" className={bP} disabled={busy}><Video className="w-4 h-4" /> Post the link</button>
       </form>
@@ -369,7 +369,7 @@ const Card: React.FC<{ title: React.ReactNode; action?: React.ReactNode; tone?: 
   </section>
 );
 const CardLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  <button type="button" className="shrink-0 text-[12.5px] font-semibold text-[#0577AD] hover:underline" onClick={onClick}>{children}</button>
+  <button type="button" className="shrink-0 text-[12.5px] font-semibold text-accent-ink hover:underline" onClick={onClick}>{children}</button>
 );
 const Quiet: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="px-4 py-6 text-[13.5px] text-slate-400">{children}</p>;
 
@@ -387,7 +387,7 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
   const files = [...data.files].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 12);
 
   const stat = (label: string, value: number, s: Sub, tone = 'text-[#0B1220]') => (
-    <button type="button" onClick={() => go(s)} className="bg-white border border-slate-200 hover:border-[#0690CF] px-4 py-3.5 text-left">
+    <button type="button" onClick={() => go(s)} className="bg-white border border-slate-200 hover:border-accent px-4 py-3.5 text-left">
       <span className={`block text-[26px] font-bold leading-none ${tone}`}>{value}</span>
       <span className="block mt-1.5 text-[12.5px] text-slate-500">{label}</span>
     </button>
@@ -450,7 +450,7 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
                         <span className={`px-1.5 py-0.5 text-[11px] font-bold shrink-0 ${GOAL_STATUS[g.status][1]}`}>{GOAL_STATUS[g.status][0]}</span>
                       </span>
                       <span className="mt-2 flex items-center gap-2">
-                        <span className="flex-1 h-1.5 bg-slate-100"><span className="block h-1.5 bg-[#0690CF]" style={{ width: `${pct}%` }} /></span>
+                        <span className="flex-1 h-1.5 bg-slate-100"><span className="block h-1.5 bg-accent" style={{ width: `${pct}%` }} /></span>
                         <span className="text-[12px] text-slate-500 shrink-0 w-[92px] text-right">{pct}%{g.target_date ? ` · ${quarterLabel(g.target_date)}` : ''}</span>
                       </span>
                     </button>
@@ -473,7 +473,7 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
                   <button type="button" onClick={() => go('points')} className="w-full text-left flex items-start gap-2 px-4 py-2.5 hover:bg-slate-50">
                     <span className={`px-1.5 py-0.5 text-[11px] font-bold shrink-0 ${POINT_KIND[p.kind][1]}`}>{POINT_KIND[p.kind][0]}</span>
                     <span className="min-w-0 text-[13.5px] text-[#0B1220] leading-snug">{p.title}</span>
-                    {p.pinned && <Pin className="w-3.5 h-3.5 ml-auto mt-0.5 shrink-0 text-[#0690CF]" aria-label="Pinned" />}
+                    {p.pinned && <Pin className="w-3.5 h-3.5 ml-auto mt-0.5 shrink-0 text-accent-ink" aria-label="Pinned" />}
                   </button>
                 </li>
               ))}
@@ -510,7 +510,7 @@ const Overview: React.FC<Ctx & { go: (s: Sub, id?: string) => void }> = (ctx) =>
                     <p className="flex-1 min-w-0 text-[13px] text-slate-700 leading-snug">
                       <strong className="font-semibold">{memberName(data.team, a.actor_id)}</strong> {act.verb} {REF[a.ref_type] ? `the ${REF[a.ref_type]}` : ''}{' '}
                       {(a.ref_type === 'doc' || (a.ref_type === 'file' && data.files.some((f) => f.id === a.ref_id))) && a.verb !== 'deleted' && a.ref_id ? (
-                        <button type="button" className="font-semibold text-[#0577AD] hover:underline" onClick={() => go(a.ref_type === 'doc' ? 'plans' : 'files', a.ref_id!)}>{a.title}</button>
+                        <button type="button" className="font-semibold text-accent-ink hover:underline" onClick={() => go(a.ref_type === 'doc' ? 'plans' : 'files', a.ref_id!)}>{a.title}</button>
                       ) : (
                         <span className="font-semibold">{a.title}</span>
                       )}
@@ -553,11 +553,11 @@ const PdfMenu: React.FC = () => {
       {open && (
         <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-72 bg-white border border-slate-200 shadow-lg">
           <a role="menuitem" href="ops-report.html" target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
-            <FileText className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+            <FileText className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />
             <span><span className="block text-[13.5px] font-semibold text-[#0B1220]">Operations Plus report</span><span className="block text-[12px] text-slate-500">Goals, timeline, tasks, plans, points and files, branded</span></span>
           </a>
           <a role="menuitem" href="company-profile.html" target="_blank" rel="noopener noreferrer" className={`${item} border-t border-slate-100`} onClick={() => setOpen(false)}>
-            <Building2 className="w-4 h-4 mt-0.5 text-[#0690CF] shrink-0" />
+            <Building2 className="w-4 h-4 mt-0.5 text-accent-ink shrink-0" />
             <span><span className="block text-[13.5px] font-semibold text-[#0B1220]">Company profile</span><span className="block text-[12px] text-slate-500">Made from the website's content: about, divisions, services, work, team, contact</span></span>
           </a>
         </div>
@@ -639,7 +639,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
               type="button"
               onClick={() => setSub(s.id)}
               aria-current={sub === s.id ? 'page' : undefined}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[13.5px] font-semibold border-b-2 -mb-px ${sub === s.id ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-slate-500 hover:text-[#071C41]'}`}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[13.5px] font-semibold border-b-2 -mb-px ${sub === s.id ? 'border-accent text-[#071C41]' : 'border-transparent text-slate-500 hover:text-[#071C41]'}`}
             >
               <s.icon className="w-4 h-4" />
               {s.label}
@@ -652,7 +652,7 @@ export const OpsPlusPanel: React.FC<{ me: string; isOwner: boolean; onUnread?: (
       {error ? (
         <div role="alert" className="border border-amber-300 bg-amber-50 p-4 text-[14px] text-amber-900">{error}</div>
       ) : loading ? (
-        <div className="py-20 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" /></div>
+        <div className="py-20 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-accent-ink" /></div>
       ) : (
         <>
           {sub === 'overview' && <Overview {...ctx} go={go} />}

@@ -95,7 +95,7 @@ export const LayerProperties: React.FC<{
             ] as const).map(([m, l, Icon]) => {
               const on = isEditing && editing!.mode === m;
               return (
-                <button key={m} type="button" role="radio" aria-checked={on} onClick={() => (on ? engine.stopEditing() : engine.startEditing(id, m))} className={`flex flex-col items-center gap-1 py-2 text-[11.5px] font-semibold border ${on ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3] hover:border-[#0690CF]'}`}>
+                <button key={m} type="button" role="radio" aria-checked={on} onClick={() => (on ? engine.stopEditing() : engine.startEditing(id, m))} className={`flex flex-col items-center gap-1 py-2 text-[11.5px] font-semibold border ${on ? 'bg-[#071C41] text-white border-[#071C41]' : 'bg-white border-[#D6E4F3] hover:border-accent'}`}>
                   <Icon className="w-4 h-4" aria-hidden="true" />
                   {l}
                 </button>
@@ -146,7 +146,7 @@ export const LayerProperties: React.FC<{
         </div>
         <label className="flex items-center gap-2 text-[12.5px] text-[#33415C]">
           <span className="w-16">Opacity</span>
-          <input type="range" min="0" max="1" step="0.05" value={st.opacity} onChange={(e) => engine.setOpacity(id, +e.target.value)} className="flex-1 accent-[#0690CF]" aria-label={`Opacity of ${def.title}`} />
+          <input type="range" min="0" max="1" step="0.05" value={st.opacity} onChange={(e) => engine.setOpacity(id, +e.target.value)} className="flex-1 accent-[var(--accent-ink)]" aria-label={`Opacity of ${def.title}`} />
           <span className="w-9 text-right font-mono">{Math.round(st.opacity * 100)}%</span>
         </label>
         <div>
@@ -172,7 +172,7 @@ export const LayerProperties: React.FC<{
         {def.spec.kind === 'terrain' && def.spec.mode === 'lowland' && (
           <div className="bg-[#FBF3E2] border border-[#E8C982] p-2.5">
             <label className={label} htmlFor="lp-low">Show land below: {lowland} m above sea level</label>
-            <input id="lp-low" type="range" min="40" max="600" step="5" value={lowland} onChange={(e) => setLowland(+e.target.value)} className="w-full accent-[#0690CF]" />
+            <input id="lp-low" type="range" min="40" max="600" step="5" value={lowland} onChange={(e) => setLowland(+e.target.value)} className="w-full accent-[var(--accent-ink)]" />
             <p className="text-[11.5px] text-[#6B4A06] mt-1">Screening only. Low land is not the same as flood risk: this ignores rivers, drainage, rainfall and defences, and has not been validated.</p>
           </div>
         )}

@@ -9,7 +9,7 @@ import { malawiIndicators, type Indicator } from '../lib/connectors/live';
 import { encodeState } from '../explore/state';
 import { netError } from '../lib/net';
 
-const field = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-[#0690CF]/25';
+const field = 'w-full border border-[#D6E4F3] bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 /** where "Open in the explorer" goes for a dataset */
 function explorerLink(d: Dataset): string | null {
@@ -69,14 +69,14 @@ const Catalogue: React.FC = () => {
           <label htmlFor="cq" className="block text-[14px] font-semibold mb-1.5">Search</label>
           <div className="flex">
             <input id="cq" value={q} onChange={(e) => setQ(e.target.value)} className={field} placeholder="flood, roads, Zomba…" />
-            <button type="submit" className="px-3 bg-[#0690CF] text-white" aria-label="Search"><Search className="w-4 h-4" /></button>
+            <button type="submit" className="px-3 bg-accent text-on-accent" aria-label="Search"><Search className="w-4 h-4" /></button>
           </div>
         </div>
         <fieldset>
           <legend className="block text-[14px] font-semibold mb-1.5">Catalogues</legend>
           {(['estemgis', 'masdap', 'hdx', 'nasa-cmr'] as CatalogueSource[]).map((s) => (
             <label key={s} className="flex items-center gap-2 py-1 text-[14.5px]">
-              <input type="checkbox" checked={sources.includes(s)} onChange={() => toggle(s)} className="w-4 h-4 accent-[#0690CF]" />
+              <input type="checkbox" checked={sources.includes(s)} onChange={() => toggle(s)} className="w-4 h-4 accent-[var(--accent-ink)]" />
               {CATALOGUE_LABEL[s]}
             </label>
           ))}
@@ -100,7 +100,7 @@ const Catalogue: React.FC = () => {
         <ul className="mb-4 space-y-1" aria-live="polite">
           {runs.map((r) => (
             <li key={r.source} className="text-[13.5px] flex items-start gap-2">
-              <span className={`mt-1.5 w-2 h-2 shrink-0 ${r.busy ? 'bg-[#8A9AB3] animate-pulse' : r.result?.error ? 'bg-[#B42318]' : 'bg-[#0690CF]'}`} aria-hidden="true" />
+              <span className={`mt-1.5 w-2 h-2 shrink-0 ${r.busy ? 'bg-[#8A9AB3] animate-pulse' : r.result?.error ? 'bg-[#B42318]' : 'bg-accent'}`} aria-hidden="true" />
               <span><strong>{CATALOGUE_LABEL[r.source]}</strong>: {r.busy ? 'searching…' : r.result?.error ? <>could not be reached just now ({r.result.error}). Try again later, or visit the catalogue directly.</> : <>{(r.result?.total ?? r.result?.items.length ?? 0).toLocaleString()} found{r.result?.method ? <span className="text-[#5A6B85]"> · via {r.result.method}</span> : null}</>}</span>
             </li>
           ))}
@@ -132,12 +132,12 @@ const Catalogue: React.FC = () => {
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {link ? (
-                      <a href={link} className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0690CF] text-white text-[13.5px] font-semibold hover:bg-[#057BB1]"><MapIcon className="w-4 h-4" aria-hidden="true" /> Open in the explorer</a>
+                      <a href={link} className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-[#057BB1]"><MapIcon className="w-4 h-4" aria-hidden="true" /> Open in the explorer</a>
                     ) : (
                       <span className="inline-flex items-center px-3 py-2 text-[13px] text-[#5A6B85] border border-dashed border-[#D6E4F3]">No map service to display</span>
                     )}
-                    <button type="button" onClick={() => setOpen(isOpen ? null : d.key)} aria-expanded={isOpen} className="px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-[#0690CF]">{isOpen ? 'Less' : 'Metadata'}</button>
-                    {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-[#0690CF]"><ExternalLink className="w-4 h-4" aria-hidden="true" /> At the source</a>}
+                    <button type="button" onClick={() => setOpen(isOpen ? null : d.key)} aria-expanded={isOpen} className="px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-accent">{isOpen ? 'Less' : 'Metadata'}</button>
+                    {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-accent"><ExternalLink className="w-4 h-4" aria-hidden="true" /> At the source</a>}
                   </div>
                 </div>
               </li>

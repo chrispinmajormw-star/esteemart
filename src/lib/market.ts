@@ -152,7 +152,7 @@ export const requestBadge = (r: Pick<HireRequest, 'status' | 'stage' | 'issue'>)
 
 export const STAGE_BADGE: Record<ProjectStage, [string, string]> = {
   awaiting_payment: ['Awaiting payment', 'bg-amber-50 text-amber-700'],
-  in_progress: ['In progress', 'bg-sky-50 text-[#0690CF]'],
+  in_progress: ['In progress', 'bg-sky-50 text-accent-ink'],
   completed: ['Completed', 'bg-emerald-50 text-emerald-700'],
   refunded: ['Refunded', 'bg-slate-100 text-slate-500'],
   cancelled: ['Cancelled', 'bg-slate-100 text-slate-500'],
@@ -184,7 +184,7 @@ export interface MarketQuote {
 
 export const REQUEST_STATUS: Record<HireRequest['status'], [string, string]> = {
   new: ['Waiting for quote', 'bg-amber-50 text-amber-700'],
-  quoted: ['Quote sent', 'bg-sky-50 text-[#0690CF]'],
+  quoted: ['Quote sent', 'bg-sky-50 text-accent-ink'],
   accepted: ['Quote accepted', 'bg-emerald-50 text-emerald-700'],
   declined: ['Declined', 'bg-slate-100 text-slate-500'],
   cancelled: ['Cancelled', 'bg-slate-100 text-slate-500'],

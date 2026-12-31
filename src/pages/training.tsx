@@ -70,7 +70,7 @@ const EduHome: React.FC = () => {
               instructor, do real assignments, and finish with a certificate.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#courses" className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15px] font-semibold hover:bg-[#057bb1] transition-colors">
+              <a href="#courses" className="inline-flex items-center gap-2 px-6 py-3.5 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057bb1] transition-colors">
                 Explore courses
                 <ArrowRight className="w-4 h-4" />
               </a>
@@ -82,11 +82,11 @@ const EduHome: React.FC = () => {
             {!account.signedIn && (
               <p className="mt-5 text-[15px] text-[#1F2E4A]">
                 New to estemsol edu?{' '}
-                <a href="account.html?as=student" className="font-semibold text-[#0577AD] underline underline-offset-4 hover:text-[#071C41]">
+                <a href="account.html?as=student" className="font-semibold text-accent-ink underline underline-offset-4 hover:text-[#071C41]">
                   Create your free account
                 </a>{' '}
                 or{' '}
-                <a href="account.html?side=edu" className="font-semibold text-[#0577AD] underline underline-offset-4 hover:text-[#071C41]">
+                <a href="account.html?side=edu" className="font-semibold text-accent-ink underline underline-offset-4 hover:text-[#071C41]">
                   log in
                 </a>
                 .
@@ -95,7 +95,7 @@ const EduHome: React.FC = () => {
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5">
               {facts.map((f) => (
                 <li key={f.text} className="inline-flex items-center gap-2 text-[14px] text-[#1F2E4A]">
-                  <f.icon className="w-4 h-4 text-[#0690CF]" />
+                  <f.icon className="w-4 h-4 text-accent-ink" />
                   {f.text}
                 </li>
               ))}
@@ -112,7 +112,7 @@ const EduHome: React.FC = () => {
               >
                 <CourseCover id={c.id} category={c.category} className="aspect-[16/10]" />
                 <div className="p-3.5">
-                  <p className="font-display font-semibold text-[14px] leading-snug text-[#071C41] line-clamp-2 group-hover:text-[#0690CF]">{c.title}</p>
+                  <p className="font-display font-semibold text-[14px] leading-snug text-[#071C41] line-clamp-2 group-hover:text-accent-ink">{c.title}</p>
                   <p className="mt-1 text-[12px] text-slate-500">{[c.level, c.duration].filter(Boolean).join(' · ')}</p>
                 </div>
               </a>
@@ -168,7 +168,7 @@ const EduHome: React.FC = () => {
               const separate = inc.reduce((sum, c) => sum + (Number(c.price.replace(/[^0-9.]/g, '')) || 0), 0);
               return (
                 <article key={b.id} className="border border-[#DCE6F2] bg-white p-5 flex flex-col">
-                  <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0690CF]">
+                  <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-ink">
                     <Package className="w-4 h-4" /> {inc.length} courses
                   </p>
                   <h3 className="mt-1 font-display font-semibold text-[17px] text-[#071C41]">{b.title}</h3>
@@ -183,7 +183,7 @@ const EduHome: React.FC = () => {
                       <span className="block font-display font-bold text-[20px] text-[#071C41]">MWK {Math.round(b.price).toLocaleString('en-US')}</span>
                       {separate > b.price && <span className="text-[12.5px] text-slate-400 line-through">MWK {separate.toLocaleString('en-US')} separately</span>}
                     </p>
-                    <a href={`register.html?bundle=${b.id}`} className="px-4 py-2.5 bg-[#0690CF] text-white text-[14px] font-semibold">
+                    <a href={`register.html?bundle=${b.id}`} className="px-4 py-2.5 bg-accent text-on-accent text-[14px] font-semibold">
                       Register
                     </a>
                   </div>

@@ -69,7 +69,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#0690CF] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
               Selected Portfolio
             </span>
             <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#071C41]">
@@ -103,7 +103,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                     className={`shrink-0 px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#071C41] text-white'
-                        : 'bg-white text-[#1F2E4A] border border-[#D6E4F3] hover:border-[#0690CF]/60 hover:text-[#0690CF]'
+                        : 'bg-white text-[#1F2E4A] border border-[#D6E4F3] hover:border-accent/60 hover:text-accent-ink'
                     }`}
                   >
                     {category}
@@ -119,7 +119,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search projects, clients, tools…"
-                className="w-full pl-9 pr-3 py-2 bg-white border border-[#D6E4F3] text-[14px] text-[#071C41] focus:outline-none focus:border-[#0690CF]"
+                className="w-full pl-9 pr-3 py-2 bg-white border border-[#D6E4F3] text-[14px] text-[#071C41] focus:outline-none focus:border-accent"
               />
             </label>
           </div>
@@ -127,7 +127,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
 
         {projects.length === 0 ? (
           <div className="mt-10 border-2 border-dashed border-[#C9D7E8] bg-white p-12 text-center">
-            <Sparkles className="w-8 h-8 text-[#0690CF] mx-auto" />
+            <Sparkles className="w-8 h-8 text-accent-ink mx-auto" />
             <p className="mt-3 font-display font-bold text-lg text-[#071C41]">New portfolio pieces coming soon</p>
             <p className="mt-1 text-sm text-slate-500">We&apos;re uploading our latest work. Check back shortly.</p>
           </div>
@@ -141,7 +141,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                 setActiveCategory('All Work');
                 setQuery('');
               }}
-              className="mt-4 px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-[#0690CF] transition-colors cursor-pointer"
+              className="mt-4 px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-accent transition-colors cursor-pointer"
             >
               Reset filters
             </button>
@@ -152,7 +152,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
               <a
                 key={project.id}
                 href={projectUrl(project.id)}
-                className="group bg-white overflow-hidden border border-[#D6E4F3] shadow-card hover:shadow-float hover:border-[#0690CF]/60 transition-all duration-300 flex flex-col focus-visible:outline-2 focus-visible:outline-[#0690CF]"
+                className="group bg-white overflow-hidden border border-[#D6E4F3] shadow-card hover:shadow-float hover:border-accent/60 transition-all duration-300 flex flex-col focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span className="relative aspect-[4/3] overflow-hidden bg-slate-100 block">
                   {project.image ? (
@@ -180,7 +180,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                 </span>
 
                 <span className="p-3 sm:p-4 flex-1 flex flex-col">
-                  <span className="font-display font-semibold text-[14px] sm:text-[15px] leading-snug text-[#071C41] group-hover:text-[#0690CF] transition-colors line-clamp-2">
+                  <span className="font-display font-semibold text-[14px] sm:text-[15px] leading-snug text-[#071C41] group-hover:text-accent-ink transition-colors line-clamp-2">
                     {project.title}
                   </span>
                   {project.tagline && (
@@ -193,12 +193,12 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                       {[project.client, project.year].filter(Boolean).join(' • ')}
                     </span>
                     {project.linkUrl ? (
-                      <span className="shrink-0 inline-flex items-center gap-0.5 font-semibold text-[#0690CF]">
+                      <span className="shrink-0 inline-flex items-center gap-0.5 font-semibold text-accent-ink">
                         {project.category === 'Videos & Reels' ? 'Watch' : 'Live'}
                         <ExternalLink className="w-3 h-3" />
                       </span>
                     ) : (
-                      <ArrowUpRight className="shrink-0 w-3.5 h-3.5 text-slate-400 group-hover:text-[#0690CF]" />
+                      <ArrowUpRight className="shrink-0 w-3.5 h-3.5 text-slate-400 group-hover:text-accent-ink" />
                     )}
                   </span>
                 </span>
@@ -211,7 +211,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
           <div className="mt-10 text-center">
             <a
               href="portfolio.html"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-[#0690CF] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent transition-colors"
             >
               View all {projects.length} projects
               <ArrowUpRight className="w-4 h-4" />

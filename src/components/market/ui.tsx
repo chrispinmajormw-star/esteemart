@@ -3,7 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 
 /** "TP" badge when a freelancer has no photo */
 export const Initials: React.FC<{ name: string; className?: string }> = ({ name, className = '' }) => (
-  <div className={`flex items-center justify-center bg-[#E3EEF9] text-[#0690CF] font-display font-bold ${className}`}>
+  <div className={`flex items-center justify-center bg-[#E3EEF9] text-accent-ink font-display font-bold ${className}`}>
     {name
       .split(/\s+/)
       .map((w) => w[0])
@@ -14,12 +14,12 @@ export const Initials: React.FC<{ name: string; className?: string }> = ({ name,
 );
 
 export const field =
-  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 export const label = 'block text-[13px] font-semibold text-[#071C41] mb-1.5';
 export const btn =
   'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
-export const btnBlue = `${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`;
-export const btnLine = `${btn} border border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]`;
+export const btnBlue = `${btn} bg-accent text-on-accent hover:bg-[#057bb1]`;
+export const btnLine = `${btn} border border-[#D6E4F3] text-[#071C41] hover:border-accent`;
 
 /** "Payment through estemsol" promise, shown wherever a client hires */
 /** One-line version for forms that need to fit the screen */

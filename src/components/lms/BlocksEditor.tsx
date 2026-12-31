@@ -57,7 +57,7 @@ const fresh = (type: BlockType): Block => {
   }
 };
 
-const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0690CF]';
+const input = 'w-full px-3 py-2 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-accent';
 const lbl = 'block text-[12.5px] font-medium text-slate-600 mb-1';
 
 export const Uploader: React.FC<{
@@ -70,7 +70,7 @@ export const Uploader: React.FC<{
   const [error, setError] = useState('');
   return (
     <div>
-      <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-dashed border-[#9CC9F0] text-[13.5px] font-semibold text-[#0690CF] cursor-pointer hover:bg-[#F7FBFF]">
+      <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-dashed border-[#9CC9F0] text-[13.5px] font-semibold text-accent-ink cursor-pointer hover:bg-[#F7FBFF]">
         {pct !== null ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
         {pct !== null ? `Uploading ${pct}%` : label}
         <input
@@ -97,7 +97,7 @@ export const Uploader: React.FC<{
       <span className="ml-2 text-[12px] text-slate-500">Up to {MAX_FILE_MB} MB</span>
       {pct !== null && (
         <div className="mt-2 h-1.5 w-60 bg-slate-100 overflow-hidden">
-          <div className="h-full bg-[#0690CF]" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
         </div>
       )}
       {error && <p className="mt-1 text-[13px] text-rose-600">{error}</p>}
@@ -279,7 +279,7 @@ export const BlocksEditor: React.FC<Props> = ({ blocks, onChange, folder, allow 
         return (
           <section key={b.id} className="border border-[#DCE6F2] bg-[#FBFDFF]">
             <header className="flex items-center gap-2 px-3.5 py-2 border-b border-[#E6EEF7]">
-              <meta.icon className="w-4 h-4 text-[#0690CF]" />
+              <meta.icon className="w-4 h-4 text-accent-ink" />
               <span className="text-[13px] font-semibold text-[#071C41]">{meta.label}</span>
               <span className="flex-1" />
               <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up" className="p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer">
@@ -309,9 +309,9 @@ export const BlocksEditor: React.FC<Props> = ({ blocks, onChange, folder, allow 
             key={a.type}
             type="button"
             onClick={() => onChange([...blocks, fresh(a.type)])}
-            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#DCE6F2] bg-white text-[13px] font-medium text-[#071C41] hover:border-[#0690CF] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#DCE6F2] bg-white text-[13px] font-medium text-[#071C41] hover:border-accent cursor-pointer"
           >
-            <a.icon className="w-4 h-4 text-[#0690CF]" />+ {a.label}
+            <a.icon className="w-4 h-4 text-accent-ink" />+ {a.label}
           </button>
         ))}
       </div>

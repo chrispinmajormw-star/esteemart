@@ -489,7 +489,7 @@ export const TrainingSection: React.FC = () => {
                     id="corp-program"
                     value={selectedProgram}
                     onChange={(e) => setSelectedProgram(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                   >
                     {programs.map((p) => (
                       <option key={p.title} value={p.title}>
@@ -511,7 +511,7 @@ export const TrainingSection: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                   <div>
@@ -524,7 +524,7 @@ export const TrainingSection: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@organisation.com"
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                 </div>
@@ -539,7 +539,7 @@ export const TrainingSection: React.FC = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+265 ..."
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                   <div>
@@ -552,7 +552,7 @@ export const TrainingSection: React.FC = () => {
                       onChange={(e) => setOrganisation(e.target.value)}
                       placeholder="e.g. NGO, company, ministry, university"
                       required
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                 </div>
@@ -566,7 +566,7 @@ export const TrainingSection: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Share your skill level, team goals, or specific tools (e.g., AI workflows, QGIS, React, Dashboards)..."
-                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-sky-100 resize-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25 resize-none"
                   />
                 </div>
 

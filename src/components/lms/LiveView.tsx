@@ -85,7 +85,7 @@ export const LiveView: React.FC<{ item: OpenItem; courseTitle: string; onJoined:
               <button
                 type="button"
                 onClick={() => downloadIcs(item.title, courseTitle, s.starts_at!, s.duration_min || 60, window.location.href)}
-                className="inline-flex items-center gap-2 px-4 py-3 border border-[#DCE6F2] text-[14px] font-semibold text-[#071C41] cursor-pointer hover:border-[#0690CF]"
+                className="inline-flex items-center gap-2 px-4 py-3 border border-[#DCE6F2] text-[14px] font-semibold text-[#071C41] cursor-pointer hover:border-accent"
               >
                 <CalendarPlus className="w-4 h-4" /> Add to my calendar
               </button>
@@ -114,7 +114,7 @@ export const LiveView: React.FC<{ item: OpenItem; courseTitle: string; onJoined:
           {rec ? (
             <YouTubePlayer videoId={rec} title={item.title} />
           ) : safeHttpUrl(s.recording_url) ? (
-            <a href={safeHttpUrl(s.recording_url)} target="_blank" rel="noopener noreferrer" className="text-[#0690CF] font-semibold break-all">
+            <a href={safeHttpUrl(s.recording_url)} target="_blank" rel="noopener noreferrer" className="text-accent-ink font-semibold break-all">
               Watch the recording
             </a>
           ) : null}

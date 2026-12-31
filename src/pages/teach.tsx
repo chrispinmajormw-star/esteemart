@@ -47,7 +47,7 @@ type Tab = 'students' | 'assignments' | 'class' | 'private';
 
 const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer disabled:opacity-60';
 const field =
-  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-2.5 border border-[#D6E4F3] bg-white text-[14.5px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 const lbl = 'block text-[13px] font-semibold text-[#071C41] mb-1.5';
 
 // ---------------------------------------------------------------------
@@ -95,7 +95,7 @@ const StudentRow: React.FC<{
         {s.certificate_no ? (
           <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[12px] font-semibold">Certified</span>
         ) : s.instructor_completed ? (
-          <span className="px-2.5 py-1 bg-sky-50 text-[#0690CF] text-[12px] font-semibold">Completed</span>
+          <span className="px-2.5 py-1 bg-sky-50 text-accent-ink text-[12px] font-semibold">Completed</span>
         ) : null}
         {s.final_grade && <span className="px-2.5 py-1 bg-slate-100 text-[#071C41] text-[12px] font-semibold">{s.final_grade}</span>}
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -135,14 +135,14 @@ const StudentRow: React.FC<{
               <input value={comment} onChange={(e) => setComment(e.target.value)} className={`${field} sm:col-span-2`} placeholder="Comment for the student (optional)" aria-label="Comment" />
             </div>
             <label className="flex items-start gap-2.5 text-[14px] text-[#1F2E4A] cursor-pointer">
-              <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} className="mt-1 accent-[#0690CF]" />
+              <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} className="mt-1 accent-[var(--accent-ink)]" />
               <span>
                 The student has completed the course.
                 <span className="block text-[12.5px] text-slate-500">The admin is told the certificate can be issued. Only the admin issues certificates.</span>
               </span>
             </label>
             <div className="flex items-center gap-3">
-              <button type="submit" disabled={busy} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+              <button type="submit" disabled={busy} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save grade
               </button>
               {msg && <span className={`text-[13.5px] ${msg === 'Saved.' ? 'text-emerald-700' : 'text-rose-600'}`}>{msg}</span>}
@@ -201,7 +201,7 @@ const AssignmentForm: React.FC<{ courseId: string; me: string; edit?: Assignment
   };
 
   return (
-    <form onSubmit={save} className="border border-[#0690CF]/40 bg-sky-50/40 p-5 space-y-4">
+    <form onSubmit={save} className="border border-accent/40 bg-sky-50/40 p-5 space-y-4">
       <p className="font-display font-semibold text-[16px] text-[#071C41]">{edit ? 'Edit assignment' : 'New assignment'}</p>
       <div>
         <label className={lbl} htmlFor="a-title">Title</label>
@@ -231,7 +231,7 @@ const AssignmentForm: React.FC<{ courseId: string; me: string; edit?: Assignment
       </div>
       {error && <p className="text-[13.5px] text-rose-600">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+        <button type="submit" disabled={busy} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {edit ? 'Save changes' : 'Post assignment'}
         </button>
         <button type="button" onClick={onDone} className={`${btn} border border-[#D6E4F3] text-[#071C41]`}>
@@ -269,7 +269,7 @@ const GradeForm: React.FC<{ sub: Submission; max: number; onSaved: () => void }>
       </div>
       {sub.content && <p className="mt-2 text-[14px] text-[#1F2E4A] whitespace-pre-line">{sub.content}</p>}
       {link && (
-        <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0690CF] hover:underline break-all">
+        <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-medium text-accent-ink hover:underline break-all">
           Open the student's work <ExternalLink className="w-3.5 h-3.5 shrink-0" />
         </a>
       )}
@@ -280,7 +280,7 @@ const GradeForm: React.FC<{ sub: Submission; max: number; onSaved: () => void }>
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-slate-400">/ {max}</span>
         </label>
         <input value={feedback} onChange={(e) => setFeedback(e.target.value)} className={`${field} sm:col-span-6`} placeholder="Feedback for the student" aria-label="Feedback" />
-        <button type="submit" disabled={busy} className={`${btn} sm:col-span-3 ${sub.grade === null ? 'bg-[#0690CF] text-white' : 'border border-[#D6E4F3] text-[#071C41]'}`}>
+        <button type="submit" disabled={busy} className={`${btn} sm:col-span-3 ${sub.grade === null ? 'bg-accent text-on-accent' : 'border border-[#D6E4F3] text-on-accent'}`}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {sub.grade === null ? 'Save grade' : 'Update grade'}
         </button>
       </form>
@@ -312,7 +312,7 @@ const AssignmentsTab: React.FC<{
       {creating ? (
         <AssignmentForm courseId={courseId} me={me} onDone={() => { setCreating(false); reload(); }} />
       ) : (
-        <button type="button" onClick={() => setCreating(true)} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+        <button type="button" onClick={() => setCreating(true)} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
           <Plus className="w-4 h-4" /> New assignment
         </button>
       )}
@@ -498,7 +498,7 @@ const TeachPage: React.FC = () => {
   if (loading || !profile || (profile.is_admin && !allLoaded)) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -512,11 +512,11 @@ const TeachPage: React.FC = () => {
         </h2>
       </div>
       <div className="flex flex-wrap gap-2">
-        <a href={builderUrl()} className={`${btn} bg-[#0690CF] text-white hover:bg-[#057bb1]`}>
+        <a href={builderUrl()} className={`${btn} bg-accent text-on-accent hover:bg-[#057bb1]`}>
           Course builder
         </a>
         {profile.is_admin && (
-          <a href="admin.html" className={`${btn} border border-[#D6E4F3] text-[#071C41] hover:border-[#0690CF]`}>
+          <a href="admin.html" className={`${btn} border border-[#D6E4F3] text-[#071C41] hover:border-accent`}>
             Admin dashboard
           </a>
         )}
@@ -590,7 +590,7 @@ const TeachPage: React.FC = () => {
             </option>
           ))}
         </select>
-        {busy && <Loader2 className="w-4 h-4 animate-spin text-[#0690CF]" />}
+        {busy && <Loader2 className="w-4 h-4 animate-spin text-accent-ink" />}
       </div>
 
       <div className="border border-[#D6E4F3] bg-white overflow-hidden">
@@ -598,7 +598,7 @@ const TeachPage: React.FC = () => {
           <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="font-display font-bold text-[22px] leading-snug">{course?.title}</h3>
-              <a href={builderUrl(courseId)} className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#5CD6FF] hover:text-white">
+              <a href={builderUrl(courseId)} className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent-bright hover:text-white">
                 Build lessons, quizzes and marking for this course →
               </a>
             </div>
@@ -618,7 +618,7 @@ const TeachPage: React.FC = () => {
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-3 text-[14px] font-semibold border-b-2 -mb-px cursor-pointer ${
-                  tab === t.id ? 'border-[#0690CF] text-[#071C41]' : 'border-transparent text-slate-500 hover:text-[#071C41]'
+                  tab === t.id ? 'border-accent text-[#071C41]' : 'border-transparent text-slate-500 hover:text-[#071C41]'
                 }`}
               >
                 <Icon className="w-4 h-4" /> {t.label}
@@ -636,7 +636,7 @@ const TeachPage: React.FC = () => {
             ) : (
               <>
                 <p className="mb-4 text-[13.5px] text-slate-500 flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-[#0690CF]" /> Tick "completed" when a student finishes. The admin then issues the certificate.
+                  <Award className="w-4 h-4 text-accent-ink" /> Tick "completed" when a student finishes. The admin then issues the certificate.
                 </p>
                 <ul className="space-y-2.5">
                   {students.map((s) => (
@@ -689,7 +689,7 @@ const TeachPage: React.FC = () => {
         <p className="text-[14px] font-semibold text-[#071C41]">Your courses</p>
         <ul className="flex flex-wrap gap-2">
           {profile.courses.map((c) => (
-            <li key={c.id} className={`px-3 py-1.5 text-[13px] ${c.status === 'approved' ? 'bg-sky-50 text-[#0690CF]' : 'bg-amber-50 text-amber-700'}`}>
+            <li key={c.id} className={`px-3 py-1.5 text-[13px] ${c.status === 'approved' ? 'bg-sky-50 text-accent-ink' : 'bg-amber-50 text-amber-700'}`}>
               {c.title}
               {c.status === 'pending' ? ' (waiting)' : ''}
             </li>

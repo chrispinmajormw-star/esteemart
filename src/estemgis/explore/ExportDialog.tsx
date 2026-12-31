@@ -165,7 +165,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
 
   const check = (k: 'legend' | 'north' | 'scaleBar' | 'locator' | 'about', l: string) => (
     <label className="flex items-center gap-2 text-[13px]">
-      <input type="checkbox" checked={o[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-[#0690CF]" />
+      <input type="checkbox" checked={o[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-[var(--accent-ink)]" />
       {l}
     </label>
   );
@@ -362,7 +362,7 @@ export const ExportDialog: React.FC<{ engine: MapEngine; author: string; default
               </button>
             </div>
             <div className="flex-1 min-h-[240px] flex items-center justify-center bg-white border border-[#D6E4F3] p-2">
-              {preview ? <img src={preview} alt="Preview of the exported map sheet" className="max-w-full max-h-[60vh] shadow" /> : <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />}
+              {preview ? <img src={preview} alt="Preview of the exported map sheet" className="max-w-full max-h-[60vh] shadow" /> : <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />}
             </div>
             <div aria-live="polite" className="space-y-2">
               {status && <p className="text-[12.5px] text-[#33415C] flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {status}</p>}

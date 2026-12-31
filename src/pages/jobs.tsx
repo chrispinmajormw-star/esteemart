@@ -96,13 +96,13 @@ const JobDialog: React.FC<{ job: JobPost; onClose: () => void }> = ({ job, onClo
             {mine ? (
               <p className="bg-sky-50 p-4 text-[14.5px] text-[#1F2E4A]">
                 This is your job post. See applicants in{' '}
-                <a href="market.html#jobs" className="font-semibold text-[#0690CF] hover:underline">
+                <a href="market.html#jobs" className="font-semibold text-accent-ink hover:underline">
                   My marketplace
                 </a>
                 .
               </p>
             ) : me === undefined ? (
-              <Loader2 className="w-5 h-5 animate-spin text-[#0690CF]" />
+              <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
             ) : !session ? (
               <div className="flex flex-wrap items-center gap-3">
                 <a href={`account.html?next=${next}`} className={btnBlue}>
@@ -212,7 +212,7 @@ const Board: React.FC = () => {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#CDE6DE] text-[12px] font-semibold text-[#0B6E53]">
-              <Briefcase className="w-3.5 h-3.5 text-[#0F9D76]" />
+              <Briefcase className="w-3.5 h-3.5 text-accent-ink" />
               estemart Joboard &bull; Client Projects
             </span>
             <h1 className="mt-3 font-display font-bold text-[30px] sm:text-[40px] leading-[1.1] tracking-[-0.025em] text-[#071C41]">
@@ -223,10 +223,10 @@ const Board: React.FC = () => {
             </p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-[#1F2E4A]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0F9D76]" /> Protected escrow payouts
+                <ShieldCheck className="w-4 h-4 text-accent-ink" /> Protected escrow payouts
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-[#0690CF]" /> Clear budgets in MWK
+                <Wallet className="w-4 h-4 text-accent-ink" /> Clear budgets in MWK
               </span>
             </div>
           </div>
@@ -234,7 +234,7 @@ const Board: React.FC = () => {
             <a href="freelancers.html" className={btnLine}>
               Browse freelancers
             </a>
-            <a href="market.html#post-job" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0F9D76] text-white text-[14px] font-semibold hover:bg-[#0B7D5E] transition-colors">
+            <a href="market.html#post-job" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-accent text-on-accent text-[14px] font-semibold hover:bg-[#0B7D5E] transition-colors">
               <Plus className="w-4 h-4" /> Post a job
             </a>
           </div>
@@ -260,7 +260,7 @@ const Board: React.FC = () => {
             <label className="relative lg:ml-auto lg:w-72">
               <span className="sr-only">Search jobs</span>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search open jobs…" className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-[#0F9D76]" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search open jobs…" className="w-full pl-9 pr-3 py-2.5 border border-[#D6E4F3] text-[14px] focus:outline-none focus:border-accent" />
             </label>
           </div>
 
@@ -315,12 +315,12 @@ const Board: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => choose(j)}
-                    className="w-full h-full text-left border border-[#D6E4F3] bg-white p-5 hover:border-[#0F9D76]/70 hover:shadow-[0_14px_30px_-18px_rgba(7,28,65,0.3)] transition-all cursor-pointer flex flex-col justify-between"
+                    className="w-full h-full text-left border border-[#D6E4F3] bg-white p-5 hover:border-accent/70 hover:shadow-[0_14px_30px_-18px_rgba(7,28,65,0.3)] transition-all cursor-pointer flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#EBF4FF] text-[#0690CF] text-[11.5px] font-semibold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#0F9D76]" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#EBF4FF] text-accent-ink text-[11.5px] font-semibold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                           {j.category || 'Project'}
                         </span>
                         <span className="text-[12px] text-slate-400">Posted {fmtDate(j.created_at)}</span>
@@ -332,18 +332,18 @@ const Board: React.FC = () => {
                     <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-slate-600">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#ECF7F4] text-[#0B6E53] font-semibold">
-                          <Wallet className="w-3.5 h-3.5 text-[#0F9D76]" /> {j.budget || 'Open to quotes'}
+                          <Wallet className="w-3.5 h-3.5 text-accent-ink" /> {j.budget || 'Open to quotes'}
                         </span>
                         {j.deadline && (
                           <span className="inline-flex items-center gap-1">
-                            <CalendarClock className="w-3.5 h-3.5 text-[#0690CF]" /> By {fmtDate(j.deadline)}
+                            <CalendarClock className="w-3.5 h-3.5 text-accent-ink" /> By {fmtDate(j.deadline)}
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-[#0690CF]" /> {j.location || 'Remote'}
+                          <MapPin className="w-3.5 h-3.5 text-accent-ink" /> {j.location || 'Remote'}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0F9D76]">
+                      <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent-ink">
                         View &amp; Apply <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>

@@ -91,7 +91,7 @@ export const SnipOverlay: React.FC<{ engine: MapEngine; onDone: (extent: number[
       )}
       {!a && (
         <div className="absolute left-1/2 top-4 -translate-x-1/2 flex items-center gap-3 bg-[#071C41] text-white px-4 py-2.5 shadow-xl text-[13.5px] max-w-[92%]" role="status">
-          <Crop className="w-4 h-4 shrink-0 text-[#5CD6FF]" aria-hidden="true" />
+          <Crop className="w-4 h-4 shrink-0 text-accent-bright" aria-hidden="true" />
           <span>Drag a box over what you want to export.</span>
           <button type="button" className="font-semibold underline underline-offset-2" onClick={() => onDone(null)}>Cancel</button>
         </div>

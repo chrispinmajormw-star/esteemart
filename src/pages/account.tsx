@@ -44,10 +44,10 @@ const pageSide: 'main' | 'edu' | 'market' | 'gis' =
       : 'main';
 
 const input =
-  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-[#0690CF] focus:ring-2 focus:ring-sky-100';
+  'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 const label = 'block text-[13.5px] font-semibold text-[#071C41] mb-1.5';
 const primary =
-  'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#0690CF] text-white text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer';
+  'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent text-on-accent text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer';
 
 /** after signing in: save the registration (if any), then go to the right dashboard.
  *  Runs once, even if both the form and the sign-in listener call it. */
@@ -109,12 +109,12 @@ const CoursePicker: React.FC<{ courses: Course[]; value: string[]; onChange: (v:
       <div className="max-h-64 lg:max-h-32 overflow-y-auto p-2">
         {groups.map((g) => (
           <div key={g.cat} className="mb-2">
-            <p className="px-2 pt-1 pb-1 text-[12px] font-semibold text-[#0690CF]">{g.cat}</p>
+            <p className="px-2 pt-1 pb-1 text-[12px] font-semibold text-accent-ink">{g.cat}</p>
             {g.items.map((c) => {
               const on = value.includes(c.id);
               return (
                 <label key={c.id} className={`flex items-start gap-2.5 px-2 py-1.5 cursor-pointer ${on ? 'bg-sky-50' : 'hover:bg-slate-50'}`}>
-                  <input type="checkbox" checked={on} onChange={() => toggle(c.id)} className="mt-1 accent-[#0690CF]" />
+                  <input type="checkbox" checked={on} onChange={() => toggle(c.id)} className="mt-1 accent-[var(--accent-ink)]" />
                   <span className="text-[14px] text-[#1F2E4A]">{c.title}</span>
                 </label>
               );
@@ -282,12 +282,12 @@ const AccountPage: React.FC = () => {
         <ul className="mt-7 grid sm:grid-cols-2 gap-3">
           {choices.map(([href, t, d]) => (
             <li key={href}>
-              <a href={href} className="group flex h-full items-start gap-3 border border-[#D6E4F3] bg-white p-5 hover:border-[#0690CF] hover:bg-sky-50/40 transition-colors">
+              <a href={href} className="group flex h-full items-start gap-3 border border-[#D6E4F3] bg-white p-5 hover:border-accent hover:bg-sky-50/40 transition-colors">
                 <span className="flex-1">
                   <span className="block font-display font-semibold text-[17px] text-[#071C41]">{t}</span>
                   <span className="mt-1 block text-[14px] text-slate-600">{d}</span>
                 </span>
-                <ArrowRight className="w-5 h-5 mt-0.5 text-slate-300 group-hover:text-[#0690CF] transition-colors" />
+                <ArrowRight className="w-5 h-5 mt-0.5 text-slate-300 group-hover:text-accent-ink transition-colors" />
               </a>
             </li>
           ))}
@@ -302,7 +302,7 @@ const AccountPage: React.FC = () => {
   if (loading || (session && profile && mode !== 'reset')) {
     return (
       <div className="py-24 flex flex-col items-center gap-3 text-[14px] text-slate-500" role="status">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0690CF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
         {session ? 'Opening your account…' : 'Loading…'}
       </div>
     );
@@ -352,7 +352,7 @@ const AccountPage: React.FC = () => {
           )}
 
           {(mode === 'forgot' || mode === 'reset') && (
-            <button type="button" onClick={() => go('signin')} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0577AD] hover:text-[#071C41] cursor-pointer">
+            <button type="button" onClick={() => go('signin')} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-ink hover:text-[#071C41] cursor-pointer">
               <ArrowLeft className="w-4 h-4" /> Back to sign in
             </button>
           )}
@@ -362,7 +362,7 @@ const AccountPage: React.FC = () => {
 
           {claimToken && (mode === 'signin' || mode === 'signup') && (
             <p className="mt-4 flex gap-2 bg-sky-50 border border-sky-100 p-3.5 text-[14px] text-[#0B3A6B]">
-              <GraduationCap className="w-5 h-5 shrink-0 text-[#0690CF]" />
+              <GraduationCap className="w-5 h-5 shrink-0 text-accent-ink" />
               Your course registration will be saved to this account.
             </p>
           )}
@@ -375,7 +375,7 @@ const AccountPage: React.FC = () => {
 
           {mode === 'forgot' && sentTo ? (
             <div className="mt-6 bg-[#F7FAFD] border border-[#DCE6F2] p-5" role="status">
-              <MailCheck className="w-8 h-8 text-[#0690CF]" />
+              <MailCheck className="w-8 h-8 text-accent-ink" />
               <p className="mt-3 font-semibold text-[16px] text-[#071C41]">Check your email</p>
               <p className="mt-1 text-[14.5px] text-slate-600">
                 If an account exists for <b>{sentTo}</b>, a link to set a new password is on its way. It can take a few minutes; check your spam folder
@@ -396,11 +396,11 @@ const AccountPage: React.FC = () => {
                       setBusy(false);
                     }
                   }}
-                  className="px-4 py-2.5 border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] hover:border-[#0690CF] disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2.5 border border-[#D6E4F3] bg-white text-[14px] font-semibold text-[#071C41] hover:border-accent disabled:opacity-60 cursor-pointer"
                 >
                   {cooldown > 0 ? `Send again in ${cooldown}s` : 'Send the link again'}
                 </button>
-                <button type="button" onClick={() => setSentTo('')} className="px-4 py-2.5 text-[14px] font-semibold text-[#0577AD] cursor-pointer">
+                <button type="button" onClick={() => setSentTo('')} className="px-4 py-2.5 text-[14px] font-semibold text-accent-ink cursor-pointer">
                   Use a different email
                 </button>
               </div>
@@ -415,7 +415,7 @@ const AccountPage: React.FC = () => {
               {mode === 'signup' && pageSide === 'gis' && !showAllRoles && (
                 <p className="text-[13.5px] text-slate-600 bg-[#F2F6FB] px-3.5 py-3">
                   Your EstemGIS account is a free estemsol account. It keeps your saved maps and project requests in one place.{' '}
-                  <button type="button" onClick={() => setShowAllRoles(true)} className="font-medium text-[#0577AD] hover:underline cursor-pointer">
+                  <button type="button" onClick={() => setShowAllRoles(true)} className="font-medium text-accent-ink hover:underline cursor-pointer">
                     Joining to learn, teach or freelance? Choose an account type
                   </button>
                 </p>
@@ -431,14 +431,14 @@ const AccountPage: React.FC = () => {
                         <label
                           key={id}
                           className={`relative flex flex-col p-3.5 border-2 transition-colors cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-300 ${
-                            on ? 'border-[#0690CF] bg-sky-50/60' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'
+                            on ? 'border-accent bg-sky-50/60' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'
                           }`}
                         >
                           <input type="radio" name="role" value={id} checked={on} onChange={() => setRole(id)} className="sr-only" />
                           <span className="flex items-center gap-2">
-                            <Icon className="w-5 h-5 text-[#0690CF] shrink-0" />
+                            <Icon className="w-5 h-5 text-accent-ink shrink-0" />
                             <span className="font-semibold text-[15px] text-[#071C41]">{t}</span>
-                            {on && <CheckCircle2 className="ml-auto w-4 h-4 text-[#0690CF]" aria-hidden="true" />}
+                            {on && <CheckCircle2 className="ml-auto w-4 h-4 text-accent-ink" aria-hidden="true" />}
                           </span>
                           <span className="mt-1 text-[12.5px] leading-snug text-slate-500">{desc}</span>
                         </label>
@@ -446,7 +446,7 @@ const AccountPage: React.FC = () => {
                     })}
                   </div>
                   {!showAllRoles && (
-                    <button type="button" onClick={() => setShowAllRoles(true)} className="mt-2 text-[13px] font-medium text-[#0577AD] hover:underline cursor-pointer">
+                    <button type="button" onClick={() => setShowAllRoles(true)} className="mt-2 text-[13px] font-medium text-accent-ink hover:underline cursor-pointer">
                       {pageSide === 'edu' ? 'Want to hire or sell services instead?' : 'Want to learn or teach instead?'} Show all account types
                     </button>
                   )}
@@ -480,7 +480,7 @@ const AccountPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label htmlFor="password" className={label}>{mode === 'reset' ? 'New password' : mode === 'signup' ? 'Create a password' : 'Password'}</label>
                     {mode === 'signin' && (
-                      <button type="button" onClick={() => go('forgot')} className="mb-1.5 text-[13.5px] font-medium text-[#0577AD] hover:underline cursor-pointer">
+                      <button type="button" onClick={() => go('forgot')} className="mb-1.5 text-[13.5px] font-medium text-accent-ink hover:underline cursor-pointer">
                         Forgot password?
                       </button>
                     )}
@@ -537,7 +537,7 @@ const AccountPage: React.FC = () => {
               {mode === 'signin' && (
                 <p className="text-center text-[14px] text-slate-600">
                   New here?{' '}
-                  <button type="button" onClick={() => go('signup')} className="font-semibold text-[#0577AD] hover:underline cursor-pointer">
+                  <button type="button" onClick={() => go('signup')} className="font-semibold text-accent-ink hover:underline cursor-pointer">
                     Create a free account
                   </button>
                 </p>
@@ -545,7 +545,7 @@ const AccountPage: React.FC = () => {
               {mode === 'signup' && (
                 <p className="text-center text-[14px] text-slate-600">
                   Already have an account?{' '}
-                  <button type="button" onClick={() => go('signin')} className="font-semibold text-[#0577AD] hover:underline cursor-pointer">
+                  <button type="button" onClick={() => go('signin')} className="font-semibold text-accent-ink hover:underline cursor-pointer">
                     Sign in
                   </button>
                 </p>

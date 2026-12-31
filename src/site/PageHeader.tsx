@@ -35,7 +35,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, parent,
       <circle cx="300" cy="300" r="194" fill="none" stroke="#0690CF" strokeWidth="10" strokeLinecap="round" strokeDasharray="980 240" transform="rotate(70 300 300)" />
       <circle cx="300" cy="300" r="262" fill="none" stroke="rgba(92,214,255,0.3)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1300 350" transform="rotate(105 300 300)" />
     </svg>
-    <div className="hidden md:flex absolute right-[76px] top-[58%] -translate-y-1/2 w-24 h-24 rounded-full border border-[#0690CF]/40 items-center justify-center pointer-events-none opacity-[0.2]">
+    <div className="hidden md:flex absolute right-[76px] top-[58%] -translate-y-1/2 w-24 h-24 rounded-full border border-accent/40 items-center justify-center pointer-events-none opacity-[0.2]">
       <img src={assetUrl('images/brand/logo-mark-white.png')} alt="" aria-hidden="true" className="w-[58%] h-auto" />
     </div>
 
