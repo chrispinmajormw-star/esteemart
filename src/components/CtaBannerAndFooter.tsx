@@ -196,7 +196,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
               </a>
             )}
             {settings.location && (
-              <span className="inline-flex items-center gap-1.5 text-slate-500">
+              <span className="inline-flex items-center gap-1.5 text-slate-400">
                 <MapPin className="w-3.5 h-3.5" />
                 {settings.location}
               </span>
@@ -230,7 +230,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({ onOpenIn
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
           <span className="flex items-center gap-3">&copy; {new Date().getFullYear()} {settings.brandName}. All rights reserved. <ThemeChooser variant="footer" /></span>
           <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {LEGAL_PAGES.map((p) => (

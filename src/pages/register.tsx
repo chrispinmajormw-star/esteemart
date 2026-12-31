@@ -322,7 +322,7 @@ const RegisterForm: React.FC = () => {
             <div className="mt-3 flex flex-col sm:flex-row gap-2">
               <a
                 href={studentUrl(done.token)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14.5px] font-semibold hover:bg-accent transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14.5px] font-semibold hover:bg-accent hover:text-on-accent transition-colors"
               >
                 Open my student page
               </a>
@@ -476,7 +476,7 @@ const RegisterForm: React.FC = () => {
               <Label htmlFor="cohort">Start date (class group)</Label>
               <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" id="cohort">
                 {cohorts.map((h) => (
-                  <label key={h.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer ${cohort === h.id ? 'border-accent bg-[#EBF4FF]' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'}`}>
+                  <label key={h.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer ${cohort === h.id ? 'border-accent bg-accent-soft' : 'border-[#D6E4F3] hover:border-[#9CC9F0]'}`}>
                     <input type="radio" name="cohort" checked={cohort === h.id} onChange={() => setCohort(h.id)} className="mt-1 accent-[var(--accent-ink)]" />
                     <span>
                       <span className="flex items-center gap-1.5 font-semibold text-[14.5px] text-[#071C41]"><CalendarDays className="w-4 h-4 text-accent-ink" />{h.name}</span>

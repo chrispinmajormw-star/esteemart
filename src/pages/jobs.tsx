@@ -319,7 +319,7 @@ const Board: React.FC = () => {
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#EBF4FF] text-accent-ink text-[11.5px] font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-accent-soft text-accent-ink text-[11.5px] font-semibold">
                           <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                           {j.category || 'Project'}
                         </span>

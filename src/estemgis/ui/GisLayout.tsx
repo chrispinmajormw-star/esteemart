@@ -5,7 +5,7 @@ import { AccountMenu } from './AccountMenu';
 import { TAGLINE } from '../brand';
 import { useAccount } from '../../site/useAccount';
 import { ThemeChooser } from '../../site/ThemeChooser';
-import { DIVISIONS, DivisionDot } from '../../site/DivisionLogo';
+import { DIVISIONS } from '../../site/DivisionLogo';
 
 // =====================================================================
 // EstemGIS site frame: its own header and footer, tied to estemsol by a
@@ -37,10 +37,10 @@ export type GisPage = 'home' | 'explore' | 'data' | 'services' | 'projects' | 'l
 export const DivisionBar: React.FC = () => (
   <div className="bg-[#071C41] text-[12px] sm:text-[12.5px]">
     <nav aria-label="estemsol sites" className="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
-      {([['/', 'estemsol', 'web'], ['/training.html', 'estemsol edu', 'edu'], ['/freelancers.html', 'estemart', 'market']] as const).map(([href, label, d]) => (
-        <a key={href} href={href} className="h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-[#9FB6D6] hover:text-white"><DivisionDot division={d} />{label}</a>
+      {([['/', 'estemsol', 'web'], ['/training.html', 'estemsol edu', 'edu'], ['/freelancers.html', 'estemart', 'market']] as const).map(([href, label]) => (
+        <a key={href} href={href} className="h-full inline-flex items-center px-2.5 font-semibold text-[#9FB6D6] hover:text-white">{label}</a>
       ))}
-      <a href="/estemgis/" aria-current="page" className="relative h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-white bg-white/10"><DivisionDot division="gis" />EstemGIS<span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS.gis.color }} /></a>
+      <a href="/estemgis/" aria-current="page" className="relative h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">EstemGIS<span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS.gis.color }} /></a>
     </nav>
   </div>
 );
@@ -194,7 +194,7 @@ export const GisFooter: React.FC = () => (
           <ThemeChooser variant="footer" />
         </span>
         <span className="flex flex-wrap gap-4">
-          <a href="/terms.html" className="hover:text-white">Terms</a>
+          <a href="/terms.html?d=gis" className="hover:text-white">Terms</a>
           <a href="/privacy.html" className="hover:text-white">Privacy</a>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white">
             OpenStreetMap copyright <ExternalLink className="w-3 h-3" />

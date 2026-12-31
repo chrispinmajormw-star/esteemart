@@ -80,7 +80,7 @@ export const LiveSystemsSection: React.FC = () => {
                   </div>
 
                   {sys.category && (
-                    <p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-[#1E88E5]">
+                    <p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-accent-ink">
                       {sys.category}
                     </p>
                   )}
@@ -98,7 +98,7 @@ export const LiveSystemsSection: React.FC = () => {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#1E88E5] transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1220] text-white text-xs font-semibold hover:bg-accent hover:text-on-accent transition-colors"
                     >
                       <Globe className="w-3.5 h-3.5" />
                       Visit Live System

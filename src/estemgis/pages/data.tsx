@@ -114,7 +114,7 @@ const Catalogue: React.FC = () => {
               <li key={d.key} className="bg-white border border-[#D6E4F3]">
                 <div className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#5A6B85]">
-                    <span className="px-1.5 py-0.5 bg-[#EBF4FF] text-[#071C41] font-semibold">{CATALOGUE_LABEL[d.source]}</span>
+                    <span className="px-1.5 py-0.5 bg-accent-soft text-[#071C41] font-semibold">{CATALOGUE_LABEL[d.source]}</span>
                     <span>{d.dataType}</span>
                     <span>·</span>
                     <span>{d.date}</span>

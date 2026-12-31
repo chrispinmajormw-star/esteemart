@@ -69,7 +69,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-block px-3.5 py-1 bg-accent-soft text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
               Selected Portfolio
             </span>
             <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#071C41]">
@@ -141,7 +141,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
                 setActiveCategory('All Work');
                 setQuery('');
               }}
-              className="mt-4 px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-accent transition-colors cursor-pointer"
+              className="mt-4 px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer"
             >
               Reset filters
             </button>
@@ -211,7 +211,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ limit, hideF
           <div className="mt-10 text-center">
             <a
               href="portfolio.html"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent hover:text-on-accent transition-colors"
             >
               View all {projects.length} projects
               <ArrowUpRight className="w-4 h-4" />

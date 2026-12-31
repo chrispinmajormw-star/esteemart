@@ -66,7 +66,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
       <div id="graphics-panel" role="tabpanel" aria-labelledby={`graphics-tab-${active.id}`} className="mt-5">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="flex items-start gap-3 max-w-2xl">
-            <div className="w-10 h-10 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0">
               <active.icon className="w-5 h-5" />
             </div>
             <div>
@@ -77,7 +77,7 @@ export const GraphicsServiceTabs: React.FC<Props> = ({ projects, activeId, onCha
           <button
             type="button"
             onClick={() => onRequest(`Graphics Designing: ${active.label}`)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-xs sm:text-sm font-semibold hover:bg-accent transition-colors shrink-0 self-start cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-xs sm:text-sm font-semibold hover:bg-accent hover:text-on-accent transition-colors shrink-0 self-start cursor-pointer"
           >
             Request {active.label}
             <ArrowUpRight className="w-4 h-4" />

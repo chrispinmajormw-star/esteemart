@@ -12,7 +12,7 @@ export const FaqSection: React.FC = () => {
     <section id="faq" className="py-16 sm:py-24 bg-white">
       <div className="max-w-3xl mx-auto px-5 sm:px-8">
         <div className="text-center">
-          <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+          <span className="inline-block px-3.5 py-1 bg-accent-soft text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
             FAQ
           </span>
           <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">

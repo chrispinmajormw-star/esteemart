@@ -82,7 +82,7 @@ export const PartnersPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
   if (loading) {
     return (
       <div className="py-16 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -151,7 +151,7 @@ export const PartnersPanel: React.FC<{ isOwner: boolean; onCount?: (n: number) =
                       </p>
                       {r.website && (
                         <p>
-                          <a href={site(r.website)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#1E88E5] hover:underline">
+                          <a href={site(r.website)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent-ink hover:underline">
                             {r.website} <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         </p>

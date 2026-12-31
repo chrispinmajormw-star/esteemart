@@ -136,7 +136,7 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
                         onClick={() => onPick(it.id)}
                         aria-current={on ? 'step' : undefined}
                         className={`w-full flex items-start gap-3 px-4 py-2.5 text-left cursor-pointer transition-colors ${
-                          on ? 'bg-[#EBF4FF]' : 'hover:bg-[#F7FAFD]'
+                          on ? 'bg-accent-soft' : 'hover:bg-[#F7FAFD]'
                         } ${!it.unlocked ? 'opacity-60' : ''}`}
                       >
                         <span className="mt-0.5 shrink-0">

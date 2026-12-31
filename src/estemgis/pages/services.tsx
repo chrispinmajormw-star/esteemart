@@ -52,7 +52,7 @@ const Services: React.FC = () => (
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-[14px] text-[#52627A] max-w-3xl">Our <a href="/terms.html" className="underline">terms</a> cover ownership, data licences and payment. Maps and measurements from EstemGIS are not land surveys and have no legal standing for boundaries.</p>
+        <p className="mt-8 text-[14px] text-[#52627A] max-w-3xl">Our <a href="/terms.html?d=web" className="underline">terms</a> cover ownership, data licences and payment. Maps and measurements from EstemGIS are not land surveys and have no legal standing for boundaries.</p>
       </div>
     </section>
     <section id="start" className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-20">

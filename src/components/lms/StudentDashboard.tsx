@@ -22,7 +22,7 @@ import { courseUrl, Dashboard, fmtWhen, KIND_LABEL, lmsError, loadDashboard, PRO
 // required steps actually completed, not pages visited.
 // =====================================================================
 
-const Card: React.FC<{ title: string; icon: React.ElementType; children: React.ReactNode; tone?: string }> = ({ title, icon: Icon, children, tone = 'text-accent-ink bg-[#EBF4FF]' }) => (
+const Card: React.FC<{ title: string; icon: React.ElementType; children: React.ReactNode; tone?: string }> = ({ title, icon: Icon, children, tone = 'text-accent-ink bg-accent-soft' }) => (
   <section className="border border-[#DCE6F2] bg-white p-5">
     <h3 className="flex items-center gap-2 font-display font-semibold text-[15.5px] text-[#071C41]">
       <span className={`w-7 h-7 flex items-center justify-center ${tone}`}>
@@ -88,7 +88,7 @@ export const StudentDashboard: React.FC = () => {
                   <p className="mt-2 text-[12.5px] text-white/70">
                     {done ? 'All required steps done' : c.next ? `Next: ${c.next.title.startsWith(KIND_LABEL[c.next.kind]) ? '' : `${KIND_LABEL[c.next.kind]} · `}${c.next.title}` : `${c.done} of ${c.total} steps done`}
                   </p>
-                  <a href={courseUrl(c.course_id, c.next?.id)} className="mt-4 self-start inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
+                  <a href={courseUrl(c.course_id, c.next?.id)} className="mt-4 self-start inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-accent-soft">
                     <PlayCircle className="w-4 h-4 text-accent-ink" />
                     {done ? 'Open course' : c.done ? 'Continue' : 'Start'}
                   </a>

@@ -27,7 +27,6 @@
 .dark .bg-\[\#E7F3EC\]{background-color:#1a2c22}
 .dark .bg-\[\#E7F5EF\]{background-color:#182d24}
 .dark .bg-\[\#E8F0F9\]{background-color:#12202f}
-.dark .bg-\[\#EBF4FF\]{background-color:#111d2c}
 .dark .bg-\[\#ECF7F4\]{background-color:#162a25}
 .dark .bg-\[\#EEF0EF\]{background-color:#161f2d}
 .dark .bg-\[\#EEF3F8\]{background-color:#161f29}
@@ -66,7 +65,6 @@
 .dark .bg-rose-100{background-color:#2f1214}
 .dark .bg-rose-200{background-color:#39161b}
 .dark .bg-rose-500.text-\[\#071C41\]{color:#071c41}
-.dark .bg-rose-500.text-\[\#1E88E5\]{color:#1e88e5}
 .dark .bg-rose-500.text-slate-700{color:#314158}
 .dark .bg-rose-50{background-color:#291011}
 .dark .bg-sky-100{background-color:#132631}
@@ -133,13 +131,10 @@
 .dark .focus\:bg-\[\#071C41\]:focus{background-color:#071c41}
 .dark .focus\:bg-white:focus{background-color:#161e2f}
 .dark .focus\:border-\[\#0690CF\]:focus{border-color:#0690cf}
-.dark .focus\:border-\[\#1E88E5\]:focus{border-color:#1e88e5}
 .dark .focus\:text-white:focus{color:#ffffff}
 .dark .from-\[\#ECF7F4\]{--tw-gradient-from:#162a25}
 .dark .from-amber-50{--tw-gradient-from:#2c2611}
 .dark .from-sky-50{--tw-gradient-from:#101f2a}
-.dark .group:hover .group-hover\:bg-\[\#1E88E5\]{background-color:#1e88e5}
-.dark .group:hover .group-hover\:text-\[\#1E88E5\]{color:#6db2ee}
 .dark .group:hover .group-hover\:text-white{color:#ffffff}
 .dark .hover\:bg-\[\#057BB1\]:hover{background-color:#057bb1}
 .dark .hover\:bg-\[\#057bb1\]:hover{background-color:#057bb1}
@@ -152,10 +147,8 @@
 .dark .hover\:bg-\[\#1873C9\]:hover{background-color:#1873c9}
 .dark .hover\:bg-\[\#1877F2\]:hover{background-color:#1877f2}
 .dark .hover\:bg-\[\#1877F2\]\/10:hover{background-color:rgba(24,119,242,0.1)}
-.dark .hover\:bg-\[\#1E88E5\]:hover{background-color:#1e88e5}
 .dark .hover\:bg-\[\#8BE3FF\]:hover{background-color:#8be3ff}
 .dark .hover\:bg-\[\#E3EEF9\]:hover{background-color:#132232}
-.dark .hover\:bg-\[\#EBF4FF\]:hover{background-color:#111d2c}
 .dark .hover\:bg-\[\#EEF3F9\]:hover{background-color:#141e2a}
 .dark .hover\:bg-\[\#F2F6FB\]:hover{background-color:#121c29}
 .dark .hover\:bg-\[\#F7FAFD\]:hover{background-color:#0f1b27}
@@ -184,8 +177,6 @@
 .dark .hover\:bg-white\/20:hover{background-color:rgba(255,255,255,0.2)}
 .dark .hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}
 .dark .hover\:border-\[\#071C41\]:hover{border-color:#071c41}
-.dark .hover\:border-\[\#1E88E5\]:hover{border-color:#1e88e5}
-.dark .hover\:border-\[\#1E88E5\]\/50:hover{border-color:rgba(30,136,229,0.5)}
 .dark .hover\:border-\[\#9CC9F0\]:hover{border-color:#9cc9f0}
 .dark .hover\:border-sky-200:hover{border-color:#284555}
 .dark .hover\:border-sky-300:hover{border-color:#74d4ff}
@@ -197,7 +188,6 @@
 .dark .hover\:text-\[\#071C41\]:hover{color:#c8daf9}
 .dark .hover\:text-\[\#0B1220\]:hover{color:#e4eaf6}
 .dark .hover\:text-\[\#0B6E53\]:hover{color:#a2f6df}
-.dark .hover\:text-\[\#1E88E5\]:hover{color:#6db2ee}
 .dark .hover\:text-\[\#B42318\]:hover{color:#ec786f}
 .dark .hover\:text-emerald-600:hover{color:#87f5d0}
 .dark .hover\:text-red-600:hover{color:#f3686f}
@@ -222,7 +212,6 @@
 .dark .text-\[\#14532D\]{color:#b8eece}
 .dark .text-\[\#1877F2\]{color:#68a4f3}
 .dark .text-\[\#1D4E7E\]{color:#94bee6}
-.dark .text-\[\#1E88E5\]{color:#6db2ee}
 .dark .text-\[\#1F2E4A\]{color:#c0cde5}
 .dark .text-\[\#33415C\]{color:#b1bdd4}
 .dark .text-\[\#38BDF8\]{color:#68c8f3}

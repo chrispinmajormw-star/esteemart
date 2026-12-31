@@ -291,7 +291,7 @@ const StudentPage: React.FC = () => {
                   href={certificateUrl(e.certificate_no)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-accent transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-accent hover:text-on-accent transition-colors"
                 >
                   <Award className="w-4 h-4" /> View and download certificate
                 </a>

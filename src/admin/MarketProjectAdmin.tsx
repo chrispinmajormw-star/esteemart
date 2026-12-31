@@ -61,7 +61,7 @@ export const MarketProjectAdmin: React.FC<{ r: HireRequest; freelancer?: MyFreel
       <Notice kind="error">{error}</Notice>
     ) : (
       <div className="py-4 flex justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-5 h-5 animate-spin text-accent-ink" />
       </div>
     );
   }

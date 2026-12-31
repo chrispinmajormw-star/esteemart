@@ -30,8 +30,8 @@ const DEFAULT_ON: Record<string, boolean> = { about: true, divisions: true, serv
 const DIVISIONS = [
   { name: 'estemsol', what: 'Consultancy', text: 'Websites, mobile apps, GIS maps, management systems, dashboards, graphics design and branding for organisations and businesses.', href: '' },
   { name: 'estemsol edu', what: 'Training', text: 'Online and in-person courses and workshops in GIS, remote sensing, data, design, digital technology and AI, with certificates.', href: 'training.html' },
-  { name: 'estemart', what: 'Freelancer marketplace', text: 'A marketplace where clients find and hire vetted freelancers, with protected payments and project rooms.', href: 'market.html' },
-  { name: 'EstemGIS', what: 'Geospatial division', text: 'Malawi GIS explorer, data catalogue, disaster risk visualisation and mapping services for projects and planning.', href: 'estemgis/' },
+  { name: 'estemart', what: 'Freelancer marketplace', text: 'A marketplace where clients find and hire reviewed freelancers, post projects on the Joboard, and pay through protected payment with project rooms.', href: 'freelancers.html' },
+  { name: 'EstemGIS', what: 'Geospatial division', text: 'A free Malawi map explorer with open data, an AI map maker, analysis tools and your own data on the map, plus GIS mapping, analysis and field data services.', href: 'estemgis/' },
 ];
 
 const paras = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

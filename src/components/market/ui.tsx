@@ -28,7 +28,7 @@ export const ProtectionNoteShort: React.FC = () => (
     <ShieldCheck className="w-4 h-4 shrink-0" />
     <span>
       <b>Protected payment:</b> you pay estemsol; the freelancer is paid when you approve the work.{' '}
-      <a href="terms.html#13-freelancer-marketplace-how-it-works" target="_blank" rel="noopener" className="font-semibold underline whitespace-nowrap">
+      <a href="terms.html?d=market#1-how-estemart-works" target="_blank" rel="noopener" className="font-semibold underline whitespace-nowrap">
         How it works
       </a>
     </span>
@@ -39,11 +39,11 @@ export const ProtectionNote: React.FC<{ className?: string }> = ({ className = '
   <p className={` bg-emerald-50 p-4 text-[13.5px] leading-[1.6] text-emerald-800 ${className}`}>
     <b>Protected payment:</b> you pay estemsol, not the freelancer directly. We hold the payment while the work is done and
     release it to the freelancer when you approve the final work. Keep payments inside the platform to stay protected.{' '}
-    <a href="terms.html#13-freelancer-marketplace-how-it-works" target="_blank" rel="noopener" className="font-semibold underline">
+    <a href="terms.html?d=market#1-how-estemart-works" target="_blank" rel="noopener" className="font-semibold underline">
       How it works
     </a>
     {' · '}
-    <a href="refund.html#4-freelancer-marketplace-projects" target="_blank" rel="noopener" className="font-semibold underline">
+    <a href="refund.html#4-estemart-marketplace-projects" target="_blank" rel="noopener" className="font-semibold underline">
       Refunds
     </a>
   </p>

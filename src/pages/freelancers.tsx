@@ -64,6 +64,7 @@ const SHOWCASE_TILES = [
   },
 ];
 
+// category colours: one per category, not the division accent
 const catAccent = (category?: string): string => {
   const c = (category || '').toLowerCase();
   if (c.includes('graphic') || c.includes('video')) return 'from-[#071C41] to-[#1D4ED8]';
@@ -294,7 +295,7 @@ const MarketplaceHome: React.FC = () => {
             </a>
             <a
               href={account.signedIn ? 'market.html#post-job' : 'account.html?as=client'}
-              className="px-4 py-2 bg-[#071C41] text-white text-[13.5px] font-semibold hover:bg-accent transition-colors"
+              className="px-4 py-2 bg-[#071C41] text-white text-[13.5px] font-semibold hover:bg-accent hover:text-on-accent transition-colors"
             >
               Post a job
             </a>
@@ -319,7 +320,7 @@ const MarketplaceHome: React.FC = () => {
               >
                 <span
                   className={`w-9 h-9 flex items-center justify-center shrink-0 ${
-                    active ? 'bg-accent text-on-accent' : 'bg-[#EBF4FF] text-accent-ink'
+                    active ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-ink'
                   }`}
                 >
                   <Icon className="w-4.5 h-4.5" />
@@ -454,7 +455,7 @@ const MarketplaceHome: React.FC = () => {
                     setHeroSearch('');
                     setSort('recommended');
                   }}
-                  className="mt-5 inline-flex px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-accent transition-colors cursor-pointer"
+                  className="mt-5 inline-flex px-5 py-2.5 bg-[#071C41] text-white text-xs font-semibold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer"
                 >
                   Reset filters
                 </button>

@@ -3,7 +3,8 @@ import { Loader2, Plus, Save, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { DEFAULT_SETTINGS, mergeSettings, SiteSettings } from '../lib/content';
 import { btnGhost, btnPrimary, Field, ImageInput, inputCls, LinesInput, Notice } from './ui';
-import { DEFAULT_PRIVACY, DEFAULT_REFUND, DEFAULT_TERMS, LEGAL_LAST_UPDATED } from '../data/legal';
+import { DEFAULT_PRIVACY, DEFAULT_REFUND, DEFAULT_TERMS_PARTS, LEGAL_LAST_UPDATED, TERMS_PARTS } from '../data/legal';
+import { TERMS_FIELD, termsHref } from '../site/legal';
 
 type TextKey = {
   [K in keyof SiteSettings]: SiteSettings[K] extends string ? K : never;
@@ -20,10 +21,12 @@ const GROUPS: { id: SettingsGroup; label: string }[] = [
   { id: 'billing', label: 'Invoices & Billing' },
 ];
 
-const LEGAL_DOCS: { key: 'termsText' | 'privacyText' | 'refundText'; label: string; page: string; fallback: string }[] = [
-  { key: 'termsText', label: 'Terms of Service', page: 'terms.html', fallback: DEFAULT_TERMS },
-  { key: 'privacyText', label: 'Privacy Policy', page: 'privacy.html', fallback: DEFAULT_PRIVACY },
-  { key: 'refundText', label: 'Cancellation & Refund Policy', page: 'refund.html', fallback: DEFAULT_REFUND },
+type LegalField = 'termsGeneralText' | 'termsWebText' | 'termsEduText' | 'termsMarketText' | 'termsGisText' | 'privacyText' | 'refundText';
+// the Terms of Service in parts (General + one per division), then Privacy and Refund
+const LEGAL_DOCS: { key: LegalField; label: string; note?: string; page: string; fallback: string }[] = [
+  ...TERMS_PARTS.map((t) => ({ key: TERMS_FIELD[t.key], label: `Terms of Service: ${t.label}`, note: t.covers, page: termsHref(t.key), fallback: DEFAULT_TERMS_PARTS[t.key] })),
+  { key: 'privacyText', label: 'Privacy Policy (all divisions)', page: 'privacy.html', fallback: DEFAULT_PRIVACY },
+  { key: 'refundText', label: 'Cancellation & Refund Policy (all divisions)', page: 'refund.html', fallback: DEFAULT_REFUND },
 ];
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -123,7 +126,7 @@ export const SettingsEditor: React.FC<{
               className={`px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 group === g.id
                   ? 'bg-[#0B1220] text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-[#1E88E5]'
+                  : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-accent-ink'
               }`}
             >
               {g.label}
@@ -610,7 +613,9 @@ export const SettingsEditor: React.FC<{
       {group === 'legal' && (
         <>
           <Notice kind="info">
-            These texts appear on the Terms, Privacy and Refund pages. Formatting: start a line with{' '}
+            These texts appear on the Terms, Privacy and Refund pages. The Terms of Service are in parts: the General terms apply
+            everywhere, and each division (estemsol, estemsol edu, estemart, EstemGIS) has its own part, shown on its own tab of the
+            Terms page and linked from that division's footer. Formatting: start a line with{' '}
             <code>## </code> for a heading, <code>- </code> for a bullet, and wrap words in <code>**double stars**</code>{' '}
             for bold. <code>{'{{brand}}'}</code>, <code>{'{{email}}'}</code>, <code>{'{{phone}}'}</code>,{' '}
             <code>{'{{whatsapp}}'}</code> and <code>{'{{location}}'}</code> are filled in automatically from General &amp;
@@ -633,9 +638,25 @@ export const SettingsEditor: React.FC<{
             </div>
           </Section>
 
+          {s.termsText?.trim() && (
+            <Notice kind="info">
+              <span className="block font-semibold">Your earlier single Terms text</span>
+              The Terms are now in parts, so the single Terms text you edited before is no longer shown on the website. Copy anything
+              you still need into the right part below, then remove it.{' '}
+              <button type="button" className="underline font-semibold" onClick={() => navigator.clipboard?.writeText(s.termsText)}>
+                Copy it
+              </button>{' '}
+              ·{' '}
+              <button type="button" className="underline font-semibold" onClick={() => window.confirm('Remove the earlier single Terms text?') && set('termsText', '')}>
+                Remove it
+              </button>
+            </Notice>
+          )}
+
           {LEGAL_DOCS.map((doc) => (
             <Section key={doc.key} title={doc.label}>
               <div className="md:col-span-2 space-y-2">
+                {doc.note && <p className="text-[12.5px] text-slate-500 -mt-2">{doc.note}</p>}
                 <textarea
                   className={inputCls + ' font-mono text-xs leading-relaxed'}
                   rows={18}

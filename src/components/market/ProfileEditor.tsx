@@ -287,7 +287,7 @@ export const ProfileEditor: React.FC<{ me: MyFreelancer | null; defaults: { name
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6 lg:sticky lg:bottom-0 lg:z-10 lg:px-4 lg:py-3 lg:bg-white/95 lg:backdrop-blur lg:border lg:border-b-0 lg:border-[#D6E4F3] lg:shadow-[0_-10px_24px_-16px_rgba(7,28,65,0.35)]">
       <p className="text-[13px] text-slate-500 lg:flex-1">
         By {me ? 'saving' : 'sending'} your profile you agree to the{' '}
-        <a href="terms.html#14-rules-for-freelancers" target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
+        <a href="terms.html?d=market#2-rules-for-freelancers" target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
           rules for freelancers
         </a>{' '}
         in our Terms of Service, and confirm that your profile and portfolio are true and your own work.

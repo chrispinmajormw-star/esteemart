@@ -1,23 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Briefcase,
-  CircleUserRound,
-  ArrowUpRight,
-  ChevronDown,
-  CircleHelp,
-  GraduationCap,
-  Handshake,
-  Images,
-  Info,
-  LayoutGrid,
-  LogOut,
-  Mail,
-  Megaphone,
-  Menu,
-  ShieldCheck,
-  Tag,
-  Users,
-  X, Settings } from 'lucide-react';
+  Briefcase, CircleUserRound, ArrowUpRight, ChevronDown, CircleHelp, GraduationCap, Handshake, Images, Info, LayoutGrid, LogOut, Mail, Megaphone, Menu, ShieldCheck, Tag, Users, X, Settings, Globe2, Map as MapIcon, Database, Compass,
+} from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { NAV_MENU, NavChild, NavItem, PageKey } from '../site/pages';
 import { supabase } from '../lib/supabase';
@@ -26,7 +10,7 @@ import { hasRole, teaches } from '../lib/roles';
 import { SmartSearch } from './SmartSearch';
 import { assetUrl } from '../utils/assets';
 import { ThemeChooser } from '../site/ThemeChooser';
-import { DIVISIONS, DivisionDot } from '../site/DivisionLogo';
+import { DIVISIONS } from '../site/DivisionLogo';
 
 interface NavbarProps {
   active: PageKey;
@@ -45,6 +29,10 @@ const ICONS: Partial<Record<PageKey, React.ElementType>> = {
   freelancers: Users,
   jobs: Briefcase,
   contact: Mail,
+  estemgis: Globe2,
+  'gis-explore': MapIcon,
+  'gis-data': Database,
+  'gis-services': Compass,
 };
 
 export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
@@ -132,8 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
       {/* The estemsol areas: the same strip as on estemsol edu, estemart and EstemGIS. It folds away on scroll. */}
       <div className={`bg-[#071C41] text-[12px] sm:text-[12.5px] overflow-hidden transition-all duration-300 ${scrolled ? 'max-h-0' : 'max-h-9'}`}>
         <nav aria-label="estemsol sites" className="max-w-6xl mx-auto px-5 sm:px-8 h-9 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
-          <a href="./" aria-current="page" className="relative h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-white bg-white/10">
-            <DivisionDot division="web" />
+          <a href="./" aria-current="page" className="relative h-full inline-flex items-center px-2.5 font-semibold text-white bg-white/10">
             estemsol
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS.web.color }} />
           </a>
@@ -143,9 +130,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
               ['freelancers.html', 'estemart', 'market'],
               ['estemgis/', 'EstemGIS', 'gis'],
             ] as const
-          ).map(([href, label, d]) => (
-            <a key={href} href={href} className="h-full inline-flex items-center gap-1.5 px-2.5 font-semibold text-[#9FB6D6] hover:text-white">
-              <DivisionDot division={d} />
+          ).map(([href, label]) => (
+            <a key={href} href={href} className="h-full inline-flex items-center px-2.5 font-semibold text-[#9FB6D6] hover:text-white">
               {label}
             </a>
           ))}
@@ -223,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                           >
                             <span
                               className={`w-9 h-9 flex items-center justify-center shrink-0 ${
-                                on ? 'bg-accent text-on-accent' : 'bg-[#EBF4FF] text-accent-ink'
+                                on ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-ink'
                               }`}
                             >
                               <Icon className="w-4.5 h-4.5" />
@@ -275,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
                     <a
                       href={accountHref}
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#071C41] bg-[#EBF4FF] hover:bg-sky-100 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#071C41] bg-accent-soft hover:bg-sky-100 transition-colors"
                     >
                       <ShieldCheck className="w-4 h-4 text-accent-ink" />
                       <span>{accountLabel}</span>
@@ -348,7 +334,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active, onOpenInquiry }) => {
             type="button"
             onClick={() => onOpenInquiry()}
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-              scrolled ? 'bg-[#071C41] text-white hover:bg-accent shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
+              scrolled ? 'bg-[#071C41] text-white hover:bg-accent hover:text-on-accent shadow-sm' : 'bg-white text-[#071C41] hover:bg-sky-50 shadow-md'
             }`}
           >
             Start a Project

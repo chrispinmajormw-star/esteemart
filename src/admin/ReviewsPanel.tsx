@@ -531,7 +531,7 @@ const ProjectEditor: React.FC<{
               original files never leave your device.
             </p>
             {progress && (
-              <div className="flex items-center gap-2 text-sm text-[#1E88E5]">
+              <div className="flex items-center gap-2 text-sm text-accent-ink">
                 <Loader2 className="w-4 h-4 animate-spin" /> {progress}
               </div>
             )}

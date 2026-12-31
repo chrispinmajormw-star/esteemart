@@ -1,0 +1,16 @@
+# estemsol: estemsol, estemsol edu, estemart and EstemGIS
+User-agent: *
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /settings.html
+Disallow: /learn.html
+Disallow: /teach.html
+Disallow: /builder.html
+Disallow: /market.html
+Disallow: /review.html
+Disallow: /document.html
+Disallow: /ops-report.html
+Disallow: /company-profile.html
+Disallow: /estemgis/account/
+
+Sitemap: https://estemsol.cc.cd/sitemap.xml

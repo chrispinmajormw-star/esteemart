@@ -94,7 +94,7 @@ export const MarketplacePanel: React.FC<{ isOwner: boolean; onCount?: (n: number
   if (loading) {
     return (
       <div className="py-16 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }

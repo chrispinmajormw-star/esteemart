@@ -6,14 +6,14 @@ import type { LayerStatus } from './engine';
 export type Result = { title: string; body: React.ReactNode; csv?: { name: string; rows: (string | number)[][] }; note?: string };
 
 export const NATURE_STYLE: Record<string, string> = {
-  Administrative: 'bg-[#EBF4FF] text-[#071C41]',
+  Administrative: 'bg-accent-soft text-[#071C41]',
   Reference: 'bg-[#EEF0EF] text-[#33415C]',
   Observed: 'bg-[#E3EEF8] text-[#1D4E7E]',
   'Community-mapped': 'bg-[#F1ECDF] text-[#6B4E12]',
   'Model output': 'bg-[#F4E8F3] text-[#6B2A63]',
   'Derived in your browser': 'bg-[#FBEFD9] text-[#7A4D06]',
   'Published dataset': 'bg-[#EEF0EF] text-[#33415C]',
-  'Drawn by you': 'bg-[#EBF4FF] text-[#071C41]',
+  'Drawn by you': 'bg-accent-soft text-[#071C41]',
   'Your data': 'bg-[#E6F4FB] text-accent-ink',
   'Community data': 'bg-[#FEF3C7] text-[#92400E]',
 };

@@ -212,7 +212,7 @@ export const TrainingSection: React.FC = () => {
                       className={`px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                         activeTrack === track
                           ? 'bg-[#0B1220] text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-[#1E88E5]'
+                          : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-accent-ink'
                       }`}
                     >
                       {track}
@@ -230,13 +230,13 @@ export const TrainingSection: React.FC = () => {
                     key={prog.title}
                     className={` p-6 border transition-all flex flex-col justify-between ${
                       isSelected
-                        ? 'border-[#1E88E5] bg-[#F8FBFF] shadow-float'
+                        ? 'border-accent bg-[#F8FBFF] shadow-float'
                         : 'border-slate-200/90 bg-white shadow-card hover:shadow-float'
                     }`}
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="px-3 py-1 bg-[#EBF4FF] text-[#1E88E5] text-[11px] font-bold">
+                        <span className="px-3 py-1 bg-accent-soft text-accent-ink text-[11px] font-bold">
                           {prog.track}
                         </span>
                         <span className="text-xs font-bold text-[#0B1220]">{prog.price}</span>
@@ -252,19 +252,19 @@ export const TrainingSection: React.FC = () => {
                       <div className="mt-4 flex flex-wrap gap-3 text-[11px] font-medium text-slate-600">
                         {prog.duration && (
                           <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-[#1E88E5]" />
+                            <Clock className="w-3.5 h-3.5 text-accent-ink" />
                             {prog.duration}
                           </span>
                         )}
                         {prog.format && (
                           <span className="inline-flex items-center gap-1">
-                            <Video className="w-3.5 h-3.5 text-[#1E88E5]" />
+                            <Video className="w-3.5 h-3.5 text-accent-ink" />
                             {prog.format}
                           </span>
                         )}
                         {prog.nextDate && (
                           <span className="inline-flex items-center gap-1">
-                            <CalendarIcon className="w-3.5 h-3.5 text-[#1E88E5]" />
+                            <CalendarIcon className="w-3.5 h-3.5 text-accent-ink" />
                             {prog.nextDate}
                           </span>
                         )}
@@ -277,8 +277,8 @@ export const TrainingSection: React.FC = () => {
                         onClick={() => selectProgramAndScroll(prog.title)}
                         className={`px-5 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#1E88E5] text-white'
-                            : 'bg-[#0B1220] text-white hover:bg-[#1E88E5]'
+                            ? 'bg-accent text-on-accent'
+                            : 'bg-[#0B1220] text-white hover:bg-accent hover:text-on-accent'
                         }`}
                       >
                         {isSelected ? 'Selected — Pick a Date ↓' : 'Book This Session'}
@@ -297,7 +297,7 @@ export const TrainingSection: React.FC = () => {
           className="mt-16 bg-[#F8FBFF] border border-sky-100 p-6 sm:p-10 shadow-card"
         >
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-white text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-white text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
               <GraduationCap className="w-3.5 h-3.5" />
               Interactive Booking Calendar
             </span>
@@ -311,7 +311,7 @@ export const TrainingSection: React.FC = () => {
 
           {submitted ? (
             <div className="mt-8 bg-white p-8 sm:p-10 text-center border border-slate-200 max-w-xl mx-auto">
-              <div className="w-14 h-14 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 bg-accent-soft text-accent-ink flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="mt-4 font-display font-extrabold text-2xl text-[#0B1220]">
@@ -326,7 +326,7 @@ export const TrainingSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
-                className="mt-6 px-6 py-2.5 bg-[#0B1220] text-white text-xs font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer"
+                className="mt-6 px-6 py-2.5 bg-[#0B1220] text-white text-xs font-bold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer"
               >
                 Book another session
               </button>
@@ -346,7 +346,7 @@ export const TrainingSection: React.FC = () => {
                         disabled={isPrevMonthDisabled}
                         onClick={() => shiftMonth(-1)}
                         aria-label="Previous month"
-                        className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                        className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:border-accent hover:text-accent-ink disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -354,7 +354,7 @@ export const TrainingSection: React.FC = () => {
                         type="button"
                         onClick={() => shiftMonth(1)}
                         aria-label="Next month"
-                        className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
+                        className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:border-accent hover:text-accent-ink cursor-pointer"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -384,10 +384,10 @@ export const TrainingSection: React.FC = () => {
                           onClick={() => setSelectedDate(key)}
                           className={`h-10 text-xs font-semibold transition-all ${
                             isSelected
-                              ? 'bg-[#1E88E5] text-white shadow-sm'
+                              ? 'bg-accent text-on-accent shadow-sm'
                               : disabled
                                 ? 'text-slate-300 cursor-not-allowed'
-                                : 'text-[#0B1220] hover:bg-sky-50 hover:text-[#1E88E5] cursor-pointer'
+                                : 'text-[#0B1220] hover:bg-sky-50 hover:text-accent-ink cursor-pointer'
                           }`}
                         >
                           {dateObj.getDate()}
@@ -415,7 +415,7 @@ export const TrainingSection: React.FC = () => {
                           className={`px-3 py-2.5 text-xs font-semibold border transition-all cursor-pointer ${
                             selectedSlot === slot
                               ? 'bg-[#0B1220] text-white border-[#0B1220]'
-                              : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E88E5]'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-accent'
                           }`}
                         >
                           {slot}
@@ -436,8 +436,8 @@ export const TrainingSection: React.FC = () => {
                           onClick={() => setFormat(opt)}
                           className={`px-3 py-2.5 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                             format === opt
-                              ? 'bg-[#EBF4FF] text-[#1E88E5] border-[#1E88E5]'
-                              : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E88E5]'
+                              ? 'bg-accent-soft text-accent-ink border-accent'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-accent'
                           }`}
                         >
                           {opt.startsWith('Online') ? (
@@ -463,8 +463,8 @@ export const TrainingSection: React.FC = () => {
                           onClick={() => setGroupSize(sz)}
                           className={`px-2.5 py-2 text-[11px] font-semibold border flex items-center justify-center gap-1 transition-all cursor-pointer ${
                             groupSize === sz
-                              ? 'bg-[#EBF4FF] text-[#1E88E5] border-[#1E88E5]'
-                              : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E88E5]'
+                              ? 'bg-accent-soft text-accent-ink border-accent'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-accent'
                           }`}
                         >
                           <Users className="w-3 h-3 shrink-0" />
@@ -489,7 +489,7 @@ export const TrainingSection: React.FC = () => {
                     id="corp-program"
                     value={selectedProgram}
                     onChange={(e) => setSelectedProgram(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm bg-white focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                   >
                     {programs.map((p) => (
                       <option key={p.title} value={p.title}>
@@ -511,7 +511,7 @@ export const TrainingSection: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                   <div>
@@ -524,7 +524,7 @@ export const TrainingSection: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@organisation.com"
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                 </div>
@@ -539,7 +539,7 @@ export const TrainingSection: React.FC = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+265 ..."
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                   <div>
@@ -552,7 +552,7 @@ export const TrainingSection: React.FC = () => {
                       onChange={(e) => setOrganisation(e.target.value)}
                       placeholder="e.g. NGO, company, ministry, university"
                       required
-                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
                     />
                   </div>
                 </div>
@@ -566,7 +566,7 @@ export const TrainingSection: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Share your skill level, team goals, or specific tools (e.g., AI workflows, QGIS, React, Dashboards)..."
-                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25 resize-none"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 resize-none"
                   />
                 </div>
 
@@ -578,7 +578,7 @@ export const TrainingSection: React.FC = () => {
                   <button
                     type="submit"
                     disabled={sending || !agreed}
-                    className="w-full py-3 bg-[#0B1220] text-white text-sm font-bold hover:bg-[#1E88E5] transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full py-3 bg-[#0B1220] text-white text-sm font-bold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {sending ? 'Submitting Booking…' : 'Confirm Booking Request'}
                   </button>

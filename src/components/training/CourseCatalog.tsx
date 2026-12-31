@@ -398,7 +398,7 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
                 onClick={() => toggleLevel(l)}
                 aria-pressed={levels.includes(l)}
                 className={`px-3 py-1.5 border text-[12.5px] font-medium cursor-pointer ${
-                  levels.includes(l) ? 'border-accent bg-[#EBF4FF] text-accent-ink' : 'border-[#D6E4F3] text-slate-600'
+                  levels.includes(l) ? 'border-accent bg-accent-soft text-accent-ink' : 'border-[#D6E4F3] text-slate-600'
                 }`}
               >
                 {l}
@@ -410,13 +410,13 @@ export const CourseCatalog: React.FC<{ courses?: Course[]; ratings?: Record<stri
         {filtered && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {cat && (
-              <button type="button" onClick={() => setCat(ALL)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 bg-[#EBF4FF] text-[12.5px] font-medium text-[#071C41] cursor-pointer">
+              <button type="button" onClick={() => setCat(ALL)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 bg-accent-soft text-[12.5px] font-medium text-[#071C41] cursor-pointer">
                 {cat}
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
             {levels.map((l) => (
-              <button key={l} type="button" onClick={() => toggleLevel(l)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 bg-[#EBF4FF] text-[12.5px] font-medium text-[#071C41] cursor-pointer">
+              <button key={l} type="button" onClick={() => toggleLevel(l)} className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 bg-accent-soft text-[12.5px] font-medium text-[#071C41] cursor-pointer">
                 {l}
                 <X className="w-3.5 h-3.5" />
               </button>

@@ -8,7 +8,7 @@ import {
   Palette,
   BrainCircuit,
   GraduationCap,
-  ArrowUpRight,
+  ArrowUpRight, ArrowRight,
   CheckCircle2,
   ExternalLink,
   ImageIcon,
@@ -51,6 +51,8 @@ interface AreaDef {
   projectCategory: string;
   keywords: string[];
   specificWork: string[];
+  /** a division that specialises in this area */
+  division?: { href: string; label: string; text: string };
 }
 
 const AREAS: AreaDef[] = [
@@ -98,6 +100,11 @@ const AREAS: AreaDef[] = [
       'Spatial data cleaning, digitizing & shapefile/GeoJSON prep',
       'QGIS workflows, GPS survey integration & spatial analysis',
     ],
+    division: {
+      href: 'estemgis/',
+      label: 'Visit EstemGIS',
+      text: 'EstemGIS, our geospatial division, also runs a free Malawi map explorer with open data, an AI map maker and analysis tools you can try before you commission work.',
+    },
   },
   {
     id: 'management',
@@ -278,7 +285,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                 className="group bg-white p-5 sm:p-6 border border-slate-200/80 shadow-card hover:shadow-float hover:-translate-y-0.5 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-11 h-11 bg-[#EBF4FF] text-accent-ink flex items-center justify-center group-hover:bg-accent group-hover:text-on-accent transition-colors">
+                  <div className="w-11 h-11 bg-accent-soft text-accent-ink flex items-center justify-center group-hover:bg-accent group-hover:text-on-accent transition-colors">
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="mt-4 font-display font-bold text-base text-[#071C41] leading-snug">
@@ -361,7 +368,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
             <div className="bg-white border border-slate-200/80 shadow-card p-6 sm:p-8">
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-slate-100">
                 <div className="flex items-start gap-4 max-w-2xl">
-                  <div className="w-12 h-12 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0">
                     <selectedArea.icon className="w-6 h-6" />
                   </div>
                   <div>
@@ -440,6 +447,15 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                 </div>
               </div>
 
+              {selectedArea.division && (
+                <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 justify-between border-l-4 border-accent bg-accent-soft px-4 py-3.5">
+                  <p className="text-sm text-[#071C41]">{selectedArea.division.text}</p>
+                  <a href={selectedArea.division.href} className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink hover:underline">
+                    {selectedArea.division.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
+
               {/* Matching Live Systems */}
               {matchingSystems.length > 0 && (
                 <div className="mt-8">
@@ -453,7 +469,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                         className="flex items-start justify-between gap-4 p-4 border border-slate-200/80 bg-white"
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-10 h-10 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0 overflow-hidden">
+                          <div className="w-10 h-10 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0 overflow-hidden">
                             {sys.logo ? (
                               <img src={sys.logo} alt={sys.name} className="w-full h-full object-contain p-1.5" />
                             ) : (
@@ -470,7 +486,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                             href={sys.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#EBF4FF] text-accent-ink text-xs font-bold hover:bg-accent hover:text-on-accent transition-colors shrink-0"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-accent-soft text-accent-ink text-xs font-bold hover:bg-accent hover:text-on-accent transition-colors shrink-0"
                           >
                             Open
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -547,7 +563,7 @@ export const ConsultancyAreas: React.FC<ConsultancyAreasProps> = ({ onOpenInquir
                                 href={project.linkUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#EBF4FF] text-accent-ink text-[11px] font-bold hover:bg-accent hover:text-on-accent transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-accent-soft text-accent-ink text-[11px] font-bold hover:bg-accent hover:text-on-accent transition-colors"
                               >
                                 Visit Live
                                 <ExternalLink className="w-3 h-3" />

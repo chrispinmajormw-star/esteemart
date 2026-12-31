@@ -137,7 +137,7 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
                   setOver({ id: s.def.id, after: e.clientY > r.top + r.height / 2 });
                 }}
                 onDrop={(e) => { e.preventDefault(); if (over) drop(over.id, over.after); setDrag(null); setOver(null); }}
-                className={`relative flex items-center gap-1.5 pl-1 pr-1.5 py-1.5 ${drag === s.def.id ? 'opacity-40' : ''} ${isEditing ? 'bg-[#EBF4FF]' : ''}`}
+                className={`relative flex items-center gap-1.5 pl-1 pr-1.5 py-1.5 ${drag === s.def.id ? 'opacity-40' : ''} ${isEditing ? 'bg-accent-soft' : ''}`}
               >
                 {isOver && drag && drag !== s.def.id && <span aria-hidden="true" className={`absolute left-0 right-0 h-0.5 bg-accent ${over!.after ? '-bottom-px' : '-top-px'}`} />}
                 <span className="cursor-grab active:cursor-grabbing text-[#8A9AB3] px-0.5" title="Drag to move up or down" aria-hidden="true"><GripVertical className="w-4 h-4" /></span>

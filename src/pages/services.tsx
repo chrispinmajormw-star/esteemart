@@ -20,7 +20,7 @@ const Services = () => {
       <div className="pb-16 text-center">
         <a
           href="pricing.html"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent hover:text-on-accent transition-colors"
         >
           See packages &amp; prices
           <ArrowRight className="w-4 h-4" />

@@ -22,7 +22,7 @@ interface Inquiry {
 const STATUSES = ['new', 'contacted', 'in progress', 'done', 'not interested'];
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'bg-sky-100 text-[#1E88E5]',
+  new: 'bg-sky-100 text-accent-ink',
   contacted: 'bg-amber-100 text-amber-700',
   'in progress': 'bg-indigo-100 text-indigo-700',
   done: 'bg-emerald-100 text-emerald-700',
@@ -83,7 +83,7 @@ const Workflow: React.FC<{
           >
             <span
               className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                done(t) ? 'bg-emerald-500 text-white' : step === t ? 'bg-[#1E88E5] text-white' : 'bg-slate-200 text-slate-500'
+                done(t) ? 'bg-emerald-500 text-white' : step === t ? 'bg-accent text-on-accent' : 'bg-slate-200 text-slate-500'
               }`}
             >
               {done(t) ? '✓' : i + 1}
@@ -115,7 +115,7 @@ const Workflow: React.FC<{
               setBusy(false);
             }
           }}
-          className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-[#1E88E5] cursor-pointer"
+          className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-accent-ink cursor-pointer"
         >
           <Eye className="w-4 h-4" />
           {review ? (
@@ -136,7 +136,7 @@ const Workflow: React.FC<{
             key={d.id}
             type="button"
             onClick={() => onOpenDoc(d.id)}
-            className="w-full flex flex-wrap items-center gap-3 px-3 py-2 border border-slate-100 hover:border-[#1E88E5] text-left cursor-pointer"
+            className="w-full flex flex-wrap items-center gap-3 px-3 py-2 border border-slate-100 hover:border-accent text-left cursor-pointer"
           >
             <span className="font-mono text-xs font-semibold">{d.number}</span>
             <span className="flex-1 text-xs text-slate-500">{new Date(d.created_at).toLocaleDateString()}</span>
@@ -286,7 +286,7 @@ export const InquiriesPanel: React.FC<{
             className={`px-3.5 py-1.5 text-xs font-semibold capitalize transition-all cursor-pointer ${
               filterStatus === st
                 ? 'bg-[#0B1220] text-white shadow-xs'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-[#1E88E5]'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-accent'
             }`}
           >
             {st}
@@ -329,7 +329,7 @@ export const InquiriesPanel: React.FC<{
                     {r.email}
                     {r.phone && ` • ${r.phone}`} • {new Date(r.created_at).toLocaleString()}
                   </p>
-                  {r.package && <p className="mt-1.5 text-xs font-semibold text-[#1E88E5]">{r.package}</p>}
+                  {r.package && <p className="mt-1.5 text-xs font-semibold text-accent-ink">{r.package}</p>}
                 </div>
                 <select
                   className={inputCls + ' max-w-[160px]'}

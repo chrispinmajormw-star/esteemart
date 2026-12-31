@@ -109,6 +109,20 @@ Check it once a week. It shows:
 - **People:** every account with its sign-in history. You can deactivate, reactivate or delete accounts, and add a secondary admin.
 - **Secondary admins** can do the daily work: confirm payments, approvals, inquiries and the marketplace. They cannot decide refunds, revoke certificates, change Site Settings or manage People.
 
+## Legal pages (owner): Site Settings → Legal pages
+
+The Terms of Service are in parts: **General terms** for all of estemsol, and one part for each division: **estemsol** (projects and consultancy), **estemsol edu** (courses and training), **estemart** (the marketplace) and **EstemGIS** (maps, data and tools). Edit each part in its own box, together with the Privacy Policy and the Cancellation & Refund Policy. **View page** opens that part on the website. Update the **Last updated** date whenever you change something important.
+
+## EstemGIS
+
+- **Admin → EstemGIS → Community data:** hide public layers that break the EstemGIS terms; unhide them later if needed.
+- **Admin → EstemGIS → Requests:** GIS project requests from the EstemGIS contact and services pages, with their status (new, in discussion, quoted…).
+- **Admin → EstemGIS → Source status:** whether each connected open-data service is responding.
+
+## Look and divisions
+
+Each division keeps its own logo and accent colour; the dashboard uses the estemsol cyan. You can switch the dashboard (and the whole site, on that device) between **Light**, **Dark** and **System** with the **Look** buttons at the bottom of the admin menu.
+
 ## Good habits
 
 - Confirm payments only against your statement, never against a screenshot alone.

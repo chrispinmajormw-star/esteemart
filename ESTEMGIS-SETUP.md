@@ -346,3 +346,12 @@ estemsol keeps one corporate look; each division is told apart by its logo and i
 Use these classes, not fixed colours, for anything that should follow the division. Body text, headings, layout, status colours (green for done or paid, red for errors) and category colours stay the same everywhere. Text on accent buttons is navy for estemsol, estemart and EstemGIS and white for estemsol edu, chosen to meet WCAG AA contrast.
 
 **Logos.** `src/site/DivisionLogo.tsx` shows the right logo for each division: the coloured version on white headers and the white version on dark bars, footers and in the dark look. The files are in `public/images/brand/` (`estemedu-*`, `estemart-*`, `estemgis-*`, and the estemsol `logo-horizontal-*`). The division strip at the top of every page marks each division with a small square in its colour and underlines the current one.
+
+
+## 23. Terms of Service by division
+
+The Terms page (`/terms.html`) has a part for each division: **General terms** (all of estemsol), **estemsol** (projects and consultancy, including paid GIS work), **estemsol edu**, **estemart** and **EstemGIS**. Open a part with `?d=web`, `?d=edu`, `?d=market` or `?d=gis`; the page takes that division's colour, and each division's footer links to its own part (EstemGIS: `/terms.html?d=gis`).
+
+The EstemGIS part covers: what EstemGIS is for, not for emergencies or forecasts, open data sources and licences (including non-commercial layers), how analysis results are worked out, the AI map maker (what is sent, not stored, daily limit), My data and community data (responsibility, other people's personal information, sharing), saved maps and exports, fair use of the services it connects to, and no guarantee for the free tools. The Privacy Policy explains the AI map maker, map services and location, and the Refund Policy notes that the free EstemGIS tools involve no payment.
+
+Edit every part, plus Privacy and Refund, in **Admin → Site Settings → Legal Pages**. Have a Malawian lawyer review the texts.

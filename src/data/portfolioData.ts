@@ -67,7 +67,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "What services does estemsol offer?",
     answer:
-      "Consultancy and project work across websites and web platforms, mobile apps, map creation and GIS systems, organisation management systems, dashboards and analytics, and graphics design. We also run a training academy with online courses and corporate workshops, and a freelancer marketplace where you can hire reviewed freelancers with protected payment.",
+      "Consultancy and project work across websites and web platforms, mobile apps, map creation and GIS systems, organisation management systems, dashboards and analytics, and graphics design. We also run estemsol edu, a training academy with online courses and corporate workshops; estemart, a freelancer marketplace where you can hire reviewed freelancers with protected payment; and EstemGIS, our geospatial division with a free Malawi map explorer and GIS services.",
   },
   {
     question: "How long does a typical project or training take?",
@@ -128,5 +128,40 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: "Can I get updates on WhatsApp?",
     answer:
       "Yes. In My marketplace, switch on WhatsApp updates and enter your number. We will message you about your own projects, such as a new quote, a confirmed payment or approved work. No advertising, and you can switch it off at any time.",
+  },
+  {
+    question: "What are estemsol's divisions?",
+    answer:
+      "estemsol has four divisions that share one account: estemsol (consultancy and project work), estemsol edu (the training academy), estemart (the freelancer marketplace and Joboard) and EstemGIS (the geospatial division with the free Malawi map explorer and GIS services). Each division has its own part of our Terms of Service.",
+  },
+  {
+    question: "What is EstemGIS and is it free?",
+    answer:
+      "EstemGIS is our geospatial division. Its map explorer brings Malawi's districts, Traditional Authorities, towns, land cover, surface water, satellite imagery and open datasets together in one map, with simple analysis tools. The explorer is free and works in your browser and on a phone. A free account lets you save maps and keep your own data. Maps, analysis and field data collection made for you are quoted like our other projects.",
+  },
+  {
+    question: "Where does EstemGIS data come from, and can I use it in my report?",
+    answer:
+      "Every layer shows its source, date, licence and limitations: for example geoBoundaries, OpenStreetMap, MASDAP, HDX, ESA WorldCover, JRC Global Surface Water and NASA. You can use maps you make, keeping the source credits that exports include. Some layers allow non-commercial use only, so check a layer's licence before using it in paid work.",
+  },
+  {
+    question: "Does EstemGIS forecast floods?",
+    answer:
+      "No. EstemGIS shows observed surface water since 1984, low-lying land you set the height for, and the facilities nearby, and it labels what was observed, what was modelled and what was worked out in your browser. It does not forecast floods and should not be the only basis for emergency decisions. In an emergency, follow official guidance from DoDMA and the authorities.",
+  },
+  {
+    question: "What happens to what I type into the AI map maker?",
+    answer:
+      "Only your typed request, with email addresses and phone numbers removed first, and the list of map layers are sent to our AI provider to choose the layers. We do not store or log your request. Please don't type personal or confidential information into it. Each person has a daily number of AI maps.",
+  },
+  {
+    question: "Can I put my organisation's facilities on the map?",
+    answer:
+      "Yes. Sign in, open My data in the explorer and add your facilities, boreholes, project sites or areas with your own fields, or import a file. Your data is private unless you share it by link or make it public; public data appears in Community data, marked as not checked by EstemGIS.",
+  },
+  {
+    question: "Can I use estemsol in dark mode?",
+    answer:
+      "Yes. Choose Light, Dark or System (follows your device) in your account menu, on Account settings, or with the small buttons in the footer. The choice applies to estemsol, estemsol edu, estemart and EstemGIS on that device.",
   },
 ];

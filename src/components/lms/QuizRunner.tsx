@@ -38,7 +38,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
     return (
       <div className="space-y-2" role="radiogroup">
         {opts.map((o) => (
-          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${value === o.id ? 'border-accent bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
+          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${value === o.id ? 'border-accent bg-accent-soft' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
             <input type="radio" name={q.id} checked={value === o.id} onChange={() => onChange(o.id)} className="mt-1 accent-[var(--accent-ink)]" />
             <span className="text-[14.5px] text-[#1F2E4A]">{o.text}</span>
           </label>
@@ -50,7 +50,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
     return (
       <div className="space-y-2">
         {opts.map((o) => (
-          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${set.has(o.id) ? 'border-accent bg-[#EBF4FF]' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
+          <label key={o.id} className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${set.has(o.id) ? 'border-accent bg-accent-soft' : 'border-[#DCE6F2] hover:border-[#9CC9F0]'}`}>
             <input
               type="checkbox"
               checked={set.has(o.id)}
@@ -77,7 +77,7 @@ const QuestionInput: React.FC<{ q: PlayerQuestion; value: unknown; onChange: (v:
             type="button"
             onClick={() => onChange(v)}
             aria-pressed={value === v}
-            className={`flex-1 py-3 border text-[14.5px] font-semibold cursor-pointer ${value === v ? 'border-accent bg-[#EBF4FF] text-accent-ink' : 'border-[#DCE6F2] text-[#1F2E4A] hover:border-[#9CC9F0]'}`}
+            className={`flex-1 py-3 border text-[14.5px] font-semibold cursor-pointer ${value === v ? 'border-accent bg-accent-soft text-accent-ink' : 'border-[#DCE6F2] text-[#1F2E4A] hover:border-[#9CC9F0]'}`}
           >
             {v ? 'True' : 'False'}
           </button>

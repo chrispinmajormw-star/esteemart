@@ -304,7 +304,7 @@ export const Gallery: React.FC<{ images: string[]; title: string }> = ({ images,
               onClick={() => setI(n)}
               aria-label={`Show picture ${n + 1}`}
               aria-current={n === i}
-              className={`shrink-0 w-24 h-20 overflow-hidden border-2 cursor-pointer ${n === i ? 'border-[#1E88E5]' : 'border-transparent opacity-70 hover:opacity-100'}`}
+              className={`shrink-0 w-24 h-20 overflow-hidden border-2 cursor-pointer ${n === i ? 'border-accent' : 'border-transparent opacity-70 hover:opacity-100'}`}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />
             </button>

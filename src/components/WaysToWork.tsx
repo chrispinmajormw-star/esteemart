@@ -1,9 +1,9 @@
 import React from 'react';
-import { ArrowRight, Briefcase, GraduationCap, Handshake, Users } from 'lucide-react';
+import { ArrowRight, Briefcase, GraduationCap, Handshake, Map as MapIcon, Users } from 'lucide-react';
 
 // =====================================================================
-// Home: the four ways people work with estemsol, right under the hero,
-// so every visitor (client, student, freelancer, partner) finds their way in.
+// Home: the ways people work with estemsol, right under the hero, so every
+// visitor (client, student, freelancer, map user, partner) finds their way in.
 // =====================================================================
 
 const WAYS = [
@@ -29,6 +29,13 @@ const WAYS = [
     href: 'freelancers.html',
   },
   {
+    icon: MapIcon,
+    title: 'Explore maps and data',
+    text: 'EstemGIS: a free Malawi map explorer with open data, AI maps and analysis tools, plus GIS work done for you.',
+    cta: 'Open EstemGIS',
+    href: 'estemgis/',
+  },
+  {
     icon: Handshake,
     title: 'Partner with us',
     text: 'Universities, NGOs, companies and communities working with us on training, mapping and digital systems.',
@@ -41,14 +48,14 @@ export const WaysToWork: React.FC = () => (
   <section aria-labelledby="ways-title" className="py-14 sm:py-20 bg-white">
     <div className="max-w-6xl mx-auto px-5 sm:px-8">
       <h2 id="ways-title" className="font-display font-bold text-[24px] sm:text-[32px] tracking-[-0.02em] text-[#071C41]">
-        Four ways to work with estemsol
+        Five ways to work with estemsol
       </h2>
-      <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden bg-[#E3ECF6] border border-[#E3ECF6]">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-px overflow-hidden bg-[#E3ECF6] border border-[#E3ECF6]">
         {WAYS.map(({ icon: Icon, title, text, cta, href }) => (
           <a
             key={title}
             href={href}
-            className="group bg-white px-5 py-4 sm:p-7 flex items-center gap-4 sm:flex-col sm:items-start sm:gap-0 hover:bg-[#F7FAFD] transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2"
+            className="group bg-white px-5 py-4 sm:p-6 flex items-center gap-4 sm:flex-col sm:items-start sm:gap-0 hover:bg-[#F7FAFD] transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2"
           >
             <span className="w-11 h-11 shrink-0 bg-[#071C41] text-accent-bright grid place-items-center">
               <Icon className="w-5 h-5" />

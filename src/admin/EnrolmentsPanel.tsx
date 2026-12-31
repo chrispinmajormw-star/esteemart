@@ -65,7 +65,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 const BADGE: Record<Enrollment['status'], string> = {
   registered: 'bg-amber-100 text-amber-700',
-  paid: 'bg-sky-100 text-[#1E88E5]',
+  paid: 'bg-sky-100 text-accent-ink',
   completed: 'bg-emerald-100 text-emerald-700',
   cancelled: 'bg-slate-100 text-slate-500',
 };
@@ -201,7 +201,7 @@ const Row: React.FC<{
           <span className="px-2.5 py-1 text-[11px] font-bold whitespace-nowrap bg-violet-100 text-violet-700">Ready for certificate</span>
         )}
         {paid && e.training_link && (
-          <span title="Training link attached" className="hidden sm:inline-flex text-[#1E88E5]">
+          <span title="Training link attached" className="hidden sm:inline-flex text-accent-ink">
             <Link2 className="w-4 h-4" />
           </span>
         )}
@@ -493,7 +493,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?
   if (loading) {
     return (
       <div className="py-16 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -529,7 +529,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?
             type="button"
             onClick={() => setFilter(f.id)}
             className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              filter === f.id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#1E88E5]'
+              filter === f.id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-accent'
             }`}
           >
             {f.label} <span className="opacity-60">{counts[f.id]}</span>
@@ -541,7 +541,7 @@ export const EnrolmentsPanel: React.FC<{ onCount?: (n: number) => void; isOwner?
       {course && (
         <div className="border border-sky-200 bg-sky-50/60 p-4 sm:p-5 space-y-3">
           <div className="flex items-start gap-3">
-            <Users className="w-5 h-5 text-[#1E88E5] mt-0.5 shrink-0" />
+            <Users className="w-5 h-5 text-accent-ink mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold text-sm text-[#0B1220]">Class link for this course</p>
               <p className="text-xs text-slate-500">

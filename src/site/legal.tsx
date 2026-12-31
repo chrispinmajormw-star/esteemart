@@ -1,26 +1,31 @@
 import React from 'react';
 import { FileText, ShieldCheck, RotateCcw, ArrowRight } from 'lucide-react';
 import { SiteSettings } from '../lib/content';
-import {
-  DEFAULT_PRIVACY,
-  DEFAULT_REFUND,
-  DEFAULT_TERMS,
-  LEGAL_LAST_UPDATED,
-  LegalKey,
-} from '../data/legal';
+import { DEFAULT_PRIVACY, DEFAULT_REFUND, DEFAULT_TERMS_PARTS, LEGAL_LAST_UPDATED, type LegalKey, type TermsPart } from '../data/legal';
 
 // ---------------------------------------------------------------------
 // Text helpers
 // ---------------------------------------------------------------------
-const RAW: Record<LegalKey, (s: SiteSettings) => string> = {
-  terms: (s) => s.termsText?.trim() || DEFAULT_TERMS,
+/** where each Terms part is kept in Site Settings (empty = the built-in text) */
+export const TERMS_FIELD: Record<TermsPart, 'termsGeneralText' | 'termsWebText' | 'termsEduText' | 'termsMarketText' | 'termsGisText'> = {
+  general: 'termsGeneralText',
+  web: 'termsWebText',
+  edu: 'termsEduText',
+  market: 'termsMarketText',
+  gis: 'termsGisText',
+};
+
+const RAW: Record<Exclude<LegalKey, 'terms'>, (s: SiteSettings) => string> = {
   privacy: (s) => s.privacyText?.trim() || DEFAULT_PRIVACY,
   refund: (s) => s.refundText?.trim() || DEFAULT_REFUND,
 };
 
+/** the address of one part of the Terms of Service (general, or a division) */
+export const termsHref = (part: TermsPart = 'general', section = '') => `terms.html${part === 'general' ? '' : `?d=${part}`}${section ? `#${section}` : ''}`;
+
 /** The document text with {{brand}}, {{email}} … filled in from Site Settings */
-export const legalText = (key: LegalKey, s: SiteSettings): string =>
-  RAW[key](s)
+export const legalText = (key: LegalKey, s: SiteSettings, part: TermsPart = 'general'): string =>
+  (key === 'terms' ? s[TERMS_FIELD[part]]?.trim() || DEFAULT_TERMS_PARTS[part] : RAW[key](s))
     .replace(/\{\{\s*brand\s*\}\}/g, s.brandName)
     .replace(/\{\{\s*email\s*\}\}/g, s.email || 'the email address on our Contact page')
     .replace(/\{\{\s*phone\s*\}\}/g, s.phone || 'the phone number on our Contact page')
@@ -73,7 +78,7 @@ export const LegalText: React.FC<{ text: string }> = ({ text }) => {
   const flushList = () => {
     if (list.length) {
       blocks.push(
-        <ul key={blocks.length} className="mt-3 space-y-2 pl-5 list-disc marker:text-[#1E88E5]">
+        <ul key={blocks.length} className="mt-3 space-y-2 pl-5 list-disc marker:text-accent-ink">
           {list.map((item, i) => (
             <li key={i} className="text-[15px] text-slate-600 leading-relaxed pl-1">
               {inline(item)}
@@ -136,7 +141,7 @@ export const TermsNotice: React.FC<{ variant?: 'project' | 'training' }> = ({ va
         ];
 
   const links = [
-    { href: 'terms.html', label: 'Terms of Service', icon: FileText },
+    { href: termsHref(variant === 'training' ? 'edu' : 'web'), label: 'Terms of Service', icon: FileText },
     { href: 'refund.html', label: 'Cancellation & Refunds', icon: RotateCcw },
     { href: 'privacy.html', label: 'Privacy Policy', icon: ShieldCheck },
   ];
@@ -171,13 +176,13 @@ export const TermsNotice: React.FC<{ variant?: 'project' | 'training' }> = ({ va
               <a
                 key={href}
                 href={href}
-                className="group flex items-center gap-3 bg-white border border-slate-200 px-4 py-3.5 hover:border-[#1E88E5] transition-colors"
+                className="group flex items-center gap-3 bg-white border border-slate-200 px-4 py-3.5 hover:border-accent transition-colors"
               >
-                <span className="w-9 h-9 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0">
                   <Icon className="w-4.5 h-4.5" />
                 </span>
                 <span className="flex-1 text-sm font-semibold text-[#0B1220]">{label}</span>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#1E88E5] group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-accent-ink group-hover:translate-x-0.5 transition-transform" />
               </a>
             ))}
           </div>
@@ -201,19 +206,19 @@ export const TermsCheckbox: React.FC<{
       required
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
-      className="mt-0.5 w-4 h-4 accent-[#1E88E5] shrink-0 cursor-pointer"
+      className="mt-0.5 w-4 h-4 accent-[var(--accent-ink)] shrink-0 cursor-pointer"
     />
     <span className="text-xs text-slate-600 leading-relaxed">
       I have read and agree to the{' '}
-      <a href="terms.html" target="_blank" rel="noopener" className="font-semibold text-[#1E88E5] hover:underline">
+      <a href={termsHref(variant === 'training' ? 'edu' : 'web')} target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
         Terms of Service
       </a>
       ,{' '}
-      <a href="refund.html" target="_blank" rel="noopener" className="font-semibold text-[#1E88E5] hover:underline">
+      <a href="refund.html" target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
         {variant === 'training' ? 'Cancellation Policy' : 'Refund Policy'}
       </a>{' '}
       and{' '}
-      <a href="privacy.html" target="_blank" rel="noopener" className="font-semibold text-[#1E88E5] hover:underline">
+      <a href="privacy.html" target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
         Privacy Policy
       </a>
       .

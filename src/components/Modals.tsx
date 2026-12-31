@@ -26,7 +26,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ open, presetPackage,
           type="button"
           onClick={onClose}
           aria-label="Close inquiry form"
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-sky-50 hover:text-[#1E88E5] cursor-pointer"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-sky-50 hover:text-accent-ink cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

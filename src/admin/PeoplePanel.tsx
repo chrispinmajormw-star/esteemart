@@ -39,7 +39,7 @@ const ROLE_LABEL: Record<Role, string> = { owner: 'Owner', admin: 'Secondary adm
 const ROLE_STYLE: Record<Role, string> = {
   owner: 'bg-[#0B1220] text-white',
   admin: 'bg-violet-100 text-violet-700',
-  instructor: 'bg-sky-100 text-[#1E88E5]',
+  instructor: 'bg-sky-100 text-accent-ink',
   student: 'bg-slate-100 text-slate-600',
 };
 
@@ -78,7 +78,7 @@ const History_: React.FC<{ id: string }> = ({ id }) => {
       setRows((data as LoginEntry[]) || []);
     });
   }, [id]);
-  if (!rows) return <Loader2 className="w-4 h-4 animate-spin text-[#1E88E5]" />;
+  if (!rows) return <Loader2 className="w-4 h-4 animate-spin text-accent-ink" />;
   if (error) return <p className="text-xs text-rose-600">{error}</p>;
   if (!rows.length) return <p className="text-xs text-slate-500">No sign-ins recorded yet.</p>;
   return (
@@ -162,7 +162,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
   if (loading) {
     return (
       <div className="py-16 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -235,7 +235,7 @@ export const PeoplePanel: React.FC<{ meId: string }> = ({ meId }) => {
               type="button"
               onClick={() => setFilter(id)}
               className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#1E88E5]'
+                filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-accent'
               }`}
             >
               {label} <span className="opacity-60">{id === 'admin' ? counts.admin + counts.owner : counts[id]}</span>

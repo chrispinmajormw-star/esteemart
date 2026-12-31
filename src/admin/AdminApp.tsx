@@ -139,7 +139,7 @@ interface OverviewStats {
 // Login screen
 // ---------------------------------------------------------------------
 const loginInput =
-  'w-full px-3.5 py-3 border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25';
+  'w-full px-3.5 py-3 border border-slate-200 bg-white text-[15px] text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recovery, onRecovered }) => {
   const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
@@ -249,7 +249,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
                   setSent(false);
                   setMsg(null);
                 }}
-                className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#1E88E5] hover:text-[#071C41] cursor-pointer"
+                className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-ink hover:text-[#071C41] cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" /> Back to sign in
               </button>
@@ -259,7 +259,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
 
             {mode === 'forgot' && sent ? (
               <div className="mt-6 bg-sky-50 border border-sky-100 p-5" role="status">
-                <MailCheck className="w-8 h-8 text-[#1E88E5]" />
+                <MailCheck className="w-8 h-8 text-accent-ink" />
                 <p className="mt-3 font-semibold text-[#071C41]">Check your email</p>
                 <p className="mt-1 text-[14px] text-slate-600">
                   If <b>{email.trim()}</b> belongs to an account, a reset link is on its way. Open it on this device to set a new password.
@@ -289,7 +289,7 @@ const Login: React.FC<{ recovery: boolean; onRecovered: () => void }> = ({ recov
                             setMode('forgot');
                             setMsg(null);
                           }}
-                          className="text-[13.5px] font-medium text-[#1E88E5] hover:underline cursor-pointer"
+                          className="text-[13.5px] font-medium text-accent-ink hover:underline cursor-pointer"
                         >
                           Forgot password?
                         </button>
@@ -351,7 +351,7 @@ const OverviewPanel: React.FC<{
       value: stats ? stats.newInquiries : '—',
       sub: stats ? `${stats.totalInquiries} total received` : 'Loading…',
       icon: Inbox,
-      accent: 'bg-sky-50 text-[#1E88E5]',
+      accent: 'bg-sky-50 text-accent-ink',
       onClick: () => onNavigate('inquiries'),
     },
     {
@@ -447,13 +447,13 @@ const OverviewPanel: React.FC<{
               key={m.label}
               type="button"
               onClick={m.onClick}
-              className="text-left bg-white border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-[#1E88E5]/50 transition-all cursor-pointer group"
+              className="text-left bg-white border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-accent/50 transition-all cursor-pointer group"
             >
               <div className="flex items-center justify-between">
                 <span className={`w-10 h-10 flex items-center justify-center ${m.accent}`}>
                   <Icon className="w-5 h-5" />
                 </span>
-                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1E88E5] group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-accent-ink group-hover:translate-x-0.5 transition-all" />
               </div>
               <p className="mt-4 font-display font-extrabold text-3xl text-[#0B1220]">{m.value}</p>
               <p className="mt-1 text-xs font-semibold text-slate-700">{m.label}</p>
@@ -476,9 +476,9 @@ const OverviewPanel: React.FC<{
                   key={qa.title}
                   type="button"
                   onClick={() => onNavigate(qa.tab, qa.group)}
-                  className="text-left border border-slate-200/80 p-4 hover:border-[#1E88E5] hover:bg-sky-50/40 transition-all cursor-pointer group"
+                  className="text-left border border-slate-200/80 p-4 hover:border-accent hover:bg-sky-50/40 transition-all cursor-pointer group"
                 >
-                  <div className="w-9 h-9 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center group-hover:bg-[#1E88E5] group-hover:text-white transition-colors">
+                  <div className="w-9 h-9 bg-accent-soft text-accent-ink flex items-center justify-center group-hover:bg-accent group-hover:text-on-accent transition-colors">
                     <Icon className="w-4 h-4" />
                   </div>
                   <p className="mt-3 font-display font-bold text-sm text-[#0B1220]">{qa.title}</p>
@@ -496,7 +496,7 @@ const OverviewPanel: React.FC<{
               <button
                 type="button"
                 onClick={() => onNavigate('inquiries')}
-                className="text-xs font-semibold text-[#1E88E5] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-accent-ink hover:underline cursor-pointer"
               >
                 View all
               </button>
@@ -520,7 +520,7 @@ const OverviewPanel: React.FC<{
                     <span
                       className={`px-2 py-0.5 text-[10px] font-bold ${
                         inq.status === 'new'
-                          ? 'bg-sky-100 text-[#1E88E5]'
+                          ? 'bg-sky-100 text-accent-ink'
                           : inq.status === 'done'
                             ? 'bg-emerald-100 text-emerald-700'
                             : 'bg-slate-100 text-slate-600'
@@ -529,7 +529,7 @@ const OverviewPanel: React.FC<{
                       {inq.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#1E88E5] font-medium truncate mt-0.5">
+                  <p className="text-[11px] text-accent-ink font-medium truncate mt-0.5">
                     {inq.package || 'General Inquiry'}
                   </p>
                   <p className="text-[10px] text-slate-400 mt-0.5">
@@ -754,7 +754,7 @@ export const AdminApp: React.FC = () => {
   if (!ready) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -766,7 +766,7 @@ export const AdminApp: React.FC = () => {
   if (isAdmin === null) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -834,13 +834,13 @@ export const AdminApp: React.FC = () => {
                       aria-current={active ? 'page' : undefined}
                       title={t.hint}
                       className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer ${
-                        active ? 'bg-[#1E88E5] text-white shadow-lg shadow-sky-500/20' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        active ? 'bg-accent text-on-accent shadow-lg shadow-sky-500/20' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
                       <span className="truncate text-left">{t.label}</span>
                       {n > 0 && (
-                        <span className={`ml-auto px-2 py-0.5 text-[10.5px] font-bold ${active ? 'bg-white text-[#1E88E5]' : 'bg-rose-500 text-white'}`} aria-label={`${n} waiting`}>
+                        <span className={`ml-auto px-2 py-0.5 text-[10.5px] font-bold ${active ? 'bg-white text-accent-ink' : 'bg-rose-500 text-white'}`} aria-label={`${n} waiting`}>
                           {n}
                         </span>
                       )}
@@ -895,7 +895,7 @@ export const AdminApp: React.FC = () => {
           >
             <LogOut className="w-4 h-4" /> Sign out
           </button>
-          <span className="px-3 pt-2 text-[11px] text-slate-500 truncate">
+          <span className="px-3 pt-2 text-[11px] text-slate-400 truncate">
             {session.user.email}
             <span className="block text-[10px] font-semibold text-slate-400">{isOwner ? 'Owner' : 'Admin'}</span>
           </span>
@@ -980,7 +980,7 @@ export const AdminApp: React.FC = () => {
                 href="portfolio-book.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent hover:text-on-accent"
               >
                 <FileDown className="w-4 h-4" /> Download portfolio PDF
               </a>
@@ -1200,7 +1200,7 @@ export const AdminApp: React.FC = () => {
           {tab === 'courses' && (
             <a
               href="builder.html"
-              className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#BFE0F7] bg-[#EBF4FF] p-5 hover:border-accent transition-colors"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#BFE0F7] bg-accent-soft p-5 hover:border-accent transition-colors"
             >
               <span>
                 <span className="block font-display font-semibold text-[16px] text-[#071C41]">Course content and approvals (estemsol edu)</span>

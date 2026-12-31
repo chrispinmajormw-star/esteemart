@@ -66,7 +66,7 @@ export const AppShowcase: React.FC = () => {
   return (
     <section className="py-12 sm:py-14 bg-white">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 text-center">
-        <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
+        <span className="inline-block px-3.5 py-1 bg-accent-soft text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
           Built by us
         </span>
         <h2 className="mt-3 font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-[#071C41]">

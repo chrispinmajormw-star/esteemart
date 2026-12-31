@@ -38,7 +38,7 @@ const Contact = () => {
               {items.map(({ icon: Icon, label, value, href }) => {
                 const inner = (
                   <>
-                    <span className="w-10 h-10 bg-[#EBF4FF] text-[#1E88E5] flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </span>
                     <span className="min-w-0">

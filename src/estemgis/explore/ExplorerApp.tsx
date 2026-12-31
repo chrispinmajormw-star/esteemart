@@ -368,7 +368,8 @@ export const ExplorerApp: React.FC = () => {
       });
     }
     if (qs.get('tab') === 'catalogue' || qs.get('q')) setLeft('catalogue');
-    else if (qs.get('tab') === 'analysis' || qs.get('tab') === 'tools') setLeft(qs.get('tab') as LeftTab);
+    else if (['analysis', 'tools', 'ai', 'layers', 'add'].includes(qs.get('tab') || '')) setLeft(qs.get('tab') as LeftTab);
+    else if (qs.get('tab') === 'mydata') setLeft('add');
     const dataId = qs.get('data');
     if (dataId && /^[0-9a-f-]{36}$/i.test(dataId)) {
       openShared(e, dataId).then((d) => {

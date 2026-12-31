@@ -118,7 +118,7 @@ export const RateBox: React.FC<{
           type="button"
           onClick={save}
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-accent transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-accent hover:text-on-accent transition-colors disabled:opacity-60 cursor-pointer"
         >
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {existing ? 'Save review' : 'Post review'}
         </button>

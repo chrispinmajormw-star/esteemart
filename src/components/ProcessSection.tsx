@@ -7,7 +7,7 @@ export const ProcessSection: React.FC = () => {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* Section Header matching reference */}
         <div className="text-center max-w-xl mx-auto">
-          <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+          <span className="inline-block px-3.5 py-1 bg-accent-soft text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
             How We Work
           </span>
           <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">
@@ -30,11 +30,11 @@ export const ProcessSection: React.FC = () => {
               <div className="space-y-2">
                 <div className="px-3 py-2 bg-[#F5F9FF] border border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
                   <span>System / Training Goal</span>
-                  <span className="w-2 h-2 rounded-full bg-[#1E88E5]" />
+                  <span className="w-2 h-2 rounded-full bg-accent" />
                 </div>
                 <div className="px-3 py-2 bg-[#F5F9FF] border border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
                   <span>Scope &amp; Fee Proposal</span>
-                  <span className="text-[10px] font-semibold text-[#1E88E5]">Agreed</span>
+                  <span className="text-[10px] font-semibold text-accent-ink">Agreed</span>
                 </div>
                 <div className="px-3 py-2 bg-[#0B1220] text-white text-[11px] font-semibold text-center">
                   Discovery Session
@@ -58,7 +58,7 @@ export const ProcessSection: React.FC = () => {
             <div className="bg-white/95 p-4 shadow-sm border border-white">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-bold text-[#0B1220]">Build &amp; Design</span>
-                <span className="px-2 py-0.5 bg-sky-50 text-[#1E88E5] text-[10px] font-bold">
+                <span className="px-2 py-0.5 bg-sky-50 text-accent-ink text-[10px] font-bold">
                   Iterative
                 </span>
               </div>
@@ -73,14 +73,14 @@ export const ProcessSection: React.FC = () => {
                   <span className="text-[10px] text-slate-400">Visual &amp; UI</span>
                   <div className="flex items-center gap-1 mt-1.5">
                     <span className="w-4 h-4 rounded-full bg-[#0E2A5C]" />
-                    <span className="w-4 h-4 rounded-full bg-[#1E88E5]" />
+                    <span className="w-4 h-4 rounded-full bg-accent" />
                     <span className="w-4 h-4 rounded-full bg-[#93C5FD]" />
                   </div>
                 </div>
               </div>
               <div className="mt-2.5 px-3 py-2 bg-sky-50/80 flex items-center justify-between text-[11px]">
                 <span className="text-slate-600 font-medium">Milestones &amp; Previews</span>
-                <Sparkles className="w-3.5 h-3.5 text-[#1E88E5]" />
+                <Sparkles className="w-3.5 h-3.5 text-accent-ink" />
               </div>
             </div>
 
@@ -108,7 +108,7 @@ export const ProcessSection: React.FC = () => {
                 <p className="font-display font-extrabold text-3xl text-[#0B1220] tracking-tight">
                   100%
                 </p>
-                <p className="text-xs font-semibold text-[#1E88E5]">Live, Documented &amp; Trained</p>
+                <p className="text-xs font-semibold text-accent-ink">Live, Documented &amp; Trained</p>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {['Web', 'Apps', 'GIS', 'AI'].map((fmt) => (

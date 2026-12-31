@@ -27,13 +27,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
             {settings.ownerName && (
               <div className="mt-4 sm:mt-0 sm:absolute sm:bottom-6 sm:left-6 bg-white px-5 py-4 shadow-float border border-sky-100">
                 <p className="font-display font-bold text-base text-[#0B1220]">{settings.ownerName}</p>
-                <p className="text-xs text-[#1E88E5] font-semibold">{settings.ownerRole}</p>
+                <p className="text-xs text-accent-ink font-semibold">{settings.ownerRole}</p>
               </div>
             )}
           </div>
 
           <div className="lg:col-span-6 order-1 lg:order-2">
-            <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-block px-3.5 py-1 bg-accent-soft text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
               What We Do
             </span>
             <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220] leading-[1.15]">
@@ -46,7 +46,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
             <ul className="mt-6 space-y-3.5">
               {settings.services.filter(Boolean).map((service) => (
                 <li key={service} className="flex items-start gap-3 text-sm text-slate-700">
-                  <CheckCircle2 className="w-5 h-5 text-[#1E88E5] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-accent-ink shrink-0 mt-0.5" />
                   <span>{service}</span>
                 </li>
               ))}
@@ -55,7 +55,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
             <button
               type="button"
               onClick={() => onOpenInquiry()}
-              className="mt-7 inline-flex items-center gap-2 px-6 py-3 bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#1E88E5] transition-colors cursor-pointer"
+              className="mt-7 inline-flex items-center gap-2 px-6 py-3 bg-[#0B1220] text-white text-sm font-semibold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer"
             >
               Book a Consultation
               <ArrowRight className="w-4 h-4" />

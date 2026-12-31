@@ -1,4 +1,29 @@
-# Test results: estemsol edu LMS
+# Test results
+
+## Latest regression run: 31 December 2026
+
+After the Terms were split by division and the site was brought in line with EstemGIS and the division logos and colours. Same method as below: a local copy of the database, the real built website in Chromium, never the live project.
+
+| Suite | Checks | Result |
+|---|---|---|
+| Legal pages by division, admin editor, footers, menu, search, home, About, FAQ, platform page, strips | 48 | **48 passed** |
+| Light / dark / system look across all four divisions | 21 | **21 passed** |
+| EstemGIS explorer (layers, search, tools, catalogue, accounts) | 56 | **56 passed** |
+| EstemGIS analysis tab, home page map, snip export | 43 | **43 passed** |
+| Export: typed scale, legend position, vertical tab bar | 17 | **17 passed** |
+| Export: layers from refusing servers, areas, grids | 17 | **17 passed** |
+| Map layout export (formats, papers, projections) | 11 | **11 passed** |
+| Layers, drawing and shapefiles | 15 | **15 passed** |
+| Interactive maps, AI map maker, My data, focus area | 10 + 23 + 29 + 12 | **All passed** |
+| Every page (32 pages and views), desktop and phone | 64 page loads | **64 clean** |
+| Contrast of the division accents (20 pages, light and dark) | 40 scans | **No problems** |
+| TypeScript check and production build | | **No errors** |
+
+Known item: the accessibility scan still flags a few older colours (Facebook blue, white on green status badges, and the certificate's print design), down from 56 to 40 page views.
+
+---
+
+# Earlier: estemsol edu LMS
 
 Full regression run on 23 December 2026, after Phase 4.
 

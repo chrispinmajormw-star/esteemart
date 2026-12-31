@@ -14,12 +14,12 @@ const ICON: Record<string, [React.ElementType, string]> = {
   deadline: [CalendarClock, 'text-amber-700 bg-amber-50'],
   result: [CheckCircle2, 'text-emerald-600 bg-emerald-50'],
   failed: [XCircle, 'text-rose-600 bg-rose-50'],
-  feedback: [PencilRuler, 'text-accent-ink bg-[#EBF4FF]'],
-  marking: [ClipboardCheck, 'text-accent-ink bg-[#EBF4FF]'],
+  feedback: [PencilRuler, 'text-accent-ink bg-accent-soft'],
+  marking: [ClipboardCheck, 'text-accent-ink bg-accent-soft'],
   announcement: [Megaphone, 'text-amber-700 bg-amber-50'],
-  discussion: [MessagesSquare, 'text-accent-ink bg-[#EBF4FF]'],
+  discussion: [MessagesSquare, 'text-accent-ink bg-accent-soft'],
   certificate: [Award, 'text-emerald-600 bg-emerald-50'],
-  content: [BookOpen, 'text-accent-ink bg-[#EBF4FF]'],
+  content: [BookOpen, 'text-accent-ink bg-accent-soft'],
   course: [BookOpen, 'text-emerald-600 bg-emerald-50'],
 };
 

@@ -116,7 +116,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
   if (loading) {
     return (
       <div className="py-16 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E88E5]" />
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
       </div>
     );
   }
@@ -162,7 +162,7 @@ export const InstructorsPanel: React.FC<{ onCount?: (n: number) => void }> = ({ 
               type="button"
               onClick={() => setFilter(id)}
               className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#1E88E5]'
+                filter === id ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-accent'
               }`}
             >
               {label} <span className="opacity-60">{n}</span>

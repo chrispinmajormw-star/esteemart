@@ -932,7 +932,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                     onDragStart={() => setDrag({ kind: 'module', id: m.id })}
                     onDragEnd={() => setDrag(null)}
                     onClick={() => setSel(m.id)}
-                    className={`flex items-start gap-2 px-3 py-2.5 cursor-pointer ${sel === m.id ? 'bg-[#EBF4FF]' : 'hover:bg-[#F7FAFD]'}`}
+                    className={`flex items-start gap-2 px-3 py-2.5 cursor-pointer ${sel === m.id ? 'bg-accent-soft' : 'hover:bg-[#F7FAFD]'}`}
                   >
                     <GripVertical className="w-4 h-4 mt-0.5 text-slate-300 cursor-grab shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
@@ -959,7 +959,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                             dropOnItem(it);
                           }}
                         >
-                          <button type="button" onClick={() => setSel(it.id)} className={`w-full flex items-center gap-2 pl-4 pr-3 py-1.5 text-left cursor-pointer ${sel === it.id ? 'bg-[#EBF4FF]' : 'hover:bg-[#F7FAFD]'}`}>
+                          <button type="button" onClick={() => setSel(it.id)} className={`w-full flex items-center gap-2 pl-4 pr-3 py-1.5 text-left cursor-pointer ${sel === it.id ? 'bg-accent-soft' : 'hover:bg-[#F7FAFD]'}`}>
                             <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab shrink-0" aria-hidden="true" />
                             <Icon className="w-4 h-4 text-accent-ink shrink-0" />
                             <span className={`flex-1 min-w-0 truncate text-[13px] ${sel === it.id ? 'font-semibold text-[#071C41]' : 'text-[#1F2E4A]'}`}>{it.title}</span>
@@ -1016,7 +1016,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
             {item && (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EBF4FF] text-accent-ink text-[12.5px] font-semibold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-accent-soft text-accent-ink text-[12.5px] font-semibold">
                     {React.createElement(ICON[item.kind], { className: 'w-3.5 h-3.5' })} {KIND_LABEL[item.kind]}
                   </span>
                   <span className="text-[12.5px] text-slate-500">in {mod?.title}</span>

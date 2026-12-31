@@ -245,7 +245,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                 <div className="h-full bg-accent" style={{ width: `${lms.total ? Math.round((lms.done / lms.total) * 100) : 0}%` }} />
               </div>
             </div>
-            <a href={courseUrl(c.course_id || "")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-[#EBF4FF]">
+            <a href={courseUrl(c.course_id || "")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#071C41] text-[14px] font-semibold hover:bg-accent-soft">
               <PlayCircle className="w-4 h-4 text-accent-ink" />
               {lms.done ? 'Continue learning' : 'Start the course'}
             </a>
@@ -359,7 +359,7 @@ const CourseRoom: React.FC<{ c: MyCourse; me: Profile; lms?: LmsProgress }> = ({
                 </div>
               </div>
               {c.certificate_no && (
-                <a href={certificateUrl(c.certificate_no)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#071C41] text-white hover:bg-accent`}>
+                <a href={certificateUrl(c.certificate_no)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#071C41] text-white hover:bg-accent hover:text-on-accent`}>
                   <Award className="w-4 h-4" /> View and download
                 </a>
               )}

@@ -60,7 +60,7 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
   return (
     <div className="border border-[#DCE6F2] bg-white">
       <div className="flex items-center gap-3 p-4">
-        <span className="w-11 h-11 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0">
+        <span className="w-11 h-11 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0">
           <FileText className="w-5 h-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -71,7 +71,7 @@ const FileBlock: React.FC<{ b: Extract<Block, { type: 'file' }> }> = ({ b }) => 
           </p>
         </div>
         {isPdf && !preview && (
-          <button type="button" onClick={() => open(false)} disabled={busy} className="px-3 py-2 text-[13px] font-semibold text-accent-ink hover:bg-[#EBF4FF] cursor-pointer">
+          <button type="button" onClick={() => open(false)} disabled={busy} className="px-3 py-2 text-[13px] font-semibold text-accent-ink hover:bg-accent-soft cursor-pointer">
             Read here
           </button>
         )}
@@ -107,7 +107,7 @@ const ImageBlock: React.FC<{ b: Extract<Block, { type: 'image' }> }> = ({ b }) =
 };
 
 const TONE = {
-  info: { icon: Info, cls: 'bg-[#EBF4FF] border-[#CFE3F7] text-[#0B3A6B]' },
+  info: { icon: Info, cls: 'bg-accent-soft border-[#CFE3F7] text-[#0B3A6B]' },
   tip: { icon: Lightbulb, cls: 'bg-emerald-50 border-emerald-100 text-emerald-900' },
   warning: { icon: AlertTriangle, cls: 'bg-amber-50 border-amber-100 text-amber-900' },
 };

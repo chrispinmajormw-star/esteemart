@@ -274,7 +274,7 @@ const Partner: React.FC = () => (
               </li>
             ))}
           </ul>
-          <a href="#apply" className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-accent transition-colors">
+          <a href="#apply" className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 bg-[#071C41] text-white text-[15px] font-semibold hover:bg-accent hover:text-on-accent transition-colors">
             Apply to partner
           </a>
         </div>

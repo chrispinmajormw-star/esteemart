@@ -6,12 +6,12 @@ import { supabase, MEDIA_BUCKET } from '../lib/supabase';
 // Small shared form pieces for the dashboard
 // ---------------------------------------------------------------------
 export const inputCls =
-  'w-full px-3.5 py-2.5 border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-accent/25';
+  'w-full px-3.5 py-2.5 border border-slate-200 bg-white text-sm text-[#0B1220] placeholder:text-slate-400 transition-all focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1E88E5] text-white text-sm font-semibold shadow-sm hover:bg-[#1873C9] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer';
+  'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-accent text-on-accent text-sm font-semibold shadow-sm hover:bg-[#1873C9] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer';
 export const btnGhost =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-[#1E88E5] hover:text-[#1E88E5] hover:bg-sky-50/40 transition-all disabled:opacity-60 cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-accent hover:text-accent-ink hover:bg-sky-50/40 transition-all disabled:opacity-60 cursor-pointer';
 export const btnDanger =
   'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-rose-200 bg-white text-rose-600 text-sm font-medium hover:bg-rose-50 transition-all cursor-pointer';
 
@@ -166,7 +166,7 @@ export const GalleryInput: React.FC<{
           type="button"
           disabled={busy}
           onClick={() => ref.current?.click()}
-          className="w-24 h-20 border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-[11px] hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
+          className="w-24 h-20 border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-[11px] hover:border-accent hover:text-accent-ink cursor-pointer"
         >
           {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
           Add images
@@ -249,7 +249,7 @@ export const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative w-10 h-5.5 p-0.5 transition-colors ${checked ? 'bg-[#1E88E5]' : 'bg-slate-300'}`}
+      className={`relative w-10 h-5.5 p-0.5 transition-colors ${checked ? 'bg-accent' : 'bg-slate-300'}`}
     >
       <span
         className={`block w-4.5 h-4.5 bg-white shadow transition-transform ${

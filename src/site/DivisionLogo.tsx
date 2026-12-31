@@ -32,6 +32,3 @@ export const DivisionLogo: React.FC<{ division: Division; on?: 'light' | 'dark' 
     </>
   );
 };
-
-/** a small square in a division's colour, used in the division strip to tell them apart */
-export const DivisionDot: React.FC<{ division: Division }> = ({ division }) => <span aria-hidden="true" className="inline-block w-2 h-2 shrink-0" style={{ backgroundColor: DIVISIONS[division].color }} />;

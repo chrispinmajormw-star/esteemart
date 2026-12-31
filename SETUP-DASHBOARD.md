@@ -172,6 +172,13 @@ Every file is safe to run again. If a feature says it "is not set up yet", run i
 | 10 | `whatsapp-alerts.sql` | WhatsApp alerts (see `WHATSAPP-SETUP.md`) |
 | 11 | `ratings.sql` | Course and freelancer ratings |
 | 12 | `faq-update.sql` | Updated and new FAQ questions |
+| 13 | `lms.sql` … `lms-phase3.sql`, `lms-starter-content.sql` | Online courses (see `LMS-SETUP.md`) |
+| 14 | `estemgis.sql`, `memberships.sql`, `ops-plus.sql` | EstemGIS, one account with a role in each area, Operations Plus |
+| 15 | `gis-ai.sql`, `gis-mydata.sql` | EstemGIS AI map maker limits, My data and community data |
+| 16 | `estemgis-faqs.sql` | FAQ questions about the divisions, EstemGIS and the light/dark look |
+| 17 | `lms-phase4.sql` | **Always last**, and again after re-running any other file |
+
+The full, current list with explanations is in `docs/DEPLOYMENT.md`.
 
 In **Authentication → Sign In / Providers**, keep **Allow new users to sign up** and **Email** on, and **Confirm email** off until you set up your own email sending (SMTP). In **Authentication → URL Configuration**, the Site URL is `https://estemsol.cc.cd/` and the redirect URL is `https://estemsol.cc.cd/**`.
 
@@ -206,7 +213,7 @@ Open **Dashboard → Marketplace**.
    - **Problem reported:** the payout is on hold. Read the project messages and the review room, talk to both sides, then **Mark resolved**, or use **Refund or cancel this project…** (owner only). Send the refund yourself first; this only records it.
 4. **If a client goes silent:** the Terms allow you to approve finished work for them after 14 days and a reminder. Open the **Review room (client view)** from the project and approve it there, typing your own name.
 
-The marketplace currently charges no fee. If you introduce one, update section 13 of the Terms at least 30 days before.
+The marketplace currently charges no fee. If you introduce one, update the estemart part of the Terms (section 1, Fees) at least 30 days before.
 
 ---
 
@@ -214,6 +221,21 @@ The marketplace currently charges no fee. If you introduce one, update section 1
 
 - **Ratings & reviews:** every course and freelancer review appears here. Hide only abusive reviews (insults, personal information, spam). Hidden reviews stop counting towards the ranking.
 - **WhatsApp alerts** (owner only): set up once by following `WHATSAPP-SETUP.md`, then use the tab to switch alerts on or off, set your alert numbers, send a test and check the delivery log.
-- **Legal pages** (Terms, Cancellation & Refunds, Privacy) use the built-in text unless you edit them in **Site Settings → Legal pages**. If you edited them before, click **Reset to original text** on each one to get the latest version, then add your own changes again. Clear the **Last updated** box there too, so the page shows the date of the latest version. When you change a policy, update that date.
-- **FAQ:** edit, hide or reorder questions in **Dashboard → FAQ**. `faq-update.sql` adds the questions about the academy, marketplace, ratings and WhatsApp.
+- **Legal pages** (Terms, Cancellation & Refunds, Privacy) use the built-in text unless you edit them in **Site Settings → Legal pages**. The **Terms of Service are in parts**: General terms that apply everywhere, and one part each for estemsol (projects), estemsol edu (courses), estemart (the marketplace) and EstemGIS (maps, data and tools). Each part has its own box; the Terms page shows each part on its own tab (`terms.html?d=edu`, `?d=market`, `?d=gis`, `?d=web`), and each division's footer links to its part. If you edited the old single Terms text, the editor shows it once so you can copy what you need into the right part, then remove it. Clear the **Last updated** box to show the date of the latest built-in version; when you change a policy, update that date. Have a Malawian lawyer review the texts before relying on them.
+- **FAQ:** edit, hide or reorder questions in **Dashboard → FAQ**. `faq-update.sql` adds the questions about the academy, marketplace, ratings and WhatsApp; `estemgis-faqs.sql` adds the questions about the divisions, EstemGIS and the light/dark look.
+
+---
+
+## Part J: EstemGIS
+
+- **Admin → EstemGIS** has three views. **Requests**: GIS project requests from the EstemGIS pages, with their status. **Community data**: layers people and organisations have made public; hide anything that breaks the EstemGIS terms (for example private individuals' details), and **Unhide** to restore it. **Source status**: whether each connected open-data service is responding.
+- The AI map maker needs `GEMINI_API_KEY` in Supabase → Edge Functions → Secrets (never in the website code). Each person gets 10 AI maps a day, admins 50.
+- Everything else about EstemGIS (data sources, exports, the explorer) is in `ESTEMGIS-SETUP.md`.
+
+---
+
+## Part K: Divisions, logos and the light/dark look
+
+- Each division has its own logo and accent colour: estemsol #3BCBF2, estemsol edu #7C63D6, estemart #E5A323, EstemGIS #159B83. The rest of the design is shared. See section 22 of `ESTEMGIS-SETUP.md`.
+- Everyone can choose **Light**, **Dark** or **System** in the account menu, on Account settings, or in the footer. Printed documents and map exports always stay light.
 

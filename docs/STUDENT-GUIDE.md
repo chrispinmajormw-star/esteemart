@@ -43,3 +43,7 @@
 - Your student page link is private. Don't share it.
 
 If something doesn't work, use the contact page or WhatsApp. Errors are also reported to estemsol automatically, without your personal details.
+
+## Light or dark
+
+Choose **Light**, **Dark** or **System** in your account menu, on Account settings, or with the small buttons at the bottom of every page. The choice applies to all of estemsol on that device.

@@ -27,7 +27,7 @@ export const AboutSection: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="portfolio.html"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-accent transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14px] font-semibold hover:bg-accent hover:text-on-accent transition-colors"
               >
                 See our work
                 <ArrowRight className="w-4 h-4" />

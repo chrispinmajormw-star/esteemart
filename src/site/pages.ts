@@ -16,7 +16,11 @@ export type PageKey =
   | 'jobs'
   | 'market'
   | 'partner'
-  | 'legal';
+  | 'legal'
+  | 'estemgis'
+  | 'gis-explore'
+  | 'gis-data'
+  | 'gis-services';
 
 export interface PageInfo {
   key: PageKey;
@@ -37,6 +41,10 @@ export const NAV_PAGES: PageInfo[] = [
   { key: 'jobs', label: 'Joboard', href: 'jobs.html' },
   { key: 'partner', label: 'Partner with us', href: 'partner.html' },
   { key: 'contact', label: 'Contact', href: 'contact.html' },
+  { key: 'estemgis', label: 'EstemGIS', href: 'estemgis/' },
+  { key: 'gis-explore', label: 'Map explorer', href: 'estemgis/explore/' },
+  { key: 'gis-data', label: 'Data catalogue', href: 'estemgis/data/' },
+  { key: 'gis-services', label: 'GIS services', href: 'estemgis/services/' },
 ];
 
 export const projectUrl = (id: string) => `project.html?id=${encodeURIComponent(id)}`;
@@ -78,6 +86,16 @@ export const NAV_MENU: NavItem[] = [
     children: [
       child('freelancers', 'Reviewed freelancers you can hire', 'Find freelancers'),
       child('jobs', 'Projects posted by clients'),
+    ],
+  },
+  {
+    kind: 'group',
+    label: 'EstemGIS',
+    children: [
+      child('estemgis', 'Our geospatial division: maps and data for Malawi', 'About EstemGIS'),
+      child('gis-explore', 'Free map explorer with AI maps and analysis tools'),
+      child('gis-data', 'Open datasets for Malawi, with source and licence'),
+      child('gis-services', 'Maps, analysis, field data and web maps made for you'),
     ],
   },
   {

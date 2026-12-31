@@ -357,7 +357,7 @@ const DocEditor: React.FC<{
               key={r.id}
               type="button"
               onClick={() => onOpen(r.id)}
-              className="px-3 py-1.5 bg-white border border-slate-200 hover:border-[#1E88E5] cursor-pointer"
+              className="px-3 py-1.5 bg-white border border-slate-200 hover:border-accent cursor-pointer"
             >
               {DOC_LABEL[r.doc_type]} {r.number} · {money(r.total, r.currency)}
             </button>
@@ -724,7 +724,7 @@ export const DocumentsPanel: React.FC<{
               type="button"
               onClick={() => setFilter(f)}
               className={`px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                filter === f ? 'bg-[#0B1220] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#1E88E5]'
+                filter === f ? 'bg-[#0B1220] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-accent'
               }`}
             >
               {f === 'all' ? 'All' : `${DOC_LABEL[f]}s`}

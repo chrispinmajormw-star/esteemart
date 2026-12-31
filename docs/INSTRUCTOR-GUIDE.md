@@ -59,3 +59,7 @@ Once a course is live, changes reach students as soon as they save, and every ea
 - Students never receive the correct answers until they have submitted, and never see other students' work or marks.
 - Students' files can be opened only by the student, you and the admin, through links that expire after 10 minutes.
 - You can issue a certificate only when a student meets the course's rules. If you think someone deserves one anyway, ask the admin, who must record a reason.
+
+## Light or dark
+
+Choose **Light**, **Dark** or **System** in your account menu or on Account settings. Your choice applies to the classroom and the rest of estemsol on that device.

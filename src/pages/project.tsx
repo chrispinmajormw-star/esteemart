@@ -29,7 +29,7 @@ const ProjectPage = () => {
         <PageHeader title="Project not found" parent={{ label: 'Portfolio', href: 'portfolio.html' }} />
         <section className="py-20 text-center">
           <p className="text-sm text-slate-500">This project may have been removed.</p>
-          <a href="portfolio.html" className="mt-4 inline-block text-sm font-semibold text-[#1E88E5] hover:underline">
+          <a href="portfolio.html" className="mt-4 inline-block text-sm font-semibold text-accent-ink hover:underline">
             Back to portfolio
           </a>
         </section>
@@ -113,8 +113,8 @@ const ProjectPage = () => {
           {/* Details */}
           <aside className="lg:col-span-4 space-y-6">
             {project.metricValue && (
-              <div className="px-5 py-4 bg-[#EBF4FF] border border-[#CDE3FE]">
-                <p className="font-display font-extrabold text-2xl text-[#1E88E5]">{project.metricValue}</p>
+              <div className="px-5 py-4 bg-accent-soft border border-[#CDE3FE]">
+                <p className="font-display font-extrabold text-2xl text-accent-ink">{project.metricValue}</p>
                 <p className="text-xs font-semibold text-slate-600">{project.metricLabel}</p>
               </div>
             )}
@@ -148,7 +148,7 @@ const ProjectPage = () => {
                 <ul className="mt-2 space-y-1.5">
                   {project.deliverables.map((d) => (
                     <li key={d} className="flex items-start gap-2 text-sm text-slate-700">
-                      <Check className="w-4 h-4 text-[#1E88E5] mt-0.5 shrink-0" />
+                      <Check className="w-4 h-4 text-accent-ink mt-0.5 shrink-0" />
                       {d}
                     </li>
                   ))}
@@ -198,7 +198,7 @@ const ProjectPage = () => {
             <button
               type="button"
               onClick={() => openInquiry(`Similar to ${project.title}`)}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#071C41] text-white text-sm font-semibold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer"
             >
               I want something similar
               <ArrowRight className="w-4 h-4" />
@@ -219,10 +219,10 @@ const ProjectPage = () => {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-14 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
           {prev ? (
             <a href={projectUrl(prev.id)} className="group flex items-center gap-2 text-sm min-w-0">
-              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#1E88E5] shrink-0" />
+              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-accent-ink shrink-0" />
               <span className="truncate">
                 <span className="block text-[11px] text-slate-400">Previous</span>
-                <span className="font-semibold text-[#0B1220] group-hover:text-[#1E88E5]">{prev.title}</span>
+                <span className="font-semibold text-[#0B1220] group-hover:text-accent-ink">{prev.title}</span>
               </span>
             </a>
           ) : (
@@ -232,9 +232,9 @@ const ProjectPage = () => {
             <a href={projectUrl(next.id)} className="group flex items-center gap-2 text-sm text-right min-w-0">
               <span className="truncate">
                 <span className="block text-[11px] text-slate-400">Next</span>
-                <span className="font-semibold text-[#0B1220] group-hover:text-[#1E88E5]">{next.title}</span>
+                <span className="font-semibold text-[#0B1220] group-hover:text-accent-ink">{next.title}</span>
               </span>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#1E88E5] shrink-0" />
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-accent-ink shrink-0" />
             </a>
           )}
         </div>

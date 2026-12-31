@@ -28,7 +28,7 @@ import type { Side } from '../site/side';
 //   market → freelancer categories, Joboard and marketplace pages
 // =====================================================================
 
-type Group = 'Search' | 'Courses' | 'Categories' | 'Services' | 'Pages' | 'Portfolio' | 'Marketplace';
+type Group = 'Search' | 'Courses' | 'Categories' | 'Services' | 'Pages' | 'Portfolio' | 'Marketplace' | 'EstemGIS';
 
 interface Item {
   id: string;
@@ -62,6 +62,17 @@ const MARKET_PAGES: Omit<Item, 'group'>[] = [
   { id: 'mk-post', title: 'Post a job', subtitle: 'Describe your project, get quotes', href: 'market.html#post-job', icon: FileText },
   { id: 'mk-join', title: 'Become a freelancer', subtitle: 'Create a profile and get hired', href: 'account.html?as=freelancer', icon: Sparkles },
   { id: 'mk-mine', title: 'My marketplace', subtitle: 'Requests, jobs, quotes and payments', href: 'market.html', icon: LayoutGrid },
+];
+
+const GIS_PAGES: Omit<Item, 'group'>[] = [
+  { id: 'gis-home', title: 'EstemGIS', subtitle: 'Our geospatial division: Malawi maps and data', href: 'estemgis/', icon: LayoutGrid },
+  { id: 'gis-explore', title: 'Map explorer', subtitle: 'Districts, TAs, land cover, water, imagery and more', href: 'estemgis/explore/', icon: LayoutGrid },
+  { id: 'gis-ai', title: 'AI map maker', subtitle: 'Describe a map and EstemGIS makes it', href: 'estemgis/explore/?tab=ai', icon: Sparkles },
+  { id: 'gis-analysis', title: 'Map analysis tools', subtitle: 'Nearest distance, catchments, density, overlays, terrain', href: 'estemgis/explore/?tab=analysis', icon: LayoutGrid },
+  { id: 'gis-data', title: 'GIS data catalogue', subtitle: 'MASDAP, HDX and open data for Malawi', href: 'estemgis/data/', icon: FileText },
+  { id: 'gis-flood', title: 'Flood and disaster risk maps', subtitle: 'Observed surface water and exposure, labelled honestly', href: 'estemgis/solutions/disaster-risk/', icon: LayoutGrid },
+  { id: 'gis-services', title: 'GIS services', subtitle: 'Maps, analysis, field data and web maps made for you', href: 'estemgis/services/', icon: Briefcase },
+  { id: 'gis-mine', title: 'My EstemGIS', subtitle: 'Your saved maps, data and requests', href: 'estemgis/account/', icon: LayoutGrid },
 ];
 
 const words = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -194,7 +205,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
       }));
       return [...cats, ...MARKET_PAGES.map((p) => ({ ...p, group: 'Marketplace' as Group }))];
     }
-    const pages: Item[] = NAV_PAGES.filter((p) => !['project', 'market', 'legal', 'account'].includes(p.key)).map((p) => ({
+    const pages: Item[] = NAV_PAGES.filter((p) => !['project', 'market', 'legal', 'account', 'estemgis', 'gis-explore', 'gis-data', 'gis-services'].includes(p.key)).map((p) => ({
       id: `page-${p.key}`,
       group: 'Pages',
       title: p.label,
@@ -211,7 +222,8 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
       href: projectUrl(p.id),
       icon: FileText,
     }));
-    return [...services, ...pages, ...courseItems, ...work];
+    const gis: Item[] = GIS_PAGES.map((p) => ({ ...p, group: 'EstemGIS' }));
+    return [...services, ...pages, ...gis, ...courseItems, ...work];
   }, [side, courses, projects]);
 
   const ws = words(query);
@@ -337,7 +349,7 @@ export const SmartSearch: React.FC<SmartSearchProps> = ({ side, variant, tone = 
                       e.preventDefault();
                       go(item);
                     }}
-                    className={`flex items-center gap-3 px-3 py-2 transition-colors ${on ? 'bg-[#EBF4FF]' : 'hover:bg-slate-50'}`}
+                    className={`flex items-center gap-3 px-3 py-2 transition-colors ${on ? 'bg-accent-soft' : 'hover:bg-slate-50'}`}
                   >
                     <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${on ? 'bg-accent text-on-accent' : 'bg-[#F2F6FB] text-accent-ink'}`}>
                       <Icon className="w-4 h-4" />

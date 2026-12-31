@@ -1,6 +1,8 @@
 # Deployment and environment configuration
 
-How the estemsol website is built, where each setting lives, and how to set it up from nothing. For day-to-day use, see the admin, instructor and student guides in this folder.
+How the estemsol website is built, where each setting lives, and how to set it up from nothing. For day-to-day use, see the admin, instructor and student guides in this folder. EstemGIS has its own detailed guide, `ESTEMGIS-SETUP.md`, in the project folder.
+
+The website serves four divisions from one code base and one database: **estemsol** (the main site), **estemsol edu** (training), **estemart** (marketplace) and **EstemGIS** (under `/estemgis/`). Each page is tagged with its division when the site is built, which sets its logo and accent colour.
 
 ## 1. How it fits together
 
@@ -9,6 +11,9 @@ How the estemsol website is built, where each setting lives, and how to set it u
 | Website (all pages) | GitHub Pages, domain `estemsol.cc.cd` | Built by `.github/workflows/deploy.yml` on every push to `main` |
 | Database, sign-in, files | Supabase project `lakxagvycgbnuyljhdys` (Free plan) | Every rule about who may see or change what is enforced in the database (row-level security and checked functions), not in the browser |
 | Facebook posting, WhatsApp alerts, final-file downloads | Supabase Edge Functions | `facebook-post`, `whatsapp-notify`, `review-download` |
+| EstemGIS: reading public map services, AI map maker | Supabase Edge Functions | `gis-proxy` (forwards only to an allowlist of public map hosts), `gis-ai` |
+| AI for the map maker | Google Gemini (free tier) through `gis-ai` | Only the typed request (emails and phone numbers removed) and the layer list are sent; nothing is stored |
+| Home page background videos | `public/estemgis/hero/hero-1.mp4`, `hero-2.mp4` … | Play in number order; not loaded on phones |
 | Lesson videos | YouTube (unlisted) | |
 | Nightly backup | GitHub Actions, `.github/workflows/backup.yml` | See `BACKUP-AND-RECOVERY.md` |
 
@@ -22,6 +27,7 @@ How the estemsol website is built, where each setting lives, and how to set it u
 | `VITE_SUPABASE_ANON_KEY` (anon / publishable key) | `.env` | Yes. It is built into the website. The data is protected by the database rules. |
 | `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN` | Supabase → Edge Functions → Secrets | **No** |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `NOTIFY_SECRET` | Supabase → Edge Functions → Secrets | **No** |
+| `GEMINI_API_KEY` (and optionally `AI_PROVIDER`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`) | Supabase → Edge Functions → Secrets | **No** |
 | `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | GitHub → Settings → Secrets → Actions | **No** |
 | `RESTORE_DB_URL`, `RESTORE_SUPABASE_URL`, `RESTORE_SERVICE_ROLE_KEY` | GitHub Secrets, only when restoring | **No** |
 | Academy name, certificate signatory, payment instructions, refund window | Admin → Academy → Settings | Shown to students |
@@ -51,7 +57,9 @@ Run each file in **Supabase → SQL Editor → New query** (paste the whole file
 | 14 | `lms-phase3.sql` | Certificates, coupons, class groups, bundles, payments, refunds, audit log |
 | 15 | `lms-starter-content.sql` | Starter lessons and quiz questions for every draft course, written from the curriculum |
 | 16 | `estemgis.sql`, `memberships.sql`, `ops-plus.sql` | EstemGIS; one account with a role in each area; Operations Plus (the admin team workspace, including its private `ops-files` storage) |
-| 17 | `lms-phase4.sql` | **Always last.** Locks internal functions, rate limits, error log, backup record, System health |
+| 17 | `gis-ai.sql`, `gis-mydata.sql` | AI map maker daily limits; My data and community data for EstemGIS |
+| 18 | `estemgis-faqs.sql` | FAQ questions about the divisions, EstemGIS and the light/dark look |
+| 19 | `lms-phase4.sql` | **Always last.** Locks internal functions, rate limits, error log, backup record, System health |
 
 The remaining files (`logo-strips.sql`, `portfolio-details.sql`, `posts-to-portfolio.sql`, `move-flyers-and-rename.sql`, `update-contact-details.sql`) are one-time content updates. They are already applied to the live project.
 
@@ -74,6 +82,8 @@ The remaining files (`logo-strips.sql`, `portfolio-details.sql`, `posts-to-portf
   | `facebook-post` | on | `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN` |
   | `whatsapp-notify` | **off** (the database calls it with `NOTIFY_SECRET`) | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `NOTIFY_SECRET` |
   | `review-download` | **off** (it checks the client's link itself) | none |
+  | `gis-proxy` | **off** (visitors are not signed in; it only forwards to its allowlist) | none |
+  | `gis-ai` | **off** (it checks the daily limit in the database) | `GEMINI_API_KEY` |
 
   Deploy from the Supabase website (Edge Functions → Deploy a new function → Via Editor), or with:
 
@@ -81,7 +91,7 @@ The remaining files (`logo-strips.sql`, `portfolio-details.sql`, `posts-to-portf
   npx supabase functions deploy <name> --project-ref lakxagvycgbnuyljhdys
   ```
 
-  Add `--no-verify-jwt` for the two functions marked off.
+  Add `--no-verify-jwt` for the functions marked off. `--remote=lakxagvycgbnuyljhdys` also works in place of `--project-ref`.
 
 ## 5. Website build and publish
 
@@ -94,6 +104,8 @@ git add -A
 git commit -m "what changed"
 git push               # GitHub Pages publishes in 1–2 minutes
 ```
+
+Each build also writes `src/styles/dark-theme.css` (the dark look, worked out from the colours the code uses). Commit it with your changes; `git add -A` does that.
 
 `npx tsc -b` checks the TypeScript code without building. To try changes locally, run `npm run dev` and open the address it prints. Errors on your own computer are not sent to the error log.
 

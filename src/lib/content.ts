@@ -81,7 +81,14 @@ export interface SiteSettings {
   facebookUrl: string;
   instagramUrl: string;
   /** Legal pages — empty means "use the built-in default text" */
+  /** old single Terms text (before the Terms were split by division); no longer shown */
   termsText: string;
+  /** Terms of Service parts: general, and one per division */
+  termsGeneralText: string;
+  termsWebText: string;
+  termsEduText: string;
+  termsMarketText: string;
+  termsGisText: string;
   privacyText: string;
   refundText: string;
   legalUpdated: string;
@@ -313,6 +320,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   facebookUrl: 'https://www.facebook.com/estemsol/',
   instagramUrl: '',
   termsText: '',
+  termsGeneralText: '',
+  termsWebText: '',
+  termsEduText: '',
+  termsMarketText: '',
+  termsGisText: '',
   privacyText: '',
   refundText: '',
   legalUpdated: '',

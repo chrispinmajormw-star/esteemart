@@ -3,6 +3,7 @@ import { ArrowRight, Mail, MessageCircle } from 'lucide-react';
 import { useSiteContent } from '../lib/SiteContentContext';
 import { whatsappLink } from '../lib/content';
 import { LEGAL_PAGES } from '../data/legal';
+import { termsHref } from '../site/legal';
 import { COURSE_CATEGORIES } from '../data/courses';
 import { useAccount } from '../site/useAccount';
 import { ThemeChooser } from '../site/ThemeChooser';
@@ -166,7 +167,7 @@ export const SideFooter: React.FC<{ side: SubSide }> = ({ side }) => {
         </span>
         <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {LEGAL_PAGES.map((p) => (
-            <a key={p.key} href={p.href} className="hover:text-slate-200 transition-colors">
+            <a key={p.key} href={p.key === 'terms' ? termsHref(side) : p.href} className="hover:text-slate-200 transition-colors">
               {p.label}
             </a>
           ))}

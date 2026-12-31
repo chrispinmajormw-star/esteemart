@@ -29,7 +29,7 @@ import { SIDE_HOME } from '../site/side';
 import { SmartSearch } from './SmartSearch';
 import { NotificationsBell } from './lms/NotificationsBell';
 import { ThemeChooser } from '../site/ThemeChooser';
-import { DIVISIONS, DivisionDot, DivisionLogo, type Division } from '../site/DivisionLogo';
+import { DIVISIONS, DivisionLogo, type Division } from '../site/DivisionLogo';
 
 // =====================================================================
 // Header for the two sub-brands: estemsol edu (training) and estemart
@@ -176,11 +176,10 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                   key={s.side}
                   href={s.href}
                   aria-current={on ? 'page' : undefined}
-                  className={`relative h-full inline-flex items-center gap-1.5 px-2.5 font-semibold shrink-0 transition-colors ${
+                  className={`relative h-full inline-flex items-center px-2.5 font-semibold shrink-0 transition-colors ${
                     on ? 'text-white bg-white/10' : 'text-[#9FB6D6] hover:text-white'
                   }`}
                 >
-                  <DivisionDot division={s.division} />
                   {s.label}
                   {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: DIVISIONS[s.division].color }} />}
                 </a>
@@ -229,7 +228,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                     const Icon = e.icon;
                     return (
                       <a key={e.label} href={e.href} className="flex items-center gap-3 px-3 py-2.5 hover:bg-[#F2F6FB] group">
-                        <span className="w-9 h-9 bg-[#EBF4FF] text-accent-ink flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-on-accent transition-colors">
+                        <span className="w-9 h-9 bg-accent-soft text-accent-ink flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-on-accent transition-colors">
                           <Icon className="w-4.5 h-4.5" />
                         </span>
                         <span className="min-w-0">
@@ -242,7 +241,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                 </div>
                 <div className="mt-2 pt-2 border-t border-[#E6EEF7] flex gap-2">
                   {exploreFooter.map((f) => (
-                    <a key={f.href} href={f.href} className="px-3 py-2 text-[13px] font-semibold text-accent-ink hover:bg-[#EBF4FF]">
+                    <a key={f.href} href={f.href} className="px-3 py-2 text-[13px] font-semibold text-accent-ink hover:bg-accent-soft">
                       {f.label}
                     </a>
                   ))}
@@ -289,7 +288,7 @@ export const SideNavbar: React.FC<SideNavbarProps> = ({ side, onOpenInquiry }) =
                       <p className="font-semibold text-[14.5px] truncate">{account.name || 'Your account'}</p>
                       {account.email && <p className="text-[12.5px] text-[#9FB6D6] truncate">{account.email}</p>}
                     </div>
-                    <a href={account.href} className="block px-3 py-2.5 text-[14px] font-semibold text-[#071C41] bg-[#EBF4FF]">
+                    <a href={account.href} className="block px-3 py-2.5 text-[14px] font-semibold text-[#071C41] bg-accent-soft">
                       {account.label}
                     </a>
                     <a href={account.settingsHref || `settings.html?side=${side}`} className="mt-1 flex items-center gap-2 px-3 py-2 text-[14px] text-slate-700 hover:bg-slate-50">

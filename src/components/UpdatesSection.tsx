@@ -35,7 +35,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="inline-block px-3.5 py-1 bg-[#EBF4FF] text-[#1E88E5] text-xs font-semibold border border-[#CDE3FE]">
+            <span className="inline-block px-3.5 py-1 bg-accent-soft text-accent-ink text-xs font-semibold border border-[#CDE3FE]">
               Latest Updates
             </span>
             <h2 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#0B1220]">
@@ -83,7 +83,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
                       href={post.linkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#1E88E5] hover:underline"
+                      className="inline-flex items-center gap-1 text-accent-ink hover:underline"
                     >
                       Open link <ExternalLink className="w-3.5 h-3.5" />
                     </a>
@@ -108,7 +108,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
           <div className="mt-8 text-center">
             <a
               href="updates.html"
-              className="inline-block px-6 py-2.5 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5]"
+              className="inline-block px-6 py-2.5 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-accent hover:text-accent-ink"
             >
               See all {posts.length} updates
             </a>
@@ -120,7 +120,7 @@ export const UpdatesSection: React.FC<UpdatesSectionProps> = ({ limit, full }) =
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              className="px-6 py-2.5 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-[#1E88E5] hover:text-[#1E88E5] cursor-pointer"
+              className="px-6 py-2.5 border border-slate-200 text-xs font-semibold text-slate-600 hover:border-accent hover:text-accent-ink cursor-pointer"
             >
               {showAll ? 'Show fewer' : `Show all ${posts.length} updates`}
             </button>

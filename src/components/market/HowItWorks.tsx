@@ -39,7 +39,7 @@ export const HowHiringWorks: React.FC = () => (
       </ol>
       <p className="mt-6 text-[13.5px] text-slate-500">
         Something wrong? Report a problem and the payment stays on hold while we sort it out.{' '}
-        <a href="refund.html#4-freelancer-marketplace-projects" className="font-semibold text-accent-ink hover:underline">
+        <a href="refund.html#4-estemart-marketplace-projects" className="font-semibold text-accent-ink hover:underline">
           Refunds for marketplace projects
         </a>
       </p>

@@ -159,7 +159,7 @@ export const FinalFilesCard: React.FC<{
 
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       {busy && (
-        <p className="flex items-center gap-2 text-sm text-[#1E88E5]">
+        <p className="flex items-center gap-2 text-sm text-accent-ink">
           <Loader2 className="w-4 h-4 animate-spin" /> {busy}
         </p>
       )}
