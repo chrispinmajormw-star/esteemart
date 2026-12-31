@@ -1,36 +1,39 @@
 /* =====================================================================
-   Glass: the explorer's bars and panels float over the map, frosted so
-   the map still shows through. Rounded: floating panels 16px, buttons
-   and controls 8-12px, small labels fully round.
+   Panels: solid, floating over the map with a soft shadow. The top bar
+   is a plain square bar. Floating panels 16px, buttons 8-12px.
    ===================================================================== */
-.gis-glass {
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 8px 28px -10px rgba(7, 28, 65, 0.35), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+.gis-panel {
+  background: #F7FAFD;
+  border: 1px solid #D6E4F3;
+  box-shadow: 0 10px 30px -12px rgba(7, 28, 65, 0.35);
 }
-.gis-glass-dark {
-  background: rgba(7, 28, 65, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 28px -10px rgba(4, 14, 36, 0.55);
+.gis-panel-dark {
+  background: #071C41;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px -12px rgba(4, 14, 36, 0.55);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .gis-glass { background: rgba(255, 255, 255, 0.95); }
-  .gis-glass-dark { background: rgba(7, 28, 65, 0.95); }
+@media screen {
+  .dark .gis-panel, .dark .gis-map .ol-control { background: #0f1b27; border-color: rgba(255, 255, 255, 0.1); }
+  .dark .gis-map .ol-control button { color: #E2E8F0; }
 }
-html.dark .gis-glass { background: rgba(15, 23, 42, 0.78); border-color: rgba(255, 255, 255, 0.08); }
-/* inside a glass panel, sections sit on the glass, not on grey */
-.gis-glass .bg-\[\#F7FAFD\] { background: transparent; }
+
+/* smaller text in the explorer's panels, so labels sit neatly beside their icons */
+.gis-explorer aside .text-\[15px\] { font-size: 14px; }
+.gis-explorer aside .text-\[14px\], .gis-explorer header .text-\[14px\] { font-size: 13px; }
+.gis-explorer aside .text-\[13\.5px\] { font-size: 12.5px; }
+.gis-explorer aside .text-\[13px\] { font-size: 12px; }
+.gis-explorer aside .text-\[12\.5px\] { font-size: 11.75px; }
+.gis-explorer aside .text-\[12px\] { font-size: 11.5px; }
+.gis-explorer aside .text-\[11\.5px\] { font-size: 11px; }
+.gis-explorer aside .text-\[17px\] { font-size: 15.5px; }
+.gis-explorer aside .text-\[16px\] { font-size: 15px; }
 
 /* tooltips for icon buttons: data-tip="Name" */
 .gis-tip { position: relative; }
 .gis-tip::after {
   content: attr(data-tip); position: absolute; z-index: 60; pointer-events: none; white-space: nowrap;
   left: calc(100% + 10px); top: 50%; transform: translateY(-50%) scale(0.96); opacity: 0;
-  background: rgba(7, 28, 65, 0.94); color: #fff; font: 600 12px/1 'IBM Plex Sans', sans-serif; padding: 6px 9px; border-radius: 8px;
+  background: rgba(7, 28, 65, 0.96); color: #fff; font: 600 11px/1 'IBM Plex Sans', sans-serif; padding: 5px 8px; border-radius: 6px;
   transition: opacity 0.12s, transform 0.12s;
 }
 .gis-tip-down::after { left: 50%; top: calc(100% + 8px); transform: translateX(-50%) scale(0.96); }
@@ -40,7 +43,7 @@ html.dark .gis-glass { background: rgba(15, 23, 42, 0.78); border-color: rgba(25
 @media (hover: none) { .gis-tip::after { display: none; } }
 @media (prefers-reduced-motion: reduce) { .gis-tip::after { transition: none; } }
 
-/* OpenLayers controls: glass, rounded, bottom right */
+/* OpenLayers controls: rounded, bottom right */
 .gis-map .ol-zoom { top: auto; bottom: 2.6rem; left: auto; right: 0.5rem; }
 .gis-map .ol-rotate { top: auto; bottom: 10rem; right: 0.5rem; }
 .gis-map .ol-full-screen { top: auto; bottom: 7.2rem; right: 0.5rem; }
@@ -49,13 +52,15 @@ html.dark .gis-glass { background: rgba(15, 23, 42, 0.78); border-color: rgba(25
   .gis-map .ol-rotate, .gis-map .ol-full-screen { display: none; }
 }
 @media (min-width: 768px) {
-  .gis-right-open .gis-map .ol-zoom, .gis-right-open .gis-map .ol-full-screen, .gis-right-open .gis-map .ol-rotate { right: calc(330px + 1rem); }
-  .gis-right-open .gis-map .ol-attribution { right: calc(330px + 1rem); }
-  .gis-left-open .gis-map .ol-scale-bar { left: calc(68px + 310px + 0.75rem); }
+  .gis-map .ol-full-screen { display: none; } /* in the top bar instead */
+  .gis-map .ol-rotate { bottom: 7.2rem; }
+  .gis-right-open .gis-map .ol-zoom, .gis-right-open .gis-map .ol-full-screen, .gis-right-open .gis-map .ol-rotate { right: calc(320px + 1rem); }
+  .gis-right-open .gis-map .ol-attribution { right: calc(320px + 1rem); }
+  .gis-left-open .gis-map .ol-scale-bar { left: calc(64px + 300px + 0.75rem); }
 }
 .gis-map .ol-control {
-  background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 12px; padding: 4px;
+  background: #F7FAFD;
+  border: 1px solid #D6E4F3; border-radius: 12px; padding: 4px;
   box-shadow: 0 8px 28px -10px rgba(7, 28, 65, 0.35);
 }
 .gis-map .ol-control button {
@@ -65,7 +70,7 @@ html.dark .gis-glass { background: rgba(15, 23, 42, 0.78); border-color: rgba(25
 .gis-map .ol-zoom button + button { margin-top: 2px; }
 .gis-map .ol-control button:hover, .gis-map .ol-control button:focus { background: rgba(255, 255, 255, 0.85); color: #071C41; outline: 2px solid #159B83; outline-offset: 0; }
 /* scale bar on the bottom line, level with the basemap credit */
-.gis-map .ol-scale-bar { left: calc(68px + 0.25rem); bottom: 0.5rem; background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
+.gis-map .ol-scale-bar { left: calc(64px + 0.25rem); bottom: 0.5rem; background: transparent; border: 0; box-shadow: none; padding: 0; }
 .gis-map .ol-scale-step-text, .gis-map .ol-scale-text { color: #0B1220; text-shadow: 0 0 2px #fff, 0 0 2px #fff; font-family: 'IBM Plex Sans', sans-serif; }
 .gis-map .ol-scale-singlebar-odd { background-color: #071C41; }
 .gis-map .ol-attribution { right: 0.5rem; bottom: 0.5rem; max-width: calc(100% - 1rem); border-radius: 999px; padding: 1px 4px; font-size: 11px; }

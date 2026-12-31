@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, Library, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
-  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon, Crop, ChartNetwork, Map as MapIcon, Info } from 'lucide-react';
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon, Crop, ChartNetwork, Map as MapIcon, Info, Ruler, Pentagon, MapPinPlus, Eraser, Maximize, Minimize, CircleHelp, Keyboard } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
@@ -85,6 +85,12 @@ export const ExplorerApp: React.FC = () => {
   const [lowland, setLowlandS] = useState(120);
   const [zoom, setZoom] = useState(6.6);
   const [tool, setTool] = useState<Tool>('select');
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const on = () => setFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
   const [editing, setEditing] = useState<EditState | null>(null);
   const [exportOpen, setExportOpen] = useState<false | 'layout' | 'snip'>(false);
   const [mapTitle, setMapTitle] = useState('Map of Malawi');
@@ -589,6 +595,19 @@ export const ExplorerApp: React.FC = () => {
     return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
   })();
 
+  const locate = () => {
+    if (!navigator.geolocation) return notify('Your browser cannot share its location.', 'error');
+    navigator.geolocation.getCurrentPosition(
+      (p) => engine?.zoomToPoint(p.coords.longitude, p.coords.latitude, 15),
+      () => notify('Location was not shared.', 'error'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+    else document.documentElement.requestFullscreen?.().catch(() => notify('Full screen is not available here.', 'error'));
+  };
+
   const TABS: [LeftTab, string, React.ElementType][] = [
     ['ai', 'AI map', Sparkles],
     ['layers', 'Layers', Layers],
@@ -601,15 +620,15 @@ export const ExplorerApp: React.FC = () => {
   return (
     <div className="h-[100dvh] relative bg-[#DCE5EF] text-[#0B1220] overflow-hidden gis-explorer">
       <a href="#map" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:px-3 focus:py-2">Skip to the map</a>
-      {/* ---------- top bar: glass over the map, icons only (names in tooltips) ---------- */}
-      <header className="absolute top-2 left-2 right-2 h-12 z-30 flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 rounded-2xl gis-glass-dark text-white print:hidden">
+      {/* ---------- top bar: a square bar along the top, icons only (names in tooltips) ---------- */}
+      <header className="absolute top-0 left-0 right-0 h-12 z-30 flex items-center gap-0.5 px-1.5 sm:px-2 bg-[#071C41] text-white border-b border-white/10 rounded-none print:hidden">
         <a href="/estemgis/" className="flex items-center pl-1 pr-2 shrink-0" aria-label="EstemGIS home">
           <DivisionLogo division="gis" on="dark" className={`h-5 sm:h-6 w-auto ${searchUi ? 'hidden md:block' : ''}`} />
         </a>
         <TopBtn label={leftOpen ? 'Hide side panel' : 'Show side panel'} onClick={() => setLeftOpen(!leftOpen)} expanded={leftOpen} className="hidden sm:flex">
-          {leftOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
+          {leftOpen ? <PanelLeftClose className="w-[18px] h-[18px]" /> : <PanelLeftOpen className="w-[18px] h-[18px]" />}
         </TopBtn>
-        <div className="w-px h-6 bg-white/15 mx-0.5 hidden sm:block" aria-hidden="true" />
+        <Sep className="hidden sm:block" />
         {searchUi ? (
           <div className="relative flex-1 min-w-0 max-w-[460px]">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/70" aria-hidden="true" />
@@ -653,11 +672,11 @@ export const ExplorerApp: React.FC = () => {
           )}
           </div>
         ) : (
-          <TopBtn label="Search places (/)" onClick={() => setSearchUi(true)} id="search-btn"><Search className="w-5 h-5" /></TopBtn>
+          <TopBtn label="Search places (/)" onClick={() => setSearchUi(true)} id="search-btn"><Search className="w-[18px] h-[18px]" /></TopBtn>
         )}
-        <TopBtn label="Make a map with AI" onClick={() => { setLeft('ai'); setLeftOpen(true); }} accent className="hidden sm:flex"><Sparkles className="w-5 h-5" /></TopBtn>
+        <TopBtn label="Make a map with AI" onClick={() => { setLeft('ai'); setLeftOpen(true); }} accent className="hidden sm:flex"><Sparkles className="w-[18px] h-[18px]" /></TopBtn>
         <div className="relative">
-          <TopBtn label="Basemap" id="basemap" data-value={basemap} onClick={() => setMenu(menu === 'basemap' ? '' : 'basemap')} expanded={menu === 'basemap'} popup="menu"><MapIcon className="w-5 h-5" /></TopBtn>
+          <TopBtn label="Basemap" id="basemap" data-value={basemap} onClick={() => setMenu(menu === 'basemap' ? '' : 'basemap')} expanded={menu === 'basemap'} popup="menu"><MapIcon className="w-[18px] h-[18px]" /></TopBtn>
           {menu === 'basemap' && (
             <div role="menu" aria-label="Basemap" className="absolute left-0 top-full mt-2 w-60 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl p-1 z-40">
               {BASEMAPS.map((b) => (
@@ -670,9 +689,24 @@ export const ExplorerApp: React.FC = () => {
             </div>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+        <Sep className="hidden lg:block" />
+        <div className="hidden lg:flex items-center gap-0.5" role="radiogroup" aria-label="Map tool">
+          <TopBtn label="Hand tool: move the map" radio checked={tool === 'pan'} onClick={() => engine?.setTool('pan')}><Hand className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Select tool: click for details" radio checked={tool === 'select'} onClick={() => engine?.setTool('select')}><MousePointer2 className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Measure a distance" radio checked={tool === 'line'} onClick={() => { engine?.setTool('line'); notify('Click to add points; double-click to finish. The distance is shown on the line.'); }}><Ruler className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Measure an area" radio checked={tool === 'polygon'} onClick={() => { engine?.setTool('polygon'); notify('Click around the area; double-click to finish. The area is shown inside.'); }}><Pentagon className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Drop a point" radio checked={tool === 'point'} onClick={() => { engine?.setTool('point'); notify('Click the map to drop a point and see its coordinates.'); }}><MapPinPlus className="w-[18px] h-[18px]" /></TopBtn>
+        </div>
+        <Sep className="hidden md:block" />
+        <div className="hidden md:flex items-center gap-0.5">
+          <TopBtn label="All of Malawi" onClick={() => engine?.zoomToMalawi()}><Home className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="My location" onClick={locate}><LocateFixed className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Clear drawings and results" onClick={() => { engine?.sketch.clear(); engine?.results.clear(); engine?.setTool('select'); notify('Drawings and results cleared.'); }}><Eraser className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={toggleFullscreen}>{fullscreen ? <Minimize className="w-[18px] h-[18px]" /> : <Maximize className="w-[18px] h-[18px]" />}</TopBtn>
+        </div>
+        <div className="ml-auto flex items-center gap-0.5">
           <div className="relative">
-            <TopBtn label="Save" onClick={() => setMenu(menu === 'save' ? '' : 'save')} expanded={menu === 'save'} popup="dialog"><Save className="w-5 h-5" /></TopBtn>
+            <TopBtn label="Save" onClick={() => setMenu(menu === 'save' ? '' : 'save')} expanded={menu === 'save'} popup="dialog"><Save className="w-[18px] h-[18px]" /></TopBtn>
             {menu === 'save' && (
               <div role="dialog" aria-label="Saved maps" className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl p-3 space-y-2 z-40">
                 <div className="text-[13px] font-bold">Save this map</div>
@@ -697,10 +731,11 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
-          <TopBtn label="Share" onClick={share} className="hidden sm:flex"><Share2 className="w-5 h-5" /></TopBtn>
-          <TopBtn label="Snip an area" onClick={() => setExportOpen('snip')} className="hidden md:flex"><Crop className="w-5 h-5" /></TopBtn>
+          <TopBtn label="Share" onClick={share} className="hidden sm:flex"><Share2 className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Snip an area" onClick={() => setExportOpen('snip')} className="hidden md:flex"><Crop className="w-[18px] h-[18px]" /></TopBtn>
+          <TopBtn label="Print" onClick={() => window.print()} className="hidden xl:flex"><Printer className="w-[18px] h-[18px]" /></TopBtn>
           <div className="relative">
-            <TopBtn label="Export" onClick={() => setMenu(menu === 'export' ? '' : 'export')} expanded={menu === 'export'} popup="menu"><Download className="w-5 h-5" /></TopBtn>
+            <TopBtn label="Export" onClick={() => setMenu(menu === 'export' ? '' : 'export')} expanded={menu === 'export'} popup="menu"><Download className="w-[18px] h-[18px]" /></TopBtn>
             {menu === 'export' && (
               <div role="menu" className="absolute right-0 top-full mt-2 w-64 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl py-1 z-40">
                 <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-start gap-2" onClick={() => { setMenu(''); setExportOpen('snip'); }}>
@@ -726,21 +761,22 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
-          <div className="w-px h-6 bg-white/15 mx-0.5 hidden sm:block" aria-hidden="true" />
+          <TopBtn label="Help and shortcuts" onClick={() => openRight({ kind: 'welcome' })} className="hidden md:flex"><CircleHelp className="w-[18px] h-[18px]" /></TopBtn>
+          <Sep className="hidden sm:block" />
           <AccountMenu account={account} dark next="/estemgis/explore/" />
           <TopBtn label={rightOpen ? 'Hide details panel' : 'Show details panel'} onClick={() => setRightOpen(!rightOpen)} expanded={rightOpen}>
-            {rightOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
+            {rightOpen ? <PanelRightClose className="w-[18px] h-[18px]" /> : <PanelRightOpen className="w-[18px] h-[18px]" />}
           </TopBtn>
         </div>
       </header>
 
       <div className="absolute inset-0">
-        {/* ---------- tools down the left: glass, icons only ---------- */}
+        {/* ---------- tools down the left: icons only ---------- */}
         <nav
           role="tablist"
           aria-label="Side panel"
           aria-orientation="vertical"
-          className="absolute left-2 top-[64px] sm:top-1/2 sm:-translate-y-1/2 flex flex-col gap-1 p-1.5 rounded-2xl gis-glass-dark z-30 print:hidden"
+          className="absolute left-2 top-[56px] sm:top-[calc(50%+24px)] sm:-translate-y-1/2 flex flex-col gap-1 p-1.5 rounded-2xl gis-panel-dark z-30 print:hidden"
           onKeyDown={(e) => {
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             e.preventDefault();
@@ -767,7 +803,7 @@ export const ExplorerApp: React.FC = () => {
                   setLeft(t);
                   setLeftOpen(true);
                 }}
-                className={`gis-tip relative w-11 h-11 flex items-center justify-center rounded-xl transition-colors ${on ? 'bg-accent text-on-accent shadow-md' : 'text-white/80 hover:text-white hover:bg-white/15'}`}
+                className={`gis-tip relative w-10 h-10 flex items-center justify-center rounded-xl transition-colors ${on ? 'bg-accent text-on-accent shadow-md' : 'text-white/80 hover:text-white hover:bg-white/15'}`}
               >
                 <Icon className="w-5 h-5" aria-hidden="true" />
                 <span className="sr-only">{l}</span>
@@ -776,7 +812,7 @@ export const ExplorerApp: React.FC = () => {
           })}
         </nav>
         {/* ---------- left sidebar ---------- */}
-        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[310px] max-w-[calc(100vw-80px)] absolute left-[68px] top-[64px] bottom-2 z-20 rounded-2xl gis-glass overflow-hidden print:hidden`} aria-label="Layers and tools">
+        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[300px] max-w-[calc(100vw-76px)] absolute left-[64px] top-[56px] bottom-2 z-20 rounded-2xl gis-panel overflow-hidden print:hidden`} aria-label="Layers and tools">
           <button type="button" onClick={() => setLeftOpen(false)} className="absolute top-2 right-2 z-10 p-1.5 rounded-lg text-[#5A6B85] hover:text-[#071C41] hover:bg-white/70" aria-label="Close side panel"><X className="w-4 h-4" /></button>
           <div className="flex-1 overflow-y-auto" role="tabpanel" id={`tab-${left}`} aria-labelledby={`tabbtn-${left}`}>
             {engine && left === 'layers' && (
@@ -806,10 +842,10 @@ export const ExplorerApp: React.FC = () => {
         </aside>
 
         {/* ---------- map ---------- */}
-        <main className={`absolute inset-0 ${rightOpen ? 'gis-right-open' : ''} ${leftOpen ? 'gis-left-open' : ''}`}>
+        <main className={`absolute inset-x-0 bottom-0 top-12 ${rightOpen ? 'gis-right-open' : ''} ${leftOpen ? 'gis-left-open' : ''}`}>
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
           {(focus || suggest) && (
-            <div className="absolute top-[66px] left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-140px)] rounded-full gis-glass flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-1.5 text-[12.5px] print:hidden" role="region" aria-label="Focus area">
+            <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-140px)] rounded-full gis-panel flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-1.5 text-[12.5px] print:hidden" role="region" aria-label="Focus area">
               <FocusIcon className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
               {focus ? (
                 <>
@@ -832,41 +868,34 @@ export const ExplorerApp: React.FC = () => {
             </div>
           )}
           {hover && (
-            <div className="pointer-events-none absolute z-20 max-w-[260px] gis-glass-dark text-white px-2.5 py-1.5 rounded-lg print:hidden" style={{ left: hover.pixel[0] + 14, top: hover.pixel[1] + 14 }} role="status" aria-live="off">
+            <div className="pointer-events-none absolute z-20 max-w-[260px] gis-panel-dark text-white px-2.5 py-1.5 rounded-lg print:hidden" style={{ left: hover.pixel[0] + 14, top: hover.pixel[1] + 14 }} role="status" aria-live="off">
               <span className="block text-[12.5px] font-semibold leading-tight truncate">{hover.name || 'Feature'}</span>
               <span className="block text-[11px] text-white/70 truncate">{hover.layerTitle} · click for details</span>
             </div>
           )}
-          <div className={`absolute top-[64px] right-2 ${rightOpen ? 'md:right-[340px]' : ''} flex flex-col gap-1.5 z-10 print:hidden`}>
-            <div className="flex flex-col p-1 gap-0.5 rounded-xl gis-glass" role="radiogroup" aria-label="Map tool">
-              <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-white/70'}`} data-tip="Hand: move the map (H)" aria-label="Hand tool: move the map">
+          <div className={`lg:hidden absolute top-2 right-2 ${rightOpen ? 'md:right-[330px]' : ''} flex flex-col gap-1.5 z-10 print:hidden`}>
+            <div className="flex flex-col p-1 gap-0.5 rounded-xl gis-panel" role="radiogroup" aria-label="Map tool">
+              <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-white/70'}`} data-tip="Hand: move the map (H)" aria-label="Move the map">
                 <Hand className="w-4 h-4" />
               </button>
-              <button type="button" role="radio" aria-checked={tool === 'select'} onClick={() => engine?.setTool('select')} className={`gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg ${tool === 'select' ? 'bg-[#071C41] text-white' : 'hover:bg-white/70'}`} data-tip="Select: click for details (V)" aria-label="Select tool: click for details">
+              <button type="button" role="radio" aria-checked={tool === 'select'} onClick={() => engine?.setTool('select')} className={`gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg ${tool === 'select' ? 'bg-[#071C41] text-white' : 'hover:bg-white/70'}`} data-tip="Select: click for details (V)" aria-label="Click for details">
                 <MousePointer2 className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex flex-col p-1 gap-0.5 rounded-xl gis-glass">
-              <button type="button" onClick={() => engine?.zoomToMalawi()} className="gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/70" data-tip="All of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
+            <div className="flex flex-col p-1 gap-0.5 rounded-xl gis-panel">
+              <button type="button" onClick={() => engine?.zoomToMalawi()} className="gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/70" data-tip="All of Malawi" aria-label="All of Malawi"><Home className="w-4 h-4" /></button>
               <button
                 type="button"
-                onClick={() => {
-                  if (!navigator.geolocation) return notify('Your browser cannot share its location.', 'error');
-                  navigator.geolocation.getCurrentPosition(
-                    (p) => engine?.zoomToPoint(p.coords.longitude, p.coords.latitude, 15),
-                    () => notify('Location was not shared.', 'error'),
-                    { enableHighAccuracy: true, timeout: 10000 }
-                  );
-                }}
+                onClick={locate}
                 className="gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/70"
                 data-tip="My location"
-                aria-label="Go to my location"
+                aria-label="My location"
               >
                 <LocateFixed className="w-4 h-4" />
               </button>
             </div>
           </div>
-          <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 z-10 rounded-full gis-glass px-3 py-1 hidden sm:flex items-center gap-2 text-[12px] whitespace-nowrap print:hidden`}>
+          <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 z-10 rounded-full gis-panel px-3 py-1 hidden sm:flex items-center gap-2 text-[12px] whitespace-nowrap print:hidden`}>
             <MapPin className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" />
             <button type="button" onClick={() => setCoordFmt(coordFmt === 'dd' ? 'dms' : coordFmt === 'dms' ? 'utm' : 'dd')} className="font-mono text-[#0B1220] hover:underline" title="Change coordinate format" aria-label={`Pointer position ${coordText}. Change coordinate format`}>
               {coordText}
@@ -881,7 +910,7 @@ export const ExplorerApp: React.FC = () => {
         </main>
 
         {/* ---------- right sidebar ---------- */}
-        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[330px] max-w-[calc(100vw-16px)] absolute right-2 top-[64px] bottom-2 z-20 rounded-2xl gis-glass overflow-hidden print:hidden`} aria-label="Details and results">
+        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[320px] max-w-[calc(100vw-16px)] absolute right-2 top-[56px] bottom-2 z-20 rounded-2xl gis-panel overflow-hidden print:hidden`} aria-label="Details and results">
           <div className="flex items-center justify-between pl-4 pr-2 h-11 border-b border-[#D6E4F3]/70 shrink-0">
             <h2 className="text-[14px] font-bold text-[#071C41] truncate">
               {right.kind === 'identify' ? 'What is here' : right.kind === 'props' ? (states.find((s) => s.def.id === right.id)?.def.title || layerById(right.id)?.title || 'Layer') : right.kind === 'shape' ? 'Shape' : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}
@@ -937,25 +966,29 @@ export const ExplorerApp: React.FC = () => {
   );
 };
 
-/** an icon button for the glass top bar: the name is the tooltip and the accessible label */
+/** an icon button for the top bar: the name is the tooltip and the accessible label */
 const TopBtn: React.FC<{
   label: string; onClick: () => void; children: React.ReactNode; expanded?: boolean; popup?: 'menu' | 'dialog'; accent?: boolean; className?: string; id?: string; 'data-value'?: string;
-}> = ({ label, onClick, children, expanded, popup, accent, className = '', id, ...rest }) => (
+  radio?: boolean; checked?: boolean;
+}> = ({ label, onClick, children, expanded, popup, accent, className = '', id, radio, checked, ...rest }) => (
   <button
     type="button"
     id={id}
     onClick={onClick}
     aria-label={label}
-    aria-expanded={expanded}
+    aria-expanded={radio ? undefined : expanded}
     aria-haspopup={popup}
+    role={radio ? 'radio' : undefined}
+    aria-checked={radio ? !!checked : undefined}
     data-tip={label}
     data-value={rest['data-value']}
-    className={`gis-tip gis-tip-down w-9 h-9 shrink-0 ${className.includes('hidden') ? '' : 'flex'} items-center justify-center rounded-xl transition-colors ${accent ? 'bg-accent text-on-accent hover:bg-accent-strong' : expanded ? 'bg-white/20' : 'hover:bg-white/15'} ${className}`}
+    className={`gis-tip gis-tip-down w-8 h-8 shrink-0 ${className.includes('hidden') ? '' : 'flex'} items-center justify-center rounded-none transition-colors ${accent ? 'bg-accent text-on-accent hover:bg-accent-strong' : checked || expanded ? 'bg-white/20 text-white' : 'text-white/85 hover:text-white hover:bg-white/10'} ${className}`}
   >
     {children}
     <span className="sr-only">{label}</span>
   </button>
 );
+const Sep: React.FC<{ className?: string }> = ({ className = '' }) => <span className={`w-px h-5 bg-white/15 mx-1 ${className}`} aria-hidden="true" />;
 
 const Welcome: React.FC = () => (
   <div className="space-y-3 text-[13px] leading-snug">
@@ -976,6 +1009,14 @@ const Welcome: React.FC = () => (
       ))}
     </ul>
     <p className="flex items-start gap-1.5 text-[11.5px] text-[#5A6B85]"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" /> Every layer shows its source, date, licence and limits under (i).</p>
+    <div>
+      <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#071C41]"><Keyboard className="w-3.5 h-3.5" aria-hidden="true" /> Shortcuts</p>
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
+        {[['/', 'Search places'], ['H', 'Hand: move the map'], ['V', 'Select: click for details'], ['Esc', 'Stop drawing, close menus'], ['↑ ↓', 'Move between the side tabs']].map(([k, t]) => (
+          <React.Fragment key={k}><dt><kbd className="inline-block min-w-[22px] text-center px-1.5 py-0.5 rounded border border-[#D6E4F3] bg-white font-mono text-[11px]">{k}</kbd></dt><dd className="text-[#33415C]">{t}</dd></React.Fragment>
+        ))}
+      </dl>
+    </div>
   </div>
 );
 

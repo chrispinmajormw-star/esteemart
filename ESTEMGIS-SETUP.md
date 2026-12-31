@@ -317,7 +317,7 @@ The map at the top of the EstemGIS home page shows the 28 districts over the bac
 
 ## 20. Explorer tab bar
 
-The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a glass rail of icons down the left edge (names show as tooltips on hover and are read out by screen readers). Clicking one opens its panel beside the rail; the panel's × or the top-bar button hides it. The up and down arrow keys move between tabs. See section 26 for the glass layout.
+The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a rail of icons down the left edge (names show as tooltips on hover and are read out by screen readers). Clicking one opens its panel beside the rail; the panel's × or the top-bar button hides it. The up and down arrow keys move between tabs. See section 26 for the layout.
 
 ## 21. Light and dark look (all of estemsol)
 
@@ -403,7 +403,7 @@ Each division's account menu links to its own page. The component is `src/site/A
 **Name in the top bars.** Headers show the first name only (never the email). The last known name is kept on the device (`estemsol.account-name`) so a reload shows it at once; the account menu still shows the full name and email.
 
 
-## 26. Rounded corners and the glass explorer
+## 26. Rounded corners and the explorer layout
 
 **Rounded or square (whole system).** `src/styles/shape.css` decides it once for estemsol, estemsol edu, estemart, EstemGIS and the admin dashboard:
 
@@ -420,10 +420,11 @@ Each division's account menu links to its own page. The component is `src/site/A
 
 The rules find things by what they are (a padded button with a border or fill, a bordered white box, a menu, a dialog…), sit in `@layer base`, and use low specificity, so any `rounded-*` or `rounded-none` class on an element wins. Segmented button groups are rounded as a group, not per button. Tailwind's `rounded-*` sizes are back to the normal scale (they were all forced to 0 before).
 
-**The explorer: glass over the map.** The map now fills the whole screen and everything floats over it, frosted so the map shows through (`.gis-glass` light, `.gis-glass-dark` navy, in `explorer.css`; solid in browsers without blur; dark look supported):
-- **Top bar** (icons, names in tooltips): home logo, side panel, **search** (an icon; click it or press `/` to open the search box, Esc to close), **AI map**, **basemap** (a menu of basemaps), then Save, Share, **Snip an area**, Export, your account and the details panel.
-- **Left rail**: the six tabs as icons. **Left panel** and **details panel** are floating rounded glass cards.
-- **Map buttons** (hand/select, all of Malawi, my location, zoom, full screen) are glass groups on the right; the pointer coordinates and zoom are a small pill at the bottom centre; the scale bar sits at the bottom left, beside the rail.
-- Long explanations are folded behind an (i) button (`Hint` in `explore/ui.tsx`) so panels show short labels with icons; the welcome card is a list of icons.
-- On a phone the top bar keeps the essentials (search, basemap, save, export, account, details) and the coordinates pill is hidden.
+**The explorer layout.** The top bar is a plain square navy bar along the top (no rounding, no see-through). Under it the map fills the screen; the left icon rail, the left panel and the details panel float over the map as solid rounded panels (`.gis-panel`, `.gis-panel-dark` in `explorer.css`; dark look supported). Panel text is a step smaller than the rest of the site so labels sit neatly beside their icons.
 
+**Top bar icons** (names show as tooltips and are read by screen readers), left to right:
+- home logo, side panel, **search** (click or press `/`; Esc closes), **AI map**, **basemap** menu;
+- map tools: **hand** (move the map), **select** (click for details), **measure a distance**, **measure an area**, **drop a point**;
+- view: **all of Malawi**, **my location**, **clear drawings and results**, **full screen**;
+- on the right: Save, Share, **Snip an area**, **Print**, Export, **Help and shortcuts**, your account, details panel.
+Smaller screens drop the less-used groups (tools below 1024 px, view and snip below 768 px, print below 1280 px); on phones the hand/select and Malawi/location buttons appear on the map instead. Long explanations sit behind an (i) button (`Hint` in `explore/ui.tsx`); Help lists the keyboard shortcuts.
