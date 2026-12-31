@@ -16,47 +16,148 @@ const CAN_DO = [
 
 const SOURCES = ['MASDAP', 'geoBoundaries', 'OpenStreetMap', 'ESA WorldCover', 'JRC Global Surface Water', 'NASA GIBS', 'Copernicus Sentinel-2', 'HDX'];
 
-// Background video for the hero. Put the file at public/estemgis/background.mp4.
+// Background videos for the hero, played one after another and then from the start again.
+// Put them in public/estemgis/hero/ named hero-1.mp4, hero-2.mp4, hero-3.mp4 ... with no gaps.
+// No code change is needed to add or remove one: the page plays up to the first missing number.
+// With only hero-1.mp4 it loops that one. If there is no hero-1.mp4 it uses the old
+// public/estemgis/background.mp4 if that is still there.
 // Not loaded on phones, with Data Saver on, or when the visitor asks for reduced motion
 // (the navy background shows instead), so it never costs mobile data.
-const HERO_VIDEO = '/estemgis/background.mp4';
+const heroClip = (n: number) => `/estemgis/hero/hero-${n}.mp4`;
+const HERO_FALLBACK = "/estemgis/background.mp4";
 
 const HeroVideo: React.FC = () => {
-  const ref = useRef<HTMLVideoElement>(null);
+  const a = useRef<HTMLVideoElement>(null);
+  const b = useRef<HTMLVideoElement>(null);
   const [use, setUse] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState<0 | 1 | null>(null);
   useEffect(() => {
-    const wide = window.matchMedia('(min-width: 640px)');
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const wide = window.matchMedia("(min-width: 640px)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const saveData =
+      (navigator as Navigator & { connection?: { saveData?: boolean } })
+        .connection?.saveData === true;
     const check = () => setUse(wide.matches && !still.matches && !saveData);
     check();
-    wide.addEventListener('change', check);
-    still.addEventListener('change', check);
+    wide.addEventListener("change", check);
+    still.addEventListener("change", check);
     return () => {
-      wide.removeEventListener('change', check);
-      still.removeEventListener('change', check);
+      wide.removeEventListener("change", check);
+      still.removeEventListener("change", check);
     };
   }, []);
+
+  // Two video elements: one plays while the next clip loads in the other, then they cross-fade.
   useEffect(() => {
-    if (use) ref.current?.play().catch(() => undefined);
+    const els = [a.current, b.current];
+    if (!use || !els[0] || !els[1]) return;
+    const vids = els as HTMLVideoElement[];
+    let alive = true;
+    let active: 0 | 1 = 0;
+    let max = Infinity; // how many clips there are, found when a number is missing
+    const clipOf = new Map<HTMLVideoElement, number>();
+    const offs: (() => void)[] = [];
+    const on = (v: HTMLVideoElement, ev: string, fn: () => void) => {
+      v.addEventListener(ev, fn);
+      offs.push(() => v.removeEventListener(ev, fn));
+    };
+    const next = (n: number) => (n + 1 > max ? 1 : n + 1);
+    const start = (v: HTMLVideoElement) => v.play().catch(() => undefined);
+
+    // Load the clip after the one now playing into the other element, ready for the swap.
+    const prepare = () => {
+      const cur = vids[active];
+      const other = vids[1 - active];
+      const n = next(clipOf.get(cur) ?? 1);
+      if (n === clipOf.get(cur)) {
+        cur.loop = true; // only one clip
+        return;
+      }
+      cur.loop = false;
+      clipOf.set(other, n);
+      other.src = heroClip(n);
+      other.load();
+    };
+
+    vids.forEach((v, i) => {
+      on(v, "ended", () => {
+        if (!alive || i !== active) return;
+        const other = vids[1 - active];
+        if (other.readyState >= 3) {
+          active = (1 - active) as 0 | 1;
+          other.currentTime = 0;
+          start(other);
+          setShown(active);
+          prepare();
+        } else {
+          v.currentTime = 0; // next clip not ready yet: play this one again
+          start(v);
+        }
+      });
+      on(v, "error", () => {
+        if (!alive) return;
+        const n = clipOf.get(v);
+        if (i !== active) {
+          // the next number is missing: that's the end of the list
+          if (n && n > 1) {
+            max = n - 1;
+            prepare();
+          }
+          return;
+        }
+        if (n === 1) {
+          // no hero-1.mp4: try the old single video, else just the navy background
+          clipOf.set(v, 0);
+          v.src = HERO_FALLBACK;
+          v.loop = true;
+          v.load();
+          start(v);
+        } else setUse(false);
+      });
+      on(v, "playing", () => {
+        if (alive && i === active) setShown(active);
+      });
+    });
+
+    clipOf.set(vids[0], 1);
+    vids[0].src = heroClip(1);
+    vids[0].load();
+    start(vids[0]);
+    const first = () => {
+      if (clipOf.get(vids[0]) === 1) prepare();
+    };
+    vids[0].addEventListener("playing", first, { once: true });
+    offs.push(() => vids[0].removeEventListener("playing", first));
+
+    return () => {
+      alive = false;
+      offs.forEach((f) => f());
+      vids.forEach((v) => {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+      });
+    };
   }, [use]);
+
   if (!use) return null;
+  const cls =
+    "absolute inset-0 h-full w-full object-cover transition-opacity duration-1000";
   return (
-    <video
-      ref={ref}
-      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}
-      src={HERO_VIDEO}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="auto"
-      aria-hidden="true"
-      tabIndex={-1}
-      onCanPlay={() => setReady(true)}
-      onError={() => setUse(false)}
-    />
+    <>
+      {[a, b].map((r, i) => (
+        <video
+          key={i}
+          ref={r}
+          className={`${cls} ${shown === i ? "opacity-100" : "opacity-0"}`}
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      ))}
+    </>
   );
 };
 
@@ -78,13 +179,7 @@ const Home: React.FC = () => (
           </div>
           <p className="mt-6 text-[13px] text-[#9FB6D6]">{TAGLINE}</p>
         </div>
-        <div>
-          <MalawiPreview transparent className="h-[360px] sm:h-[460px]" />
-          <div className="px-1 pt-2 text-[13px] text-[#C9D7E8] flex items-center justify-between gap-3">
-            <span>Point at a district to see its name.</span>
-            <a href="/estemgis/explore/?preset=malawi" className="font-semibold text-white underline underline-offset-2">Explore in full</a>
-          </div>
-        </div>
+        <MalawiPreview transparent bare layers={['lakes', 'adm2', 'towns']} className="h-[360px] sm:h-[460px]" />
       </div>
     </section>
 
@@ -143,6 +238,7 @@ const Home: React.FC = () => (
         <ul className="flex flex-wrap gap-2">
           {SOURCES.map((s) => <li key={s} className="border border-[#D6E4F3] px-3 py-1.5 text-[14px] text-[#1F2E4A]">{s}</li>)}
         </ul>
+        <p className="md:col-start-2 text-[12.5px] text-[#52627A]">Map at the top of this page: district boundaries from geoBoundaries (NSO/OCHA, CC BY 3.0 IGO); lakes and towns from Natural Earth.</p>
       </div>
     </section>
 

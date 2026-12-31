@@ -229,7 +229,7 @@ export const SourceStatus: React.FC<{ compact?: boolean }> = ({ compact }) => {
 };
 
 // ---------------- Malawi preview map (lazy-loaded OpenLayers) ----------------
-export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 'towns' | 'lakes' | 'rivers')[]; transparent?: boolean }> = ({ className = 'h-[420px]', layers = ['lakes', 'rivers', 'adm2', 'towns'], transparent = false }) => {
+export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 'towns' | 'lakes' | 'rivers')[]; transparent?: boolean; bare?: boolean }> = ({ className = 'h-[420px]', layers = ['lakes', 'rivers', 'adm2', 'towns'], transparent = false, bare = false }) => {
   const el = useRef<HTMLDivElement>(null);
   const [name, setName] = useState<string>('');
   const [failed, setFailed] = useState(false);
@@ -295,7 +295,9 @@ export const MalawiPreview: React.FC<{ className?: string; layers?: ('adm2' | 't
       <div ref={el} className="absolute inset-0" role="img" aria-label="Map of Malawi's 28 districts with main towns, lakes and rivers" />
       {name && <div className="absolute left-3 top-3 border border-white/20 bg-[#071C41] text-white px-3 py-1.5 text-[13px] font-semibold">{name} district</div>}
       {failed && <div className={`absolute inset-0 flex items-center justify-center text-[14px] ${transparent ? 'text-[#C9D7E8]' : 'text-[#52627A]'}`}>The preview map could not load.</div>}
-      <div className={`absolute right-1 bottom-1 px-1.5 py-0.5 text-[10.5px] ${transparent ? 'bg-[#040E24]/60 text-[#C9D7E8]' : 'bg-white/85 text-[#33415C]'}`}>Boundaries: geoBoundaries (NSO/OCHA, CC BY 3.0 IGO) · Natural Earth</div>
+      {!bare && (
+        <div className={`absolute right-1 bottom-1 px-1.5 py-0.5 text-[10.5px] ${transparent ? 'bg-[#040E24]/60 text-[#C9D7E8]' : 'bg-white/85 text-[#33415C]'}`}>Boundaries: geoBoundaries (NSO/OCHA, CC BY 3.0 IGO) · Natural Earth</div>
+      )}
     </div>
   );
 };
