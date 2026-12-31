@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, Library, Wrench, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Save, Share2, Download, X,
-  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon, Crop, ChartNetwork } from 'lucide-react';
+  LocateFixed, Home, Hand, MousePointer2, Printer, Image as ImageIcon, FileImage, FileJson, MapPin, Loader2, Sparkles, Undo2, Database, Focus as FocusIcon, Crop, ChartNetwork, Map as MapIcon, Info } from 'lucide-react';
 import type Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
 import { getArea, getLength } from 'ol/sphere';
@@ -80,7 +80,7 @@ export const ExplorerApp: React.FC = () => {
   const [basemap, setBasemap] = useState('light');
   const [selected, setSelected] = useState<Feature<Geometry> | null>(null);
   const [toast, setToast] = useState<{ m: string; tone: 'ok' | 'error' } | null>(null);
-  const [menu, setMenu] = useState<'' | 'save' | 'export'>('');
+  const [menu, setMenu] = useState<'' | 'save' | 'export' | 'basemap'>('');
   const [gibsDate, setGibsDateS] = useState('');
   const [lowland, setLowlandS] = useState(120);
   const [zoom, setZoom] = useState(6.6);
@@ -445,6 +445,8 @@ export const ExplorerApp: React.FC = () => {
   const [osmBusy, setOsmBusy] = useState(false);
   const [osmErr, setOsmErr] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  /** the search box is an icon in the top bar until it is opened */
+  const [searchUi, setSearchUi] = useState(false);
   useEffect(() => {
     let live = true;
     setOsmErr('');
@@ -561,6 +563,7 @@ export const ExplorerApp: React.FC = () => {
       if (ev.key === 'Escape') {
         setMenu('');
         setSearchOpen(false);
+        setSearchUi(false);
         engine?.setTool('select');
       }
       // H for the hand, V for select, when not typing
@@ -568,6 +571,7 @@ export const ExplorerApp: React.FC = () => {
       if (!typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         if (ev.key === 'h' || ev.key === 'H') engine?.setTool('pan');
         if (ev.key === 'v' || ev.key === 'V') engine?.setTool('select');
+        if (ev.key === '/') { ev.preventDefault(); setSearchUi(true); }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -595,33 +599,39 @@ export const ExplorerApp: React.FC = () => {
   ];
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#EEF3F9] text-[#0B1220] overflow-hidden gis-explorer">
+    <div className="h-[100dvh] relative bg-[#DCE5EF] text-[#0B1220] overflow-hidden gis-explorer">
       <a href="#map" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:px-3 focus:py-2">Skip to the map</a>
-      {/* ---------- top toolbar ---------- */}
-      <header className="h-14 shrink-0 bg-[#071C41] text-white flex items-center gap-2 px-2 sm:px-3 z-30 print:hidden">
-        <a href="/estemgis/" className="flex items-center gap-2 pr-2 shrink-0" aria-label="EstemGIS home">
-          <DivisionLogo division="gis" on="dark" className="h-6 w-auto" />
+      {/* ---------- top bar: glass over the map, icons only (names in tooltips) ---------- */}
+      <header className="absolute top-2 left-2 right-2 h-12 z-30 flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 rounded-2xl gis-glass-dark text-white print:hidden">
+        <a href="/estemgis/" className="flex items-center pl-1 pr-2 shrink-0" aria-label="EstemGIS home">
+          <DivisionLogo division="gis" on="dark" className={`h-5 sm:h-6 w-auto ${searchUi ? 'hidden md:block' : ''}`} />
         </a>
-        <button type="button" onClick={() => setLeftOpen(!leftOpen)} className="p-2 hover:bg-white/10" aria-label={leftOpen ? 'Hide side panel' : 'Show side panel'} aria-expanded={leftOpen}>
+        <TopBtn label={leftOpen ? 'Hide side panel' : 'Show side panel'} onClick={() => setLeftOpen(!leftOpen)} expanded={leftOpen} className="hidden sm:flex">
           {leftOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
-        </button>
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5A6B85]" aria-hidden="true" />
-          <input
-            value={q}
-            onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
-            onFocus={() => setSearchOpen(true)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchOsm(); } }}
-            className="w-full bg-white text-[#0B1220] pl-8 pr-8 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-accent-bright"
-            placeholder="Search districts, TAs, towns, places"
-            aria-label="Search for a place in Malawi"
-            role="combobox"
-            aria-expanded={searchOpen && (places.length > 0 || !!osmErr)}
-            aria-controls="place-results"
-          />
-          {osmBusy && <Loader2 className="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A6B85] animate-spin" aria-label="Searching" />}
+        </TopBtn>
+        <div className="w-px h-6 bg-white/15 mx-0.5 hidden sm:block" aria-hidden="true" />
+        {searchUi ? (
+          <div className="relative flex-1 min-w-0 max-w-[460px]">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/70" aria-hidden="true" />
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
+              onFocus={() => setSearchOpen(true)}
+              onBlur={() => window.setTimeout(() => { if (!q) setSearchUi(false); }, 200)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchOsm(); } }}
+              className="w-full h-9 rounded-xl bg-white/15 text-white placeholder:text-white/60 pl-9 pr-9 text-[14px] border border-white/20 focus:outline-none focus:bg-white/25 focus:border-white/50"
+              placeholder="Districts, TAs, towns, places"
+              aria-label="Search for a place in Malawi"
+              role="combobox"
+              aria-expanded={searchOpen && (places.length > 0 || !!osmErr)}
+              aria-controls="place-results"
+            />
+            {osmBusy
+              ? <Loader2 className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-white/80 animate-spin" aria-label="Searching" />
+              : <button type="button" className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-white/80 hover:bg-white/15" aria-label="Close search" onClick={() => { setQ(''); setSearchOpen(false); setSearchUi(false); }}><X className="w-4 h-4" /></button>}
           {searchOpen && q.length >= 2 && (
-            <div id="place-results" className="absolute left-0 right-0 top-full mt-1 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-lg max-h-80 overflow-auto z-40">
+            <div id="place-results" className="absolute left-0 right-0 top-full mt-2 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl max-h-80 overflow-auto z-40 rounded-xl">
               <ul role="listbox" aria-label="Places">
                 {places.map((p, i) => (
                   <li key={`${p.source}-${p.name}-${i}`} role="option" aria-selected="false">
@@ -641,21 +651,30 @@ export const ExplorerApp: React.FC = () => {
               </div>
             </div>
           )}
+          </div>
+        ) : (
+          <TopBtn label="Search places (/)" onClick={() => setSearchUi(true)} id="search-btn"><Search className="w-5 h-5" /></TopBtn>
+        )}
+        <TopBtn label="Make a map with AI" onClick={() => { setLeft('ai'); setLeftOpen(true); }} accent className="hidden sm:flex"><Sparkles className="w-5 h-5" /></TopBtn>
+        <div className="relative">
+          <TopBtn label="Basemap" id="basemap" data-value={basemap} onClick={() => setMenu(menu === 'basemap' ? '' : 'basemap')} expanded={menu === 'basemap'} popup="menu"><MapIcon className="w-5 h-5" /></TopBtn>
+          {menu === 'basemap' && (
+            <div role="menu" aria-label="Basemap" className="absolute left-0 top-full mt-2 w-60 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl p-1 z-40">
+              {BASEMAPS.map((b) => (
+                <button key={b.id} type="button" role="menuitemradio" data-id={b.id} aria-checked={basemap === b.id} onClick={() => { setBasemap(b.id); engine?.setBasemap(b.id); setMenu(''); }}
+                  className={`w-full flex items-center gap-2 px-2.5 py-2 text-left text-[13px] rounded-lg ${basemap === b.id ? 'bg-accent-soft font-semibold' : 'hover:bg-[#F2F6FB]'}`}>
+                  <span className={`w-3.5 h-3.5 rounded-full border-2 shrink-0 ${basemap === b.id ? 'border-[var(--accent-ink)] bg-[var(--accent-ink)]' : 'border-[#B8C9DD]'}`} aria-hidden="true" />
+                  <span className="min-w-0"><span className="block truncate">{b.label}</span>{b.note && <span className="block text-[11px] text-[#5A6B85] font-normal">{b.note}</span>}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        <button type="button" onClick={() => { setLeft('ai'); setLeftOpen(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-strong text-on-accent text-[13px] font-semibold shrink-0" title="Describe a map and EstemGIS makes it">
-          <Sparkles className="w-4 h-4" /> Make a map
-        </button>
-        <label className="sr-only" htmlFor="basemap">Basemap</label>
-        <select id="basemap" value={basemap} onChange={(e) => { setBasemap(e.target.value); engine?.setBasemap(e.target.value); }} className="hidden sm:block bg-[#040E24] text-white border border-white/20 px-2 py-2 text-[13px] max-w-[190px]">
-          {BASEMAPS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-        </select>
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <div className="relative">
-            <button type="button" onClick={() => setMenu(menu === 'save' ? '' : 'save')} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-expanded={menu === 'save'} aria-haspopup="dialog">
-              <Save className="w-4.5 h-4.5" /><span className="hidden lg:inline">Save</span>
-            </button>
+            <TopBtn label="Save" onClick={() => setMenu(menu === 'save' ? '' : 'save')} expanded={menu === 'save'} popup="dialog"><Save className="w-5 h-5" /></TopBtn>
             {menu === 'save' && (
-              <div role="dialog" aria-label="Saved maps" className="absolute right-0 top-full mt-1 w-80 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl p-3 space-y-2 z-40">
+              <div role="dialog" aria-label="Saved maps" className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl p-3 space-y-2 z-40">
                 <div className="text-[13px] font-bold">Save this map</div>
                 <div className="flex gap-2">
                   <input value={saveTitle} onChange={(e) => setSaveTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={input} placeholder="Name, e.g. Chikwawa health access" aria-label="Map name" />
@@ -678,13 +697,12 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
-          <button type="button" onClick={share} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]"><Share2 className="w-4.5 h-4.5" /><span className="hidden lg:inline">Share</span></button>
+          <TopBtn label="Share" onClick={share} className="hidden sm:flex"><Share2 className="w-5 h-5" /></TopBtn>
+          <TopBtn label="Snip an area" onClick={() => setExportOpen('snip')} className="hidden md:flex"><Crop className="w-5 h-5" /></TopBtn>
           <div className="relative">
-            <button type="button" onClick={() => setMenu(menu === 'export' ? '' : 'export')} className="p-2 hover:bg-white/10 flex items-center gap-1.5 text-[13px]" aria-expanded={menu === 'export'} aria-haspopup="menu">
-              <Download className="w-4.5 h-4.5" /><span className="hidden lg:inline">Export</span>
-            </button>
+            <TopBtn label="Export" onClick={() => setMenu(menu === 'export' ? '' : 'export')} expanded={menu === 'export'} popup="menu"><Download className="w-5 h-5" /></TopBtn>
             {menu === 'export' && (
-              <div role="menu" className="absolute right-0 top-full mt-1 w-64 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl py-1 z-40">
+              <div role="menu" className="absolute right-0 top-full mt-2 w-64 bg-white text-[#0B1220] border border-[#D6E4F3] shadow-xl py-1 z-40">
                 <button role="menuitem" type="button" className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F2F6FB] flex items-start gap-2" onClick={() => { setMenu(''); setExportOpen('snip'); }}>
                   <Crop className="w-4 h-4 mt-0.5" />
                   <span><span className="block font-semibold">Snip an area…</span><span className="block text-[11.5px] text-[#5A6B85]">Drag a box over the map, like a screenshot, then export it</span></span>
@@ -708,20 +726,21 @@ export const ExplorerApp: React.FC = () => {
               </div>
             )}
           </div>
+          <div className="w-px h-6 bg-white/15 mx-0.5 hidden sm:block" aria-hidden="true" />
           <AccountMenu account={account} dark next="/estemgis/explore/" />
-          <button type="button" onClick={() => setRightOpen(!rightOpen)} className="p-2 hover:bg-white/10" aria-label={rightOpen ? 'Hide details panel' : 'Show details panel'} aria-expanded={rightOpen}>
+          <TopBtn label={rightOpen ? 'Hide details panel' : 'Show details panel'} onClick={() => setRightOpen(!rightOpen)} expanded={rightOpen}>
             {rightOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
-          </button>
+          </TopBtn>
         </div>
       </header>
 
-      <div className="flex-1 flex min-h-0 relative">
-        {/* ---------- vertical tab bar: always there, icons centred top to bottom ---------- */}
+      <div className="absolute inset-0">
+        {/* ---------- tools down the left: glass, icons only ---------- */}
         <nav
           role="tablist"
           aria-label="Side panel"
           aria-orientation="vertical"
-          className="flex flex-col justify-center gap-1 w-[64px] shrink-0 bg-[#071C41] border-r border-white/10 z-30 print:hidden"
+          className="absolute left-2 top-[64px] sm:top-1/2 sm:-translate-y-1/2 flex flex-col gap-1 p-1.5 rounded-2xl gis-glass-dark z-30 print:hidden"
           onKeyDown={(e) => {
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             e.preventDefault();
@@ -732,30 +751,33 @@ export const ExplorerApp: React.FC = () => {
             document.getElementById(`tabbtn-${next}`)?.focus();
           }}
         >
-          {TABS.map(([t, l, Icon]) => (
-            <button
-              key={t}
-              role="tab"
-              type="button"
-              aria-selected={left === t}
-              aria-controls={`tab-${t}`}
-              id={`tabbtn-${t}`}
-              tabIndex={left === t ? 0 : -1}
-              title={l}
-              onClick={() => {
-                setLeft(t);
-                setLeftOpen(true);
-              }}
-              className={`relative flex flex-col items-center gap-1 py-2.5 text-[10.5px] leading-tight font-semibold ${left === t && leftOpen ? 'bg-white/10 text-white' : 'text-[#9FB6D6] hover:text-white hover:bg-white/5'}`}
-            >
-              {left === t && leftOpen && <span className="absolute left-0 inset-y-1.5 w-[3px] bg-accent" aria-hidden="true" />}
-              <Icon className="w-5 h-5" aria-hidden="true" />
-              {l}
-            </button>
-          ))}
+          {TABS.map(([t, l, Icon]) => {
+            const on = left === t && leftOpen;
+            return (
+              <button
+                key={t}
+                role="tab"
+                type="button"
+                aria-selected={left === t}
+                aria-controls={`tab-${t}`}
+                id={`tabbtn-${t}`}
+                tabIndex={left === t ? 0 : -1}
+                data-tip={l}
+                onClick={() => {
+                  setLeft(t);
+                  setLeftOpen(true);
+                }}
+                className={`gis-tip relative w-11 h-11 flex items-center justify-center rounded-xl transition-colors ${on ? 'bg-accent text-on-accent shadow-md' : 'text-white/80 hover:text-white hover:bg-white/15'}`}
+              >
+                <Icon className="w-5 h-5" aria-hidden="true" />
+                <span className="sr-only">{l}</span>
+              </button>
+            );
+          })}
         </nav>
         {/* ---------- left sidebar ---------- */}
-        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[288px] max-w-[calc(88vw-64px)] shrink-0 bg-[#F7FAFD] border-r border-[#D6E4F3] absolute md:relative inset-y-0 left-[64px] md:left-auto z-20 shadow-xl md:shadow-none print:hidden`} aria-label="Layers and tools">
+        <aside className={`${leftOpen ? 'flex' : 'hidden'} flex-col w-[310px] max-w-[calc(100vw-80px)] absolute left-[68px] top-[64px] bottom-2 z-20 rounded-2xl gis-glass overflow-hidden print:hidden`} aria-label="Layers and tools">
+          <button type="button" onClick={() => setLeftOpen(false)} className="absolute top-2 right-2 z-10 p-1.5 rounded-lg text-[#5A6B85] hover:text-[#071C41] hover:bg-white/70" aria-label="Close side panel"><X className="w-4 h-4" /></button>
           <div className="flex-1 overflow-y-auto" role="tabpanel" id={`tab-${left}`} aria-labelledby={`tabbtn-${left}`}>
             {engine && left === 'layers' && (
               <>
@@ -784,16 +806,16 @@ export const ExplorerApp: React.FC = () => {
         </aside>
 
         {/* ---------- map ---------- */}
-        <main className={`flex-1 relative min-w-0 ${rightOpen ? 'gis-right-open' : ''}`}>
+        <main className={`absolute inset-0 ${rightOpen ? 'gis-right-open' : ''} ${leftOpen ? 'gis-left-open' : ''}`}>
           <div id="map" ref={mapEl} className="absolute inset-0 gis-map" tabIndex={0} aria-label="Map of Malawi. Use arrow keys to pan and plus or minus to zoom." />
           {(focus || suggest) && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-120px)] bg-white border border-[#C9D8EA] shadow-lg flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-[12.5px] print:hidden" role="region" aria-label="Focus area">
+            <div className="absolute top-[66px] left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-140px)] rounded-full gis-glass flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-1.5 text-[12.5px] print:hidden" role="region" aria-label="Focus area">
               <FocusIcon className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
               {focus ? (
                 <>
                   <span className="font-semibold text-[#071C41] truncate max-w-[180px]" title={focus.name}>Focus: {focus.name}</span>
                   <span className="text-[#5A6B85]">Outside:</span>
-                  <div className="flex border border-[#D6E4F3]" role="radiogroup" aria-label="How strongly the outside is whitened">
+                  <div className="flex border border-[#D6E4F3] rounded-full overflow-hidden bg-white/60" role="radiogroup" aria-label="How strongly the outside is whitened">
                     {FOCUS_STRENGTHS.map(([v, l]) => (
                       <button key={l} type="button" role="radio" aria-checked={Math.abs(focus.strength - v) < 0.01} onClick={() => engine?.setFocusStrength(v)} className={`px-2 py-0.5 font-semibold ${Math.abs(focus.strength - v) < 0.01 ? 'bg-[#071C41] text-white' : 'text-[#33415C] hover:bg-[#F2F6FB]'}`}>{l}</button>
                     ))}
@@ -810,44 +832,47 @@ export const ExplorerApp: React.FC = () => {
             </div>
           )}
           {hover && (
-            <div className="pointer-events-none absolute z-20 max-w-[260px] bg-[#071C41]/95 text-white px-2.5 py-1.5 shadow-lg print:hidden" style={{ left: hover.pixel[0] + 14, top: hover.pixel[1] + 14 }} role="status" aria-live="off">
+            <div className="pointer-events-none absolute z-20 max-w-[260px] gis-glass-dark text-white px-2.5 py-1.5 rounded-lg print:hidden" style={{ left: hover.pixel[0] + 14, top: hover.pixel[1] + 14 }} role="status" aria-live="off">
               <span className="block text-[12.5px] font-semibold leading-tight truncate">{hover.name || 'Feature'}</span>
               <span className="block text-[11px] text-white/70 truncate">{hover.layerTitle} · click for details</span>
             </div>
           )}
-          <div className={`absolute top-2 right-2 ${rightOpen ? 'md:right-[308px]' : ''} flex flex-col gap-1 z-10 print:hidden`}>
-            <div className="flex flex-col border border-[#D6E4F3] bg-white mb-1" role="radiogroup" aria-label="Map tool">
-              <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`w-8 h-8 flex items-center justify-center ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-[#F2F6FB]'}`} title="Hand: drag to move the map (H)" aria-label="Hand tool: move the map">
+          <div className={`absolute top-[64px] right-2 ${rightOpen ? 'md:right-[340px]' : ''} flex flex-col gap-1.5 z-10 print:hidden`}>
+            <div className="flex flex-col p-1 gap-0.5 rounded-xl gis-glass" role="radiogroup" aria-label="Map tool">
+              <button type="button" role="radio" aria-checked={tool === 'pan'} onClick={() => engine?.setTool('pan')} className={`gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg ${tool === 'pan' ? 'bg-[#071C41] text-white' : 'hover:bg-white/70'}`} data-tip="Hand: move the map (H)" aria-label="Hand tool: move the map">
                 <Hand className="w-4 h-4" />
               </button>
-              <button type="button" role="radio" aria-checked={tool === 'select'} onClick={() => engine?.setTool('select')} className={`w-8 h-8 flex items-center justify-center border-t border-[#D6E4F3] ${tool === 'select' ? 'bg-[#071C41] text-white' : 'hover:bg-[#F2F6FB]'}`} title="Select: click the map for details (V)" aria-label="Select tool: click for details">
+              <button type="button" role="radio" aria-checked={tool === 'select'} onClick={() => engine?.setTool('select')} className={`gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg ${tool === 'select' ? 'bg-[#071C41] text-white' : 'hover:bg-white/70'}`} data-tip="Select: click for details (V)" aria-label="Select tool: click for details">
                 <MousePointer2 className="w-4 h-4" />
               </button>
             </div>
-            <button type="button" onClick={() => engine?.zoomToMalawi()} className="w-8 h-8 bg-white border border-[#D6E4F3] flex items-center justify-center hover:bg-[#F2F6FB]" title="Show all of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!navigator.geolocation) return notify('Your browser cannot share its location.', 'error');
-                navigator.geolocation.getCurrentPosition(
-                  (p) => engine?.zoomToPoint(p.coords.longitude, p.coords.latitude, 15),
-                  () => notify('Location was not shared.', 'error'),
-                  { enableHighAccuracy: true, timeout: 10000 }
-                );
-              }}
-              className="w-8 h-8 bg-white border border-[#D6E4F3] flex items-center justify-center hover:bg-[#F2F6FB]"
-              title="Go to my location"
-              aria-label="Go to my location"
-            >
-              <LocateFixed className="w-4 h-4" />
-            </button>
+            <div className="flex flex-col p-1 gap-0.5 rounded-xl gis-glass">
+              <button type="button" onClick={() => engine?.zoomToMalawi()} className="gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/70" data-tip="All of Malawi" aria-label="Show all of Malawi"><Home className="w-4 h-4" /></button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!navigator.geolocation) return notify('Your browser cannot share its location.', 'error');
+                  navigator.geolocation.getCurrentPosition(
+                    (p) => engine?.zoomToPoint(p.coords.longitude, p.coords.latitude, 15),
+                    () => notify('Location was not shared.', 'error'),
+                    { enableHighAccuracy: true, timeout: 10000 }
+                  );
+                }}
+                className="gis-tip gis-tip-left w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/70"
+                data-tip="My location"
+                aria-label="Go to my location"
+              >
+                <LocateFixed className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-          <div className="absolute top-2 left-2 z-10 bg-white/95 border border-[#D6E4F3] px-2.5 py-1 flex items-center gap-2 text-[12px] print:hidden">
+          <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 z-10 rounded-full gis-glass px-3 py-1 hidden sm:flex items-center gap-2 text-[12px] whitespace-nowrap print:hidden`}>
+            <MapPin className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" />
             <button type="button" onClick={() => setCoordFmt(coordFmt === 'dd' ? 'dms' : coordFmt === 'dms' ? 'utm' : 'dd')} className="font-mono text-[#0B1220] hover:underline" title="Change coordinate format" aria-label={`Pointer position ${coordText}. Change coordinate format`}>
               {coordText}
             </button>
-            <span className="text-[#8A9AB3]" aria-hidden="true">|</span>
-            <span className="text-[#5A6B85]">Zoom {zoom.toFixed(1)}</span>
+            <span className="text-[#8A9AB3]" aria-hidden="true">·</span>
+            <span className="text-[#33415C]">Zoom {zoom.toFixed(1)}</span>
           </div>
           <div className="hidden print:block absolute top-2 left-2 bg-white px-3 py-2 border border-[#0B1220]">
             <div className="font-display font-bold">EstemGIS: Malawi GIS Explorer</div>
@@ -856,12 +881,12 @@ export const ExplorerApp: React.FC = () => {
         </main>
 
         {/* ---------- right sidebar ---------- */}
-        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[300px] max-w-[88vw] bg-[#F7FAFD] border-l border-[#D6E4F3] absolute inset-y-0 right-0 z-20 shadow-[-12px_0_32px_-16px_rgba(7,28,65,0.35)] print:hidden`} aria-label="Details and results">
-          <div className="flex items-center justify-between px-4 h-11 border-b border-[#D6E4F3] bg-white shrink-0">
+        <aside className={`${rightOpen ? 'flex' : 'hidden'} flex-col w-[330px] max-w-[calc(100vw-16px)] absolute right-2 top-[64px] bottom-2 z-20 rounded-2xl gis-glass overflow-hidden print:hidden`} aria-label="Details and results">
+          <div className="flex items-center justify-between pl-4 pr-2 h-11 border-b border-[#D6E4F3]/70 shrink-0">
             <h2 className="text-[14px] font-bold text-[#071C41] truncate">
               {right.kind === 'identify' ? 'What is here' : right.kind === 'props' ? (states.find((s) => s.def.id === right.id)?.def.title || layerById(right.id)?.title || 'Layer') : right.kind === 'shape' ? 'Shape' : right.kind === 'dataset' ? 'Dataset' : right.kind === 'result' ? right.r.title : 'Details'}
             </h2>
-            <button type="button" onClick={() => setRightOpen(false)} className="p-1.5 text-[#5A6B85] hover:text-[#071C41]" aria-label="Close details"><X className="w-4 h-4" /></button>
+            <button type="button" onClick={() => setRightOpen(false)} className="p-1.5 rounded-lg text-[#5A6B85] hover:text-[#071C41] hover:bg-white/70" aria-label="Close details"><X className="w-4 h-4" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
             {right.kind === 'welcome' && <Welcome />}
@@ -904,7 +929,7 @@ export const ExplorerApp: React.FC = () => {
       </div>
       {exportOpen && engine && <ExportDialog engine={engine} author={account.name || ''} defaultTitle={mapTitle} snipFirst={exportOpen === 'snip'} onClose={() => setExportOpen(false)} />}
       {toast && (
-        <div role="status" className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-[13px] font-semibold shadow-xl max-w-[92vw] ${toast.tone === 'ok' ? 'bg-[#071C41] text-white' : 'bg-[#B42318] text-white'}`}>
+        <div role="status" className={`fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-[13px] font-semibold shadow-xl max-w-[92vw] backdrop-blur-md ${toast.tone === 'ok' ? 'bg-[#071C41]/90 text-white' : 'bg-[#B42318]/95 text-white'}`}>
           {toast.m}
         </div>
       )}
@@ -912,16 +937,45 @@ export const ExplorerApp: React.FC = () => {
   );
 };
 
+/** an icon button for the glass top bar: the name is the tooltip and the accessible label */
+const TopBtn: React.FC<{
+  label: string; onClick: () => void; children: React.ReactNode; expanded?: boolean; popup?: 'menu' | 'dialog'; accent?: boolean; className?: string; id?: string; 'data-value'?: string;
+}> = ({ label, onClick, children, expanded, popup, accent, className = '', id, ...rest }) => (
+  <button
+    type="button"
+    id={id}
+    onClick={onClick}
+    aria-label={label}
+    aria-expanded={expanded}
+    aria-haspopup={popup}
+    data-tip={label}
+    data-value={rest['data-value']}
+    className={`gis-tip gis-tip-down w-9 h-9 shrink-0 ${className.includes('hidden') ? '' : 'flex'} items-center justify-center rounded-xl transition-colors ${accent ? 'bg-accent text-on-accent hover:bg-accent-strong' : expanded ? 'bg-white/20' : 'hover:bg-white/15'} ${className}`}
+  >
+    {children}
+    <span className="sr-only">{label}</span>
+  </button>
+);
+
 const Welcome: React.FC = () => (
-  <div className="space-y-3 text-[13.5px] leading-relaxed">
+  <div className="space-y-3 text-[13px] leading-snug">
     <p className="font-display font-bold text-[17px] text-[#071C41]">Explore Malawi</p>
-    <ul className="list-disc pl-5 space-y-1">
-      <li>Click the map to see what is there, the height above sea level and the coordinates.</li>
-      <li>Open <strong>Layers</strong> for boundaries, land cover, surface water, satellite imagery and OpenStreetMap features.</li>
-      <li>Use the <strong>Catalogue</strong> to search MASDAP and HDX and add their layers.</li>
-      <li><strong>Tools</strong> measures distance and area, makes buffers, counts features per district and draws elevation profiles.</li>
+    <ul className="space-y-2">
+      {([
+        [MousePointer2, 'Click the map', 'what is there, height and coordinates'],
+        [Layers, 'Layers', 'boundaries, land cover, water, imagery'],
+        [Library, 'Catalogue', 'MASDAP and HDX datasets'],
+        [Database, 'My data', 'your own layers and project maps'],
+        [ChartNetwork, 'Analysis', 'buffers, overlays, statistics'],
+        [Wrench, 'Tools', 'measure, profile, count per district'],
+      ] as [React.ElementType, string, string][]).map(([Icon, t, sub]) => (
+        <li key={t} className="flex items-start gap-2.5">
+          <span className="w-8 h-8 shrink-0 rounded-lg bg-accent-soft flex items-center justify-center"><Icon className="w-4 h-4 text-accent-ink" aria-hidden="true" /></span>
+          <span><b className="block text-[#071C41]">{t}</b><span className="text-[12px] text-[#5A6B85]">{sub}</span></span>
+        </li>
+      ))}
     </ul>
-    <Msg tone="info">Every layer shows its source, date, licence and limits under (i). EstemGIS labels what is observed, what is a model and what is worked out in your browser.</Msg>
+    <p className="flex items-start gap-1.5 text-[11.5px] text-[#5A6B85]"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" /> Every layer shows its source, date, licence and limits under (i).</p>
   </div>
 );
 

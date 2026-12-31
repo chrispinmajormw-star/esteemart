@@ -1,7 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Info } from 'lucide-react';
 import type { LayerStatus } from './engine';
 
 // Small shared pieces for the explorer interface.
+
+/** an (i) button that shows a short explanation only when asked, so panels stay light on text */
+export const Hint: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className = '' }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={label} title={label}
+        className={`inline-flex items-center justify-center w-6 h-6 rounded-full align-middle text-[#5A6B85] hover:text-accent-ink hover:bg-white/70 ${open ? 'text-accent-ink bg-white/70' : ''} ${className}`}>
+        <Info className="w-3.5 h-3.5" aria-hidden="true" />
+      </button>
+      {open && <span role="note" className="block mt-1.5 text-[12px] leading-relaxed text-[#52627A] bg-white/70 border border-[#E3EBF5] rounded-lg px-2.5 py-2">{children}</span>}
+    </>
+  );
+};
 
 export type Result = { title: string; body: React.ReactNode; csv?: { name: string; rows: (string | number)[][] }; note?: string };
 
@@ -40,7 +55,7 @@ export const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ 
 
 export const input = 'w-full border border-[#D6E4F3] bg-white px-2.5 py-2 text-[13.5px] text-[#0B1220] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 export const btn = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold border border-[#D6E4F3] bg-white text-[#0B1220] hover:border-accent hover:text-[#071C41] disabled:opacity-50 disabled:cursor-not-allowed';
-export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold bg-accent text-on-accent hover:bg-[#057BB1] disabled:opacity-50 disabled:cursor-not-allowed';
+export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-semibold bg-accent text-on-accent hover:bg-accent-strong disabled:opacity-50 disabled:cursor-not-allowed';
 export const label = 'block text-[12px] font-semibold text-[#33415C] mb-1';
 
 export function downloadText(name: string, text: string, type = 'text/plain') {

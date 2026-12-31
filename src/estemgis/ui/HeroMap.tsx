@@ -152,8 +152,8 @@ export const HeroMap: React.FC = () => {
         {districts.length > 0 && (
           <div className="mt-4">
             <label htmlFor="hero-district" className="block text-[12.5px] text-[#9FB6D6] mb-1">Or choose a district</label>
-            <div className="flex">
-              <select id="hero-district" className="min-w-0 flex-1 bg-white text-[#0B1220] px-2.5 py-2 text-[14px]" defaultValue="" onChange={(e) => e.target.value && (window.location.href = explorerForDistrict(e.target.value))}>
+            <div className="flex rounded-lg overflow-hidden">
+              <select id="hero-district" className="rounded-none min-w-0 flex-1 bg-white text-[#0B1220] px-2.5 py-2 text-[14px]" defaultValue="" onChange={(e) => e.target.value && (window.location.href = explorerForDistrict(e.target.value))}>
                 <option value="" disabled>Choose…</option>
                 {districts.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
               </select>

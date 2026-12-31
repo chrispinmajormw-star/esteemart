@@ -145,7 +145,7 @@ const MyGis: React.FC = () => {
                       <a href={mapLink(m)} className="block font-semibold text-[15.5px] text-[#071C41] hover:underline truncate">{m.title}</a>
                       <span className="text-[13px] text-[#52627A]">Saved {when(m.updated_at)} · {m.state.l?.length || 0} layers</span>
                     </div>
-                    <a href={mapLink(m)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-[#057BB1]">Open</a>
+                    <a href={mapLink(m)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-accent-strong">Open</a>
                     <button type="button" onClick={() => copy(m)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D6E4F3] text-[13.5px] font-semibold hover:border-accent cursor-pointer">
                       <Copy className="w-4 h-4" /> {copied === m.id ? 'Link copied' : 'Copy link'}
                     </button>

@@ -317,7 +317,7 @@ The map at the top of the EstemGIS home page shows the 28 districts over the bac
 
 ## 20. Explorer tab bar
 
-The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a slim vertical bar down the left edge, centred top to bottom. Clicking one opens its panel beside the bar; the button at the top left hides or shows the panel, and the bar stays so the tools are one click away. The up and down arrow keys move between tabs.
+The explorer's AI map, Layers, Catalogue, My data, Analysis and Tools tabs are a glass rail of icons down the left edge (names show as tooltips on hover and are read out by screen readers). Clicking one opens its panel beside the rail; the panel's × or the top-bar button hides it. The up and down arrow keys move between tabs. See section 26 for the glass layout.
 
 ## 21. Light and dark look (all of estemsol)
 
@@ -401,4 +401,29 @@ One estemsol account, but each division shows its own short account settings, in
 Each division's account menu links to its own page. The component is `src/site/AccountSettings.tsx` (`area` = main, edu, market, gis or admin).
 
 **Name in the top bars.** Headers show the first name only (never the email). The last known name is kept on the device (`estemsol.account-name`) so a reload shows it at once; the account menu still shows the full name and email.
+
+
+## 26. Rounded corners and the glass explorer
+
+**Rounded or square (whole system).** `src/styles/shape.css` decides it once for estemsol, estemsol edu, estemart, EstemGIS and the admin dashboard:
+
+| Rounded | Radius |
+|---|---|
+| Buttons, link-buttons, inputs, selects, small icon buttons | 8 px |
+| Cards, panels, menus, pop-up lists, notices, toasts | 12 px |
+| Dialogs and the explorer's floating panels | 16 px |
+| Status labels, chips, counters, progress bars | fully round |
+
+| Square |
+|---|
+| Page-wide bands (heroes, sections, the division strip), headers and footers, the admin side menu, tables, the map itself, and documents made to print (certificate, quotes, invoices, reports, company profile: pages marked `data-no-theme`) |
+
+The rules find things by what they are (a padded button with a border or fill, a bordered white box, a menu, a dialog…), sit in `@layer base`, and use low specificity, so any `rounded-*` or `rounded-none` class on an element wins. Segmented button groups are rounded as a group, not per button. Tailwind's `rounded-*` sizes are back to the normal scale (they were all forced to 0 before).
+
+**The explorer: glass over the map.** The map now fills the whole screen and everything floats over it, frosted so the map shows through (`.gis-glass` light, `.gis-glass-dark` navy, in `explorer.css`; solid in browsers without blur; dark look supported):
+- **Top bar** (icons, names in tooltips): home logo, side panel, **search** (an icon; click it or press `/` to open the search box, Esc to close), **AI map**, **basemap** (a menu of basemaps), then Save, Share, **Snip an area**, Export, your account and the details panel.
+- **Left rail**: the six tabs as icons. **Left panel** and **details panel** are floating rounded glass cards.
+- **Map buttons** (hand/select, all of Malawi, my location, zoom, full screen) are glass groups on the right; the pointer coordinates and zoom are a small pill at the bottom centre; the scale bar sits at the bottom left, beside the rail.
+- Long explanations are folded behind an (i) button (`Hint` in `explore/ui.tsx`) so panels show short labels with icons; the welcome card is a list of icons.
+- On a phone the top bar keeps the essentials (search, basemap, save, export, account, details) and the coordinates pill is hidden.
 

@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Eye, EyeOff, GripVertical, Info, Loader2, PenLine, Plus, Search, Upload, Check, ExternalLink, ZoomIn } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, GripVertical, Info, Loader2, PenLine, Plus, Search, Upload, Check, ExternalLink, ZoomIn, ShieldCheck } from 'lucide-react';
 import type { EditState, MapEngine, LayerState } from './engine';
 import { LAYERS, CATEGORIES, WORLDCOVER_LEGEND, type DrawType, type LayerDef } from '../data/layers';
 import { sourceById } from '../data/sources';
 import { CATALOGUE_LABEL, curatedDatasets, searchCmr, searchHdx, searchMasdap, type CatalogueSource, type Dataset, type SearchResult } from '../lib/connectors/catalogue';
 import { arcgisLayer, cogLayer, featuresFromUrl, groupFiles, importFile, importShapefileParts, wmsCapabilities, wmsDef, xyzDef, MAX_VECTOR_MB, type Imported, type WmsLayerChoice } from './imports';
 import { netError } from '../lib/net';
-import { btn, btnPrimary, input, label, Msg, Nature, Field } from './ui';
+import { btn, btnPrimary, Hint, input, label, Msg, Nature, Field } from './ui';
 
 // =====================================================================
 // Left-sidebar panels: Layers (what is on the map + the library),
@@ -165,7 +165,7 @@ export const LayersPanel: React.FC<{ engine: MapEngine; states: LayerState[]; ed
             );
           })}
         </ul>
-        {active.length > 1 && <p className="mt-1.5 text-[11.5px] text-[#5A6B85]">Drag a layer up or down to change what draws on top.</p>}
+        {active.length > 1 && <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-[#5A6B85]"><GripVertical className="w-3.5 h-3.5" aria-hidden="true" /> Drag to reorder</p>}
       </section>
       <section className="p-4">
         <h3 className="text-[13px] font-bold text-[#071C41] mb-2">Layer library</h3>
@@ -404,7 +404,7 @@ export const AddDataPanel: React.FC<{ engine: MapEngine; notify: (m: string, ton
           <span className="text-[11.5px] text-[#5A6B85]">Shapefile (.shp + .dbf + .prj, or a .zip), GeoJSON, KML, GPX, Excel or CSV, GeoTIFF. Up to {MAX_VECTOR_MB} MB</span>
           <input type="file" multiple className="sr-only" accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.geojson,.json,.kml,.gpx,.xlsx,.xlsm,.xls,.csv,.txt,.tif,.tiff,.kmz,.gpkg" onChange={(e) => { files(e.target.files); e.target.value = ''; }} />
         </label>
-        <p className="text-[11.5px] text-[#5A6B85] mt-1.5">Files are read in your browser and are not uploaded or stored by EstemGIS. Excel and CSV files need latitude and longitude columns in decimal degrees (or WKT in a geometry column). To choose which columns to use, import into a layer in My data.</p>
+        <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-[#5A6B85]"><ShieldCheck className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" /> Read in your browser only <Hint label="About adding files">Files are read in your browser and are not uploaded or stored by EstemGIS. Excel and CSV files need latitude and longitude columns in decimal degrees (or WKT in a geometry column). To choose which columns to use, import into a layer in My data.</Hint></p>
       </section>
       <section>
         <h3 className="text-[13px] font-bold text-[#071C41] mb-2">From a web service</h3>

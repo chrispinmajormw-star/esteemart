@@ -11,7 +11,7 @@ import { FMT, type MapEngine } from './engine';
 import { importFile } from './imports';
 import { DRAW_COLORS } from './panels';
 import { TableImport, type TableImportResult } from './TableImport';
-import { btn, btnPrimary, downloadText, input, label, Msg, toCsv } from './ui';
+import { btn, btnPrimary, downloadText, Hint, input, label, Msg, toCsv } from './ui';
 import { fmtArea, fmtLength, toUtm36S } from '../lib/analysis';
 import type { DrawType } from '../data/layers';
 import { supabase } from '../../lib/supabase';
@@ -493,8 +493,7 @@ export const MyDataPanel: React.FC<{
   return (
     <div className="p-4 space-y-4 border-b border-[#E3EBF5]">
       <div>
-        <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Database className="w-4 h-4 text-accent-ink" /> My data</h2>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-[#5A6B85]">Your own layers (facilities, boreholes, sites…) with your own fields, and project maps that show where a programme is working and how far each site has got. Saved in your account and private unless you share them.</p>
+        <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-[#071C41]"><Database className="w-4 h-4 text-accent-ink" /> My data <Hint label="About My data">Your own layers (facilities, boreholes, sites…) with your own fields, and project maps that show where a programme is working and how far each site has got. Saved in your account and private unless you share them.</Hint></h2>
       </div>
       {!signedIn ? (
         <Msg tone="info"><a href="/account.html?side=gis" className="font-semibold underline">Sign in</a> to keep your own layers in My data.</Msg>
@@ -560,13 +559,12 @@ export const MyDataPanel: React.FC<{
           )}
           {my.list && mine.length === 0 && mode !== 'new' && <p className="text-[12.5px] text-[#5A6B85]">No layers yet. Make one for your facilities or sites, or import a spreadsheet with latitude and longitude columns.</p>}
           <input ref={picker} type="file" className="hidden" accept=".xlsx,.xlsm,.xls,.csv,.txt,.geojson,.json,.kml,.zip,.gpx" aria-label="Choose a file to import" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importInto(f); }} />
-          <p className="text-[11px] text-[#7A8AA3]">Import: Excel (.xlsx) or CSV with coordinates (you choose the columns to show), GeoJSON, KML or a zipped shapefile.</p>
+          <p className="flex items-center gap-1.5 text-[11.5px] text-[#5A6B85]"><Upload className="w-3.5 h-3.5" aria-hidden="true" /> Excel, CSV, GeoJSON, KML, shapefile <Hint label="About importing">Use Import on a layer. Excel (.xlsx) or CSV need coordinates: you choose the latitude and longitude (or WKT) columns and which other columns to show. GeoJSON, KML or a zipped shapefile also work.</Hint></p>
         </>
       )}
 
       <section>
-        <h3 className="text-[13px] font-bold text-[#071C41] mb-1">Community data</h3>
-        <p className="text-[11.5px] text-[#5A6B85] mb-2">Layers organisations and people have made public on EstemGIS. Not checked by EstemGIS.</p>
+        <h3 className="text-[13px] font-bold text-[#071C41] mb-2">Community data <Hint label="About community data">Layers organisations and people have made public on EstemGIS. Not checked by EstemGIS.</Hint></h3>
         {pub === null ? <p className="text-[12px] text-[#5A6B85]">Loading…</p> : (pub.filter((d) => !mine.some((m) => m.id === d.id)).length === 0 ? (
           <p className="text-[12px] text-[#5A6B85]">None yet.</p>
         ) : (

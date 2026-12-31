@@ -104,7 +104,7 @@ export const GisHeader: React.FC<{ page: GisPage }> = ({ page }) => {
           <a href="/estemgis/contact/" className="hidden md:inline-flex px-4 py-2.5 text-[14px] font-semibold text-[#071C41] border border-[#071C41] hover:bg-[#071C41] hover:text-white transition-colors">
             Start a project
           </a>
-          <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-accent text-on-accent hover:bg-[#057BB1] transition-colors">
+          <a href="/estemgis/explore/" className="hidden sm:inline-flex px-4 py-2.5 text-[14px] font-semibold bg-accent text-on-accent hover:bg-accent-strong transition-colors">
             Open the explorer
           </a>
           <div className="hidden xl:block">
@@ -225,6 +225,6 @@ export const SectionHead: React.FC<{ kicker?: string; title: string; lead?: stri
   </div>
 );
 
-export const btnGreen = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057BB1] transition-colors';
+export const btnGreen = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-accent-strong transition-colors';
 export const btnGold = 'inline-flex items-center justify-center gap-2 px-5 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#8BE3FF] transition-colors';
 export const btnLine = 'inline-flex items-center justify-center gap-2 px-5 py-3 border border-current text-[15px] font-semibold transition-colors';

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/dark-theme.css";
+@import "./styles/shape.css";
 
 /* ---------- Division accents ----------
    One corporate look; each division is told apart by its accent only.
@@ -59,19 +60,20 @@
   --color-accent-soft: var(--accent-soft);
 }
 
-/* ---------- Corner geometry: sharp, squared-off edges everywhere ----------
-   Every Tailwind radius size resolves to the one design token, so rounded-*
-   classes cannot bring curved corners back. Only rounded-full stays round,
-   and it is used just for true circles (avatars, dots, status pins). */
+/* ---------- Corner geometry ----------
+   Rounded where you touch or pick things up (buttons, fields, cards,
+   menus, dialogs, labels); square where it is the page itself (bands,
+   headers, footers, tables, the map, printed documents). The rules are
+   in styles/shape.css; Tailwind's rounded-* sizes are the usual scale. */
 @theme {
-  --radius-xs: var(--border-radius);
-  --radius-sm: var(--border-radius);
-  --radius-md: var(--border-radius);
-  --radius-lg: var(--border-radius);
-  --radius-xl: var(--border-radius);
-  --radius-2xl: var(--border-radius);
-  --radius-3xl: var(--border-radius);
-  --radius-4xl: var(--border-radius);
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
 }
 
 @layer base {
@@ -84,7 +86,7 @@
     --pulse: #5cd6ff;
     --brand-blue: #0690cf;
     --brand-navy: #071c41;
-    /* the single corner-radius token for the whole site */
+    /* fallback corner for plain controls; see styles/shape.css for the rules */
     --border-radius: 0px;
   }
 

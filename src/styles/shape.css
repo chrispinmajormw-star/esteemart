@@ -1,0 +1,100 @@
+/* =====================================================================
+   Shape: which things are rounded and which stay square, everywhere
+   (estemsol, estemsol edu, estemart, EstemGIS and the admin dashboard).
+
+   Rounded, because you touch or pick them up:
+     --r-control  8px   buttons, inputs, selects, small icon buttons
+     --r-card    12px   cards, panels, menus, pop-ups, toasts, notices
+     --r-sheet   16px   dialogs and floating map panels (glass)
+     --r-pill   999px   status labels, chips, counters, progress bars
+   Square, because they are part of the page itself:
+     page-wide bands (heroes, sections, the division strip), headers,
+     footers, the admin side menu, tables and their cells, the map
+     canvas, and documents made to print (certificates, quotes,
+     invoices, reports: pages marked data-no-theme).
+
+   All rules sit in @layer base with low specificity, so a Tailwind
+   class on an element (rounded-none, rounded-full…) always wins.
+   ===================================================================== */
+:root {
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-sheet: 16px;
+  --r-pill: 999px;
+}
+
+@layer base {
+  /* ---- cards and panels: a box with a full border and a light fill or padding ----
+     (first, so the button rules below win for buttons) */
+  html:not([data-no-theme]) :where(div, section, article, li, form, aside, a, button, details, fieldset, label)[class~='border']:is([class~='bg-white'], [class*=' p-'], [class^='p-'], [class*='bg-[#F'], [class*='bg-[#E'], [class*='bg-[#FD'], [class*='bg-accent-soft'], [class*='bg-slate-50']) {
+    border-radius: var(--r-card);
+  }
+  /* ---- controls ---- */
+  html:not([data-no-theme]) :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, textarea) {
+    border-radius: var(--r-control);
+  }
+  /* buttons and link-buttons: things with padding that have a border or a fill */
+  html:not([data-no-theme]) :where(button, a, label)[class*='px-']:is([class~='border'], [class*='bg-accent'], [class*='bg-[#071C41]'], [class*='bg-[#0F7A5C]'], [class*='bg-[#B42318]'], [class*='bg-[#25D366]'], [class*='bg-[#1877F2]'], [class*='bg-red-'], [class*='bg-emerald-'], [class*='bg-slate-9'], [class~='bg-white']):not([role='tab'], [role='menuitem'], [role='option'], [class*='w-full'][class*='text-left']) {
+    border-radius: var(--r-control);
+  }
+  /* square icon buttons (w-8 h-8 with a border or fill) */
+  html:not([data-no-theme]) :where(button, a)[class*='h-8'][class*='w-8']:is([class~='border'], [class*='bg-']),
+  html:not([data-no-theme]) :where(button, a)[class*='h-9'][class*='w-9']:is([class~='border'], [class*='bg-']),
+  html:not([data-no-theme]) :where(button, a)[class*='h-10'][class*='w-10']:is([class~='border'], [class*='bg-']) {
+    border-radius: var(--r-control);
+  }
+  /* segmented groups: the group is rounded, the buttons inside are not */
+  html:not([data-no-theme]) :where([role='radiogroup'], [role='group'])[class~='border'] {
+    border-radius: var(--r-control);
+    overflow: hidden;
+  }
+  html:not([data-no-theme]) :where([role='radiogroup'], [role='group'])[class~='border'][class] > :where(button, label)[class][class][class] {
+    border-radius: 0;
+  }
+
+  /* dashed "nothing yet" boxes */
+  html:not([data-no-theme]) :where(div, p, li)[class~='border-dashed'] {
+    border-radius: var(--r-card);
+  }
+  /* menus, lists that pop up, pop-overs */
+  html:not([data-no-theme]) :where([role='menu'], [role='listbox'], [id='place-results']) {
+    border-radius: var(--r-card);
+    overflow: hidden;
+  }
+  html:not([data-no-theme]) :where([role='menu']) :where([role='menuitem'], [role='menuitemradio']) {
+    border-radius: calc(var(--r-card) - 4px);
+  }
+  /* dialogs (not full-screen overlays) and toasts */
+  html:not([data-no-theme]) :where([role='dialog']):not([class*='inset-0']):not([class*='fixed inset']) {
+    border-radius: var(--r-sheet);
+  }
+  html:not([data-no-theme]) :where([role='status'], [role='alert'])[class*='fixed'] {
+    border-radius: var(--r-card);
+  }
+  html:not([data-no-theme]) :where(p, div)[role='alert'][class~='border'],
+  html:not([data-no-theme]) :where(p, div)[role='status'][class~='border'] {
+    border-radius: var(--r-control);
+  }
+
+  /* ---- labels: small coloured tags are pills ---- */
+  html:not([data-no-theme]) :where(span)[class*='py-0.5']:is([class*='bg-'], [class~='border']),
+  html:not([data-no-theme]) :where(span)[class*='py-1 ']:is([class*='bg-['], [class*='bg-accent']),
+  html:not([data-no-theme]) :where(span)[class*='min-w-['][class*='bg-'] {
+    border-radius: var(--r-pill);
+  }
+  html:not([data-no-theme]) :where([role='progressbar']) {
+    border-radius: var(--r-pill);
+    overflow: hidden;
+  }
+
+  /* ---- images inside cards follow the card's top corners ---- */
+  html:not([data-no-theme]) :where([class~='border'][class~='bg-white']) > :where(img:first-child, a:first-child > img, div:first-child > img) {
+    border-top-left-radius: calc(var(--r-card) - 1px);
+    border-top-right-radius: calc(var(--r-card) - 1px);
+  }
+
+  /* ---- what stays square ---- */
+  :where(header, footer, table, th, td, thead, tbody, tr, .gis-map, .ol-viewport, canvas) {
+    border-radius: 0;
+  }
+}

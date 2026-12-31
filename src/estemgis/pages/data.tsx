@@ -132,7 +132,7 @@ const Catalogue: React.FC = () => {
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {link ? (
-                      <a href={link} className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-[#057BB1]"><MapIcon className="w-4 h-4" aria-hidden="true" /> Open in the explorer</a>
+                      <a href={link} className="inline-flex items-center gap-1.5 px-3 py-2 bg-accent text-on-accent text-[13.5px] font-semibold hover:bg-accent-strong"><MapIcon className="w-4 h-4" aria-hidden="true" /> Open in the explorer</a>
                     ) : (
                       <span className="inline-flex items-center px-3 py-2 text-[13px] text-[#5A6B85] border border-dashed border-[#D6E4F3]">No map service to display</span>
                     )}
