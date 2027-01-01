@@ -450,3 +450,11 @@ Run `supabase/lms-study.sql`, then `supabase/lms-readings.sql`, then `supabase/l
 - Course player (`course.html`): Data saver (on by default; videos load on tap, transcript offered), My study plan (finish date → steps per week; saved on the device), My notes (saved to the account, downloadable), Print or save as PDF, Ask your lecturer (opens the discussion), Further reading as the last step of each module and a card under the module's last item.
 - Builder: Further reading editor on each module; lesson checklist under each lesson; module headers can now be opened with the keyboard.
 
+
+## 29. The estemsol edu certificate
+
+New design (`src/site/CertificateDesign.tsx`), used by `certificate.html` and by the sample on the website: A4 landscape, a blue-to-navy band with the white estemsol edu logo and "Estemsol Academy · Blantyre, Malawi", a round seal with the estemsol edu mark, fine security lines on a white sheet, the name and course, the signature, date issued, certificate number, a QR code and the address to check it, and a navy footer ("It is not a university award"). Revoked certificates are stamped REVOKED. Download PDF prints one A4 landscape page.
+
+**Your signature.** Admin → Site Settings → Certificate signature: set the name and title, and upload **Signature on certificates** (sign in dark ink on white paper, scan or photograph it; a PNG with a clear background looks best). It appears above the signature line on certificates signed by that name. Without a picture, the line stays empty for the name and title.
+
+Logos added: `public/images/brand/estemedu-wordmark-white.png`, `estemedu-wordmark-blue.png`, `estemedu-mark-blue.png`.

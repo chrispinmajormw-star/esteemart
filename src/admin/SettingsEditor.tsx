@@ -546,10 +546,11 @@ export const SettingsEditor: React.FC<{
 
       <Section title="Certificate signature">
         <p className="md:col-span-2 text-[11px] text-slate-400 -mb-1">
-          The name and title printed on course certificates. The photo is used for the first team member if they have none.
+          The name and title printed on course certificates, and a picture of your signature (sign in black or dark blue ink on white paper, photograph or scan it, and upload it; a PNG with a clear background looks best). The photo is used for the first team member if they have none.
         </p>
         {text('ownerName', 'Name')}
         {text('ownerRole', 'Role / title')}
+        {image('certificateSignature', 'Signature on certificates')}
         {image('ownerImage', 'Photo')}
       </Section>
       </>

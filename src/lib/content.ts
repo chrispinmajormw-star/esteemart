@@ -68,6 +68,8 @@ export interface SiteSettings {
   ownerName: string;
   ownerRole: string;
   ownerImage: string;
+  /** a picture of the signature printed on certificates (PNG with a clear background is best) */
+  certificateSignature: string;
   servicesTitle: string;
   servicesText: string;
   services: string[];
@@ -299,6 +301,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ],
   ownerRole: 'Managing Director',
   ownerImage: assetUrl('images/studio-director.jpg'),
+  certificateSignature: '',
   servicesTitle: 'End-to-End Digital, Spatial & Creative Solutions',
   servicesText:
     'Whether you need a live website, mobile app, GIS map, management system, brand graphics, or team training in IT & AI—we deliver practical, fee-based consultancy tailored to your goals.',

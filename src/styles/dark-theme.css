@@ -99,6 +99,7 @@
 .dark .border-\[\#C9D8EA\]{border-color:#2f3e50}
 .dark .border-\[\#CDE3FE\]{border-color:#24364c}
 .dark .border-\[\#CDE6DE\]{border-color:#334c44}
+.dark .border-\[\#CFE0F1\]{border-color:#283b4f}
 .dark .border-\[\#CFE3F7\]{border-color:#253a4e}
 .dark .border-\[\#D6E4F3\]\/70{border-color:rgba(38,56,75,0.7)}
 .dark .border-\[\#D6E4F3\]{border-color:#26384b}
@@ -205,9 +206,7 @@
 .dark .hover\:text-white:hover{color:#ffffff}
 .dark .ring-slate-200{--tw-ring-color:#2c3540}
 .dark .ring-white{--tw-ring-color:#1b212d}
-.dark .text-\[\#0690CF\]\/10{color:rgba(104,199,243,0.1)}
 .dark .text-\[\#0690CF\]{color:#68c7f3}
-.dark .text-\[\#071C41\]\/70{color:rgba(200,218,249,0.7)}
 .dark .text-\[\#071C41\]{color:#c8daf9}
 .dark .text-\[\#08466B\]{color:#a5d9f8}
 .dark .text-\[\#0A66C2\]{color:#68adf3}
