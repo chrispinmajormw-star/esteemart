@@ -64,6 +64,8 @@ const COPY: Record<AuthSide, { kicker: string; title: string; items: [React.Elem
   },
 };
 
+const SHORT = { edu: 'Courses and certificates', market: 'Hire or sell skills', gis: 'Maps and data' } as const;
+
 export const AuthShell: React.FC<{ side: AuthSide; title: string; children: React.ReactNode }> = ({ side, title, children }) => {
   const c = COPY[side];
   useEffect(() => {
@@ -113,16 +115,32 @@ export const AuthShell: React.FC<{ side: AuthSide; title: string; children: Reac
             <DivisionLogo division={DIV[side]} on="light" className="h-8 w-auto" />
           </a>
           {children}
+          <nav aria-label="One account for every estemsol division" className="mt-8">
+            <p className="text-[12.5px] font-semibold text-slate-500">One account works on all three</p>
+            <ul className="mt-2 grid grid-cols-3 gap-2">
+              {(['edu', 'market', 'gis'] as const).map((k) => {
+                const here = side === k;
+                return (
+                  <li key={k}>
+                    <a
+                      href={`account.html?side=${k}`}
+                      data-division={k}
+                      aria-current={here ? 'page' : undefined}
+                      className={`h-full flex flex-col items-center justify-center gap-1.5 px-2 py-3 border bg-white text-center transition-colors ${here ? 'border-accent ring-2 ring-accent/20' : 'border-slate-200 hover:border-accent'}`}
+                    >
+                      <DivisionLogo division={k} on="auto" className="h-5 w-auto max-w-full" />
+                      <span className="text-[11px] leading-tight text-slate-500">{SHORT[k]}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
           <div className="mt-8 space-y-3 text-[14px]">
             <a href={c.home} className="inline-flex items-center gap-2 font-medium text-slate-600 hover:text-[#071C41]">
               <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {c.homeLabel}
             </a>
-            <p className="text-slate-500">
-              {side !== 'edu' && <><a className="hover:text-accent-ink underline-offset-2 hover:underline" href="account.html?side=edu">Learner or instructor?</a>{' · '}</>}
-              {side !== 'market' && <><a className="hover:text-accent-ink underline-offset-2 hover:underline" href="account.html?side=market">estemart</a>{' · '}</>}
-              {side !== 'gis' && <><a className="hover:text-accent-ink underline-offset-2 hover:underline" href="account.html?side=gis">EstemGIS</a>{' · '}</>}
-              <a className="hover:text-accent-ink underline-offset-2 hover:underline" href="admin.html">Staff</a>
-            </p>
+            <p className="text-[13px] text-slate-500">estemsol staff? <a className="font-semibold text-slate-600 hover:text-accent-ink hover:underline" href="admin.html">Admin sign-in</a></p>
           </div>
         </div>
       </main>
