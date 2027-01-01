@@ -10,10 +10,13 @@ interface InquiryFormProps {
   /** called when the visitor clicks the button on the "thank you" screen */
   onDone?: () => void;
   doneLabel?: string;
+  /** "wide": fields side by side, for the pop-up, so the whole form fits the window */
+  layout?: 'stacked' | 'wide';
 }
 
 /** The "Start a Project" form — used in the pop-up and on the Contact page. */
-export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone, doneLabel = 'Send another message' }) => {
+export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone, doneLabel = 'Send another message', layout = 'stacked' }) => {
+  const wide = layout === 'wide';
   const { content } = useSiteContent();
   const { tiers, settings } = content;
   const packageOptions = [
@@ -112,17 +115,23 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
           </div>
         ) : (
           <>
-            <span className="inline-block px-3 py-1 bg-accent-soft text-accent-ink text-[11px] font-semibold">
-              Book a Consultation
-            </span>
-            <h3 className="mt-2 font-display font-extrabold text-2xl text-[#071C41]">
-              Tell us what you want to build or learn
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Share your project, system, design, or training goals—we reply within one business day.
-            </p>
+            {wide ? (
+              <h3 id="inq-title" className="font-display font-bold text-[20px] text-[#071C41] pr-10">Tell us what you want to build or learn</h3>
+            ) : (
+              <>
+                <span className="inline-block px-3 py-1 bg-accent-soft text-accent-ink text-[11px] font-semibold">
+                  Book a Consultation
+                </span>
+                <h3 className="mt-2 font-display font-extrabold text-2xl text-[#071C41]">
+                  Tell us what you want to build or learn
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Share your project, system, design, or training goals—we reply within one business day.
+                </p>
+              </>
+            )}
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-3 form-compact">
+            <form onSubmit={handleSubmit} className={`mt-4 form-compact ${wide ? 'grid sm:grid-cols-2 gap-x-4 gap-y-3' : 'space-y-3'}`}>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Your Name</label>
                 <input
@@ -149,7 +158,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className={wide ? 'contents' : 'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Phone / WhatsApp <span className="font-normal text-slate-400">(optional)</span>
@@ -180,7 +189,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                 </div>
               </div>
 
-              <div>
+              <div className={wide ? 'sm:col-span-2' : ''}>
                 <label htmlFor="inq-service" className="block text-xs font-semibold text-slate-700 mb-1">
                   What do you need?
                 </label>
@@ -215,12 +224,12 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                 </select>
               </div>
 
-              <div>
+              <div className={wide ? 'sm:col-span-2' : ''}>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Project Brief
                 </label>
                 <textarea
-                  rows={3}
+                  rows={wide ? 4 : 3}
                   required
                   value={brief}
                   onChange={(e) => setBrief(e.target.value)}
@@ -229,14 +238,16 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ presetPackage, onDone,
                 />
               </div>
 
-              <TermsCheckbox checked={agreed} onChange={setAgreed} />
+              <div className={wide ? 'sm:col-span-2' : ''}>
+                <TermsCheckbox checked={agreed} onChange={setAgreed} />
+              </div>
 
-              {error && <p className="text-xs text-red-600">{error}</p>}
+              {error && <p className={`text-xs text-red-600 ${wide ? 'sm:col-span-2' : ''}`}>{error}</p>}
 
               <button
                 type="submit"
                 disabled={sending || !agreed}
-                className="w-full py-3 bg-[#071C41] text-white text-sm font-bold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer disabled:opacity-60"
+                className={`w-full py-3 bg-[#071C41] text-white text-sm font-bold hover:bg-accent hover:text-on-accent transition-colors cursor-pointer disabled:opacity-60 ${wide && !waLink ? 'sm:col-span-2' : ''}`}
               >
                 {sending ? 'Sending…' : 'Send Inquiry'}
               </button>

@@ -428,3 +428,11 @@ The rules find things by what they are (a padded button with a border or fill, a
 - view: **all of Malawi**, **my location**, **clear drawings and results**, **full screen**;
 - on the right: Save, Share, **Snip an area**, **Print**, Export, **Help and shortcuts**, your account, details panel.
 Smaller screens drop the less-used groups (tools below 1024 px, view and snip below 768 px, print below 1280 px); on phones the hand/select and Malawi/location buttons appear on the map instead. Long explanations sit behind an (i) button (`Hint` in `explore/ui.tsx`); Help lists the keyboard shortcuts.
+
+## 27. Sign-in screens, the consultation form and the certificate showcase
+
+**Sign in and create account** (`account.html`, all divisions) is a screen of its own, like the admin console's sign-in: no site menus or footer. Left, a brand panel in the division's logo and accent with what the account gives you; right, the form, a link back to that division and links to the other sign-ins (learner/instructor, estemart, EstemGIS, staff). The division comes from the address: `?side=edu|market|gis`, `?as=student|instructor|freelancer|client`, or `?next=/estemgis/…`. On phones only the form shows. Component: `src/site/AuthShell.tsx`.
+
+**Book a consultation** (the "Start a project" pop-up on estemsol, edu and estemart) is wide and side by side: a short "what happens next" panel on the left and the form in two columns on the right, so the whole form and its Send button fit the window (checked at 1280×680). It scrolls inside the pop-up only on very small screens, closes with Esc, and stops the page behind from scrolling. The EstemGIS project request form (services, contact and solution pages) now uses four columns on wide screens.
+
+**Certificate showcase.** The estemsol edu home (`training.html#certificate`) has a section presenting the certificate: a drawn sample (`src/site/CertificateSample.tsx`, the same design as `certificate.html`, marked SAMPLE, with a QR code that opens the courses) and what it offers (QR check, LinkedIn, PDF). The estemsol edu sign-in panel shows the same sample.

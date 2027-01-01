@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Briefcase, CheckCircle2, GraduationCap, Loader2, Lock, MailCheck, Presentation, Search, UserRoundCheck } from 'lucide-react';
 import { mountPage } from '../site/mount';
-import { Layout } from '../site/Layout';
-import { GisLayout } from '../estemgis/ui/GisLayout';
-import { PageHeader } from '../site/PageHeader';
+import { AuthShell } from '../site/AuthShell';
 import { supabase } from '../lib/supabase';
 import { authError, fetchProfile, homeFor, rpcError, signOut, useAccount } from '../lib/auth';
 import { Course, loadCourses } from '../lib/courses';
@@ -47,7 +45,7 @@ const input =
   'w-full px-3.5 py-3 border border-[#D6E4F3] bg-white text-[15px] text-[#071C41] placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 const label = 'block text-[13.5px] font-semibold text-[#071C41] mb-1.5';
 const primary =
-  'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent text-on-accent text-[15.5px] font-semibold hover:bg-[#057bb1] transition-colors disabled:opacity-60 cursor-pointer';
+  'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent text-on-accent text-[15.5px] font-semibold hover:bg-accent-strong transition-colors disabled:opacity-60 cursor-pointer';
 
 /** after signing in: save the registration (if any), then go to the right dashboard.
  *  Runs once, even if both the form and the sign-in listener call it. */
@@ -276,13 +274,13 @@ const AccountPage: React.FC = () => {
       ['admin.html#estemgis', 'EstemGIS requests (admin)', 'GIS project requests and live data source status.'],
     ];
     return (
-      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+      <div>
         <p className="text-[14px] text-slate-500">Signed in as {profile.email}</p>
-        <h2 className="mt-1 font-display font-bold text-[28px] text-[#071C41]">Where would you like to go?</h2>
-        <ul className="mt-7 grid sm:grid-cols-2 gap-3">
+        <h1 className="mt-1 font-display font-bold text-[28px] text-[#071C41]">Where would you like to go?</h1>
+        <ul className="mt-7 grid gap-2.5">
           {choices.map(([href, t, d]) => (
             <li key={href}>
-              <a href={href} className="group flex h-full items-start gap-3 border border-[#D6E4F3] bg-white p-5 hover:border-accent hover:bg-sky-50/40 transition-colors">
+              <a href={href} className="group flex h-full items-start gap-3 border border-[#D6E4F3] bg-white p-4 hover:border-accent hover:bg-sky-50/40 transition-colors">
                 <span className="flex-1">
                   <span className="block font-display font-semibold text-[17px] text-[#071C41]">{t}</span>
                   <span className="mt-1 block text-[14px] text-slate-600">{d}</span>
@@ -328,10 +326,10 @@ const AccountPage: React.FC = () => {
   }[mode];
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+    <div>
       {/* Form */}
-      <div className="lg:col-span-7 lg:order-2">
-        <div className="border border-[#DCE6F2] bg-white shadow-[0_18px_50px_-30px_rgba(7,28,65,0.35)] p-6 sm:p-8">
+      <div>
+        <div className="bg-white border border-slate-200 lg:border-0 shadow-sm lg:shadow-none p-6 sm:p-8 lg:p-0">
           {(mode === 'signin' || mode === 'signup') && (
             <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 gap-1 p-1 bg-[#F2F6FB]">
               {(['signin', 'signup'] as Mode[]).map((m) => (
@@ -357,7 +355,7 @@ const AccountPage: React.FC = () => {
             </button>
           )}
 
-          <h2 className="mt-6 font-display font-bold text-[26px] sm:text-[28px] leading-tight text-[#071C41]">{title}</h2>
+          <h1 className="mt-6 font-display font-bold text-[26px] sm:text-[28px] leading-tight text-[#071C41]">{title}</h1>
           <p className="mt-1.5 text-[14.5px] text-slate-600">{lead}</p>
 
           {claimToken && (mode === 'signin' || mode === 'signup') && (
@@ -558,77 +556,12 @@ const AccountPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Why an account */}
-      <aside className="lg:col-span-5 lg:order-1">
-        <div className="tech-surface relative isolate overflow-hidden p-7 text-white">
-          <div className="relative z-10">
-            <h2 className="font-display font-bold text-[22px] leading-snug">
-              {pageSide === 'edu' ? 'Join estemsol edu for free' : pageSide === 'market' ? 'Join estemart for free' : pageSide === 'gis' ? 'Your EstemGIS account' : 'One account for everything you do with us'}
-            </h2>
-            <ul className="mt-5 space-y-4 text-[14.5px] text-[#C9DAEE]">
-              {(pageSide === 'edu'
-                ? [
-                    ['Learn step by step', 'Video lessons, notes, quizzes and assignments, opening in order as you progress. Pick up where you stopped, on your phone or computer.'],
-                    ['Get feedback', 'Your instructor marks your work and answers your questions. Join live classes with reminders.'],
-                    ['Earn a certificate', 'Finish the course to get a certificate anyone can check by its QR code, and add it to LinkedIn.'],
-                    ['Teach with us', 'Instructors build and run their courses from the same account once approved.'],
-                  ]
-                : pageSide === 'gis'
-                  ? [
-                      ['Keep your maps', 'Save explorer views with their layers and open them again on any device.'],
-                      ['Follow your projects', 'See the GIS project requests you have sent and where each one stands.'],
-                      ['One estemsol account', 'The same sign-in works for estemsol edu courses and estemart, whenever you need them.'],
-                    ]
-                : pageSide === 'market'
-                  ? [
-                      ['Hire with confidence', 'Every freelancer is reviewed. You agree a clear quote before anything is paid.'],
-                      ['Payment held safely', 'You pay estemsol, not the freelancer. The money is released only when you approve the work.'],
-                      ['Sell your services', 'Freelancers get a reviewed profile and portfolio, and apply to jobs on the Joboard.'],
-                    ]
-                  : [
-                      ['Students', 'All your courses, training links, assignments, grades and certificates in one place, and a chat with your instructor.'],
-                      ['Instructors', 'Teach the courses you are approved for: see your students, set assignments, grade work and chat with your class.'],
-                      ['Freelancers & clients', 'Sell your services with a reviewed profile and portfolio, or hire freelancers and post jobs, with payment held by estemsol until the work is approved.'],
-                    ]
-              ).map(([t, d]) => (
-                <li key={t} className="flex gap-3">
-                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#38BDF8]" aria-hidden="true" />
-                  <span>
-                    <span className="block font-semibold text-white">{t}</span>
-                    <span className="mt-1 block leading-[1.6]">{d}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </aside>
     </div>
   );
 };
 
-if (pageSide === 'gis') document.title = 'Sign in | EstemGIS';
 mountPage(
-  pageSide === 'gis' ? (
-    <GisLayout page="account">
-      <section className="bg-[#071C41] text-white">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10">
-          <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-tight">Sign in to EstemGIS</h1>
-          <p className="mt-2 text-[16px] text-[#C9D7E8] max-w-2xl">Sign in or create a free account to save your maps and follow your GIS project requests.</p>
-        </div>
-      </section>
-      <AccountPage />
-    </GisLayout>
-  ) : (
-    <Layout page="account" side={pageSide} title={pageSide === 'edu' || pageSide === 'market' ? 'Join or log in' : 'Sign in'} hideCta>
-      {pageSide === 'edu' ? (
-        <PageHeader compact title="Your estemsol edu account" subtitle="Create a free account to start learning, or log in to continue your courses." />
-      ) : pageSide === 'market' ? (
-        <PageHeader compact title="Your estemart account" subtitle="Sign in, or create a free account to hire reviewed freelancers or sell your services on estemart." />
-      ) : (
-        <PageHeader compact title="Your estemsol account" subtitle="Sign in, or create an account to learn, teach, hire or sell your services." />
-      )}
-      <AccountPage />
-    </Layout>
-  )
+  <AuthShell side={pageSide} title={pageSide === 'edu' || pageSide === 'market' ? 'Join or log in' : 'Sign in'}>
+    <AccountPage />
+  </AuthShell>
 );

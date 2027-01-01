@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Award, Building2, Laptop, Package, Users } from 'lucide-react';
+import { ArrowRight, Award, Building2, Laptop, Linkedin, Package, Printer, QrCode, Users } from 'lucide-react';
+import { CertificateSample } from '../site/CertificateSample';
 import { supabase } from '../lib/supabase';
 import { mountPage } from '../site/mount';
 import { Layout } from '../site/Layout';
@@ -197,6 +198,41 @@ const EduHome: React.FC = () => {
       {/* Catalogue */}
       <section id="courses" className="scroll-mt-[6.5rem] max-w-7xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pb-20">
         <CourseCatalog courses={courses} ratings={ratings} />
+      </section>
+
+      {/* The certificate */}
+      <section id="certificate" aria-labelledby="cert-h" className="scroll-mt-[6.5rem] bg-[#071C41] text-white overflow-hidden">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-20 grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-14 items-center">
+          <div>
+            <p className="text-[13.5px] font-semibold text-accent-bright">Your certificate</p>
+            <h2 id="cert-h" className="mt-2 font-display font-bold text-[30px] sm:text-[38px] leading-[1.12]">Finish a course, and show it.</h2>
+            <p className="mt-4 text-[16px] text-[#C9D7E8] leading-relaxed max-w-xl">
+              When you complete your course, you get an estemsol edu certificate with your name, the course and a number of its own.
+            </p>
+            <ul className="mt-7 space-y-4 text-[15px]">
+              {([
+                [QrCode, 'Checked in seconds', 'Employers scan the QR code or open the link to see that it is real. Certificates that are withdrawn show as revoked.'],
+                [Linkedin, 'Add it to LinkedIn', 'One click puts it in the Licences and certifications part of your profile.'],
+                [Printer, 'Download or print', 'Save it as an A4 PDF, ready to print or attach to job applications.'],
+              ] as [React.ElementType, string, string][]).map(([Icon, t, d]) => (
+                <li key={t} className="flex gap-3.5">
+                  <span className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><Icon className="w-5 h-5 text-accent-bright" aria-hidden="true" /></span>
+                  <span><b className="block font-semibold text-white">{t}</b><span className="text-[14.5px] text-[#C9D7E8] leading-relaxed">{d}</span></span>
+                </li>
+              ))}
+            </ul>
+            <a href="#courses" className="mt-8 inline-flex items-center gap-2 px-6 py-3 bg-accent text-on-accent font-semibold hover:bg-accent-strong transition-colors">
+              Find your course <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="relative">
+            <div aria-hidden="true" className="absolute -inset-10 rounded-full bg-accent/20 blur-3xl" />
+            <div className="relative rotate-[-2deg] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
+              <CertificateSample />
+            </div>
+            <p className="relative mt-4 text-center text-[12.5px] text-[#9FB3CC]">A sample. Yours carries your name, course, date and certificate number.</p>
+          </div>
+        </div>
       </section>
 
       {/* Organisations */}

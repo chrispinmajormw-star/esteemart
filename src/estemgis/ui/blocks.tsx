@@ -79,8 +79,8 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
     );
 
   return (
-    <form onSubmit={submit} className="bg-white border border-[#D6E4F3] p-5 sm:p-8 space-y-5" noValidate>
-      <div className="grid sm:grid-cols-2 gap-4">
+    <form onSubmit={submit} className="bg-white border border-[#D6E4F3] p-5 sm:p-7 space-y-4" noValidate>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label className={labelCls} htmlFor="q-name">Your name *</label>
           <input id="q-name" className={fieldCls} value={f.contact_name} onChange={set('contact_name')} autoComplete="name" required />
@@ -98,7 +98,7 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
           <input id="q-phone" type="tel" className={fieldCls} value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="+265" />
         </div>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="sm:col-span-2">
           <label className={labelCls} htmlFor="q-title">Project title *</label>
           <input id="q-title" className={fieldCls} value={f.project_title} onChange={set('project_title')} placeholder="e.g. Flood exposure map for Nsanje district" required />
@@ -126,9 +126,9 @@ export const InquiryForm: React.FC<{ sourcePage: string; defaultService?: string
           <label className={labelCls} htmlFor="q-data">Data you already have</label>
           <input id="q-data" className={fieldCls} value={f.available_data} onChange={set('available_data')} placeholder="Shapefiles, GPS points, survey forms, none yet…" />
         </div>
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 lg:col-span-3">
           <label className={labelCls} htmlFor="q-desc">Describe the project *</label>
-          <textarea id="q-desc" rows={5} className={fieldCls} value={f.description} onChange={set('description')} placeholder="What decision will the maps or analysis support? Who will use them?" required />
+          <textarea id="q-desc" rows={3} className={fieldCls} value={f.description} onChange={set('description')} placeholder="What decision will the maps or analysis support? Who will use them?" required />
         </div>
         <div>
           <label className={labelCls} htmlFor="q-budget">Budget range (optional)</label>
