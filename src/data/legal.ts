@@ -150,7 +150,7 @@ const EDU_TERMS = `These terms apply to **estemsol edu**, the {{brand}} training
 - Course dates, times and instructors may change. If we change or cancel a course, you can choose a new date or a refund, as described in our Cancellation & Refund Policy.
 
 ## 3. Certificates
-**Certificates** are issued only by {{brand}}, after the instructor confirms that you completed the course requirements. Each certificate can be verified online. We may cancel a certificate obtained through false information or by copying someone else's work.
+**Certificates** are issued only by {{brand}}, after the instructor confirms that you completed the course requirements. Each certificate can be verified online. We may cancel a certificate obtained through false information or by copying someone else's work. An estemsol edu certificate confirms that you completed an estemsol edu course. It is not a university degree, diploma or other university award, and it does not give university credit or student status.
 
 ## 4. AI tools
 AI tools taught in our courses may produce incorrect results. Participants remain responsible for checking AI-generated work before using it.

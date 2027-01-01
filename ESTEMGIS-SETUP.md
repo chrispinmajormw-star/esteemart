@@ -453,7 +453,7 @@ Run `supabase/lms-study.sql`, then `supabase/lms-readings.sql`, then `supabase/l
 
 ## 29. The estemsol edu certificate
 
-New design (`src/site/CertificateDesign.tsx`), used by `certificate.html` and by the sample on the website: A4 landscape, a blue-to-navy band with the white estemsol edu logo and "Estemsol Academy · Blantyre, Malawi", a round seal with the estemsol edu mark, fine security lines on a white sheet, the name and course, the signature, date issued, certificate number, a QR code and the address to check it, and a navy footer ("It is not a university award"). Revoked certificates are stamped REVOKED. Download PDF prints one A4 landscape page.
+New design (`src/site/CertificateDesign.tsx`), used by `certificate.html` and by the sample on the website: A4 landscape, a blue-to-navy band with the white estemsol edu logo and "Estemsol Academy", a large round seal (beaded edge, two rings, "ESTEMSOL EDU · EDUCATION FOR EVERYONE" round the rim, the estemsol edu symbol in the middle, level with "Certificate of completion"), fine security lines on a white sheet, the name and course, the signature, date issued, certificate number, a QR code and the address to check it. The statement that a certificate is not a university award is in the Terms (estemsol edu part, section 3, Certificates). Revoked certificates are stamped REVOKED. Download PDF prints one A4 landscape page.
 
 **Your signature.** Admin → Site Settings → Certificate signature: set the name and title, and upload **Signature on certificates** (sign in dark ink on white paper, scan or photograph it; a PNG with a clear background looks best). It appears above the signature line on certificates signed by that name. Without a picture, the line stays empty for the name and title.
 

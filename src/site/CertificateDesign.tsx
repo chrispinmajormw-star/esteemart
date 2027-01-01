@@ -49,30 +49,37 @@ const Guilloche: React.FC = () => {
   );
 };
 
-/** the round seal with the estemsol edu mark */
-const Seal: React.FC = () => (
-  <svg viewBox="0 0 200 200" className="w-full h-full" aria-hidden="true">
-    <defs>
-      <linearGradient id="seal-g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={BLUE} />
-        <stop offset="1" stopColor={NAVY} />
-      </linearGradient>
-      <path id="seal-top" d="M 30 100 A 70 70 0 0 1 170 100" />
-      <path id="seal-bottom" d="M 36 100 A 64 64 0 0 0 164 100" />
-    </defs>
-    <circle cx="100" cy="100" r="97" fill="#fff" />
-    <circle cx="100" cy="100" r="92" fill="url(#seal-g)" />
-    <circle cx="100" cy="100" r="84" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" strokeDasharray="2 3" />
-    <circle cx="100" cy="100" r="50" fill="#fff" />
-    <text fontFamily="'IBM Plex Sans', sans-serif" fontWeight="700" fontSize="13.5" letterSpacing="3" fill="#fff">
-      <textPath href="#seal-top" startOffset="50%" textAnchor="middle">ESTEMSOL EDU</textPath>
-    </text>
-    <text fontFamily="'IBM Plex Sans', sans-serif" fontWeight="600" fontSize="11" letterSpacing="3" fill="#fff">
-      <textPath href="#seal-bottom" startOffset="50%" textAnchor="middle">CERTIFIED · MALAWI</textPath>
-    </text>
-    <image href={assetUrl('images/brand/estemedu-mark-blue.png')} x="70" y="71" width="60" height="58" />
-  </svg>
-);
+/** the round seal, in the manner of a printed course seal: a beaded edge, two rings, the words round the rim and the estemsol edu logo in the middle */
+const Seal: React.FC = () => {
+  const beads = Array.from({ length: 84 }, (_, i) => i);
+  return (
+    <svg viewBox="0 0 240 240" className="w-full h-full" aria-hidden="true">
+      <defs>
+        <path id="seal-top" d="M 38 120 A 82 82 0 0 1 202 120" />
+        <path id="seal-bottom" d="M 28 120 A 92 92 0 0 0 212 120" />
+      </defs>
+      <circle cx="120" cy="120" r="119" fill="#fff" />
+      {/* beaded edge */}
+      {beads.map((i) => {
+        const a = (i / beads.length) * Math.PI * 2;
+        return <circle key={i} cx={120 + Math.cos(a) * 112} cy={120 + Math.sin(a) * 112} r="2.4" fill={NAVY} />;
+      })}
+      <circle cx="120" cy="120" r="105" fill="none" stroke={NAVY} strokeWidth="3" />
+      <circle cx="120" cy="120" r="70" fill="none" stroke={NAVY} strokeWidth="1.6" />
+      <circle cx="120" cy="120" r="65" fill="none" stroke={BLUE} strokeWidth="1" />
+      <text fontFamily="'IBM Plex Sans', sans-serif" fontWeight="600" fontSize="17" letterSpacing="4.5" fill={NAVY}>
+        <textPath href="#seal-top" startOffset="50%" textAnchor="middle">ESTEMSOL EDU</textPath>
+      </text>
+      <text fontFamily="'IBM Plex Sans', sans-serif" fontWeight="600" fontSize="13" letterSpacing="2.4" fill={NAVY}>
+        <textPath href="#seal-bottom" startOffset="50%" textAnchor="middle">EDUCATION FOR EVERYONE</textPath>
+      </text>
+      {/* dots between the two lines of words */}
+      <circle cx="29" cy="120" r="3.2" fill={BLUE} />
+      <circle cx="211" cy="120" r="3.2" fill={BLUE} />
+      <image href={assetUrl('images/brand/estemedu-mark-blue.png')} x="84" y="86" width="72" height="67.4" />
+    </svg>
+  );
+};
 
 export const CertificateSheet: React.FC<{ d: CertificateData }> = ({ d }) => {
   const [sigOk, setSigOk] = useState(true);
@@ -85,10 +92,10 @@ export const CertificateSheet: React.FC<{ d: CertificateData }> = ({ d }) => {
           <circle cx="980" cy="-40" r="230" fill="none" stroke="#fff" strokeOpacity="0.08" strokeWidth="2" />
           <circle cx="120" cy="190" r="140" fill="#fff" fillOpacity="0.04" />
         </svg>
-        <div className="relative h-full flex items-center justify-between pl-[72px] pr-[250px]">
+        <div className="relative h-full flex items-center justify-between pl-[72px] pr-[72px]">
           <div>
             <img src={assetUrl('images/brand/estemedu-wordmark-white.png')} alt="estemsol edu" className="h-[46px] w-auto" />
-            <p className="mt-3 text-[13px] font-medium tracking-[0.04em] text-white/80">{d.academy || 'Estemsol Academy'} · Blantyre, Malawi</p>
+            <p className="mt-3 text-[13px] font-medium tracking-[0.04em] text-white/80">{d.academy || 'Estemsol Academy'}</p>
           </div>
         </div>
       </div>
@@ -98,24 +105,21 @@ export const CertificateSheet: React.FC<{ d: CertificateData }> = ({ d }) => {
       <Guilloche />
       <div className="absolute inset-[16px] top-[171px] border border-[#CFE0F1] pointer-events-none" />
 
-      {/* the estemsol edu mark, faint, balancing the right side */}
-      <img src={assetUrl('images/brand/estemedu-mark-blue.png')} alt="" aria-hidden="true" className="absolute right-[96px] top-[282px] w-[300px] h-auto opacity-[0.045] pointer-events-none" />
-
-      {/* seal, overlapping the band */}
-      <div className="absolute right-[70px] top-[62px] w-[170px] h-[170px] drop-shadow-[0_10px_20px_rgba(7,28,65,0.25)]">
+      {/* seal, level with "Certificate of completion" */}
+      <div className="absolute right-[64px] top-[198px] w-[232px] h-[232px] drop-shadow-[0_10px_20px_rgba(7,28,65,0.18)]">
         <Seal />
       </div>
 
       {/* words */}
-      <div className="absolute left-[72px] right-[72px] top-[200px] bottom-[60px] flex flex-col">
+      <div className="absolute left-[72px] right-[72px] top-[200px] bottom-[44px] flex flex-col">
         <p className="text-[14px] font-bold tracking-[0.22em] uppercase" style={{ color: BLUE }}>Certificate of completion</p>
         <p className="mt-6 text-[16px] text-slate-500">This is to certify that</p>
-        <p className="mt-2 font-display font-bold leading-[1.05] tracking-[-0.015em] max-w-[760px]" style={{ color: NAVY, fontSize: d.name.length > 28 ? 46 : 58 }}>
+        <p className="mt-2 font-display font-bold leading-[1.05] tracking-[-0.015em] max-w-[720px]" style={{ color: NAVY, fontSize: d.name.length > 28 ? 46 : 58 }}>
           {d.name}
         </p>
         <div className="mt-4 h-[3px] w-[96px]" style={{ background: BLUE }} />
         <p className="mt-5 text-[16px] text-slate-500">has successfully completed the online course</p>
-        <p className="mt-1.5 font-display font-semibold leading-snug max-w-[800px]" style={{ color: '#0B3A6B', fontSize: d.course.length > 55 ? 25 : 30 }}>
+        <p className="mt-1.5 font-display font-semibold leading-snug max-w-[740px]" style={{ color: '#0B3A6B', fontSize: d.course.length > 55 ? 25 : 30 }}>
           {d.course}
         </p>
         {(d.durationLine || d.grade || d.instructor) && (
@@ -157,12 +161,6 @@ export const CertificateSheet: React.FC<{ d: CertificateData }> = ({ d }) => {
             <div className="w-[92px] h-[92px] p-1.5 bg-white border border-[#CFE0F1] shrink-0 [&>svg]:w-full [&>svg]:h-full" role="img" aria-label="QR code to check this certificate" dangerouslySetInnerHTML={{ __html: d.qrSvg || '' }} />
           </div>
         </div>
-      </div>
-
-      {/* footer */}
-      <div className="absolute inset-x-0 bottom-0 h-[34px] flex items-center justify-between px-[72px] text-[10.5px]" style={{ background: NAVY, color: 'rgba(255,255,255,0.75)' }}>
-        <span>estemsol · Digital ideas. Practical solutions.</span>
-        <span>This certificate confirms completion of an estemsol edu course. It is not a university award.</span>
       </div>
 
       {d.sample && (
