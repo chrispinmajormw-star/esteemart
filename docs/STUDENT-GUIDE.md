@@ -27,6 +27,14 @@
    - **Live classes:** the **Join** button opens shortly before the start. You'll get a reminder, and you can add the class to your calendar.
 3. Use the course **Discussion** to ask questions; your instructor answers there. The bell at the top shows your notifications.
 
+## Study your way
+
+- **On your own:** open **My study plan** on the left of the course (in the menu on a phone), choose 4, 8 or 12 weeks or a date, and it tells you how many steps to do each week.
+- **With your lecturer:** join the live classes, use **Ask your lecturer** under any lesson to post in the course discussion, and read the feedback on your assignments.
+- **Save data:** **Data saver** (top of the course) is on at first. Videos load only when you tap **Load and play the video**; read the transcript instead if you are short of data. Switch it off on Wi-Fi.
+- **Keep the lesson:** **Print or save as PDF** saves the lesson to read offline. **My notes** under each lesson is private and follows you to any phone or computer; **Download my notes** saves them as a text file.
+- **Further reading:** each module ends with books, journal articles and guides to study more. Those marked **Free** can be read online at no cost; cite them in your assignments as shown.
+
 ## Your certificate
 
 - The **Certificate** box in the course shows each requirement and whether you have met it: lessons done, quiz average, assignments, project and overall grade.

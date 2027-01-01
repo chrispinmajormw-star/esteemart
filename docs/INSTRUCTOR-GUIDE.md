@@ -26,6 +26,11 @@ The modules, lessons, knowledge checks, assignments, capstone project and final 
 
 Once a course is live, changes reach students as soon as they save, and every earlier version of a lesson is kept.
 
+### Further reading and the lesson checklist
+
+- **Further reading:** click a module in the builder and use **Add a reference** (type, title, authors, year, publisher or journal, link, why read it, free or not). Students see the list at the end of the module and as a "Further reading" step in the outline. The 42 curriculum courses start with a checked list of books, journal articles and official guides; review it and add Malawi-specific sources (government policies, local studies) where you have them.
+- **Lesson checklist:** under each lesson's content, the checklist shows whether it works for learners with little data: enough written explanation, transcripts for videos, not too much video, notes to download, and something to practise with a local example.
+
 ## 2. Teach
 
 - **Live classes:**

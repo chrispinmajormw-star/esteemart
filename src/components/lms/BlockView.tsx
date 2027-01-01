@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Download, ExternalLink, FileText, Info, Lightbulb, Loader2, PenTool } from 'lucide-react';
+import { AlertTriangle, Download, ExternalLink, FileText, Info, Lightbulb, Loader2, PenTool, PlayCircle } from 'lucide-react';
 import { Block, cleanHtml, fileUrl, fmtSize, safeHttpUrl, youTubeId } from '../../lib/lms';
 import { YouTubePlayer } from './YouTubePlayer';
 
@@ -116,9 +116,27 @@ interface BlockViewProps {
   blocks: Block[];
   watch?: Record<string, { pos: number; pct: number }>;
   onWatch?: (blockId: string, pos: number, pct: number) => void;
+  /** data saver: videos wait for a tap before loading anything from YouTube */
+  dataSaver?: boolean;
 }
 
-export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatch }) => (
+/** with data saver on, nothing is fetched from YouTube until the student asks */
+const VideoGate: React.FC<{ title?: string; hasTranscript: boolean; children: React.ReactNode }> = ({ title, hasTranscript, children }) => {
+  const [on, setOn] = useState(false);
+  if (on) return <>{children}</>;
+  return (
+    <div className="aspect-video bg-[#071C41] text-white flex flex-col items-center justify-center text-center gap-3 p-6">
+      <PlayCircle className="w-12 h-12 text-accent-bright" aria-hidden="true" />
+      <p className="font-semibold text-[15px]">{title || 'Video'}</p>
+      <p className="text-[13px] text-white/75 max-w-sm">Data saver is on, so this video has not been loaded. Streaming uses mobile data (roughly 5 to 8 MB a minute at low quality).{hasTranscript ? ' You can read the transcript below instead.' : ''}</p>
+      <button type="button" onClick={() => setOn(true)} className="mt-1 inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-on-accent text-[14px] font-semibold hover:bg-accent-strong cursor-pointer">
+        <PlayCircle className="w-4 h-4" aria-hidden="true" /> Load and play the video
+      </button>
+    </div>
+  );
+};
+
+export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatch, dataSaver }) => (
   <div className="space-y-6">
     {blocks.map((b) => {
       switch (b.type) {
@@ -129,13 +147,18 @@ export const BlockView: React.FC<BlockViewProps> = ({ blocks, watch = {}, onWatc
           if (!id) return null;
           return (
             <div key={b.id}>
-              <YouTubePlayer
-                videoId={id}
-                title={b.title}
-                startAt={watch[b.id]?.pos || 0}
-                watchedPct={watch[b.id]?.pct || 0}
-                onProgress={onWatch ? (pos, pct) => onWatch(b.id, pos, pct) : undefined}
-              />
+              {(() => {
+                const player = (
+                  <YouTubePlayer
+                    videoId={id}
+                    title={b.title}
+                    startAt={watch[b.id]?.pos || 0}
+                    watchedPct={watch[b.id]?.pct || 0}
+                    onProgress={onWatch ? (pos, pct) => onWatch(b.id, pos, pct) : undefined}
+                  />
+                );
+                return dataSaver ? <VideoGate title={b.title} hasTranscript={!!b.transcript}>{player}</VideoGate> : player;
+              })()}
               {b.transcript && (
                 <details className="mt-3 border border-[#DCE6F2] bg-white">
                   <summary className="px-4 py-3 text-[14px] font-semibold text-[#071C41] cursor-pointer">Transcript</summary>

@@ -43,6 +43,7 @@ import {
   STATUS_LABEL,
   TeachingCourse,
 } from '../lib/lms';
+import { LessonChecklist, ReadingsEditor } from '../components/lms/Readings';
 import { BlocksEditor, Uploader } from '../components/lms/BlocksEditor';
 import { blankQuestion, QUESTION_TYPES, QuestionEditor, QuestionImage, questionProblem } from '../components/lms/QuestionEditor';
 import { MarkingPanel, StudentsPanel } from '../components/lms/MarkingPanel';
@@ -932,7 +933,11 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                     onDragStart={() => setDrag({ kind: 'module', id: m.id })}
                     onDragEnd={() => setDrag(null)}
                     onClick={() => setSel(m.id)}
-                    className={`flex items-start gap-2 px-3 py-2.5 cursor-pointer ${sel === m.id ? 'bg-accent-soft' : 'hover:bg-[#F7FAFD]'}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={sel === m.id}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(m.id); } }}
+                    className={`flex items-start gap-2 px-3 py-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${sel === m.id ? 'bg-accent-soft' : 'hover:bg-[#F7FAFD]'}`}
                   >
                     <GripVertical className="w-4 h-4 mt-0.5 text-slate-300 cursor-grab shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
@@ -997,6 +1002,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                 <label className="block"><span className={lbl}>Module title</span><input className={input} value={mod.title} onChange={(e) => patchModule(mod.id, { title: e.target.value })} /></label>
                 <label className="block"><span className={lbl}>Module outcome (what students can do after it)</span><textarea className={input} rows={2} value={mod.outcome || ''} onChange={(e) => patchModule(mod.id, { outcome: e.target.value })} /></label>
                 <label className="block"><span className={lbl}>Overview</span><textarea className={input} rows={3} value={mod.summary || ''} onChange={(e) => patchModule(mod.id, { summary: e.target.value })} /></label>
+                <ReadingsEditor value={mod.readings || []} onChange={(v) => patchModule(mod.id, { readings: v })} input={input} label={lbl} btn={btn} />
                 <div className="border border-[#E3EBF5] bg-white p-4">
                   <p className="text-[13.5px] font-semibold text-[#071C41]">Add to this module</p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -1079,6 +1085,7 @@ const Builder: React.FC<{ courseId: string }> = ({ courseId }) => {
                         onChange={(blocks) => patchItem(item.id, item.settings.starter ? { blocks, settings: { ...item.settings, starter: false } } : { blocks })}
                       />
                     </div>
+                    <LessonChecklist blocks={item.blocks} />
                     {item.blocks.some((b) => b.type === 'video') && (
                       <Num label="Students must watch at least" value={item.settings.min_watch_pct ?? 0} onChange={(n) => patchSettings(item, { min_watch_pct: Math.min(100, n) })} max={100} suffix="% of each video" hint="0 = they can mark the lesson complete at any time" />
                     )}

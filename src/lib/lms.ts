@@ -90,11 +90,25 @@ export interface OutlineItem {
     started?: boolean;
   };
 }
+/** a book, journal article, report, website or video to read after a module */
+export type ReadingType = 'book' | 'journal' | 'report' | 'website' | 'video';
+export interface Reading {
+  id: string;
+  type: ReadingType;
+  title: string;
+  authors?: string;
+  year?: string;
+  source?: string;
+  url?: string;
+  note?: string;
+  free?: boolean;
+}
 export interface OutlineModule {
   id: string;
   title: string;
   summary: string;
   outcome: string;
+  readings?: Reading[];
   items: OutlineItem[];
 }
 export interface Outline {
@@ -211,6 +225,7 @@ export interface DbModule {
   summary: string;
   outcome: string;
   position: number;
+  readings?: Reading[];
 }
 export interface DbItem {
   id: string;
@@ -576,3 +591,20 @@ export const timeAgo = (iso: string) => {
   if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 };
+
+// ---------- my notes: a private note per lesson ----------
+export async function loadNote(item: string): Promise<string> {
+  const { data, error } = await supabase!.from('lms_notes').select('body').eq('item_id', item).maybeSingle();
+  if (error) throw error;
+  return (data as { body: string } | null)?.body || '';
+}
+export async function saveNote(item: string, body: string) {
+  if (!body.trim()) {
+    const { error } = await supabase!.from('lms_notes').delete().eq('item_id', item);
+    if (error) throw error;
+    return;
+  }
+  const { data: u } = await supabase!.auth.getUser();
+  const { error } = await supabase!.from('lms_notes').upsert({ user_id: u.user?.id, item_id: item, body: body.slice(0, 20000) }, { onConflict: 'user_id,item_id' });
+  if (error) throw error;
+}

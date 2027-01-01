@@ -440,3 +440,13 @@ Smaller screens drop the less-used groups (tools below 1024 px, view and snip be
 **"How we work" section** (home and services pages, `src/components/ProcessSection.tsx`): every piece in the three step cards now does something. Step 1: "Tell us your goal" and "Book a discovery session" open the consultation form (the second with "Not sure yet" chosen), "See packages and prices" opens pricing. Step 2: the tiles open that service on the services page (`services.html#view-websites`, `#view-gis`, `#view-dashboards`, `#graphics`), and "See projects we have delivered" opens the portfolio. Step 3: Web, Apps, GIS and AI training open their pages, and "Training for your team" opens `training.html#corporate`.
 
 **Sign-in: the three divisions.** Under the form, every sign-in screen shows estemsol edu, estemart and EstemGIS as three cards (logo and one line) that open that division's sign-in; the current one is marked. Staff get an "Admin sign-in" link.
+
+## 28. estemsol edu study tools and further reading
+
+Run `supabase/lms-study.sql`, then `supabase/lms-readings.sql`, then `supabase/lms-phase4.sql` last.
+
+- `lms-study.sql`: adds `lms_modules.readings` (a list of references per module, at most 30), the private `lms_notes` table (one note per student per lesson, readable only by its owner) and a new `lms_outline` that returns each module's readings.
+- `lms-readings.sql`: fills the further reading of all 252 modules of the 42 curriculum courses with well-known books, journal articles (with DOI links) and official guides, chosen for each course and module stage. It only fills modules with no list, so instructors' own lists are never replaced. Instructors should review them.
+- Course player (`course.html`): Data saver (on by default; videos load on tap, transcript offered), My study plan (finish date → steps per week; saved on the device), My notes (saved to the account, downloadable), Print or save as PDF, Ask your lecturer (opens the discussion), Further reading as the last step of each module and a card under the module's last item.
+- Builder: Further reading editor on each module; lesson checklist under each lesson; module headers can now be opened with the keyboard.
+

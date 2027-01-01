@@ -18,6 +18,9 @@ import {
   PlayCircle,
   Video,
   X,
+  Library,
+  Printer,
+  MessageCircleQuestion,
 } from 'lucide-react';
 import { mountPage } from '../site/mount';
 import { SiteContentProvider } from '../lib/SiteContentContext';
@@ -44,8 +47,11 @@ import { Announcements, Discussion } from '../components/lms/CourseCommunity';
 import { NotificationsBell } from '../components/lms/NotificationsBell';
 import { CertificateProgress } from '../components/lms/CertificateProgress';
 import { DivisionLogo } from '../site/DivisionLogo';
+import { ReadingList } from '../components/lms/Readings';
+import { DataSaverToggle, MyNotes, StudyPlan, useDataSaver } from '../components/lms/StudyTools';
 
 const SPECIAL = ['announcements', 'discussion'];
+const isSpecial = (id: string) => SPECIAL.includes(id) || id.startsWith('reading-');
 
 // =====================================================================
 // course.html?c=<course>#<item>: the course player.
@@ -160,6 +166,22 @@ const Sidebar: React.FC<{ outline: Outline; current: string; onPick: (id: string
                     </li>
                   );
                 })}
+                {(m.readings || []).length > 0 && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onPick(`reading-${m.id}`)}
+                      aria-current={current === `reading-${m.id}` ? 'step' : undefined}
+                      className={`w-full flex items-start gap-3 px-4 py-2.5 text-left cursor-pointer transition-colors ${current === `reading-${m.id}` ? 'bg-accent-soft' : 'hover:bg-[#F7FAFD]'}`}
+                    >
+                      <Library className="w-4.5 h-4.5 mt-0.5 text-accent-ink shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-[13.5px] leading-snug ${current === `reading-${m.id}` ? 'font-semibold text-[#071C41]' : 'text-[#1F2E4A]'}`}>Further reading</span>
+                        <span className="block mt-0.5 text-[12px] text-slate-500">{(m.readings || []).length} books, articles and guides</span>
+                      </span>
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
           </section>
@@ -183,6 +205,7 @@ const CoursePlayer: React.FC = () => {
   const [drawer, setDrawer] = useState(false);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  const [dataSaver, setDataSaver] = useDataSaver();
 
   const flat = outline ? outline.modules.flatMap((m) => m.items) : [];
   const idx = flat.findIndex((i) => i.id === current);
@@ -206,7 +229,7 @@ const CoursePlayer: React.FC = () => {
       try {
         const o = await refresh();
         const fl = o.modules.flatMap((m) => m.items);
-        const wanted = SPECIAL.includes(current) ? { id: current } : fl.find((i) => i.id === current);
+        const wanted = isSpecial(current) ? { id: current } : fl.find((i) => i.id === current);
         const start = wanted?.id || o.progress.next || fl.find((i) => i.unlocked)?.id || fl[0]?.id || '';
         setCurrent(start);
       } catch (e) {
@@ -222,7 +245,7 @@ const CoursePlayer: React.FC = () => {
   useEffect(() => {
     if (!current || !outline) return;
     if (window.location.hash.slice(1) !== current) history.replaceState(null, '', `#${current}`);
-    if (SPECIAL.includes(current)) {
+    if (isSpecial(current)) {
       setItem(null);
       setItemError('');
       setItemLoading(false);
@@ -323,6 +346,8 @@ const CoursePlayer: React.FC = () => {
   const prev = flat[idx - 1];
   const next = flat[idx + 1];
   const moduleOf = outline.modules.find((m) => m.items.some((i) => i.id === current));
+  const readingModule = current.startsWith('reading-') ? outline.modules.find((m) => `reading-${m.id}` === current) : undefined;
+  const lastInModule = !!moduleOf && moduleOf.items[moduleOf.items.length - 1]?.id === current;
   const firstLessonOfModule = moduleOf?.items.find((i) => i.kind === 'lesson');
   const blocker = flat.slice(0, Math.max(idx, 0)).find((i) => i.mandatory && !i.done);
   const preview = outline.role === 'teacher';
@@ -330,22 +355,23 @@ const CoursePlayer: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F7FAFD]">
-      <TopBar title={outline.course.title} percent={p.percent} onMenu={() => setDrawer(true)} />
+      <TopBar title={outline.course.title} percent={p.percent} onMenu={() => setDrawer(true)} dataSaver={dataSaver} onDataSaver={setDataSaver} />
       {preview && (
-        <div className="bg-amber-50 border-b border-amber-100 text-amber-800 text-[13.5px]">
+        <div className="bg-amber-50 border-b border-amber-100 text-amber-800 text-[13.5px] print:hidden">
           <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
             <span>You are previewing as an instructor. Everything is open, and nothing you do here is saved as student progress.</span>
             <a href={builderUrl(course)} className="font-semibold underline">Back to the course builder</a>
           </div>
         </div>
       )}
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-8">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-8 print:block print:p-0">
         {/* outline */}
-        <aside className="hidden lg:block">
+        <aside className="hidden lg:block print:hidden">
           <div className="sticky top-[5.25rem] max-h-[calc(100vh-6.5rem)] overflow-y-auto pr-1 pb-6">
             <Progress outline={outline} />
             {!preview && (
-              <div className="mt-3">
+              <div className="mt-3 space-y-3">
+                <StudyPlan course={course} done={p.done} total={p.total} />
                 <CertificateProgress course={course} refreshKey={outline.progress.done} compact />
               </div>
             )}
@@ -364,6 +390,7 @@ const CoursePlayer: React.FC = () => {
                 </button>
               </div>
               <Progress outline={outline} />
+              {!preview && <div className="mt-3"><StudyPlan course={course} done={p.done} total={p.total} /></div>}
               <div className="mt-4">
                 <Sidebar outline={outline} current={current} onPick={pick} />
               </div>
@@ -384,6 +411,23 @@ const CoursePlayer: React.FC = () => {
               <h1 className="mb-2 font-display font-bold text-[28px] text-[#071C41]">Discussion</h1>
               <p className="mb-6 text-[14.5px] text-slate-600">Ask questions about the course. Your instructor and classmates can answer.</p>
               <Discussion course={course} teacher={preview} items={flat.map((i) => ({ id: i.id, title: i.title }))} />
+            </>
+          )}
+          {readingModule && (
+            <>
+              <p className="text-[13px] text-slate-500">{readingModule.title}</p>
+              <h1 className="mt-1 mb-6 font-display font-bold text-[26px] sm:text-[30px] leading-tight text-[#071C41]">Further reading</h1>
+              <ReadingList readings={(readingModule.readings || []).filter((r) => r.title)} />
+              {(() => {
+                const mi = outline.modules.findIndex((m) => m.id === readingModule.id);
+                const nm = outline.modules[mi + 1];
+                const first = nm?.items[0];
+                return first ? (
+                  <button type="button" onClick={() => pick(first.id)} className="mt-6 inline-flex items-center gap-2 px-5 py-3 bg-[#071C41] text-white text-[14px] font-semibold cursor-pointer print:hidden">
+                    Next module: {nm!.title} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                ) : null;
+              })()}
             </>
           )}
           {idx === 0 && outline.course.banner_url && (
@@ -427,7 +471,7 @@ const CoursePlayer: React.FC = () => {
                 <>
                   {item.summary && <p className="mb-6 text-[15.5px] leading-relaxed text-[#1F2E4A]">{item.summary}</p>}
                   {item.blocks.length ? (
-                    <BlockView blocks={item.blocks} watch={item.watch} onWatch={onWatch} />
+                    <BlockView blocks={item.blocks} watch={item.watch} onWatch={onWatch} dataSaver={dataSaver} />
                   ) : (
                     <p className="bg-white border border-dashed border-[#C9D7E8] p-8 text-center text-[14.5px] text-slate-500">
                       This lesson's content is being prepared.
@@ -439,7 +483,7 @@ const CoursePlayer: React.FC = () => {
                         <CheckCircle2 className="w-5 h-5" /> Completed
                       </span>
                     ) : (
-                      <button type="button" onClick={markDone} disabled={busy} className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-[#057bb1] cursor-pointer disabled:opacity-60">
+                      <button type="button" onClick={markDone} disabled={busy} className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-on-accent text-[15px] font-semibold hover:bg-accent-strong cursor-pointer disabled:opacity-60">
                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                         Mark as complete
                       </button>
@@ -447,7 +491,15 @@ const CoursePlayer: React.FC = () => {
                     {!!item.settings.min_watch_pct && !item.done && (
                       <span className="text-[13px] text-slate-500">Watch at least {item.settings.min_watch_pct}% of the video to complete this lesson.</span>
                     )}
+                    <span className="flex-1" />
+                    <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-semibold text-[#071C41] border border-[#DCE6F2] bg-white hover:border-accent cursor-pointer print:hidden">
+                      <Printer className="w-4 h-4" aria-hidden="true" /> Print or save as PDF
+                    </button>
+                    <button type="button" onClick={() => pick('discussion')} className="inline-flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-semibold text-[#071C41] border border-[#DCE6F2] bg-white hover:border-accent cursor-pointer print:hidden">
+                      <MessageCircleQuestion className="w-4 h-4" aria-hidden="true" /> Ask your lecturer
+                    </button>
                   </div>
+                  {!preview && <div className="mt-6"><MyNotes item={item.id} title={`${outline.course.title}: ${item.title}`} /></div>}
                 </>
               ) : item.kind === 'quiz' ? (
                 <QuizRunner key={item.id} item={item} onFinished={() => refresh()} onReview={firstLessonOfModule ? () => pick(firstLessonOfModule.id) : undefined} />
@@ -459,12 +511,17 @@ const CoursePlayer: React.FC = () => {
                   {notice}
                 </p>
               )}
+              {lastInModule && (moduleOf?.readings || []).some((r) => r.title) && (
+                <div className="mt-8">
+                  <ReadingList readings={(moduleOf!.readings || []).filter((r) => r.title)} moduleTitle={moduleOf!.title} compact />
+                </div>
+              )}
             </>
           ) : null}
 
           {/* previous / next */}
           {cur && (
-            <div className="mt-10 pt-6 border-t border-[#E3EBF5] flex items-center justify-between gap-3">
+            <div className="mt-10 pt-6 border-t border-[#E3EBF5] flex items-center justify-between gap-3 print:hidden">
               {prev ? (
                 <button type="button" onClick={() => pick(prev.id)} className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#071C41] hover:text-accent-ink cursor-pointer min-w-0">
                   <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -503,7 +560,7 @@ const CoursePlayer: React.FC = () => {
           {idx === 0 && (outline.course.objectives.length > 0 || outline.course.description) && (
             <section className="mt-10 bg-white border border-[#E3EBF5] p-6">
               <h2 className="font-display font-semibold text-[17px] text-[#071C41]">About this course</h2>
-              {outline.course.description && <Prose html={`<p>${outline.course.description.replace(/</g, '&lt;')}</p>}`} className="mt-2" />}
+              {outline.course.description && <Prose html={`<p>${outline.course.description.replace(/</g, '&lt;')}</p>`} className="mt-2" />}
               {outline.course.objectives.length > 0 && (
                 <>
                   <h3 className="mt-4 font-semibold text-[14.5px] text-[#071C41]">What you will be able to do</h3>
@@ -551,8 +608,8 @@ const Progress: React.FC<{ outline: Outline }> = ({ outline }) => {
   );
 };
 
-const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }> = ({ title, percent, onMenu }) => (
-  <header className="sticky top-0 z-40 bg-white border-b border-[#E3EBF5]">
+const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void; dataSaver?: boolean; onDataSaver?: (v: boolean) => void }> = ({ title, percent, onMenu, dataSaver, onDataSaver }) => (
+  <header className="sticky top-0 z-40 bg-white border-b border-[#E3EBF5] print:hidden">
     <div className="max-w-[90rem] mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
       {onMenu && (
         <button type="button" onClick={onMenu} aria-label="Course contents" className="lg:hidden p-2 -ml-2 hover:bg-slate-100 cursor-pointer">
@@ -562,14 +619,15 @@ const TopBar: React.FC<{ title?: string; percent?: number; onMenu?: () => void }
       <a href="training.html" className="flex items-center gap-2 shrink-0" aria-label="estemsol edu">
         <DivisionLogo division="edu" className="h-6 sm:h-7 w-auto" />
       </a>
-      {title && <p className="min-w-0 flex-1 truncate font-display font-semibold text-[15px] text-[#071C41]">{title}</p>}
-      {!title && <span className="flex-1" />}
+      {title && <p className="hidden sm:block min-w-0 flex-1 truncate font-display font-semibold text-[15px] text-[#071C41]">{title}</p>}
+      <span className={title ? 'flex-1 sm:hidden' : 'flex-1'} />
       {percent !== undefined && (
         <span className="hidden sm:flex items-center gap-2 text-[13px] text-slate-600 shrink-0">
           <PlayCircle className="w-4 h-4 text-accent-ink" />
           {percent}% complete
         </span>
       )}
+      {onDataSaver && <DataSaverToggle on={!!dataSaver} onChange={onDataSaver} />}
       <NotificationsBell />
       <a href="learn.html" aria-label="My learning" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-semibold text-[#071C41] hover:bg-[#F2F6FB]">
         <FileText className="w-4 h-4" />
