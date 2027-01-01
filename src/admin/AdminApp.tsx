@@ -554,6 +554,9 @@ export const AdminApp: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  // why there is no access: not on the admins list, or on it but switched off
+  const [noAccessWhy, setNoAccessWhy] = useState<'missing' | 'off'>('missing');
+  const [sqlCopied, setSqlCopied] = useState(false);
   const [adminRole, setAdminRole] = useState<'owner' | 'admin'>('admin');
   const isOwner = adminRole === 'owner';
   const [recovery, setRecovery] = useState(false);
@@ -596,7 +599,10 @@ export const AdminApp: React.FC = () => {
     }
     (async () => {
       const { data } = await supabase.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
-      if (!data) return setIsAdmin(false);
+      if (!data) {
+        setNoAccessWhy('missing');
+        return setIsAdmin(false);
+      }
       // owner or secondary admin (before admin-roles.sql is run, every admin counts as owner)
       const { data: role, error } = await supabase.rpc('my_admin_role');
       if (error) {
@@ -604,6 +610,7 @@ export const AdminApp: React.FC = () => {
         return setIsAdmin(true);
       }
       setAdminRole(role === 'owner' ? 'owner' : 'admin');
+      if (role !== 'owner' && role !== 'admin') setNoAccessWhy('off');
       setIsAdmin(role === 'owner' || role === 'admin');
     })();
   }, [session]);
@@ -774,6 +781,9 @@ export const AdminApp: React.FC = () => {
   }
 
   if (!isAdmin) {
+    const uid = session.user.id;
+    const em = (session.user.email || '').replace(/'/g, "''");
+    const ownerSql = `-- make this account the owner\ninsert into public.admins (user_id, email, role)\nvalues ('${uid}', '${em}', 'owner')\non conflict (user_id) do update set role = 'owner', email = excluded.email;\n\n-- switch the account back on, if it was deactivated\nupdate auth.users set banned_until = null where id = '${uid}';`;
     return (
       <div className="min-h-screen flex items-center justify-center p-5 bg-slate-50">
         <div className="w-full max-w-lg bg-white border border-slate-200 p-7 sm:p-8 shadow-sm">
@@ -793,15 +803,32 @@ export const AdminApp: React.FC = () => {
               Sign in with another account
             </button>
           </div>
-          <details className="mt-6 border border-slate-200 p-4 text-[13.5px] text-slate-600">
-            <summary className="cursor-pointer font-semibold text-[#071C41]">Setting up the very first admin?</summary>
-            <p className="mt-2">Run this once in Supabase → SQL Editor, then reload this page:</p>
-            <pre className="mt-2 text-xs bg-slate-900 text-sky-200 p-3 overflow-x-auto">
-              {`insert into public.admins (user_id, email)\nvalues ('${session.user.id}', '${session.user.email}');`}
-            </pre>
-            <button type="button" className={btnGhost + ' mt-3'} onClick={() => window.location.reload()}>
-              Reload
-            </button>
+          <details className="mt-6 border border-slate-200 p-4 text-[13.5px] text-slate-600" open={noAccessWhy === 'off' || undefined}>
+            <summary className="cursor-pointer font-semibold text-[#071C41]">Are you the owner of this website?</summary>
+            <p className="mt-2">
+              {noAccessWhy === 'off'
+                ? 'This account is on the admins list, but it is switched off (deactivated).'
+                : 'This account is not on the admins list. This happens the first time, or if the account was deleted and made again (a new account gets a new ID, and the old admin entry goes with the old account).'}{' '}
+              To restore owner access, open Supabase → SQL Editor, paste this, press Run, then reload this page. It only works on this account's ID.
+            </p>
+            <pre className="mt-2 text-xs bg-slate-900 text-sky-200 p-3 overflow-x-auto whitespace-pre">{ownerSql}</pre>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={btnGhost}
+                onClick={() => {
+                  navigator.clipboard?.writeText(ownerSql).then(() => {
+                    setSqlCopied(true);
+                    setTimeout(() => setSqlCopied(false), 2000);
+                  });
+                }}
+              >
+                {sqlCopied ? 'Copied' : 'Copy the SQL'}
+              </button>
+              <button type="button" className={btnGhost} onClick={() => window.location.reload()}>
+                Reload
+              </button>
+            </div>
           </details>
         </div>
       </div>
